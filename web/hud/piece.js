@@ -1,5 +1,6 @@
 // Shows a finished piece in full. Each file is checked against the fingerprint of what was handed in:
 // what the boss reads is what the boss approves.
+import { readPiece } from './api.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { inline, parseCsv, parseMarkdown } from './text.js';
@@ -73,9 +74,7 @@ export function createPiece(delivery) {
       h('p', { class: 'muted', text: t('piece.loading') }));
     box.append(slot);
     try {
-      const response = await fetch(`/api/deliveries/${delivery.id}/file?path=${encodeURIComponent(file.path)}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error('unreachable');
-      const bytes = await response.arrayBuffer();
+      const bytes = await readPiece(delivery.id, file.path);
       const same = hex(await crypto.subtle.digest('SHA-256', bytes)) === file.sha256;
       slot.lastChild.replaceWith(view(file, bytes, urls));
       if (!same) slot.lastChild.before(h('p', { class: 'warning', text: t('piece.changed') }));

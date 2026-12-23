@@ -249,7 +249,8 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       }
       unsubscribe = company.on(schedule);
       timer = setInterval(schedule, tickMs);
-      timer.unref();
+      // A timer of a web page has nothing to let go of.
+      timer.unref?.();
       schedule();
     },
     stop() {

@@ -1,4 +1,5 @@
 // Settings: who does the work, what it may cost, how the game behaves.
+import { edition } from './api.js';
 import { h } from './dom.js';
 import { LOCALES, t, tn } from './i18n.js';
 import { check, choices, command, field, money, refusal, warning } from './forms.js';
@@ -108,7 +109,7 @@ export function createSettings(actions, redraw, options) {
     draw({ state }) {
       const models = options.get(state)?.models ?? [state.settings.model];
       const real = state.settings.engine === 'api';
-      return [
+      const work = edition.realWork && [
         h('p', { class: 'advice', role: 'status' }, h('b', { text: t('settings.active', { engine: t(`engine.${state.settings.engine}`) }) })),
         engineChoice(state),
         keyBox(state),
@@ -117,11 +118,15 @@ export function createSettings(actions, redraw, options) {
         h('h3', { text: t('settings.money') }),
         !real && h('p', { class: 'muted', text: t('settings.moneyDemo') }),
         select('model', models.map((m) => [m, m]), state.settings.model),
-        AMOUNTS.map((name) => amount(state, name)),
+        ...AMOUNTS.map((name) => amount(state, name)),
+      ];
+      return [
+        work,
+        edition.keeping?.(actions, redraw),
         h('h3', { text: t('settings.game') }),
         select('concurrency', [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]), String(state.settings.concurrency), Number),
         toggle(state, 'chiefAnswers'),
-        toggle(state, 'chiefReviews', t('settings.chiefReviewsHint')),
+        edition.realWork && toggle(state, 'chiefReviews', t('settings.chiefReviewsHint')),
         toggle(state, 'sound'),
         field(t('language'), h('select', { id: 'locale', 'data-f': 'locale', onchange: (e) => save('locale', e.target.value) },
           choices(LOCALES.map((l) => [l, t(`language.${l}`)]), state.company.locale)), { error: errors.locale }),

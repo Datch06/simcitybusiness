@@ -1,5 +1,9 @@
-// The only place that talks to the server. The token is injected in the page by the server.
+// The only door between the page and the game. Here the game is a server on this computer.
+// The version that plays inside the page, without a server, has its own door: play/api.js.
 const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content ?? '';
+
+// What this edition can do. `light`: the 3D office waits to be asked for. `keeping`: how the company is kept, drawn in the settings.
+export const edition = { realWork: true, ownPacks: true, light: false, keeping: null };
 
 export async function api(method, path, body) {
   const headers = {};
@@ -14,4 +18,21 @@ export async function api(method, path, body) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.message ?? 'failed'), { code: data.error ?? 'internal' });
   return data;
+}
+
+// The bytes of one file of a finished piece.
+export async function readPiece(deliveryId, file) {
+  const response = await fetch(`/api/deliveries/${deliveryId}/file?path=${encodeURIComponent(file)}`, { cache: 'no-store' });
+  if (!response.ok) throw new Error('unreachable');
+  return response.arrayBuffer();
+}
+
+// change(state), activity({ employeeId, missionId, text, tool }), lost(), back()
+export function listen({ change, activity, lost, back }) {
+  const live = new EventSource('/api/live');
+  let away = false;
+  live.addEventListener('change', (event) => change(JSON.parse(event.data).state));
+  live.addEventListener('activity', (event) => activity(JSON.parse(event.data)));
+  live.addEventListener('open', () => { if (away) back(); away = false; });
+  live.addEventListener('error', () => { if (!away) lost(); away = true; });
 }

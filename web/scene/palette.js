@@ -1,6 +1,8 @@
 // The colour identity of the miniature: warm neutrals for the building, one soft accent per room.
 import * as THREE from '../vendor/three/three.module.js';
 
+export { rng } from './rng.js';
+
 export const P = {
   plaster: '#f1e4cf', plasterShade: '#e0cdb0', trim: '#b98a5e', trimDark: '#8d6445',
   floors: ['#d8b38a', '#d2ab82', '#ddba92', '#cca57d'],
@@ -30,16 +32,6 @@ export function accent(input, fallbackIndex = 0) {
 export function mix(a, b, t) {
   const c = new THREE.Color(a).lerp(tmp.set(b), t);
   return '#' + c.getHexString(THREE.SRGBColorSpace);
-}
-
-export function rng(seed) {
-  let a = (seed >>> 0) || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 export function hash(str) {

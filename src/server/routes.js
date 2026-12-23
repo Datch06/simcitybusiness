@@ -1,15 +1,11 @@
-import fs from 'node:fs';
 import { answerQuestion, createMission, decideDelivery, resumeWork, retryMission, stopMission } from '../core/commands-missions.js';
 import { addPack, dropPack, inspectPack } from '../core/commands-packs.js';
 import * as world from '../core/commands-world.js';
-import { missionDir } from '../core/delivery.js';
-import { notFound } from '../core/errors.js';
 import { gameOptions, jobIdeas, shippedPacks } from '../core/options.js';
-import { contentType, resolveInside, send } from './static.js';
 
 const ok = () => ({ ok: true });
 
-// [method, path, (company, body, id) => answer]
+// [method, path, (company, body, id) => answer]. Nothing here knows about HTTP: the version that plays in the page calls it too.
 const ROUTES = [
   ['GET', '/api/state', (c) => c.view()],
   ['GET', '/api/options', (c) => gameOptions(c)],
@@ -47,20 +43,4 @@ export function findRoute(method, pathname) {
     if (match) return { run: route.run, id: match[1] };
   }
   return null;
-}
-
-export const FILE_ROUTE = /^\/api\/deliveries\/([\w-]+)\/file$/;
-
-export function serveDeliveryFile(req, res, company, id, relative) {
-  const delivery = company.state.deliveries.find((d) => d.id === id);
-  if (!delivery?.files.some((f) => f.path === relative)) throw notFound('file', relative);
-  const file = resolveInside(missionDir(company.dir, delivery.missionId), relative);
-  return send(req, res, {
-    body: fs.readFileSync(file),
-    type: contentType(file),
-    headers: {
-      'content-security-policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'",
-      'referrer-policy': 'no-referrer',
-    },
-  });
 }

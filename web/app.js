@@ -1,5 +1,5 @@
 // Wires the state, the 3D office and the panels together.
-import { api } from './hud/api.js';
+import { api, edition, listen } from './hud/api.js';
 import { loadLooks } from './hud/avatar.js';
 import { createComposer } from './hud/composer.js';
 import { h, swap } from './hud/dom.js';
@@ -17,6 +17,8 @@ import { createTopbar } from './hud/topbar.js';
 
 const LOOK_MS = 5000;
 const ARRIVE_MS = 9000;
+// How long an empty stage is bearable before the simple view fills it.
+const EMPTY_MS = 900;
 const $ = (id) => document.getElementById(id);
 const view = { mode: 'queue', personId: null };
 let state = null;
@@ -270,23 +272,26 @@ function receive(next) {
   return language;
 }
 
-// The simple view, with one line saying why when the office was too slow, and the way back.
-function showFlat(slow) {
-  $('view').hidden = true;
+// The simple view, with one line saying why it is there, and the way to the office:
+// 'slow' too slow on this device, 'light' not fetched to spare the connection, 'coming' on its way, null no 3D at all.
+function showFlat(why) {
+  // An office on its way is built behind the simple view, at its real size.
+  $('view').hidden = why !== 'coming';
   $('flat').hidden = false;
-  const note = slow && h('div', { class: 'box slow', role: 'status' }, h('p', { text: t('flat.slow') }),
-    h('button', {
-      type: 'button', class: 'soft', 'data-f': 'back3d', text: t('flat.back'),
-      onclick: () => {
-        $('flat').hidden = true;
-        $('view').hidden = false;
-        ui.flat = null;
-        // Asked for by the player: it stays, however slow.
-        startScene({ watched: false, quality: 'low' });
-      },
+  const note = why && h('div', { class: 'box slow', role: 'status' }, h('p', { text: t(`flat.${why}`) }),
+    why !== 'coming' && h('button', {
+      type: 'button', class: 'soft', 'data-f': 'back3d', text: t(why === 'slow' ? 'flat.back' : 'flat.open'),
+      // Asked for by the player: it stays, however slow.
+      onclick: () => { leaveFlat(); startScene(why === 'slow' ? { watched: false, quality: 'low' } : {}); },
     }));
   ui.flat = createFlat($('flat'), actions, note || null);
   render();
+}
+
+function leaveFlat() {
+  $('flat').hidden = true;
+  $('view').hidden = false;
+  ui.flat = null;
 }
 
 // First a lighter office, without shadows and less sharp. The simple view only if that is not enough.
@@ -294,11 +299,12 @@ function onSlow() {
   const { quality } = scene.stats();
   scene.dispose();
   scene = null;
-  if (quality === 'low') showFlat(true);
+  if (quality === 'low') showFlat('slow');
   else startScene({ quality: 'low', arrival: false });
 }
 
 async function startScene({ watched = true, quality, arrival } = {}) {
+  const empty = setTimeout(() => showFlat('coming'), EMPTY_MS);
   try {
     if (new URLSearchParams(location.search).has('flat')) throw new Error('flat view asked');
     const { createScene } = await import('./scene/index.js');
@@ -317,10 +323,20 @@ async function startScene({ watched = true, quality, arrival } = {}) {
       },
     });
     scene.update(state);
+    if (ui.flat) leaveFlat();
   } catch (error) {
     console.warn(error);
-    showFlat(false);
+    showFlat(null);
+  } finally {
+    clearTimeout(empty);
   }
+}
+
+// The office, then the visit. The visit does not wait for an office that takes its time.
+async function openOffice() {
+  if (edition.light) showFlat('light');
+  else await Promise.race([startScene(), new Promise((next) => { setTimeout(next, EMPTY_MS); })]);
+  closeTour = startTour($('overlay'));
 }
 
 let welcoming = false;
@@ -347,20 +363,12 @@ async function welcome() {
   name.focus();
 }
 
-function listen() {
-  const live = new EventSource('/api/live');
-  let lost = false;
-  live.addEventListener('change', (event) => receive(JSON.parse(event.data).state));
-  live.addEventListener('activity', (event) => {
-    const data = JSON.parse(event.data);
-    const who = state?.employees.find((e) => e.id === data.employeeId);
-    if (!who) return;
-    who.activity = data.text;
-    scene?.activity(data);
-    if (view.mode === 'person' && view.personId === who.id) ui.person.update(context());
-  });
-  live.addEventListener('open', () => { if (lost) refresh().catch(fail); lost = false; });
-  live.addEventListener('error', () => { if (!lost) toast(t('error.offline'), 'bad'); lost = true; });
+function busyWith(data) {
+  const who = state?.employees.find((e) => e.id === data.employeeId);
+  if (!who) return;
+  who.activity = data.text;
+  scene?.activity(data);
+  if (view.mode === 'person' && view.personId === who.id) ui.person.update(context());
 }
 
 async function start() {
@@ -386,9 +394,13 @@ async function start() {
   chip = createRoomChip($('stage'), (roomId) => actions.openBook('team', { roomId }));
   known = new Set(waiting(state).map((i) => i.key));
   render();
-  listen();
-  await startScene();
-  closeTour = startTour($('overlay'));
+  listen({
+    change: receive,
+    activity: busyWith,
+    lost: () => toast(t('error.offline'), 'bad'),
+    back: () => refresh().catch(fail),
+  });
+  openOffice();
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (closeTour()) return;
@@ -408,7 +420,8 @@ async function start() {
   return undefined;
 }
 
-start().catch(async (error) => {
+// Settled once there is something to play with.
+export const ready = start().catch(async (error) => {
   console.error(error);
   await setLocale('en').catch(() => {});
   fail(error);

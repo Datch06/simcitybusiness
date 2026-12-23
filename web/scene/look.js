@@ -1,5 +1,5 @@
 // Everything a person looks like derives from look.seed.
-import { rng } from './palette.js';
+import { rng } from './rng.js';
 
 const SKIN = ['#f7d3b5', '#efbe98', '#dca27b', '#bd825c', '#97603f', '#6f432d'];
 const HAIR = ['#2e211c', '#4b2f21', '#7a4a2a', '#b06c34', '#dfb45f', '#8f8a86', '#a8432d', '#1f1b1d'];

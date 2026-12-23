@@ -2,7 +2,8 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { GameError } from '../core/errors.js';
 import { checkHost, checkWrite, newToken, readBody } from './security.js';
-import { FILE_ROUTE, findRoute, serveDeliveryFile } from './routes.js';
+import { FILE_ROUTE, serveDeliveryFile } from './piece.js';
+import { findRoute } from './routes.js';
 import { send, serveStatic } from './static.js';
 import { createLive } from './sse.js';
 

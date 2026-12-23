@@ -1,5 +1,5 @@
 // Packs: ready-made teams that come with the game, what is installed, and a look inside before installing.
-import { api } from './api.js';
+import { api, edition } from './api.js';
 import { h } from './dom.js';
 import { has, packName, t } from './i18n.js';
 import { check, field, refusal, warning } from './forms.js';
@@ -131,8 +131,8 @@ export function createPacks(actions, redraw) {
         warning(error),
         cards ? h('ul', { class: 'packs' }, cards.map((pack) => card(state, pack))) : h('p', { class: 'muted', text: t('piece.loading') }),
         state.packs.length > 0 && [h('h3', { text: t('packs.installed') }), h('ul', { class: 'cards' }, state.packs.map(installedRow))],
-        h('h3', { text: t('packs.own') }),
-        h('form', { onsubmit: (e) => { e.preventDefault(); if (path.trim()) look(path.trim()); else { error = t('packs.needPath'); redraw(); } } },
+        edition.ownPacks && h('h3', { text: t('packs.own') }),
+        edition.ownPacks && h('form', { onsubmit: (e) => { e.preventDefault(); if (path.trim()) look(path.trim()); else { error = t('packs.needPath'); redraw(); } } },
           field(t('packs.folder'), h('input', { type: 'text', id: 'pack-path', 'data-f': 'pack-path', autocomplete: 'off', spellcheck: 'false', value: path, oninput: (e) => { path = e.target.value; } }),
             { hint: t('packs.folderHint') }),
           h('button', { type: 'submit', class: 'soft', 'data-f': 'lookPath', text: t('packs.look') })),

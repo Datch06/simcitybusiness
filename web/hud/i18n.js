@@ -14,11 +14,10 @@ export const glued = (table) => Object.fromEntries(Object.entries(table).map(([k
 
 export async function setLocale(locale) {
   const wanted = LOCALES.includes(locale) ? locale : 'en';
-  for (const name of new Set(['en', wanted])) {
-    if (tables[name]) continue;
-    const table = await fetch(`./i18n/${name}.json`).then((r) => r.json());
+  await Promise.all([...new Set(['en', wanted])].filter((name) => !tables[name]).map(async (name) => {
+    const table = await fetch(new URL(`../i18n/${name}.json`, import.meta.url)).then((r) => r.json());
     tables[name] = name === 'fr' ? glued(table) : table;
-  }
+  }));
   current = wanted;
   document.documentElement.lang = wanted;
 }

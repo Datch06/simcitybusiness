@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GameError } from './errors.js';
+import { GameError, notFound } from './errors.js';
 
 const MAX_FILES = 50;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -18,6 +18,13 @@ export const kindOf = (file) =>
   Object.keys(KINDS).find((kind) => KINDS[kind].includes(path.extname(file).toLowerCase())) ?? 'other';
 
 export const missionDir = (dataDir, missionId) => path.join(dataDir, 'missions', missionId);
+
+// Where a file handed in lives. Only what the delivery lists may be read.
+export function pieceDir(company, deliveryId, file) {
+  const delivery = company.state.deliveries.find((d) => d.id === deliveryId);
+  if (!delivery?.files.some((f) => f.path === file)) throw notFound('file', file);
+  return missionDir(company.dir, delivery.missionId);
+}
 
 export const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 

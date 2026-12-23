@@ -1,0 +1,261 @@
+{
+ "lang": "fr",
+ "sample": "Exemple produit par le moteur de démonstration : aucune IA n’a été utilisée et rien ici n’a été recherché ni vérifié.",
+ "summary": "Fichiers d’exemple construits par le moteur de démonstration à partir du titre et du brief.",
+ "noBrief": "Aucun brief n’a été donné.",
+ "noDecision": "Aucune question n’a été nécessaire.",
+ "noFix": "Première version.",
+ "noNote": "Une nouvelle version, sans autre précision.",
+ "activities": {
+  "start": [
+   [
+    "Lit le brief de « {title} »",
+    "read"
+   ],
+   [
+    "Esquisse un plan",
+    "write"
+   ]
+  ],
+  "document": [
+   [
+    "Écrit le paragraphe d’ouverture",
+    "write"
+   ],
+   [
+    "Reformule une phrase maladroite",
+    "write"
+   ]
+  ],
+  "page": [
+   [
+    "Met la page en place",
+    "write"
+   ],
+   [
+    "Ajuste les marges et les couleurs",
+    "write"
+   ]
+  ],
+  "code": [
+   [
+    "Écrit la première fonction",
+    "write"
+   ],
+   [
+    "Renomme une variable peu claire",
+    "write"
+   ]
+  ],
+  "sheet": [
+   [
+    "Prépare les colonnes",
+    "write"
+   ],
+   [
+    "Remplit des lignes d’exemple",
+    "write"
+   ]
+  ],
+  "report": [
+   [
+    "Liste ce qu’il faudrait vérifier",
+    "write"
+   ],
+   [
+    "Classe les notes par thème",
+    "write"
+   ]
+  ],
+  "end": [
+   [
+    "Relit le tout",
+    "read"
+   ],
+   [
+    "Enregistre les fichiers",
+    "write"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "text": "Quel ton faut-il donner à ce travail ?",
+   "options": [
+    "Chaleureux et simple",
+    "Formel et précis"
+   ]
+  },
+  {
+   "text": "Quelle longueur doit avoir le résultat ?",
+   "options": [
+    "Court, une page",
+    "Détaillé, plusieurs pages"
+   ]
+  },
+  {
+   "text": "Quel est le public principal de ce travail ?",
+   "options": [
+    "Les nouveaux clients",
+    "Les clients actuels",
+    "L’équipe"
+   ]
+  },
+  {
+   "text": "La première version doit-elle privilégier la vitesse ou la finition ?",
+   "options": [
+    "Un brouillon rapide",
+    "Une version soignée"
+   ]
+  }
+ ],
+ "chiefNotes": [
+  "Je prendrais la première option, mais à vous de voir.",
+  "Cela engage l’entreprise : mieux vaut que vous décidiez.",
+  "Je n’ai pas encore de règle pour ça."
+ ],
+ "document": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "## Brief",
+  "",
+  "{brief}",
+  "",
+  "## Brouillon",
+  "",
+  "Ce brouillon sur « {title} » montre la forme que prendrait un vrai document : une ouverture, trois points et une suite.",
+  "",
+  "1. Pourquoi c’est important.",
+  "2. Ce que nous proposons.",
+  "3. Ce que cela change.",
+  "",
+  "## Décision prise",
+  "",
+  "{decision}",
+  "",
+  "## Corrections demandées",
+  "",
+  "{fix}",
+  "",
+  "Préparé par {author}."
+ ],
+ "report": [
+  "# Rapport : {title}",
+  "",
+  "> {sample}",
+  "",
+  "## Question",
+  "",
+  "{brief}",
+  "",
+  "## Ce qu’une vraie étude vérifierait",
+  "",
+  "- Les faits nécessaires.",
+  "- Les sources qui pourraient les donner.",
+  "- Les limites de la réponse.",
+  "",
+  "## Décision prise",
+  "",
+  "{decision}",
+  "",
+  "## Corrections demandées",
+  "",
+  "{fix}",
+  "",
+  "Préparé par {author}."
+ ],
+ "notes": [
+  "# Notes : {title}",
+  "",
+  "> {sample}",
+  "",
+  "Décision prise : {decision}",
+  "",
+  "Corrections demandées : {fix}",
+  "",
+  "Préparé par {author}."
+ ],
+ "readme": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "`checklist.js` transforme une liste d’étapes en liste à cocher. C’est un petit exemple, pas une réponse au brief.",
+  "",
+  "Brief : {brief}",
+  "",
+  "Décision prise : {decision}",
+  "",
+  "Corrections demandées : {fix}"
+ ],
+ "codeSteps": [
+  "Comprendre le besoin",
+  "Écrire une première version",
+  "L’essayer",
+  "La relire"
+ ],
+ "sheetHeader": [
+  "étape",
+  "quoi",
+  "état"
+ ],
+ "sheetRows": [
+  [
+   "1",
+   "Cadrer : {title}",
+   "exemple"
+  ],
+  [
+   "2",
+   "Réunir la matière",
+   "exemple"
+  ],
+  [
+   "3",
+   "Produire",
+   "exemple"
+  ],
+  [
+   "4",
+   "Relire",
+   "exemple"
+  ]
+ ],
+ "pageSections": [
+  [
+   "De quoi il s’agit",
+   "Une page d’exemple pour « {title} »."
+  ],
+  [
+   "Décision prise",
+   "{decision}"
+  ],
+  [
+   "Corrections demandées",
+   "{fix}"
+  ]
+ ],
+ "starter": {
+  "company": "Exemple & Cie",
+  "missions": [
+   {
+    "title": "Écrire un email de bienvenue",
+    "brief": "Un texte court pour les nouveaux clients."
+   },
+   {
+    "title": "Faire une page web de présentation",
+    "brief": "Une page qui présente un produit imaginaire."
+   },
+   {
+    "title": "Comparer trois options dans un tableau",
+    "brief": "Une comparaison d’exemple, avec un CSV."
+   },
+   {
+    "title": "Écrire un script de liste à cocher",
+    "brief": "Un petit bout de code."
+   }
+  ]
+ }
+}

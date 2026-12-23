@@ -1,0 +1,261 @@
+{
+ "lang": "en",
+ "sample": "Sample produced by the demo engine: no AI was used and nothing here was researched or verified.",
+ "summary": "Sample files built from the mission title and brief by the demo engine.",
+ "noBrief": "No brief was given.",
+ "noDecision": "No question was needed.",
+ "noFix": "First version.",
+ "noNote": "A new version, without further detail.",
+ "activities": {
+  "start": [
+   [
+    "Reading the brief for “{title}”",
+    "read"
+   ],
+   [
+    "Sketching an outline",
+    "write"
+   ]
+  ],
+  "document": [
+   [
+    "Writing the opening paragraph",
+    "write"
+   ],
+   [
+    "Rewording a clumsy sentence",
+    "write"
+   ]
+  ],
+  "page": [
+   [
+    "Laying out the page",
+    "write"
+   ],
+   [
+    "Tuning spacing and colours",
+    "write"
+   ]
+  ],
+  "code": [
+   [
+    "Writing the first function",
+    "write"
+   ],
+   [
+    "Renaming an unclear variable",
+    "write"
+   ]
+  ],
+  "sheet": [
+   [
+    "Setting up the columns",
+    "write"
+   ],
+   [
+    "Filling in example rows",
+    "write"
+   ]
+  ],
+  "report": [
+   [
+    "Listing what would need checking",
+    "write"
+   ],
+   [
+    "Sorting the notes by theme",
+    "write"
+   ]
+  ],
+  "end": [
+   [
+    "Reading everything once more",
+    "read"
+   ],
+   [
+    "Saving the files",
+    "write"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "text": "Which tone should this piece use?",
+   "options": [
+    "Warm and simple",
+    "Formal and precise"
+   ]
+  },
+  {
+   "text": "How long should the result be?",
+   "options": [
+    "Short, one page",
+    "Detailed, several pages"
+   ]
+  },
+  {
+   "text": "Who is the main audience for this work?",
+   "options": [
+    "New customers",
+    "Existing customers",
+    "The team"
+   ]
+  },
+  {
+   "text": "Should the first version favour speed or polish?",
+   "options": [
+    "A quick draft",
+    "A polished version"
+   ]
+  }
+ ],
+ "chiefNotes": [
+  "I would take the first option, but it is your call.",
+  "This one commits the company: better you decide.",
+  "I have no rule for this yet."
+ ],
+ "document": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "## Brief",
+  "",
+  "{brief}",
+  "",
+  "## Draft",
+  "",
+  "This draft about “{title}” shows the shape a real document would take: an opening, three points and a next step.",
+  "",
+  "1. Why it matters.",
+  "2. What we propose.",
+  "3. What it changes.",
+  "",
+  "## Decision taken",
+  "",
+  "{decision}",
+  "",
+  "## Changes asked",
+  "",
+  "{fix}",
+  "",
+  "Prepared by {author}."
+ ],
+ "report": [
+  "# Report: {title}",
+  "",
+  "> {sample}",
+  "",
+  "## Question",
+  "",
+  "{brief}",
+  "",
+  "## What a real study would check",
+  "",
+  "- The facts that are needed.",
+  "- The sources that could give them.",
+  "- The limits of the answer.",
+  "",
+  "## Decision taken",
+  "",
+  "{decision}",
+  "",
+  "## Changes asked",
+  "",
+  "{fix}",
+  "",
+  "Prepared by {author}."
+ ],
+ "notes": [
+  "# Notes: {title}",
+  "",
+  "> {sample}",
+  "",
+  "Decision taken: {decision}",
+  "",
+  "Changes asked: {fix}",
+  "",
+  "Prepared by {author}."
+ ],
+ "readme": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "`checklist.js` turns a list of steps into a checklist. It is a tiny example, not a solution to the brief.",
+  "",
+  "Brief: {brief}",
+  "",
+  "Decision taken: {decision}",
+  "",
+  "Changes asked: {fix}"
+ ],
+ "codeSteps": [
+  "Understand the need",
+  "Write a first version",
+  "Try it",
+  "Review it"
+ ],
+ "sheetHeader": [
+  "step",
+  "what",
+  "state"
+ ],
+ "sheetRows": [
+  [
+   "1",
+   "Frame: {title}",
+   "example"
+  ],
+  [
+   "2",
+   "Gather material",
+   "example"
+  ],
+  [
+   "3",
+   "Produce",
+   "example"
+  ],
+  [
+   "4",
+   "Review",
+   "example"
+  ]
+ ],
+ "pageSections": [
+  [
+   "What this is",
+   "A sample page for “{title}”."
+  ],
+  [
+   "Decision taken",
+   "{decision}"
+  ],
+  [
+   "Changes asked",
+   "{fix}"
+  ]
+ ],
+ "starter": {
+  "company": "Sample & Co",
+  "missions": [
+   {
+    "title": "Write a welcome email",
+    "brief": "A short text for new customers."
+   },
+   {
+    "title": "Design a landing page",
+    "brief": "One page that presents an imaginary product."
+   },
+   {
+    "title": "Compare three options in a table",
+    "brief": "An example comparison, with a CSV."
+   },
+   {
+    "title": "Write a script that builds a checklist",
+    "brief": "A small piece of code."
+   }
+  ]
+ }
+}

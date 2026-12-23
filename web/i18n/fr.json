@@ -83,7 +83,7 @@
   "fail.files_gone": "Le travail a disparu avant que tu puisses le valider. Réessaie.",
   "fail.other": "Quelque chose a bloqué. Réessaie.",
   "compose.label": "Nouvelle mission",
-  "compose.placeholder": "Que doit faire l’équipe ?",
+  "compose.placeholder": "Nouvelle tâche",
   "compose.service": "Quel service",
   "compose.anyone": "Auto",
   "compose.send": "Envoyer",

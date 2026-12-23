@@ -83,7 +83,7 @@
   "fail.files_gone": "The work disappeared before you could approve it. Try again.",
   "fail.other": "Something got in the way. Try again.",
   "compose.label": "New job",
-  "compose.placeholder": "What should the team do?",
+  "compose.placeholder": "New task",
   "compose.service": "Which team",
   "compose.anyone": "Auto",
   "compose.send": "Send",

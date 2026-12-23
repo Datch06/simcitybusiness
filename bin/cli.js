@@ -8,6 +8,7 @@ import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
 import { LOCALES, t } from '../src/i18n/index.js';
 import { keyCommand } from '../src/key-command.js';
+import { openSaveFile } from '../src/save-file.js';
 
 const systemLocale = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2);
 let locale = LOCALES.includes(systemLocale) ? systemLocale : 'en';
@@ -17,6 +18,17 @@ function openBrowser(url) {
     : process.platform === 'win32' ? ['explorer.exe', [url]] : ['xdg-open', [url]];
   // Failing to open a browser is harmless: the address is printed.
   spawn(command, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
+
+// A company saved from the page that plays in the browser. It becomes the player's own, unless there is one already.
+function openFile(file, dir) {
+  try {
+    console.log(t(locale, 'cli.open.done', { name: openSaveFile(file, dir) }));
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error(t(locale, 'cli.open.missing', { file }));
+    if (error.code === 'save_exists') throw new Error(t(locale, 'cli.open.exists', { dir }));
+    throw error.code === 'bad_save' ? new Error(t(locale, 'cli.open.refused', { why: error.message })) : error;
+  }
 }
 
 async function main() {
@@ -33,7 +45,8 @@ async function main() {
     locale = values.lang;
   }
   if (values.help) return console.log(t(locale, 'cli.help'));
-  if (positionals.length || values.forget) {
+  const opening = positionals[0] === 'open' && positionals.length === 2 && !values.forget ? positionals[1] : null;
+  if (!opening && (positionals.length || values.forget)) {
     // A key typed after the command would stay in the shell history: it is never accepted there.
     if (positionals.length !== 1 || positionals[0] !== 'key') throw new Error(t(locale, 'cli.help'));
     return keyCommand({ dir: dataDir(values.data), forget: values.forget, locale });
@@ -46,8 +59,10 @@ async function main() {
 
   // The demo keeps its own folder, away from a real company.
   const base = dataDir(values.data);
+  const dir = values.demo ? path.join(base, 'demo') : base;
+  if (opening) openFile(opening, dir);
   const game = await startGame({
-    dir: values.demo ? path.join(base, 'demo') : base,
+    dir,
     port,
     runner: { chiefDelayMs: 3000 / speed },
     prepare: values.demo ? (company) => prepareDemo(company, locale) : undefined,

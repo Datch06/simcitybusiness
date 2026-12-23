@@ -60,8 +60,7 @@ function flag(value, name) {
   return value;
 }
 
-export function changeSettings(company, input) {
-  const before = requireCompany(company).settings.engine;
+export function checkSettings(input) {
   const patch = {};
   for (const [key, value] of Object.entries(input)) {
     if (!Object.hasOwn(SETTING_CHECKS, key)) {
@@ -69,6 +68,12 @@ export function changeSettings(company, input) {
     }
     patch[key] = SETTING_CHECKS[key](value);
   }
+  return patch;
+}
+
+export function changeSettings(company, input) {
+  const before = requireCompany(company).settings.engine;
+  const patch = checkSettings(input);
   company.emit('settings.changed', { patch });
   if (patch.engine !== 'api' || before === 'api') return;
   // Set up for free, a regular task never starts to cost money by itself: the player switches it back on.

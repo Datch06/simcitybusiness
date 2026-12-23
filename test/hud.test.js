@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { currentItem, levelProgress, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
+import { format } from '../web/hud/i18n.js';
+import { startGame } from '../src/game.js';
+import { cleanup, request, tempDir } from '../scripts/testing.js';
+
+const web = (file) => fs.readFileSync(new URL(`../web/${file}`, import.meta.url), 'utf8');
+const tables = { en: JSON.parse(web('i18n/en.json')), fr: JSON.parse(web('i18n/fr.json')) };
+const code = ['app.js', ...fs.readdirSync(new URL('../web/hud/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `hud/${f}`)];
+const holes = (text) => [...text.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+
+test('both languages have the same keys and the same blanks', () => {
+  assert.deepEqual(Object.keys(tables.fr).sort(), Object.keys(tables.en).sort());
+  for (const [key, value] of Object.entries(tables.en)) {
+    assert.ok(value.trim() && tables.fr[key].trim(), key);
+    assert.equal(holes(tables.fr[key]), holes(value), key);
+  }
+  assert.equal(format('{a} and {b}', { a: 1 }), '1 and ');
+});
+
+test('every text asked for by the interface exists', () => {
+  for (const file of code) {
+    const source = web(file);
+    for (const [, key] of source.matchAll(/\bt\('([\w.-]+)'/g)) assert.ok(tables.en[key], `${file}: ${key}`);
+    for (const [, key] of source.matchAll(/\btn\('([\w.-]+)'/g)) assert.ok(tables.en[`${key}.one`] && tables.en[`${key}.other`], `${file}: ${key}`);
+  }
+});
+
+test('nothing an agent wrote can become markup, and no name is written in the texts', () => {
+  for (const file of code) assert.doesNotMatch(web(file), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(/, file);
+  assert.match(web('hud/piece.js'), /sandbox: ''/);
+  assert.doesNotMatch(web('hud/piece.js'), /allow-scripts|allow-same-origin/);
+  for (const table of Object.values(tables)) assert.doesNotMatch(Object.values(table).join(" "), /\bboss\b|claude/i);
+});
+
+test('the page is served with its import map allowed and its token', async (t) => {
+  assert.ok(web('index.html').includes('<script type="importmap">'));
+  const game = await startGame({ dir: tempDir(t), port: 0 });
+  cleanup(t, () => game.close());
+  const page = await request(game.port, { path: '/' });
+  assert.match(page.headers['content-security-policy'], /script-src 'self' 'sha256-/);
+  assert.ok(page.text.includes(`content="${game.token}"`));
+  const imports = [...code, 'i18n/en.json', 'i18n/fr.json', 'hud/style.css'];
+  for (const file of imports) assert.equal((await request(game.port, { path: `/${file}` })).status, 200, file);
+});
+
+const state = () => ({
+  company: { level: 1, xp: 75, xpNext: 150 },
+  energy: { used: 0, max: 20 },
+  rooms: [{ id: 'r', name: 'Studio' }],
+  employees: [{ id: 'c', roomId: 'r', isChief: true }, { id: 'e', roomId: 'r', isChief: false }],
+  missions: [
+    { id: 'm1', employeeId: 'e', status: 'question' },
+    { id: 'm2', employeeId: 'c', status: 'review', deliveryId: 'd2' },
+    { id: 'm3', employeeId: 'e', status: 'working', startedAt: '2026-01-01T10:00:00Z' },
+  ],
+  questions: [{ id: 'q1', missionId: 'm1', employeeId: 'e', level: 'boss', answer: null, askedAt: '2026-01-01T10:00:02Z' }],
+  deliveries: [
+    { id: 'd1', missionId: 'm2', employeeId: 'c', version: 1, decision: 'fix', note: 'shorter', submittedAt: '2026-01-01T09:00:00Z' },
+    { id: 'd2', missionId: 'm2', employeeId: 'c', version: 2, decision: null, submittedAt: '2026-01-01T10:00:01Z' },
+  ],
+});
+
+test('the queue holds only what needs the player, oldest first, brought by the lead', () => {
+  const items = waiting(state());
+  assert.deepEqual(items.map((i) => i.key), ['delivery:d2', 'question:q1']);
+  assert.ok(items.every((i) => i.chief.id === 'c'));
+  const early = state();
+  early.questions[0].level = 'chief';
+  assert.deepEqual(waiting(early).map((i) => i.key), ['delivery:d2']);
+  assert.equal(currentItem(items, 'question:q1').key, 'question:q1');
+  assert.equal(currentItem(items, 'gone', ['delivery:d2']).key, 'question:q1');
+  assert.equal(currentItem([], 'x'), null);
+  assert.equal(previousNote(state(), state().deliveries[1]), 'shorter');
+});
+
+test('a person has one status', () => {
+  const s = state();
+  const now = Date.parse('2026-01-01T10:05:30Z');
+  assert.deepEqual([personStatus(s, s.employees[1], now).kind, personStatus(s, s.employees[1], now).minutes], ['working', 5]);
+  assert.equal(personStatus(s, s.employees[0], now).kind, 'forYou');
+  s.missions = [{ id: 'm', employeeId: 'e', status: 'failed' }];
+  assert.equal(personStatus(s, s.employees[1]).kind, 'stuck');
+  assert.equal(personStatus(s, s.employees[0]).kind, 'free');
+});
+
+test('progress and mission text', () => {
+  assert.equal(levelProgress({ level: 1, xp: 100, xpNext: 150 }), 0.5);
+  assert.deepEqual(splitMission('  Write a note  '), { title: 'Write a note', brief: '' });
+  const long = `${'word '.repeat(60)}end`;
+  assert.ok(splitMission(long).title.length <= 140);
+  assert.equal(splitMission(long).brief, long);
+});
+
+test('documents and tables are read as plain blocks', () => {
+  const blocks = parseMarkdown('# T\n\n> q\n\n- a\n- b\n\n1. c\n\n```\n<x>\n```\ntext');
+  assert.deepEqual(blocks.map((b) => b.type), ['heading', 'quote', 'ul', 'ol', 'code', 'p']);
+  assert.equal(blocks[4].text, '<x>');
+  assert.deepEqual(inline('a **b** `c`').map((p) => p.kind), ['text', 'b', 'text', 'code']);
+  assert.deepEqual(parseCsv('a,"b,""c"""\r\n1,2\n'), [['a', 'b,"c"'], ['1', '2']]);
+});
+
+test('text colours keep a readable contrast in light and dark', () => {
+  const css = web('hud/style.css');
+  const read = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+  const [light, dark] = [...css.matchAll(/:root \{([\s\S]*?)\}/g)].map((m) => read(m[1]));
+  const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const pairs = [['ink', 'paper'], ['ink', 'card'], ['ink', 'bg'], ['ink', 'note'], ['muted', 'paper'], ['muted', 'card'], ['muted', 'bg'],
+    ['link', 'paper'], ['link', 'card'], ['bad', 'paper'], ['on-primary', 'primary'], ['on-ok', 'ok'], ['on-warn', 'warn']];
+  for (const theme of [light, dark]) {
+    for (const [front, back] of pairs) {
+      const [a, b] = [luminance(theme[front]), luminance(theme[back])].sort((x, y) => y - x);
+      assert.ok((a + 0.05) / (b + 0.05) >= 4.5, `${front} on ${back}: ${theme[front]} ${theme[back]}`);
+    }
+  }
+});

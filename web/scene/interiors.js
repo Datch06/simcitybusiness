@@ -4,6 +4,7 @@ import { P, mix } from './palette.js';
 import { DESK_YAW, SCALE as S, deskGrid, ROOM_W as W, ROOM_D as D } from './layout.js';
 import { desk, plant, floorLamp, shelf, sofa, coffeeBar, table, rug, poster, DESK_TOP } from './furniture.js';
 import { bossDesk, armchair } from './boss-furniture.js';
+import { bench, coatRack, parcels, waterFountain, magazines, wallClock, noticeBoard, sideboard, laptop, mug, flipChart, papers } from './props.js';
 
 // A sittable place. `approach` lists where one can stand before sitting down.
 export function seat(key, x, z, yaw, extra = {}) {
@@ -116,7 +117,25 @@ function reception(B, out, room, color, people, rand) {
   rug(B, x + 7.0, z + 3.6, 2.6, 4.2, mix(color, '#f1e0bd', 0.45));
   plant(B, x + 9.4, z + 4.2, 1.0, rand); plant(B, x + 6.2, z + 0.7, 1.0, rand);
   table(B, x + 1.1, z + 0.75, 0.9, 0.55, 0.3);
+  magazines(B, x + 1.1, z + 0.75, 0.33, color);
   poster(B, x + 1.6, z + 0.17, 0, 1.0, rand); poster(B, x + 3.4, z + 0.17, 0, 1.0, rand);
+  // A place where visitors wait, hang their coat and drop parcels.
+  bench(B, x + 3.3, z + 0.55, 0, color);
+  wallClock(B, x + 2.5, z + 0.19, 1.25);
+  coatRack(B, x + 5.3, z + 0.6, color);
+  waterFountain(B, x + 4.7, z + 0.45);
+  parcels(B, x + 9.2, z + 2.0, rand);
+  noticeBoard(B, x + 0.3, z + 4.1, Math.PI / 2, rand);
+  rug(B, x + 3.1, z + 7.1, 2.0, 0.9, mix(color, '#7a5a3a', 0.3));
+  // While the second row of desks is free, visitors have a place to talk.
+  if (people.length <= 2) {
+    rug(B, x + 4.3, z + 4.1, 2.5, 2.7, mix(color, '#e9d5b5', 0.35));
+    bench(B, x + 4.3, z + 3.15, 0, color);
+    bench(B, x + 4.3, z + 5.1, Math.PI, mix(color, '#7a5a3a', 0.25));
+    table(B, x + 4.3, z + 4.12, 0.9, 0.55, 0.24);
+    magazines(B, x + 4.3, z + 4.12, 0.27, color);
+  }
+  mug(B, x + 6.95, z + 2.75, 0.62, color); papers(B, x + 7.05, z + 4.4, 0.62);
 }
 
 function lounge(B, out, room, color, people, rand) {
@@ -166,6 +185,14 @@ function meeting(B, out, room, color, people, rand) {
   B.obstacle(x + 2.2, z + 0.42, 1.05, 0.2, 0);
   plant(B, x + 9.4, z + 0.6, 1.3, rand); plant(B, x + 0.6, z + 7.35, 1.1, rand);
   shelf(B, x + 8.0, z + 0.34, 0, 1.6, rand, 0.72);
+  // Somebody was just here: laptops, mugs and notes on the table, coffee at hand.
+  [[-1.4, -0.45, 0], [0.8, 0.45, Math.PI], [1.55, -0.4, 0.15]].forEach(([dx, dz, yaw], i) => laptop(B, x + 5 + dx, z + 4 + dz, DESK_TOP, yaw, i ? color : '#d9d2c6'));
+  [[-0.9, 0.35], [-0.3, -0.45], [1.15, 0.2], [1.9, -0.15]].forEach(([dx, dz], i) => mug(B, x + 5 + dx, z + 4 + dz, DESK_TOP, i % 2 ? color : '#fffaf0'));
+  flipChart(B, x + 4.6, z + 0.6, color, rand);
+  sideboard(B, x + 9.55, z + 3.4, -Math.PI / 2, color);
+  sideboard(B, x + 0.45, z + 2.4, Math.PI / 2, color);
+  wallClock(B, x + 6.2, z + 0.19, 1.25);
+  coatRack(B, x + 0.6, z + 0.7, color);
   floorLamp(B, x + 9.45, z + 7.3, color);
 }
 

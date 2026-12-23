@@ -111,6 +111,7 @@ test('ideas not used yet come first, and change from one day to the next', () =>
   const people = [['a', 'x'], ['b', 'x'], ['c', 'y'], ['d', 'z'], ['e', 'x']].map(([id, roleId]) => ({ id, title: id, roleId }));
   assert.deepEqual(pickIdeas(people, [], 1).map((i) => i.id), ['a', 'c', 'd'], 'three people rather than one');
   assert.deepEqual(pickIdeas(people, [{ title: 'c' }, { title: 'd' }], 1).map((i) => i.id), ['a', 'b', 'e'], 'never one already used while others wait');
+  assert.deepEqual(pickIdeas(people, [], 1, { isNew: (i) => i.roleId === 'z' }).map((i) => i.id), ['d', 'a', 'c'], 'whoever has not worked yet comes first');
 });
 
 test('the morning after, the desk says what was done the last time', () => {

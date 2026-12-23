@@ -109,13 +109,14 @@ export function currentGoal(state) {
   return next ? { ...next, kind: 'next' } : { id: 'tomorrow', kind: 'rest', coins: state.daily.coins };
 }
 
-// Ideas not used yet come first, for different people when that is possible. Each day starts further down the list.
-export function pickIdeas(ideas, missions, day = 1, count = 3) {
+// Ideas not used yet come first, for different people when that is possible, and for whoever has not worked yet.
+// Each day starts further down the list.
+export function pickIdeas(ideas, missions, day = 1, { count = 3, isNew = () => false } = {}) {
   const used = (idea) => missions.filter((m) => m.title === idea.title).length;
   const start = ((day - 1) * count) % (ideas.length || 1);
   const sorted = [...ideas.slice(start), ...ideas.slice(0, start)]
     .map((idea, i) => ({ idea, i, used: used(idea) }))
-    .sort((a, b) => a.used - b.used || a.i - b.i);
+    .sort((a, b) => a.used - b.used || isNew(b.idea) - isNew(a.idea) || a.i - b.i);
   const least = sorted.filter((x) => x.used === sorted[0].used);
   const other = least.filter((x, i) => x.idea.roleId && least.findIndex((y) => y.idea.roleId === x.idea.roleId) !== i);
   return [...least.filter((x) => !other.includes(x)), ...other, ...sorted.slice(least.length)].slice(0, count).map((x) => x.idea);

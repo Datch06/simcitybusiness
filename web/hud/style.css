@@ -192,7 +192,7 @@ body[data-card="delivery"] .soon, body[data-card="question"] .soon { display: no
 /* Something to buy now, something to save for */
 .wishes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .quiet .wishes li + li { margin-top: 0; }
-.wish { width: 100%; height: 100%; display: grid; justify-items: start; align-content: start; gap: 2px; text-align: left; padding: 9px 12px; border-color: var(--line); background: var(--paper); }
+.wish { width: 100%; height: 100%; display: grid; justify-content: start; justify-items: start; align-content: start; gap: 2px; text-align: left; padding: 9px 12px; border-color: var(--line); background: var(--paper); }
 .wish small { font-weight: 700; color: var(--muted); }
 .wish span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
 .goals .today { background: var(--note); border-radius: 12px; padding-inline: 10px; }
@@ -290,6 +290,28 @@ input[type="color"] { padding: 4px; height: 44px; cursor: pointer; }
 .price { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .days .check { gap: 6px; min-height: 34px; }
+/* A ready-made team: its color, its people, a piece of its work. */
+.packs { display: grid; gap: 14px; }
+.pack { --room: #b98a5e; display: grid; gap: 10px; padding: 0 14px 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--line); overflow: hidden; overflow-wrap: anywhere; }
+.pack h4 { margin: 0 -14px; padding: 12px 14px; font-size: 20px; line-height: 1.2; display: flex; align-items: center; gap: 10px; border-bottom: 5px solid var(--room); background: color-mix(in srgb, var(--room) 26%, var(--card)); }
+.pack h4 span { flex: 1; min-width: 0; }
+.team { display: grid; gap: 9px; }
+.team li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.team span { display: grid; grid-template-columns: auto 1fr; gap: 0 7px; align-items: baseline; min-width: 0; }
+.team em { font-style: normal; font-size: 13px; color: var(--muted); }
+.team small { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; }
+.sample { margin: 0; display: grid; gap: 6px; }
+.sample figcaption { display: grid; }
+.sample figcaption small { color: var(--muted); }
+.paper { position: relative; display: grid; gap: 8px; max-height: 190px; overflow: hidden; border-radius: 12px; }
+.paper .sheet { overflow-wrap: normal; }
+.sample.open .paper { max-height: none; }
+.sample:not(.open) .paper::after { content: ""; position: absolute; inset: auto 0 0; height: 60px; background: linear-gradient(transparent, var(--card)); }
+.sample > button { justify-self: start; }
+.when { font-weight: 700; color: var(--ok); }
+.when.locked { color: var(--muted); }
+.faces { flex: none; display: flex; }
+.faces .face + .face { margin-left: -16px; }
 .cards { display: grid; gap: 8px; }
 .cards .tag { margin-left: 8px; }
 .findings { display: grid; gap: 6px; }

@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { dataDir } from '../config.js';
 import { MODELS } from '../engines/api/pricing.js';
 import { ideas } from '../engines/demo/pieces.js';
-import { checkPack } from '../packs/install.js';
+import { checkPack, packContent } from '../packs/install.js';
+import { packCard } from './commands-packs.js';
 import { roles } from '../templates/index.js';
 import { EXTRA_ROOMS, hireCost, officeSlots } from './progress.js';
 
@@ -35,16 +36,22 @@ export function gameOptions(company) {
 }
 
 // Jobs to give in one click. Only the simulated team has some: real work costs money and has a real subject.
-export const jobIdeas = ({ state }) => (state.company && state.settings.engine === 'demo' ? ideas(state.company.locale) : []);
+// The examples of the installed packs are jobs like the others.
+export function jobIdeas({ dir, state }) {
+  if (!state.company || state.settings.engine !== 'demo') return [];
+  const { locale } = state.company;
+  const own = packContent(dir, state.packs, locale).flatMap((pack) => pack.samples);
+  return [...own.map(({ id, title, brief, roleId }) => ({ id, title, brief, roleId })), ...ideas(locale)];
+}
 
 // The packs that come with the game, with the folder to check or install them from.
-export function shippedPacks(root = SHIPPED) {
+export function shippedPacks(company, root = SHIPPED) {
   if (!fs.existsSync(root)) return [];
   return fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((entry) => {
     const folder = path.join(root, entry.name);
-    const { manifest, ok } = checkPack(folder);
-    if (!ok) return [];
-    const { id, version, name, author, license, kinds, fr } = manifest;
-    return [{ id, version, name, ...(fr?.name && { fr: { name: fr.name } }), author, license, kinds, path: folder }];
+    const report = checkPack(folder);
+    if (!report.ok) return [];
+    const { id, version, author, license, kinds } = report.manifest;
+    return [{ id, version, author, license, kinds, path: folder, ...(company.state.company && packCard(company, report)) }];
   });
 }

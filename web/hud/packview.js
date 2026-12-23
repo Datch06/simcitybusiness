@@ -1,6 +1,7 @@
 // Everything a pack holds, shown before it is installed. Its words are shown as text, never run.
 import { h } from './dom.js';
 import { has, locale, packName, t } from './i18n.js';
+import { fileView } from './piece.js';
 import { scheduleText } from './rounds.js';
 
 const finding = (f) => h('li', { class: f.level },
@@ -21,12 +22,19 @@ const role = (english) => {
       other && [h('p', { class: 'muted', text: t('packs.otherLanguage') }), h('pre', { class: 'plain', text: other })]));
 };
 
+// The finished pieces of a pack, in the player's language when it has them.
+const sample = (english) => {
+  const s = english[locale()] ?? english;
+  return h('li', { class: 'box' }, h('details', {}, h('summary', { 'data-f': `sample-${s.id}`, text: s.title }),
+    h('p', { class: 'muted', text: s.brief }), fileView(s.file, s.body)));
+};
+
 const part = (title, list) => (list ? [h('h3', { text: title }), list] : null);
 
 // One line of a file can match the same warning twice, in one language and in the other.
 const once = (findings) => [...new Map(findings.map((f) => [`${f.code}:${f.file}:${f.line}`, f])).values()];
 
-export function packContents({ manifest, roles, files, findings, ok }) {
+export function packContents({ manifest, roles, samples, files, findings, ok }) {
   const words = manifest?.[locale()] ?? {};
   return [
     h('h3', { id: 'pack-name', tabindex: -1, text: manifest ? `${packName(manifest)} ${manifest.version}` : t('packs.unreadable') }),
@@ -34,6 +42,7 @@ export function packContents({ manifest, roles, files, findings, ok }) {
     h('p', { class: 'advice', text: t(ok ? 'packs.data' : 'packs.refused') }),
     findings.length > 0 ? h('ul', { class: 'findings' }, once(findings).map(finding)) : h('p', { class: 'muted', text: t('packs.clean') }),
     part(t('packs.roles'), roles.length > 0 && h('ul', { class: 'cards' }, roles.map(role))),
+    part(t('packs.samples'), samples.length > 0 && h('ul', { class: 'cards' }, samples.map(sample))),
     part(t('packs.decor'), manifest?.decor && h('ul', {}, manifest.decor.map((d) => h('li', { text: t('packs.decorLine', { name: words.decor?.[d.itemId] ?? d.name, price: d.price }) })))),
     part(t('packs.rooms'), manifest?.rooms && h('ul', {}, manifest.rooms.map((r) => h('li', { text: words.rooms?.[r.id] ?? r.name })))),
     part(t('packs.rounds'), manifest?.rounds && h('ul', {}, manifest.rounds.map((round) => ({ ...round, ...words.rounds?.[round.id] })).map((r) => h('li', {},

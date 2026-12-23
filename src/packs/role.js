@@ -2,15 +2,17 @@ import { GameError } from '../core/errors.js';
 
 export const TOOLS = ['read', 'write', 'web'];
 const FIELDS = ['id', 'title', 'room', 'description', 'tools'];
+// The first name of whoever comes with the pack.
+const OPTIONAL = ['person'];
 export const ID = /^[a-z0-9][a-z0-9-]{1,48}$/;
 const ROOMS = ['office', 'reception', 'meeting', 'lounge'];
 
 const bad = (file, message) => new GameError('invalid_pack', `${file}: ${message}`);
 
 // Front matter between two "---" lines, one "key: value" per line, then the instructions.
-function parseFront(source, file, fields) {
+export function parseFront(source, file, fields) {
   const match = /^\ufeff?---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
-  if (!match) throw bad(file, 'a role starts with a front matter between two "---" lines.');
+  if (!match) throw bad(file, 'it starts with a front matter between two "---" lines.');
   const meta = {};
   for (const line of match[1].split(/\r?\n/).filter((l) => l.trim())) {
     const at = line.indexOf(':');
@@ -28,12 +30,13 @@ export function parseTranslation(source, file) {
 }
 
 export function parseRole(source, file) {
-  const { meta, body: instructions } = parseFront(source, file, FIELDS);
+  const { meta, body: instructions } = parseFront(source, file, [...FIELDS, ...OPTIONAL]);
   for (const key of FIELDS) if (!meta[key]) throw bad(file, `"${key}" is missing.`);
   if (!ID.test(meta.id)) throw bad(file, '"id" uses lower case letters, digits and dashes.');
   if (!ROOMS.includes(meta.room)) throw bad(file, `"room" is one of ${ROOMS.join(', ')}.`);
   const tools = meta.tools.replace(/^\[|\]$/g, '').split(',').map((t) => t.trim()).filter(Boolean);
   if (tools.some((t) => !TOOLS.includes(t))) throw bad(file, `"tools" only holds ${TOOLS.join(', ')}.`);
+  if (meta.person?.length > 40) throw bad(file, '"person" is 40 characters at most.');
   if (!instructions) throw bad(file, 'the instructions are empty.');
-  return { id: meta.id, title: meta.title, room: meta.room, description: meta.description, tools, instructions };
+  return { id: meta.id, title: meta.title, room: meta.room, description: meta.description, tools, instructions, ...(meta.person && { person: meta.person }) };
 }

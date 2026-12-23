@@ -1,0 +1,23 @@
+{
+  "id": "building-trades",
+  "version": "0.1.0",
+  "name": "Building trades",
+  "about": "The quotes, the planning and the news to the clients, while you are on site.",
+  "author": "The game team",
+  "license": "Apache-2.0",
+  "kinds": ["roles", "rooms", "rounds", "samples"],
+  "roles": ["roles/quote-writer.md", "roles/site-planner.md", "roles/site-news.md"],
+  "rooms": [{ "id": "site-office", "name": "Site office", "kind": "office", "color": "#d08a2e", "theme": "workshop" }],
+  "rounds": [
+    { "id": "week-on-site", "title": "The week on site", "brief": "Read the planning and the notes in the mission folder. One page: what must be finished this week, what must be ordered today, who must be told.", "roleId": "site-planner", "days": ["mon"], "at": "08:00" }
+  ],
+  "samples": ["samples/bathroom-quote.md", "samples/kitchen-steps.md", "samples/roof-news.md"],
+  "fr": {
+    "name": "Artisan du bâtiment",
+    "about": "Les devis, le planning et les nouvelles aux clients, pendant que tu es sur le chantier.",
+    "rooms": { "site-office": "Bureau de chantier" },
+    "rounds": {
+      "week-on-site": { "title": "La semaine de chantier", "brief": "Lis le planning et les notes du dossier de la mission. Une page : ce qui doit être fini cette semaine, ce qu’il faut commander aujourd’hui, qui il faut prévenir." }
+    }
+  }
+}

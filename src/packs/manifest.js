@@ -1,17 +1,24 @@
 import { GameError } from '../core/errors.js';
 import { ID } from './role.js';
 
-export const KINDS = ['roles', 'rooms', 'decor', 'rounds'];
+export const KINDS = ['roles', 'rooms', 'decor', 'rounds', 'samples'];
+// Lists of files inside the pack, each one with its translations next to it.
+const FILES = ['roles', 'samples'];
+// What the scene can furnish a room of a pack with.
+export const THEMES = ['kitchen', 'workshop', 'counter', 'studio'];
 export const TRANSLATIONS = ['fr'];
 const HEAD = ['id', 'version', 'name', 'author', 'license', 'kinds'];
+const OPTIONAL = ['about'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 const string = (max) => (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 const match = (re) => (v) => typeof v === 'string' && re.test(v);
 const id = match(ID);
+const optional = (valid) => (v) => v === undefined || valid(v);
+const about = string(200);
 
 const SHAPES = {
-  rooms: { id, name: string(40), kind: (v) => ['office', 'meeting', 'lounge'].includes(v), color: match(/^#[0-9a-fA-F]{6}$/) },
+  rooms: { id, name: string(40), kind: (v) => ['office', 'meeting', 'lounge'].includes(v), color: match(/^#[0-9a-fA-F]{6}$/), theme: optional((v) => THEMES.includes(v)) },
   decor: { itemId: id, name: string(40), price: (v) => Number.isInteger(v) && v >= 1 && v <= 10000 },
   rounds: {
     id, title: string(140), brief: string(2000), roleId: id,
@@ -19,7 +26,7 @@ const SHAPES = {
     at: match(/^([01]\d|2[0-3]):[0-5]\d$/),
   },
 };
-const rolePath = match(/^(?:[a-z0-9][\w-]*\/)*[a-z0-9][\w.-]*\.md$/i);
+const filePath = match(/^(?:[a-z0-9][\w-]*\/)*[a-z0-9][\w.-]*\.md$/i);
 
 const bad = (message) => new GameError('invalid_pack', `pack.json: ${message}`);
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -32,19 +39,20 @@ function checkFields(value, shape, where) {
 
 export function validateManifest(manifest) {
   if (!isObject(manifest)) throw bad('the file holds one object.');
-  const unknown = Object.keys(manifest).filter((k) => !HEAD.includes(k) && !KINDS.includes(k) && !TRANSLATIONS.includes(k));
+  const unknown = Object.keys(manifest).filter((k) => !HEAD.includes(k) && !OPTIONAL.includes(k) && !KINDS.includes(k) && !TRANSLATIONS.includes(k));
   if (unknown.length) throw bad(`unknown key "${unknown[0]}".`);
   checkFields(Object.fromEntries(HEAD.map((k) => [k, manifest[k]])), {
     id, version: match(/^\d+\.\d+\.\d+$/), name: string(60), author: string(80), license: string(40),
     kinds: (v) => Array.isArray(v) && v.length > 0 && v.every((k) => KINDS.includes(k)),
   }, 'the manifest');
+  if (!optional(about)(manifest.about)) throw bad('"about" is a sentence of 200 characters at most.');
   for (const kind of KINDS) {
     const list = manifest[kind];
     if (manifest.kinds.includes(kind) !== (list !== undefined)) throw bad(`"kinds" and the "${kind}" list do not agree.`);
     if (list === undefined) continue;
     if (!Array.isArray(list) || !list.length || list.length > 50) throw bad(`"${kind}" is a list of 1 to 50 entries.`);
-    if (kind === 'roles') {
-      if (!list.every(rolePath)) throw bad('"roles" holds relative paths of .md files inside the pack.');
+    if (FILES.includes(kind)) {
+      if (!list.every(filePath)) throw bad(`"${kind}" holds relative paths of .md files inside the pack.`);
     } else list.forEach((entry, i) => checkFields(entry, SHAPES[kind], `${kind}[${i}]`));
   }
   for (const locale of TRANSLATIONS) if (manifest[locale] !== undefined) checkTranslation(manifest, locale);
@@ -58,6 +66,10 @@ function checkTranslation(manifest, locale) {
   for (const [key, value] of Object.entries(block)) {
     if (key === 'name') {
       if (!string(60)(value)) throw bad(`"${locale}.name" is missing or wrong.`);
+      continue;
+    }
+    if (key === 'about') {
+      if (!about(value)) throw bad(`"${locale}.about" is missing or wrong.`);
       continue;
     }
     if (!['rooms', 'decor', 'rounds'].includes(key) || !isObject(value)) throw bad(`unknown key "${key}" in "${locale}".`);

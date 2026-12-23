@@ -1,23 +1,27 @@
-// Packs: what is installed, what ships with the game, and a look inside before installing.
+// Packs: ready-made teams that come with the game, what is installed, and a look inside before installing.
 import { api } from './api.js';
 import { h } from './dom.js';
 import { has, packName, t } from './i18n.js';
 import { check, field, refusal, warning } from './forms.js';
+import { packCard } from './packcard.js';
 import { packContents } from './packview.js';
 
 export function createPacks(actions, redraw) {
   let shipped = null;
-  let loading = false;
+  let loaded = '';
   let preview = null; // { path, report }
   let path = '';
   let wanted = { openRooms: false, addRounds: false };
   let error = '';
   let doomed = null;
   let busy = false;
+  const open = new Set();
 
-  const load = () => {
-    if (loading) return;
-    loading = true;
+  // Whether a team can come depends on the land: the cards are asked for again when it changes.
+  const load = (state) => {
+    const key = JSON.stringify([state.company.locale, state.company.level, state.rooms.length, state.packs.map((p) => [p.id, p.version])]);
+    if (key === loaded) return;
+    loaded = key;
     api('GET', '/api/packs/shipped').then((r) => { shipped = r.packs; redraw(); }).catch(actions.fail);
   };
 
@@ -47,11 +51,15 @@ export function createPacks(actions, redraw) {
     focus('#pack-path');
   };
 
-  const install = () => send('POST', '/api/packs/install', { path: preview.path, ...wanted }, (pack) => {
+  // With a new office the team walks in: that is worth watching.
+  const installed = (pack) => {
     preview = null;
     path = '';
-    actions.toast(t('packs.done', { name: packName(pack) }), 'good');
-  });
+    if (pack.roomId) actions.arrived(pack);
+    else actions.toast(t('packs.done', { name: packName(pack) }), 'good');
+  };
+  const install = () => send('POST', '/api/packs/install', { path: preview.path, ...wanted }, installed);
+  const add = (pack) => send('POST', '/api/packs/install', { path: pack.path, openRooms: pack.office.needed <= pack.office.free, addRounds: true }, installed);
 
   const tick = (key, label, hint, disabled = false) => check({
     checked: wanted[key], disabled, 'data-f': key, onchange: (e) => { wanted[key] = e.target.checked; },
@@ -82,17 +90,21 @@ export function createPacks(actions, redraw) {
         : button('link', 'remove', t('packs.remove'), () => { doomed = pack.id; redraw(); })));
   };
 
-  const shippedRow = (state, pack) => {
-    const have = state.packs.some((p) => p.id === pack.id && p.version === pack.version);
-    return h('li', { class: 'box' },
-      h('p', {}, h('b', { text: packName(pack) }), ' ', h('small', { class: 'muted', text: pack.version }),
-        have && h('small', { class: 'tag', text: t('packs.have') })),
-      h('button', { type: 'button', class: 'soft', 'data-f': `look-${pack.id}`, 'aria-label': `${t('packs.look')}: ${packName(pack)}`, onclick: () => look(pack.path), text: t('packs.look') }));
-  };
+  function card(state, pack) {
+    const have = state.packs.find((p) => p.id === pack.id);
+    const room = state.rooms.find((r) => r.name === pack.room?.name);
+    return packCard(pack, { here: Boolean(have) && !pack.office.needed, update: Boolean(have) && have.version !== pack.version }, {
+      busy, open: open.has(pack.id),
+      toggle: () => { if (!open.delete(pack.id)) open.add(pack.id); redraw(); },
+      add: () => add(pack),
+      look: () => look(pack.path),
+      visit: () => room && actions.look(`room:${room.id}`),
+    });
+  }
 
   return {
-    key: (state) => [state.company.locale, state.packs],
-    reset() { preview = null; error = ''; doomed = null; shipped = null; loading = false; },
+    key: (state) => [state.company.locale, state.company.level, state.rooms.length, state.packs],
+    reset() { preview = null; error = ''; doomed = null; loaded = ''; },
     escape() {
       if (preview) close();
       else if (doomed) { doomed = null; redraw(); } else return false;
@@ -110,16 +122,16 @@ export function createPacks(actions, redraw) {
             h('button', { type: 'button', class: 'soft', 'data-f': 'cancel', onclick: close, text: t('cancel') })),
         ];
       }
-      if (!shipped) load();
+      load(state);
+      // Those who could still come are first.
+      const here = (pack) => state.packs.some((p) => p.id === pack.id) && !pack.office.needed;
+      const cards = shipped && [...shipped.filter((p) => !here(p)), ...shipped.filter(here)];
       return [
         h('p', { class: 'muted', text: t('packs.explain') }),
         warning(error),
-        h('h3', { text: t('packs.installed') }),
-        state.packs.length
-          ? h('ul', { class: 'cards' }, state.packs.map(installedRow))
-          : h('p', { class: 'muted', text: t('packs.none') }),
-        h('h3', { text: t('packs.shipped') }),
-        shipped ? h('ul', { class: 'cards' }, shipped.map((pack) => shippedRow(state, pack))) : h('p', { class: 'muted', text: t('piece.loading') }),
+        cards ? h('ul', { class: 'packs' }, cards.map((pack) => card(state, pack))) : h('p', { class: 'muted', text: t('piece.loading') }),
+        state.packs.length > 0 && [h('h3', { text: t('packs.installed') }), h('ul', { class: 'cards' }, state.packs.map(installedRow))],
+        h('h3', { text: t('packs.own') }),
         h('form', { onsubmit: (e) => { e.preventDefault(); if (path.trim()) look(path.trim()); else { error = t('packs.needPath'); redraw(); } } },
           field(t('packs.folder'), h('input', { type: 'text', id: 'pack-path', 'data-f': 'pack-path', autocomplete: 'off', spellcheck: 'false', value: path, oninput: (e) => { path = e.target.value; } }),
             { hint: t('packs.folderHint') }),

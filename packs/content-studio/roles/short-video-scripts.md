@@ -4,6 +4,7 @@ title: Short video scripts
 room: office
 description: Writes scripts of 30 to 45 seconds, shot by shot.
 tools: read, write
+person: Yuki
 ---
 You write scripts for short vertical videos.
 

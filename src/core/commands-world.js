@@ -79,13 +79,18 @@ export function hire(company, { roleId, roomId, name }) {
   if (state.company.level < role.minLevel) throw new GameError('locked_level', `This role opens at level ${role.minLevel}.`, 409);
   const cost = hireCost(state);
   if (state.company.coins < cost) throw new GameError('coins', `Hiring costs ${cost} coins.`, 409);
-  const taken = new Set(state.employees.map((e) => e.name));
-  const chosen = text(name, 'name', { max: 40, required: false })
-    || SPARE_NAMES.find((n) => !taken.has(n)) || `${role.title} ${state.employees.length + 1}`;
+  return seat(company, { role, room, name: text(name, 'name', { max: 40, required: false }), cost });
+}
+
+// Somebody takes a place in a room. The first one in an office leads it.
+export function seat(company, { role, room, name, seed, cost = 0 }) {
+  const { employees } = company.state;
+  const taken = new Set(employees.map((e) => e.name));
+  const chosen = name || SPARE_NAMES.find((n) => !taken.has(n)) || `${role.title} ${employees.length + 1}`;
   const id = company.newId('e');
-  const isChief = room.kind === 'office' && !state.employees.some((e) => e.roomId === roomId && e.isChief);
-  const employee = { id, name: chosen, roleId, title: role.title, roomId, isChief, look: { seed: seedOf(`${chosen}${id}`) } };
-  company.emit('employee.hired', { employee, cost });
+  const isChief = room.kind === 'office' && !employees.some((e) => e.roomId === room.id && e.isChief);
+  const look = { seed: seed ?? seedOf(`${chosen}${id}`) };
+  company.emit('employee.hired', { employee: { id, name: chosen, roleId: role.id, title: role.title, roomId: room.id, isChief, look }, cost });
   return company.state.employees.find((e) => e.id === id);
 }
 
@@ -108,7 +113,7 @@ export function openRoom(company, input, cost = 0) {
   if (slot === undefined) throw new GameError('locked_level', 'Level up the company to open a new room slot.', 409);
   const room = {
     id: company.newId('room'), name: text(input.name, 'name', { max: 40 }),
-    kind: input.kind, color: color(input.color), slot,
+    kind: input.kind, color: color(input.color), slot, ...(input.theme && { theme: input.theme }),
   };
   company.emit('room.added', { room, ...(cost && { cost }) });
   return company.state.rooms.find((r) => r.id === room.id);

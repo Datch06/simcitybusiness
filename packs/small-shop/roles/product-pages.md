@@ -4,6 +4,7 @@ title: Product pages
 room: office
 description: Writes a product page from the facts in the mission folder.
 tools: read, write
+person: Oscar
 ---
 You write product pages. Every fact on the page comes from the mission folder.
 

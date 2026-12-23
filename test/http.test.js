@@ -164,7 +164,8 @@ test('the options give roles, price and office slots, and the shipped packs can 
   assert.deepEqual(options.slots, { free: 0, nextLevel: 2 });
   assert.deepEqual(officeSlots(0, [{ slot: 0 }]), { free: 4, nextLevel: null });
   const { packs } = JSON.parse((await get('/api/packs/shipped')).text);
-  assert.deepEqual(packs.map((p) => p.id).sort(), ['content-studio', 'small-shop']);
+  assert.deepEqual(packs.map((p) => p.id).sort(), ['building-trades', 'content-studio', 'small-restaurant', 'small-shop']);
+  assert.ok(packs.every((p) => p.team.length === 3 && p.samples.length === 3 && p.about));
   const report = JSON.parse((await post('/api/packs/check', { path: packs[0].path })).text);
   assert.equal(report.ok, true);
 });

@@ -1,17 +1,20 @@
 {
   "id": "small-shop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Small shop",
+  "about": "Kind answers, product pages that sell and the numbers of the week, for a shop with one counter.",
   "author": "The game team",
   "license": "Apache-2.0",
-  "kinds": ["roles", "rooms", "rounds"],
+  "kinds": ["roles", "rooms", "rounds", "samples"],
   "roles": ["roles/customer-replies.md", "roles/product-pages.md", "roles/shop-numbers.md"],
-  "rooms": [{ "id": "shop", "name": "Shop", "kind": "office", "color": "#3f8f7a" }],
+  "rooms": [{ "id": "shop", "name": "Shop", "kind": "office", "color": "#3f8f7a", "theme": "counter" }],
   "rounds": [
     { "id": "monday-numbers", "title": "What the week says", "brief": "Read the sales file in the mission folder. One page: what went up, what went down, the one thing to do this week.", "roleId": "shop-numbers", "days": ["mon"], "at": "09:00" }
   ],
+  "samples": ["samples/late-parcel.md", "samples/mug-page.md", "samples/three-weeks.md"],
   "fr": {
     "name": "Petite boutique",
+    "about": "Des réponses aimables, des fiches qui donnent envie et les chiffres de la semaine, pour une boutique à un comptoir.",
     "rooms": { "shop": "Boutique" },
     "rounds": {
       "monday-numbers": { "title": "Ce que dit la semaine", "brief": "Lis le fichier des ventes dans le dossier de la mission. Une page : ce qui monte, ce qui baisse, la seule chose à faire cette semaine." }

@@ -1,11 +1,17 @@
 {
   "id": "content-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Content studio",
+  "about": "Articles people finish, short videos people watch, and a last reader who misses nothing.",
   "author": "The game team",
   "license": "Apache-2.0",
-  "kinds": ["roles", "rooms"],
+  "kinds": ["roles", "rooms", "samples"],
   "roles": ["roles/article-writer.md", "roles/short-video-scripts.md", "roles/proofreader.md"],
-  "rooms": [{ "id": "studio-two", "name": "Content studio", "kind": "office", "color": "#d4667a" }],
-  "fr": { "name": "Studio de contenu", "rooms": { "studio-two": "Studio de contenu" } }
+  "rooms": [{ "id": "studio-two", "name": "Content studio", "kind": "office", "color": "#8a6bb8", "theme": "studio" }],
+  "samples": ["samples/ripe-melon.md", "samples/jar-video.md", "samples/window-text.md"],
+  "fr": {
+    "name": "Studio de contenu",
+    "about": "Des articles qu’on lit jusqu’au bout, des vidéos courtes qu’on regarde, et un dernier lecteur à qui rien n’échappe.",
+    "rooms": { "studio-two": "Studio de contenu" }
+  }
 }

@@ -77,6 +77,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
         role: roles(company.dir, state).find((r) => r.id === employee.roleId) ?? null,
         room: state.rooms.find((r) => r.id === mission.roomId),
         rules: state.rules,
+        packs: state.packs,
         locale: state.company.locale,
         session: state.private.sessions[id] ?? null,
         input: state.private.inputs[id] ?? null,

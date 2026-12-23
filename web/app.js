@@ -6,7 +6,7 @@ import { h, swap } from './hud/dom.js';
 import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
 import { failureText } from './hud/forms.js';
-import { LOCALES, locale, setLocale, t } from './hud/i18n.js';
+import { LOCALES, locale, packName, setLocale, t } from './hud/i18n.js';
 import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
 import { createQueue } from './hud/queue.js';
@@ -16,6 +16,7 @@ import { startTour } from './hud/tour.js';
 import { createTopbar } from './hud/topbar.js';
 
 const LOOK_MS = 5000;
+const ARRIVE_MS = 9000;
 const $ = (id) => document.getElementById(id);
 const view = { mode: 'queue', personId: null };
 let state = null;
@@ -64,10 +65,10 @@ async function refresh() {
 // Shows a place of the office for a moment, then comes back. On a phone the office takes the top of the screen meanwhile.
 let looking = null;
 
-async function look(target) {
+async function look(target, lasts = LOOK_MS) {
   stopLooking();
   document.body.dataset.look = '';
-  looking = setTimeout(() => { stopLooking(); scene?.focus(view.personId ? `employee:${view.personId}` : null); }, LOOK_MS);
+  looking = setTimeout(() => { stopLooking(); scene?.focus(view.personId ? `employee:${view.personId}` : null); }, lasts);
   // The view first takes its new size.
   await new Promise((next) => { requestAnimationFrame(() => requestAnimationFrame(next)); });
   scene?.focus(target);
@@ -154,6 +155,14 @@ const actions = {
     play('spotted');
     toast(t('office.done', { name: room.name }), 'good');
     look(`room:${room.id}`);
+  },
+  // The team of a pack: the player watches them come in, then finds work to give them.
+  arrived(pack) {
+    const room = state.rooms.find((r) => r.id === pack.roomId);
+    show('queue');
+    play('spotted');
+    ui.queue.tell({ kind: 'arrived', title: packName(pack), team: state.employees.filter((e) => e.roomId === pack.roomId), room });
+    look(`room:${pack.roomId}`, ARRIVE_MS);
   },
   removeRule: (id) => write('DELETE', `/api/rules/${id}`),
   // For forms: the refusal is handed back, to be shown next to the field.

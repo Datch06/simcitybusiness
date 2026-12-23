@@ -6,3 +6,5 @@ export const packRounds = (manifest, locale) =>
 export const packDecor = (manifest, locale) =>
   (manifest.decor ?? []).map((d) => ({ ...d, name: manifest[locale]?.decor?.[d.itemId] ?? d.name }));
 export const packRole = (role, locale) => ({ ...role, ...role[locale] });
+export const packSample = (sample, locale) => ({ ...sample, ...sample[locale] });
+export const packWords = (manifest, locale) => ({ name: manifest[locale]?.name ?? manifest.name, about: manifest[locale]?.about ?? manifest.about ?? '' });

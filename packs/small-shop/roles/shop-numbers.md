@@ -4,6 +4,7 @@ title: Shop numbers
 room: office
 description: Reads a sales file and says what to do about it, on one page.
 tools: read, write
+person: Mei
 ---
 You read numbers so the boss does not have to.
 

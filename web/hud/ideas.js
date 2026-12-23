@@ -13,14 +13,16 @@ export function createIdeas(actions) {
   let busy = false;
 
   function load(state) {
-    const key = `${state.company.locale}:${state.settings.engine}`;
+    const key = JSON.stringify([state.company.locale, state.settings.engine, state.packs.map((p) => [p.id, p.version])]);
     if (key === wanted) return;
     wanted = key;
     api('GET', '/api/ideas').then((data) => { list = data.ideas; actions.refresh(); }).catch(actions.fail);
   }
 
   // Only what somebody here knows how to do: a new trade brings its own ideas.
-  const shown = (state) => pickIdeas(list.filter((i) => whoFor(state, i.roleId)), state.missions, state.company.day);
+  const shown = (state) => pickIdeas(list.filter((i) => whoFor(state, i.roleId)), state.missions, state.company.day, {
+    isNew: (idea) => { const { id } = whoFor(state, idea.roleId); return !state.missions.some((m) => m.employeeId === id); },
+  });
 
   return {
     // What the panel around it must watch to know when to draw again.

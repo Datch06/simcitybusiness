@@ -1,6 +1,7 @@
 // Jobs the demo knows by heart: short pieces written in advance, worth reading. Some first versions hide
 // a mistake against the brief, so that saying yes or no means something without any AI.
 import fs from 'node:fs';
+import { packContent } from '../../packs/install.js';
 import { escapeHtml } from './files.js';
 
 const load = (locale) => JSON.parse(fs.readFileSync(new URL(`./pieces.${locale}.json`, import.meta.url), 'utf8'));
@@ -10,14 +11,18 @@ const table = (locale) => TABLES[locale] ?? TABLES.en;
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
 
 // A title written by hand works as well as a picked one, in either language.
-export function findPiece(title) {
+const WRITTEN = Object.entries(TABLES).flatMap(([locale, { pieces }]) => pieces.map((p) => ({ ...p, locale })));
+
+export function findPiece(title, among = WRITTEN) {
   const wanted = title.trim().toLowerCase();
-  for (const locale of Object.keys(TABLES)) {
-    const piece = TABLES[locale].pieces.find((p) => p.title.toLowerCase() === wanted);
-    if (piece) return { ...piece, locale };
-  }
-  return null;
+  return among.find((p) => p.title.toLowerCase() === wanted) ?? null;
 }
+
+// The examples of the installed packs, in the same shape.
+export const samplePieces = (dataDir, packs = []) => Object.keys(TABLES).flatMap((locale) =>
+  packContent(dataDir, packs, locale).flatMap((pack) => pack.samples).map(({ title, summary, file, body, flaw, right, wrong }) => ({
+    title, summary, locale, files: { [file]: body.split('\n') }, ...(flaw && { flaw, mistakes: [{ file, right, wrong }] }),
+  })));
 
 // What the page may show as ideas. Never says which ones hide a mistake.
 export const ideas = (locale) => {

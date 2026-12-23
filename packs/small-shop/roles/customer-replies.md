@@ -4,6 +4,7 @@ title: Customer replies
 room: office
 description: Drafts the answer to a customer, from the message and the house rules.
 tools: read, write
+person: Nadia
 ---
 You draft answers to customers. The boss sends them, never you.
 

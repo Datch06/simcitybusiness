@@ -1,0 +1,23 @@
+{
+  "id": "small-restaurant",
+  "version": "0.1.0",
+  "name": "Small restaurant",
+  "about": "The menu of the day, the orders and the guests, so that you can stay in the kitchen.",
+  "author": "The game team",
+  "license": "Apache-2.0",
+  "kinds": ["roles", "rooms", "rounds", "samples"],
+  "roles": ["roles/daily-menu.md", "roles/kitchen-orders.md", "roles/guest-replies.md"],
+  "rooms": [{ "id": "kitchen", "name": "Kitchen", "kind": "office", "color": "#c9563c", "theme": "kitchen" }],
+  "rounds": [
+    { "id": "weekend-order", "title": "The weekend order", "brief": "Read the stock sheet and the bookings in the mission folder. Write the order for the weekend, one list per supplier.", "roleId": "kitchen-orders", "days": ["thu"], "at": "10:00" }
+  ],
+  "samples": ["samples/thursday-menu.md", "samples/saturday-order.md", "samples/slow-evening.md"],
+  "fr": {
+    "name": "Petit restaurant",
+    "about": "Le menu du jour, les commandes et les clients, pour que tu restes en cuisine.",
+    "rooms": { "kitchen": "Cuisine" },
+    "rounds": {
+      "weekend-order": { "title": "La commande du week-end", "brief": "Lis la feuille de stock et les réservations dans le dossier de la mission. Écris la commande du week-end, une liste par fournisseur." }
+    }
+  }
+}

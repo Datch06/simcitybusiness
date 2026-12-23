@@ -4,6 +4,7 @@ import { P, mix } from './palette.js';
 import { DESK_YAW, SCALE as S, deskGrid, ROOM_W as W, ROOM_D as D } from './layout.js';
 import { desk, plant, floorLamp, shelf, sofa, coffeeBar, table, rug, poster, DESK_TOP } from './furniture.js';
 import { bossDesk, armchair } from './boss-furniture.js';
+import { furnishTheme, themed } from './themes.js';
 import { bench, coatRack, parcels, waterFountain, magazines, wallClock, noticeBoard, sideboard, laptop, mug, flipChart, papers } from './props.js';
 
 // A sittable place. `approach` lists where one can stand before sitting down.
@@ -32,10 +33,15 @@ function office(B, out, room, color, people, rand) {
   const north = room.row === 0;
   deskGrid(people.length).forEach(([lx, lz], i) => workstation(B, out, room, color, i, lx, lz, rand));
   shelf(B, x + 1.5, z + 0.34, 0, 1.6, rand, north ? 1.1 : 0.72);
-  shelf(B, x + 8.3, z + 0.34, 0, 1.4, rand, 0.72);
+  const own = themed(room, people.length);
+  if (own) furnishTheme(B, room, color, rand);
+  else shelf(B, x + 8.3, z + 0.34, 0, 1.4, rand, 0.72);
   if (north) { poster(B, x + 4.55, z + 0.17, 0, 1.08, rand); poster(B, x + 5.45, z + 0.17, 0, 0.96, rand); }
-  plant(B, x + 9.55, z + 0.55, 1.1, rand);
-  if (people.length <= 8) {
+  if (!own) plant(B, x + 9.55, z + 0.55, 1.1, rand);
+  if (own) {
+    plant(B, x + 0.55, z + 7.4, 1.0, rand);
+    floorLamp(B, x + 0.45, z + 4.0, color);
+  } else if (people.length <= 8) {
     plant(B, x + 0.55, z + 7.4, 1.0, rand);
     floorLamp(B, x + 9.5, z + 3.9, color);
     const sx = room.doorSide === 's' ? 2.4 : 7.4;

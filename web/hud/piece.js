@@ -27,6 +27,9 @@ function table(source) {
     h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', { text: c })))))));
 }
 
+// A piece that is not a file yet: the example on the card of a pack.
+export const fileView = (name, source) => (name.endsWith('.csv') ? table(source) : markdown(source));
+
 function view(file, bytes, urls) {
   const extension = file.path.split('.').pop().toLowerCase();
   if (file.kind === 'image') {

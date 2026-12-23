@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { buildFiles } from './demo/files.js';
-import { buildPiece, findPiece } from './demo/pieces.js';
+import { buildPiece, findPiece, samplePieces } from './demo/pieces.js';
 
 const load = (locale) => JSON.parse(fs.readFileSync(new URL(`./demo/${locale}.json`, import.meta.url), 'utf8'));
 const CONTENT = { en: load('en'), fr: load('fr') };
@@ -47,12 +47,12 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
       const { mission } = ctx;
       const rng = random(`${options.seed}:${mission.id}:${mission.title}`);
       const session = { ...ctx.session };
-      const piece = findPiece(mission.title);
+      const piece = findPiece(mission.title) ?? findPiece(mission.title, samplePieces(ctx.dataDir, ctx.packs));
       const seconds = rng.int(14, 30);
       const duration = (piece?.seconds ?? seconds) * 1000;
       const asks = piece ? Boolean(piece.ask) : rng.int(1, 3) === 1;
       const steps = [...content.activities.start,
-        ...(piece?.doing.map((line) => [line, 'write']) ?? content.activities[ctx.role?.output ?? 'document'])];
+        ...(piece?.doing?.map((line) => [line, 'write']) ?? content.activities[ctx.role?.output ?? 'document'])];
 
       if (asks && !session.asked) {
         await work(ctx, steps.slice(0, 2), duration * 0.35);

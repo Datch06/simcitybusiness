@@ -10,15 +10,16 @@ export function createResult(actions) {
   let timer = null;
   const close = () => { clearTimeout(timer); el.hidden = true; el.replaceChildren(); };
 
-  // result: { kind: 'approved' | 'missed' | 'spotted', title, employee, room, coins, xp, flaw }
-  function show({ kind, title, employee, room, coins, xp, flaw }) {
+  // result: { kind: 'approved' | 'missed' | 'spotted' | 'arrived', title, employee, team, room, coins, xp, flaw }
+  function show({ kind, title, employee, team = [employee], room, coins, xp, flaw }) {
     clearTimeout(timer);
     el.className = `result ${kind}`;
     el.replaceChildren(
-      employee ? avatar(employee, room, 44) : '',
+      h('div', { class: 'faces' }, team.filter(Boolean).map((who) => avatar(who, room, 44))),
       h('div', { class: 'told' },
         h('b', { text: t(`result.${kind}`) }),
         h('span', { class: 'piece-name', text: title }),
+        kind === 'arrived' && h('p', { class: 'muted', text: t('result.arrivedNext', { names: team.map((who) => who.name).join(', ') }) }),
         flaw && h('p', { text: flaw }),
         flaw && h('p', { class: 'muted', text: t(`result.${kind}Next`, { name: employee?.name ?? '' }) }),
         coins > 0 && h('p', { class: 'gains' },

@@ -3,8 +3,9 @@ import path from 'node:path';
 import { GameError } from '../core/errors.js';
 import { LIMITS, scanPack } from './scan.js';
 import { TRANSLATIONS, validateManifest } from './manifest.js';
-import { packDecor, packRole } from './locale.js';
+import { packDecor, packRole, packSample } from './locale.js';
 import { ID, parseRole, parseTranslation } from './role.js';
+import { parseSample, parseSampleTranslation } from './sample.js';
 
 const packDir = (dataDir, id) => path.join(dataDir, 'packs', id);
 
@@ -29,28 +30,34 @@ function load(root) {
     throw new GameError('invalid_pack', 'pack.json is not valid JSON.');
   }
   validateManifest(manifest);
-  const roles = (manifest.roles ?? []).map((file) => {
-    const role = parseRole(read(root, file), file);
+  // One file per entry, and one more next to it for each translation.
+  const entries = (files, parse, translate) => (files ?? []).map((file) => {
+    const entry = parse(read(root, file), file);
     for (const locale of TRANSLATIONS) {
       const translated = file.replace(/\.md$/i, `.${locale}.md`);
-      if (fs.existsSync(path.join(root, translated))) role[locale] = parseTranslation(read(root, translated), translated);
+      if (fs.existsSync(path.join(root, translated))) entry[locale] = translate(read(root, translated), translated, entry);
     }
-    return role;
+    return entry;
   });
-  checkContent(manifest, roles);
-  return { manifest, roles };
+  const roles = entries(manifest.roles, parseRole, parseTranslation);
+  const samples = entries(manifest.samples, parseSample, parseSampleTranslation);
+  checkContent(manifest, roles, samples);
+  return { manifest, roles, samples };
 }
 
-// What one entry says about another: ids are unique and a task names a role of the same pack.
-function checkContent(manifest, roles) {
+// What one entry says about another: ids are unique, a task and an example name a role of the same pack.
+function checkContent(manifest, roles, samples) {
   const bad = (message) => new GameError('invalid_pack', `pack.json: ${message}`);
-  const lists = { roles, rooms: manifest.rooms ?? [], decor: manifest.decor ?? [], rounds: manifest.rounds ?? [] };
+  const lists = { roles, rooms: manifest.rooms ?? [], decor: manifest.decor ?? [], rounds: manifest.rounds ?? [], samples };
   for (const [kind, list] of Object.entries(lists)) {
     const ids = list.map((entry) => entry.id ?? entry.itemId);
     if (new Set(ids).size !== ids.length) throw bad(`two entries of "${kind}" have the same id.`);
   }
   for (const round of lists.rounds) {
     if (!roles.some((r) => r.id === round.roleId)) throw bad(`the task "${round.id}" names a role that is not in the pack.`);
+  }
+  for (const sample of samples) {
+    if (!roles.some((r) => r.id === sample.roleId)) throw bad(`the example "${sample.id}" names a role that is not in the pack.`);
   }
 }
 
@@ -63,7 +70,7 @@ export function checkPack(source) {
     throw new GameError('invalid_pack', 'A pack is a folder holding a pack.json.');
   }
   const { findings, files } = scanPack(root);
-  let content = { manifest: null, roles: [] };
+  let content = { manifest: null, roles: [], samples: [] };
   try {
     content = load(root);
   } catch (error) {
@@ -113,10 +120,11 @@ export function removePack(dataDir, id) {
 export function packContent(dataDir, packs, locale = 'en') {
   return packs.filter((p) => p.enabled).flatMap((pack) => {
     try {
-      const { manifest, roles } = load(packDir(dataDir, pack.id));
+      const { manifest, roles, samples } = load(packDir(dataDir, pack.id));
       return [{
         roles: roles.map((r) => ({ ...packRole(r, locale), minLevel: 0, output: 'document', keywords: [], packId: pack.id })),
         decor: packDecor(manifest, locale).map((d) => ({ ...d, itemId: `${pack.id}:${d.itemId}`, minLevel: 0 })),
+        samples: samples.map((s) => packSample(s, locale)),
       }];
     } catch {
       return [];

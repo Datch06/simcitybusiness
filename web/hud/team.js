@@ -90,7 +90,9 @@ export function createTeam(actions, redraw, options) {
     locked && h('p', { class: 'advice', text: t('decor.lockedLong', { n: minLevel }) }),
     !locked && missing > 0 && h('p', { class: 'advice', text: t('hire.short', { missing }) }),
     warning(errors.office),
-    h('button', { type: 'submit', class: 'primary', 'data-f': 'open', disabled: locked || missing > 0, text: t('office.go') }));
+    h('div', { class: 'row' },
+      h('button', { type: 'submit', class: 'primary', 'data-f': 'open', disabled: locked || missing > 0, text: t('office.go') }),
+      h('button', { type: 'button', class: 'link', 'data-f': 'to-packs', onclick: () => actions.openBook('packs'), text: t('office.orTeam') })));
   }
 
   return {

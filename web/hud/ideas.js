@@ -19,7 +19,8 @@ export function createIdeas(actions) {
     api('GET', '/api/ideas').then((data) => { list = data.ideas; actions.refresh(); }).catch(actions.fail);
   }
 
-  const shown = (state) => pickIdeas(list, state.missions, state.company.day);
+  // Only what somebody here knows how to do: a new trade brings its own ideas.
+  const shown = (state) => pickIdeas(list.filter((i) => whoFor(state, i.roleId)), state.missions, state.company.day);
 
   return {
     // What the panel around it must watch to know when to draw again.

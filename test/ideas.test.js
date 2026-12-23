@@ -8,6 +8,7 @@ import { buildPiece, findPiece, ideas, starters } from '../src/engines/demo/piec
 import { prepareDemo } from '../src/demo-setup.js';
 import { changeSettings } from '../src/core/commands-world.js';
 import { jobIdeas } from '../src/core/options.js';
+import { roles } from '../src/templates/index.js';
 import { lastVisit, pickIdeas, whoFor } from '../web/hud/model.js';
 import { setup, tempDir } from '../scripts/testing.js';
 
@@ -18,8 +19,8 @@ test('both languages have the same jobs, in the same order', () => {
   assert.deepEqual(all('fr').map(shape), all('en').map(shape));
   assert.ok(ideas('en').length >= 12);
   assert.ok(ideas('en').every((i) => !('flaw' in i) && !('mistakes' in i)), 'an idea does not tell which one hides a mistake');
-  const hidden = ideas('en').filter((i) => findPiece(i.title).flaw).length;
-  assert.ok(hidden >= 4 && hidden <= ideas('en').length - 4, 'neither rare nor certain');
+  const hidden = ideas('en').filter((i) => findPiece(i.title).flaw).length / ideas('en').length;
+  assert.ok(hidden > 0.25 && hidden < 0.4, `about one in three hides a mistake, not ${hidden}`);
 });
 
 for (const locale of ['en', 'fr']) {
@@ -47,6 +48,16 @@ test('the figures of the sound pieces add up', () => {
         if (piece.id === 'may-sales' && name.endsWith('.csv')) {
           const values = body.trim().split('\n').slice(1).map((l) => Number(l.split(',')[1]));
           assert.equal(values.slice(0, 3).reduce((a, b) => a + b), values[3]);
+        }
+        const totals = { 'picnic-budget': 4, 'glass-cost': 3 };
+        if (totals[piece.id] && name.endsWith('.csv')) {
+          const values = body.trim().split('\n').slice(1).map((l) => Number(l.split(',')[1]));
+          assert.equal(values.slice(0, totals[piece.id]).reduce((a, b) => a + b), values.at(-1), piece.id);
+        }
+        // A comma too many would shift a column of the table shown to the player.
+        if (name.endsWith('.csv')) {
+          const widths = new Set(body.trim().split('\n').map((l) => l.split(',').length));
+          assert.equal(widths.size, 1, `${piece.id} ${name}`);
         }
         if (piece.id === 'lemon-suppliers' && name.endsWith('.csv')) {
           for (const line of body.trim().split('\n').slice(1)) {
@@ -79,7 +90,12 @@ test('ideas are for the simulated team only: real work costs money', (t) => {
   assert.deepEqual(jobIdeas(company), []);
   prepareDemo(company, 'fr');
   assert.deepEqual(jobIdeas(company), ideas('fr'));
-  for (const idea of ideas('fr')) assert.ok(whoFor(company.state, idea.roleId), `somebody can do ${idea.id}`);
+  const every = ideas('fr');
+  const mine = every.filter((idea) => whoFor(company.state, idea.roleId));
+  assert.ok(starters('fr').length + mine.length >= 36, 'thirty-five jobs without one repeated, and without hiring anybody');
+  const later = new Set(every.filter((idea) => !mine.includes(idea)).map((idea) => idea.roleId));
+  const known = new Map(roles(null, { company: { locale: 'fr' }, packs: [] }).map((r) => [r.id, r.minLevel]));
+  for (const id of later) assert.ok(known.get(id) > 0, `${id} is a role that opens later`);
   changeSettings(company, { engine: 'api' });
   assert.deepEqual(jobIdeas(company), []);
 });
@@ -92,6 +108,9 @@ test('ideas not used yet come first, and change from one day to the next', () =>
   assert.deepEqual(ids([], 2), ['d', 'e', 'a']);
   assert.deepEqual(ids(list, 1), ['a', 'b', 'c'], 'once all are used, they come round again');
   assert.deepEqual(pickIdeas([], [], 3), []);
+  const people = [['a', 'x'], ['b', 'x'], ['c', 'y'], ['d', 'z'], ['e', 'x']].map(([id, roleId]) => ({ id, title: id, roleId }));
+  assert.deepEqual(pickIdeas(people, [], 1).map((i) => i.id), ['a', 'c', 'd'], 'three people rather than one');
+  assert.deepEqual(pickIdeas(people, [{ title: 'c' }, { title: 'd' }], 1).map((i) => i.id), ['a', 'b', 'e'], 'never one already used while others wait');
 });
 
 test('the morning after, the desk says what was done the last time', () => {

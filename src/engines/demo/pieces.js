@@ -90,13 +90,15 @@ export function buildPiece(piece, { answer = '', fix = '', author }) {
   const picks = piece.ask?.picks ?? [];
   const chosen = piece.ask?.options.indexOf(answer) ?? -1;
   const values = { answer: answer || piece.ask?.options[0], pick: picks[chosen] ?? picks[0], author, sample };
+  // The first version has its mistake, the one that comes back does not.
+  const spoil = (name, text) => (fix ? [] : piece.mistakes ?? []).filter((m) => m.file === name)
+    .reduce((all, { right, wrong }) => all.replaceAll(right, wrong), text);
   return Object.fromEntries(Object.entries(piece.files).map(([name, body]) => {
     if (!Array.isArray(body)) {
-      const filled = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, typeof v === 'string' ? fill(v, values) : v]));
+      const filled = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, typeof v === 'string' ? fill(spoil(name, v), values) : v]));
       return [name, poster(filled, { locale: piece.locale, sample, note })];
     }
-    let text = body.join('\n');
-    for (const { file, right, wrong } of fix ? [] : piece.mistakes ?? []) if (file === name) text = text.replaceAll(right, wrong);
+    const text = spoil(name, body.join('\n'));
     // One line each: what the player typed must not turn into a heading or a list.
     const oneLine = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v ?? '').replace(/\s+/g, ' ')]));
     const foot = name.endsWith('.md') ? `\n\n${note ? `${note.replace(/\s+/g, ' ')}\n\n` : ''}> ${sample}` : '';

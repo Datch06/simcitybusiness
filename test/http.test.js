@@ -132,8 +132,8 @@ test('live stream, shop, quests and unknown routes', async (t) => {
     });
   });
   assert.match(await seen, /"type":"company.created"/);
-  assert.equal(JSON.parse((await get('/api/shop')).text).items[0].name, 'Plante');
-  assert.equal((await post('/api/shop/buy', { itemId: 'plant', roomId: 'studio' })).status, 409);
+  assert.equal(JSON.parse((await get('/api/shop')).text).items.find((i) => i.itemId === 'poster_suns').name, 'Affiche soleils');
+  assert.equal((await post('/api/shop/buy', { itemId: 'cactus', roomId: 'studio' })).status, 409);
   assert.equal((await post('/api/quests/approve-3/claim', {})).status, 409);
   assert.equal((await post('/api/settings', { engine: 'other' }, good, 'PATCH')).status, 400);
   assert.equal((await post('/api/settings', { sound: false }, good, 'PATCH')).status, 200);

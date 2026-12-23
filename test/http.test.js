@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { startGame } from '../src/game.js';
+import demo from '../src/engines/demo.js';
+import { missionDir } from '../src/core/delivery.js';
+import { cleanup, request, tempDir, until } from '../scripts/testing.js';
+
+demo.configure({ speed: 2000 });
+
+async function serve(t) {
+  const webRoot = tempDir(t);
+  fs.writeFileSync(path.join(webRoot, 'index.html'), '<html><head></head><body>hi</body></html>');
+  fs.writeFileSync(path.join(webRoot, 'big.js'), '// x\n'.repeat(1000));
+  const dir = tempDir(t);
+  const game = await startGame({ dir, port: 0, webRoot, runner: { chiefDelayMs: 1 } });
+  cleanup(t, () => game.close());
+  const origin = `http://127.0.0.1:${game.port}`;
+  const good = { origin, 'x-boss-token': game.token, 'content-type': 'application/json' };
+  const get = (target, headers) => request(game.port, { path: target, headers });
+  const post = (target, body, headers = good, method = 'POST') =>
+    request(game.port, { method, path: target, headers, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  return { game, dir, webRoot, good, get, post };
+}
+
+test('only local host names are answered', async (t) => {
+  const { game, get } = await serve(t);
+  assert.equal((await get('/api/state')).status, 200);
+  assert.equal((await get('/api/state', { host: `localhost:${game.port}` })).status, 200);
+  for (const host of ['evil.invalid', `evil.invalid:${game.port}`, '127.0.0.1:1', `127.0.0.1.evil.invalid:${game.port}`]) {
+    for (const target of ['/api/state', '/', '/api/live']) assert.equal((await get(target, { host })).status, 403, host);
+  }
+  assert.equal(game.url, `http://127.0.0.1:${game.port}/`);
+});
+
+test('writes need the token and a same origin', async (t) => {
+  const { post, good, game } = await serve(t);
+  const body = { name: 'Test' };
+  const cases = {
+    bad_origin: [{ ...good, origin: 'http://evil.invalid' }, { ...good, origin: 'null' }, { 'x-boss-token': game.token },
+      { ...good, origin: `http://localhost:${game.port}` }],
+    bad_token: [{ ...good, 'x-boss-token': 'x'.repeat(64) }, { origin: good.origin, 'content-type': 'application/json' }],
+  };
+  for (const [code, list] of Object.entries(cases)) {
+    for (const headers of list) {
+      const res = await post('/api/company', body, headers);
+      assert.deepEqual([res.status, JSON.parse(res.text).error], [403, code]);
+    }
+  }
+  assert.equal((await post('/api/company', body, { ...good, 'content-type': 'text/plain' })).status, 415);
+  assert.equal((await post('/api/company', body)).status, 200);
+});
+
+test('huge and broken bodies are refused', async (t) => {
+  const { post, good } = await serve(t);
+  const huge = JSON.stringify({ name: 'a'.repeat(300 * 1024) });
+  assert.equal((await post('/api/company', huge, { ...good, 'content-length': String(Buffer.byteLength(huge)) })).status, 413);
+  const chunked = await post('/api/company', huge, { ...good, 'transfer-encoding': 'chunked' });
+  assert.equal(chunked.status, 413);
+  for (const body of ['{', '[1]', 'null']) assert.equal((await post('/api/company', body)).status, 400);
+});
+
+test('the page carries the token, a policy, an etag and gzip', async (t) => {
+  const { game, get } = await serve(t);
+  const page = await get('/');
+  assert.ok(page.text.includes(`<meta name="app-token" content="${game.token}">`));
+  assert.match(page.headers['content-security-policy'], /default-src 'self'/);
+  assert.equal(page.headers['content-type'], 'text/html; charset=utf-8');
+  const script = await get('/big.js', { 'accept-encoding': 'gzip' });
+  assert.equal(script.headers['content-encoding'], 'gzip');
+  assert.equal(script.headers['content-type'], 'text/javascript; charset=utf-8');
+  assert.equal((await get('/big.js', { 'if-none-match': script.headers.etag })).status, 304);
+});
+
+const ESCAPES = ['../secret.txt', '..%2fsecret.txt', '%2e%2e/secret.txt', '%2e%2e%2fsecret.txt', '..%5csecret.txt',
+  '%252e%252e%252fsecret.txt', '/etc/hosts', '%2fetc%2fhosts', 'C:%5cwindows', 'result.md%00.png', '.hidden', 'link.txt', '%'];
+
+test('files cannot be read outside their folder', async (t) => {
+  const { dir, webRoot, get, post, game } = await serve(t);
+  fs.writeFileSync(path.join(dir, 'missions-secret.txt'), 'SECRET');
+  await post('/api/company', { name: 'Test' });
+  await post('/api/missions', { title: 'Write a text', employeeId: 'e2' });
+  // The demo may ask first: answer until it delivers.
+  const answered = new Set();
+  const delivery = await until(() => {
+    const q = game.company.state.questions.find((x) => !x.answer && x.level === 'boss' && !answered.has(x.id));
+    if (q) {
+      answered.add(q.id);
+      post(`/api/questions/${q.id}/answer`, { text: 'yes' });
+    }
+    return game.company.state.deliveries[0];
+  }, { label: 'delivery' });
+  const folder = missionDir(dir, delivery.missionId);
+  const outside = path.join(folder, '..', 'secret.txt');
+  fs.writeFileSync(outside, 'SECRET');
+  fs.writeFileSync(path.join(webRoot, '.hidden'), 'SECRET');
+  if (process.platform !== 'win32') {
+    fs.symlinkSync(outside, path.join(folder, 'link.txt'));
+    fs.symlinkSync(outside, path.join(webRoot, 'link.txt'));
+  }
+  const base = `/api/deliveries/${delivery.id}/file?path=`;
+  const file = await get(`${base}${delivery.files[0].path}`);
+  assert.equal(file.status, 200);
+  assert.match(file.headers['content-security-policy'], /^sandbox/);
+  for (const attempt of ESCAPES) {
+    for (const target of [`${base}${attempt}`, `/${attempt}`]) {
+      const res = await get(target);
+      assert.ok(!res.text.includes('SECRET'), target);
+      assert.ok(res.status === 404 || res.text.includes('<body>hi'), `${target} ${res.status}`);
+    }
+  }
+  if (process.platform !== 'win32') {
+    fs.rmSync(path.join(folder, delivery.files[0].path));
+    fs.symlinkSync(outside, path.join(folder, delivery.files[0].path));
+    assert.equal((await get(`${base}${delivery.files[0].path}`)).status, 404);
+  }
+});
+
+test('live stream, shop, quests and unknown routes', async (t) => {
+  const { game, get, post, good } = await serve(t);
+  const seen = new Promise((resolve) => {
+    import('node:http').then(({ default: http }) => {
+      const req = http.get(`${game.url}api/live`, (res) => {
+        let buffer = '';
+        res.on('data', (chunk) => {
+          buffer += chunk;
+          if (buffer.includes('event: change')) { req.destroy(); resolve(buffer); }
+        });
+        post('/api/company', { name: 'Test', locale: 'fr' });
+      });
+    });
+  });
+  assert.match(await seen, /"type":"company.created"/);
+  assert.equal(JSON.parse((await get('/api/shop')).text).items[0].name, 'Plante');
+  assert.equal((await post('/api/shop/buy', { itemId: 'plant', roomId: 'studio' })).status, 409);
+  assert.equal((await post('/api/quests/approve-3/claim', {})).status, 409);
+  assert.equal((await post('/api/settings', { engine: 'other' }, good, 'PATCH')).status, 400);
+  assert.equal((await post('/api/settings', { sound: false }, good, 'PATCH')).status, 200);
+  assert.equal((await get('/api/nothing')).status, 404);
+  assert.equal(JSON.parse((await get('/api/state')).text).private, undefined);
+});

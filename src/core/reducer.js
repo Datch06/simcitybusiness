@@ -1,6 +1,6 @@
 import { initialState } from './state.js';
 import { deriveEmployees } from './derive.js';
-import { levelForXp, newAchievements, questProgress, roomLevel, xpForLevel } from './progress.js';
+import { levelForXp, newAchievements, newDaily, questProgress, roomLevel, xpForLevel } from './progress.js';
 import { missionHandlers } from './reduce-missions.js';
 import { worldHandlers } from './reduce-world.js';
 import { t } from '../i18n/index.js';
@@ -11,8 +11,12 @@ const JOURNAL_SIZE = 200;
 function step(state, event) {
   const handler = HANDLERS[event.type];
   if (!handler) throw new Error(`Unknown event type "${event.type}" (seq ${event.seq}).`);
-  const date = event.at.slice(0, 10);
-  if (state.company && state.private.lastDate !== date) state.company.day += 1;
+  // The player's own day. Journals written before 0.2 do not carry it: their UTC date stands in.
+  const date = event.day ?? event.at.slice(0, 10);
+  if (state.private.lastDate !== date) {
+    if (state.company) state.company.day += 1;
+    state.daily = newDaily(date);
+  }
   state.private.lastDate = date;
 
   const note = handler(state, event.data, event);

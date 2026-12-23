@@ -31,6 +31,7 @@
   "journal.pack.installed": "Pack installé : {name}",
   "journal.pack.removed": "Pack retiré : {name}",
   "journal.quest.claimed": "Récompense de quête encaissée",
+  "journal.daily.claimed": "Quête du jour réussie",
   "cli.key.prompt": "Collez votre clé API puis validez avec Entrée (rien ne s’affiche) : ",
   "cli.key.saved": "Clé enregistrée dans {file}. L’usage vous est facturé par le fournisseur de l’API.",
   "cli.key.invalid": "Cela ne ressemble pas à une clé API. Rien n’a été enregistré.",

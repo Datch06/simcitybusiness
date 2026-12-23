@@ -213,8 +213,15 @@ export function buy(company, { itemId, roomId, x = 0, z = 0, r = 0 }) {
 }
 
 export function claimQuest(company, id) {
-  const quest = exists(requireCompany(company).quests, id, 'quest');
+  requireCompany(company);
+  // The page's own view: the goal of the day starts over at midnight.
+  const { quests, daily } = company.view();
+  const quest = id === 'daily' ? daily : exists(quests, id, 'quest');
   if (!quest.done || quest.claimed) throw new GameError('not_claimable', 'This quest has nothing to collect.', 409);
+  if (id === 'daily') {
+    company.emit('daily.claimed', {});
+    return { coins: daily.coins };
+  }
   company.emit('quest.claimed', { id });
   return { coins: QUESTS.find((q) => q.id === id).coins };
 }

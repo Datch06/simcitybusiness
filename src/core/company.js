@@ -1,6 +1,6 @@
 import { openStore } from './store.js';
 import { replay, apply } from './reducer.js';
-import { publicState } from './state.js';
+import { localDay, publicState } from './state.js';
 import { hasKey } from '../engines/api/key.js';
 
 // Above any fixed id of the starting team (e1 to e9) and any id made by earlier versions.
@@ -35,7 +35,8 @@ export function openCompany({ dir, now = () => new Date() }) {
     newId: (prefix) => `${prefix}${ID_BASE + state.seq + 1}`,
     emit(type, data) {
       if (closed) return null;
-      const event = { seq: state.seq + 1, at: now().toISOString(), type, data };
+      const time = now();
+      const event = { seq: state.seq + 1, at: time.toISOString(), day: localDay(time), type, data };
       const next = apply(state, event);
       store.append(event);
       state = next;

@@ -1,4 +1,4 @@
-import { rewards, trustAfter } from './progress.js';
+import { DAILY, rewards, trustAfter } from './progress.js';
 
 const byId = (list, id) => list.find((item) => item.id === id);
 const nameOf = (state, employeeId) => byId(state.employees, employeeId)?.name ?? '';
@@ -9,8 +9,11 @@ function forget(state, missionId) {
 }
 
 function approve(state, delivery, mission) {
-  const firstTry = !state.private.fixed[mission.id];
-  const gain = rewards({ firstTry });
+  // A mistake that went through unseen: paid as plain work, and told to the player.
+  const missed = Boolean(delivery.flaw);
+  const firstTry = !missed && !state.private.fixed[mission.id];
+  const gain = rewards({ firstTry, spotted: !missed && Boolean(state.private.spotted[mission.id]) });
+  delivery.reward = gain;
   const employee = byId(state.employees, delivery.employeeId);
   if (employee) {
     employee.xp += gain.xp;
@@ -20,11 +23,14 @@ function approve(state, delivery, mission) {
   state.company.coins += gain.coins;
   state.private.stats.approved += 1;
   if (firstTry) state.private.stats.firstTry += 1;
+  state.daily.progress = Math.min(DAILY.goal, state.daily.progress + 1);
+  state.daily.done = state.daily.progress >= DAILY.goal;
   state.private.roomApprovals[mission.roomId] = (state.private.roomApprovals[mission.roomId] ?? 0) + 1;
 }
 
 export const missionHandlers = {
   'mission.created'(state, { mission }, event) {
+    if (mission.from === 'boss') state.private.stats.given += 1;
     state.missions.push({
       ...mission, createdAt: event.at, startedAt: null, closedAt: null,
       status: 'queued', deliveryId: null, questionIds: [], error: null, costUsd: 0,
@@ -101,8 +107,10 @@ export const missionHandlers = {
   },
 
   'delivery.submitted'(state, data, event) {
-    const { session, ...delivery } = data;
+    const { session, flaw, ...delivery } = data;
     state.deliveries.push({ ...delivery, decision: null, note: '', submittedAt: event.at, decidedAt: null });
+    // Known to the engine, hidden from the page until the player has decided.
+    if (flaw) state.private.flaws[data.id] = flaw;
     const mission = byId(state.missions, data.missionId);
     Object.assign(mission, { status: 'review', deliveryId: data.id });
     state.private.sessions[mission.id] = session ?? null;
@@ -114,10 +122,17 @@ export const missionHandlers = {
     const delivery = byId(state.deliveries, id);
     Object.assign(delivery, { decision, note, decidedAt: event.at });
     const mission = byId(state.missions, delivery.missionId);
+    const flaw = state.private.flaws[id];
+    delete state.private.flaws[id];
+    if (flaw && decision !== 'drop') delivery.flaw = flaw;
     if (decision === 'approve') approve(state, delivery, mission);
     if (decision === 'fix') {
       mission.status = 'queued';
       state.private.fixed[mission.id] = true;
+      if (flaw) {
+        state.private.spotted[mission.id] = true;
+        state.private.stats.spotted += 1;
+      }
       state.private.inputs[mission.id] = { kind: 'fix', note };
     }
     if (decision === 'drop') {

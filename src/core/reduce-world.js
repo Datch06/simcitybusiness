@@ -26,6 +26,7 @@ export const worldHandlers = {
 
   'room.added'(state, { room }) {
     state.rooms.push({ ...room, level: 1 });
+    if (room.kind === 'office') state.private.stats.offices += 1;
     return { params: { name: room.name } };
   },
   'room.renamed'(state, { id, name }) {
@@ -104,6 +105,11 @@ export const worldHandlers = {
   'quest.claimed'(state, { id }) {
     byId(state.quests, id).claimed = true;
     state.company.coins += QUESTS.find((q) => q.id === id).coins;
+    return {};
+  },
+  'daily.claimed'(state) {
+    state.daily.claimed = true;
+    state.company.coins += state.daily.coins;
     return {};
   },
 };

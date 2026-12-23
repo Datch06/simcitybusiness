@@ -13,7 +13,8 @@ const json = (req, res, status, value) =>
 export function createServer(company, { webRoot = WEB_ROOT, token = newToken(), log = console.error } = {}) {
   const live = createLive();
   const unsubscribe = company.on((event) => {
-    const { session, ...data } = event.data;
+    // Neither the engine's own notes nor a mistake it knows about leave the server.
+    const { session, flaw, ...data } = event.data;
     live.send('change', { seq: event.seq, event: { ...event, data }, state: company.view() });
   });
 

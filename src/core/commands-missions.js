@@ -68,11 +68,11 @@ export function answerQuestion(company, id, input) {
   company.emit('question.answered', { id, by: 'boss', text: answer, ruleId });
 }
 
-export function submitDelivery(company, mission, { title, summary, session }, files) {
+export function submitDelivery(company, mission, { title, summary, session, flaw }, files) {
   const version = company.state.deliveries.filter((d) => d.missionId === mission.id).length + 1;
   company.emit('delivery.submitted', {
     id: company.newId('d'), missionId: mission.id, employeeId: mission.employeeId, version,
-    title, summary, files, seal: sealOf(files), session,
+    title, summary, files, seal: sealOf(files), session, ...(flaw && { flaw }),
   });
 }
 
@@ -97,7 +97,7 @@ export function decideDelivery(company, id, { version, seal, decision, note }) {
     if (sealOf(files) !== delivery.seal) {
       if (files.length) {
         const session = state.private.sessions[mission.id];
-        submitDelivery(company, mission, { ...delivery, session }, files);
+        submitDelivery(company, mission, { ...delivery, session, flaw: state.private.flaws[id] }, files);
       } else company.emit('mission.failed', { id: mission.id, error: 'files_gone' });
       throw changed('The files changed after they were handed in. Nothing was approved: look at the new version.');
     }

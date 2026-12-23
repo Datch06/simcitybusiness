@@ -19,8 +19,10 @@ export function levelForXp(xp) {
   return level;
 }
 
-export function rewards({ firstTry }) {
-  const factor = firstTry ? FIRST_TRY_BONUS : 1;
+// Seeing a mistake and sending the work back pays as much as work that was right the first time:
+// reading before approving must never cost anything.
+export function rewards({ firstTry, spotted = false }) {
+  const factor = firstTry || spotted ? FIRST_TRY_BONUS : 1;
   return {
     xp: Math.round(BASE_REWARD.xp * factor),
     companyXp: Math.round(BASE_REWARD.companyXp * factor),
@@ -52,6 +54,7 @@ const ACHIEVEMENTS = {
   'first-rule': (s) => s.private.stats.rules >= 1,
   'first-hire': (s) => s.private.stats.hires >= 1,
   'first-decor': (s) => s.private.stats.decor >= 1,
+  'sharp-eye': (s) => s.private.stats.spotted >= 1,
   'level-3': (s) => s.company.level >= 3,
   trusted: (s) => s.employees.some((e) => e.trust >= CHIEF_TRUST),
 };
@@ -62,12 +65,21 @@ export function newAchievements(state) {
   return Object.keys(ACHIEVEMENTS).filter((id) => !owned.has(id) && ACHIEVEMENTS[id](state));
 }
 
+// In the order they are shown to the player: each one leads to the next.
 export const QUESTS = [
+  { id: 'first-approval', stat: 'approved', goal: 1, coins: 10 },
+  { id: 'first-job', stat: 'given', goal: 1, coins: 10 },
   { id: 'approve-3', stat: 'approved', goal: 3, coins: 30 },
-  { id: 'first-rule', stat: 'rules', goal: 1, coins: 20 },
-  { id: 'first-try-5', stat: 'firstTry', goal: 5, coins: 50 },
+  { id: 'first-hire', stat: 'hires', goal: 1, coins: 15 },
   { id: 'first-decor', stat: 'decor', goal: 1, coins: 15 },
+  { id: 'first-try-5', stat: 'firstTry', goal: 5, coins: 50 },
+  { id: 'first-rule', stat: 'rules', goal: 1, coins: 20 },
+  { id: 'new-office', stat: 'offices', goal: 1, coins: 40 },
 ];
+
+// A small goal that comes back every day.
+export const DAILY = { goal: 3, coins: 25 };
+export const newDaily = (day = null) => ({ day, progress: 0, ...DAILY, done: false, claimed: false });
 
 export const questProgress = (quest, stats) => {
   const def = QUESTS.find((q) => q.id === quest.id);

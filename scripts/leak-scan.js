@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ENV_PREFIX } from '../src/config.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const VENDOR = /(^|\/)web\/vendor\//;
@@ -31,7 +32,7 @@ const PERSONAL = [
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 
 function privateWords() {
-  const file = process.env.BOSS_PRIVATE_WORDS;
+  const file = process.env[`${ENV_PREFIX}_PRIVATE_WORDS`];
   if (!file) return [];
   const relative = path.relative(ROOT, path.resolve(file));
   if (!relative.startsWith('..') && !path.isAbsolute(relative)) {

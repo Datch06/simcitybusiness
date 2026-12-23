@@ -149,7 +149,7 @@ const actions = {
 function render() {
   if (!state?.company || !ui) return;
   const ctx = context();
-  document.title = `${ctx.items.length ? `(${ctx.items.length}) ` : ''}${state.company.name}`;
+  document.title = `${ctx.items.length ? `(${ctx.items.length}) ` : ''}${state.company.name} · ${document.querySelector('meta[name="app-name"]').content}`;
   document.body.dataset.card = view.mode === 'queue' ? (ctx.entry?.type ?? 'quiet') : view.mode;
   ui.topbar(ctx);
   ui.composer.update(ctx);

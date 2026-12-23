@@ -1,3 +1,4 @@
+import { TOKEN_HEADER } from '../src/config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ async function serve(t) {
   const game = await startGame({ dir, port: 0, webRoot, runner: { chiefDelayMs: 1 } });
   cleanup(t, () => game.close());
   const origin = `http://127.0.0.1:${game.port}`;
-  const good = { origin, 'x-boss-token': game.token, 'content-type': 'application/json' };
+  const good = { origin, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
   const get = (target, headers) => request(game.port, { path: target, headers });
   const post = (target, body, headers = good, method = 'POST') =>
     request(game.port, { method, path: target, headers, body: typeof body === 'string' ? body : JSON.stringify(body) });
@@ -42,9 +43,9 @@ test('writes need the token and a same origin', async (t) => {
   const { post, good, game } = await serve(t);
   const body = { name: 'Test' };
   const cases = {
-    bad_origin: [{ ...good, origin: 'http://evil.invalid' }, { ...good, origin: 'null' }, { 'x-boss-token': game.token },
+    bad_origin: [{ ...good, origin: 'http://evil.invalid' }, { ...good, origin: 'null' }, { [TOKEN_HEADER]: game.token },
       { ...good, origin: `http://localhost:${game.port}` }],
-    bad_token: [{ ...good, 'x-boss-token': 'x'.repeat(64) }, { origin: good.origin, 'content-type': 'application/json' }],
+    bad_token: [{ ...good, [TOKEN_HEADER]: 'x'.repeat(64) }, { origin: good.origin, 'content-type': 'application/json' }],
   };
   for (const [code, list] of Object.entries(cases)) {
     for (const headers of list) {

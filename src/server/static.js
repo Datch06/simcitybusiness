@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { APP_NAME, TOKEN_HEADER } from '../config.js';
 import { GameError } from '../core/errors.js';
 
 const TYPES = {
@@ -66,13 +67,21 @@ function pagePolicy(html) {
   ].join('; ');
 }
 
+const attribute = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// The page learns the token, the name of the game and the token header from here, and nowhere else.
+function fillPage(html, token) {
+  const metas = [['app-token', token], ['app-token-header', TOKEN_HEADER], ['app-name', APP_NAME]]
+    .map(([name, content]) => `<meta name="${name}" content="${attribute(content)}">\n`).join('');
+  return html.replace('<title></title>', () => `<title>${attribute(APP_NAME)}</title>`).replace('</head>', () => `${metas}</head>`);
+}
+
 export function serveStatic(req, res, { webRoot, pathname, token }) {
   const file = resolveInside(webRoot, pathname === '/' ? 'index.html' : pathname.slice(1));
   let body = fs.readFileSync(file);
   const headers = { 'referrer-policy': 'no-referrer' };
   if (file.endsWith('.html')) {
-    const html = body.toString('utf8').replace(/\r\n/g, '\n')
-      .replace('</head>', `<meta name="app-token" content="${token}">\n</head>`);
+    const html = fillPage(body.toString('utf8').replace(/\r\n/g, '\n'), token);
     headers['content-security-policy'] = pagePolicy(html);
     body = Buffer.from(html);
   }

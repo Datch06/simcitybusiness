@@ -1,9 +1,9 @@
 // The only place that talks to the server. The token is injected in the page by the server.
-const TOKEN_HEADER = 'x-boss-token';
+const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content ?? '';
 
 export async function api(method, path, body) {
   const headers = {};
-  if (method !== 'GET') headers[TOKEN_HEADER] = document.querySelector('meta[name="app-token"]')?.content ?? '';
+  if (method !== 'GET') headers[meta('app-token-header')] = meta('app-token');
   if (body) headers['content-type'] = 'application/json';
   let response;
   try {

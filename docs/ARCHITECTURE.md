@@ -1,6 +1,6 @@
 # Architecture
 
-> Working codename: **BOSS**. The public name lives in one place only: `src/config.js` (`APP_NAME`, `SLUG`). Never hard-code it elsewhere.
+> The name of the game lives in one place only: `src/config.js` (`APP_NAME`, `SLUG`). Never hard-code it elsewhere; `scripts/set-name.js` changes it.
 
 ## The idea in five lines
 
@@ -116,7 +116,7 @@ Fine-grained activity (one line per tool used by an agent) is not stored in the 
 
 ## HTTP
 
-Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry `x-boss-token` (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most.
+Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry the token header (`x-<id>-token`, from `src/config.js`) (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most.
 
 | Method and path | Body | Answer |
 |---|---|---|

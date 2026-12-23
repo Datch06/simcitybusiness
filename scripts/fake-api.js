@@ -4,7 +4,7 @@ import { createMission } from '../src/core/commands-missions.js';
 import { changeSettings, foundCompany } from '../src/core/commands-world.js';
 import { createApiEngine } from '../src/engines/api/index.js';
 import { writeKey } from '../src/engines/api/key.js';
-import { cleanup, setup, tempDir, until } from './testing.js';
+import { cleanup, scriptedEngine, setup, tempDir, until } from './testing.js';
 
 export const FAKE_KEY = 'fake-key-for-tests-only-000000';
 
@@ -12,12 +12,14 @@ export const reply = (content, stop = 'tool_use', usage = { input_tokens: 1000, 
   ({ body: { type: 'message', role: 'assistant', content, stop_reason: stop, usage } });
 export const call = (id, name, input = {}) => ({ type: 'tool_use', id, name, input });
 export const write = (id, file = 'result.md', content = '# Done\n') => call(id, 'write_file', { path: file, content });
-export const deliver = (id) => call(id, 'deliver', { title: 'Result', summary: 'All written.' });
+export const deliver = (id, checks = []) => call(id, 'deliver', { title: 'Result', summary: 'All written.', to_check: checks });
+export const passOn = (note = 'Clear and complete.') => reply([call('c1', 'pass_on', { note })]);
+export const sendBack = (problems) => reply([call('c1', 'send_back', { problems })]);
 export const delivered = () => reply([write('w1'), deliver('d1')]);
 export const failure = (status, type, message = 'no', headers = {}, details) =>
   ({ status, headers, body: { type: 'error', error: { type, message, details } } });
 
-// `script` is a list consumed one answer per request. 'hang' never answers.
+// `script` is a list consumed one answer per request. 'hang' never answers, 'drop' cuts the line.
 export async function fakeApi(t, script = []) {
   const requests = [];
   const api = { requests, script, closed: 0 };
@@ -27,6 +29,7 @@ export async function fakeApi(t, script = []) {
     req.on('end', () => {
       requests.push({ url: req.url, headers: req.headers, body: JSON.parse(Buffer.concat(chunks)) });
       const next = script.shift() ?? failure(400, 'invalid_request_error', 'script is over');
+      if (next === 'drop') return req.socket.destroy();
       if (next === 'hang') return res.on('close', () => { api.closed += 1; });
       res.writeHead(next.status ?? 200, { 'content-type': 'application/json', ...next.headers });
       return res.end(JSON.stringify(next.body));
@@ -38,20 +41,21 @@ export async function fakeApi(t, script = []) {
   return api;
 }
 
-export async function apiGame(t, script, { settings = {}, key = FAKE_KEY, env = {} } = {}) {
+export async function apiGame(t, script, { settings = {}, key = FAKE_KEY, env = {}, dir = tempDir(t), now, baseUrl } = {}) {
   const api = await fakeApi(t, script);
   const waits = [];
-  const dir = tempDir(t);
   if (key) writeKey(dir, key);
-  const engine = createApiEngine({ baseUrl: api.url, env, sleep: async (ms) => { waits.push(ms); } });
-  const game = setup(t, { engine, dir });
-  foundCompany(game.company, { name: 'Test' });
-  changeSettings(game.company, { engine: 'api', chiefAnswers: false, ...settings });
+  const engine = createApiEngine({ baseUrl: baseUrl ?? api.url, env, sleep: async (ms) => { waits.push(ms); } });
+  const game = setup(t, { engines: (id) => (id === 'api' ? engine : scriptedEngine()), dir, now });
+  if (!game.company.state.company) foundCompany(game.company, { name: 'Test' });
+  // The chief is asked for by the tests that are about it: each of its readings is a request.
+  changeSettings(game.company, { engine: 'api', chiefAnswers: false, chiefReviews: false, ...settings });
   game.runner.start();
   const mission = () => game.company.state.missions.at(-1);
   return {
     ...game, api, waits, mission,
     start: (title = 'Write a note', employeeId = 'e3') => createMission(game.company, { title, employeeId }),
+    paused: (reason) => until(() => game.company.state.pause?.reason === reason, { label: `pause: ${reason}` }),
     settled: (status) => until(() => mission().status === status, { label: status }),
   };
 }

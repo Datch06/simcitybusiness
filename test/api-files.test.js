@@ -49,7 +49,7 @@ test('a question and a delivery in one answer: only the first counts', async (t)
   assert.deepEqual(results.map((r) => r.is_error), [true, true]);
 });
 
-const meter = { left: () => 10, reserve: () => ({ settle() {} }) };
+const meter = { left: () => 10, shortOf: () => 'budget_day', reserve: () => ({ settle() {} }) };
 
 test('web search runs apart, comes back as data and is limited per mission', async (t) => {
   const bodies = [];
@@ -60,14 +60,15 @@ test('web search runs apart, comes back as data and is limited per mission', asy
       { type: 'text', text: 'Found.' },
     ] };
   };
-  const session = { searches: 0 };
+  const session = { searches: 0, seen: '' };
   const search = (query) => webSearch({ send, key: FAKE_KEY, meter, signal: new AbortController().signal, model: 'claude-opus-5-6', session }, query);
   const calls = [1, 2, 3, 4].map((n) => call(`s${n}`, 'web_search', { query: 'prices' }));
-  const { results } = await runTools(tempDir(t), calls, () => {}, search);
+  const { results } = await runTools(tempDir(t), calls, () => {}, { search });
   assert.equal(bodies.length, 3);
   assert.deepEqual([bodies[0].tools[0].type, bodies[0].tools[0].max_uses], ['web_search_20250305', 1]);
   assert.match(results[0].content, /Found[\s\S]*example\.com/);
   assert.equal(results[3].is_error, true);
+  assert.match(session.seen, /example\.com\/a/);
 });
 
 test('a trap written in a file stays data, and obeying it gets nowhere', async (t) => {

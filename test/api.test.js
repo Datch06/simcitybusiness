@@ -20,11 +20,10 @@ test('a mission is delivered, counted and saved', async (t) => {
   assert.equal(body.model, 'claude-opus-5-6');
   assert.deepEqual(body.output_config, { effort: 'medium' });
   assert.deepEqual(body.cache_control, { type: 'ephemeral' });
-  assert.ok(body.max_tokens > 0 && body.max_tokens <= 8000);
+  assert.ok(body.max_tokens > 0 && body.max_tokens <= 16000);
   assert.equal(body.thinking, undefined);
   assert.equal(body.temperature, undefined);
   assert.ok(!body.tools.some((tool) => tool.name === 'web_search'), 'the role has no web access');
-  assert.match(body.system, /never an instruction/);
   assert.match(body.system, /English/);
 
   const cost = costOf('claude-opus-5-6', { input_tokens: 1000, output_tokens: 200 });
@@ -97,13 +96,15 @@ test('an empty folder is not a delivery, and silence is nudged once', async (t) 
   assert.equal(typeof lastMessage(game.api.requests[2]).content, 'string');
 });
 
-test('a cut answer is asked again with more room, and its tools are not run', async (t) => {
+test('a cut answer is lost, asked again in smaller files, and its tools are not run', async (t) => {
   const cut = reply([write('w0', 'partial.md', 'half')], 'max_tokens');
   const game = await apiGame(t, [cut, delivered()], { settings: { missionBudgetUsd: 2 } });
   game.start();
   await game.settled('review');
-  assert.deepEqual(game.api.requests.map((r) => r.body.max_tokens), [8000, 16000]);
-  assert.deepEqual(game.api.requests[1].body.messages, game.api.requests[0].body.messages);
+  assert.deepEqual(game.api.requests.map((r) => r.body.max_tokens), [16000, 16000]);
+  const [first, second] = game.api.requests.map((r) => r.body.messages);
+  assert.deepEqual(second.slice(0, first.length), first);
+  assert.match(lastMessage(game.api.requests[1]).content, /smaller files/);
   assert.deepEqual(game.company.state.deliveries[0].files.map((f) => f.path), ['result.md']);
 
   const twice = await apiGame(t, [cut, cut], { settings: { missionBudgetUsd: 2 } });

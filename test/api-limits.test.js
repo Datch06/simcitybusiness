@@ -18,33 +18,42 @@ const fails = async (game, reason) => {
   assert.equal(game.mission().error, reason);
 };
 
+// What stops all real work leaves the job in the queue.
+const stops = async (game, reason) => {
+  game.start();
+  await game.paused(reason);
+  assert.equal(game.mission().status, 'queued');
+  assert.equal(game.mission().costUsd, 0);
+};
+
 test('the mission and day budgets stop before a request that could exceed them', async (t) => {
-  for (const settings of [{ missionBudgetUsd: 0.01 }, { dailyBudgetUsd: 0.01 }]) {
-    const game = await apiGame(t, [delivered()], { settings });
-    await fails(game, 'budget');
-    assert.equal(game.api.requests.length, 0);
-  }
+  const poor = await apiGame(t, [delivered()], { settings: { missionBudgetUsd: 0.01 } });
+  await fails(poor, 'budget_mission');
+  assert.equal(poor.api.requests.length, 0);
+  assert.ok(poor.mission().needUsd > 0.01, 'the page can say how much is missing');
+  const shut = await apiGame(t, [delivered()], { settings: { dailyBudgetUsd: 0.01 } });
+  await stops(shut, 'budget_day');
+  assert.equal(shut.api.requests.length, 0);
   // Spending counts: a costly first answer leaves no room for the second request.
   const costly = reply([call('l1', 'list_files')], 'tool_use', { input_tokens: 90_000, output_tokens: 3000 });
   const game = await apiGame(t, [costly, delivered()]);
-  await fails(game, 'budget');
+  await fails(game, 'budget_mission');
   assert.equal(game.api.requests.length, 1);
   assert.equal(game.mission().costUsd, 0.42);
 
-  const day = await apiGame(t, [delivered(), delivered()], { settings: { dailyBudgetUsd: 0.06 } });
+  const day = await apiGame(t, [delivered(), delivered()], { settings: { dailyBudgetUsd: 0.25 } });
   day.start();
   await day.settled('review');
   const first = day.api.requests[0].body.max_tokens;
   day.start('Second', 'e4');
-  await until(() => ['review', 'failed'].includes(day.mission().status), { label: 'second' });
+  await until(() => day.mission().status === 'review' || day.company.state.pause, { label: 'second' });
   assert.ok(day.api.requests.length < 2 || day.api.requests[1].body.max_tokens < first, 'the day is shared');
 });
 
 test('errors of the API become short reasons, with retries where they help', async (t) => {
   const refused = await apiGame(t, [failure(401, 'authentication_error', `bad key ${FAKE_KEY}`)]);
-  await fails(refused, 'key_refused');
+  await stops(refused, 'key_refused');
   assert.equal(refused.api.requests.length, 1);
-  assert.equal(refused.mission().costUsd, 0);
 
   const slow = await apiGame(t, [failure(429, 'rate_limit_error', 'slow down', { 'retry-after': '7' }), delivered()]);
   slow.start();
@@ -52,34 +61,37 @@ test('errors of the API become short reasons, with retries where they help', asy
   assert.deepEqual(slow.waits, [7000]);
 
   const busy = await apiGame(t, Array.from({ length: 4 }, () => failure(529, 'overloaded_error')));
-  await fails(busy, 'overloaded');
+  await stops(busy, 'overloaded');
   assert.equal(busy.api.requests.length, 4);
   assert.deepEqual(busy.waits, [1000, 2000, 4000]);
 
   const capped = await apiGame(t, [failure(429, 'rate_limit_error', 'cap', {}, { error_code: 'enforced_spend_limit_reached' })]);
-  await fails(capped, 'no_credit');
+  await stops(capped, 'no_credit');
   assert.equal(capped.api.requests.length, 1);
 
-  await fails(await apiGame(t, [failure(402, 'billing_error')]), 'no_credit');
+  await stops(await apiGame(t, [failure(402, 'billing_error')]), 'no_credit');
+  await fails(await apiGame(t, Array.from({ length: 4 }, () => failure(500, 'api_error'))), 'api_error');
   // A redirect would carry the key elsewhere: it is not followed.
   const moved = { status: 307, headers: { location: 'http://127.0.0.1:1/' }, body: {} };
-  await fails(await apiGame(t, [moved, moved, moved, moved]), 'network');
+  const captive = await apiGame(t, [moved]);
+  await stops(captive, 'network');
+  assert.equal(captive.api.requests.length, 1);
 });
 
 test('without a usable key nothing is sent', async (t) => {
   const none = await apiGame(t, [], { key: null });
-  await fails(none, 'key_missing');
+  await stops(none, 'key_missing');
   assert.equal(none.api.requests.length, 0);
   assert.equal(none.company.view().apiKeyPresent, hasKey(none.dir));
 
   const broken = await apiGame(t, [], { key: null, env: { ANTHROPIC_API_KEY: `${FAKE_KEY}\nsecond line` } });
-  await fails(broken, 'key_invalid');
+  await stops(broken, 'key_invalid');
   assert.ok(!JSON.stringify(broken.company.state).includes(FAKE_KEY));
 
   if (process.platform === 'win32') return;
   const open = await apiGame(t, []);
   fs.chmodSync(keyFile(open.dir), 0o644);
-  await fails(open, 'key_unsafe');
+  await stops(open, 'key_unsafe');
   assert.throws(() => readKey(open.dir, {}), { code: 'key_unsafe' });
 });
 

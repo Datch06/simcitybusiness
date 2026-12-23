@@ -3,7 +3,7 @@ import { answerQuestion, createMission, decideDelivery, stopMission } from '../c
 import * as world from '../core/commands-world.js';
 import { missionDir } from '../core/delivery.js';
 import { notFound } from '../core/errors.js';
-import { gameOptions } from '../core/options.js';
+import { gameOptions, shippedPacks } from '../core/options.js';
 import { contentType, resolveInside, send } from './static.js';
 
 const ok = () => ({ ok: true });
@@ -27,6 +27,7 @@ const ROUTES = [
   ['GET', '/api/shop', (c) => ({ items: world.shop(c) })],
   ['POST', '/api/shop/buy', (c, body) => world.buy(c, body)],
   ['GET', '/api/packs', (c) => ({ packs: c.state.packs })],
+  ['GET', '/api/packs/shipped', () => ({ packs: shippedPacks() })],
   ['POST', '/api/packs/check', (c, body) => world.inspectPack(c, body)],
   ['POST', '/api/packs/install', (c, body) => world.addPack(c, body)],
   ['DELETE', '/api/packs/:id', (c, _, id) => ok(world.dropPack(c, id))],

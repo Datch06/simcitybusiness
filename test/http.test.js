@@ -5,7 +5,8 @@ import path from 'node:path';
 import { startGame } from '../src/game.js';
 import demo from '../src/engines/demo.js';
 import { dataDir } from '../src/config.js';
-import { keyCommandLine } from '../src/core/options.js';
+import { keyCommandLine, officeSlots } from '../src/core/options.js';
+import { HIRE_COST } from '../src/core/progress.js';
 import { MODELS } from '../src/engines/api/pricing.js';
 import { missionDir } from '../src/core/delivery.js';
 import { cleanup, request, tempDir, until } from '../scripts/testing.js';
@@ -151,4 +152,18 @@ test('the options list the models and the key command, and nothing secret', asyn
   assert.equal(options.keyCommand, keyCommandLine(dir));
   assert.match(options.keyCommand, /^node bin\/cli\.js key --data /);
   assert.equal(keyCommandLine(dataDir(undefined, {})), 'node bin/cli.js key');
+});
+
+test('the options give roles, price and office slots, and the shipped packs can be looked into', async (t) => {
+  const { get, post } = await serve(t);
+  await post('/api/company', { name: 'Test' });
+  const options = JSON.parse((await get('/api/options')).text);
+  assert.equal(options.hireCost, HIRE_COST);
+  assert.equal(options.roles.find((r) => r.id === 'editor').minLevel, 2);
+  assert.deepEqual(options.slots, { free: 0, nextLevel: 2 });
+  assert.deepEqual(officeSlots(0, [{ slot: 0 }]), { free: 4, nextLevel: null });
+  const { packs } = JSON.parse((await get('/api/packs/shipped')).text);
+  assert.deepEqual(packs.map((p) => p.id).sort(), ['content-studio', 'small-shop']);
+  const report = JSON.parse((await post('/api/packs/check', { path: packs[0].path })).text);
+  assert.equal(report.ok, true);
 });

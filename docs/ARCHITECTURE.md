@@ -120,6 +120,7 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | Method and path | Body | Answer |
 |---|---|---|
 | `GET /api/state` | | state |
+| `GET /api/options` | | models, key command, hiring price, roles, office slots |
 | `GET /api/live` | | SSE: `change` `{seq, event, state}`, `activity` `{employeeId, missionId, text, tool}` |
 | `POST /api/company` | `{name, locale, template}` | first launch |
 | `POST /api/missions` | `{title, brief, employeeId? , roomId?}` | mission. Without a person, the reception picks the best role |
@@ -132,6 +133,7 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/rules` `DELETE /api/rules/:id` | | |
 | `POST /api/rounds` `PATCH /api/rounds/:id` `DELETE …` | | |
 | `GET /api/shop` `POST /api/shop/buy` | `{itemId, roomId, x, z, r}` | decor bought with coins |
+| `GET /api/packs/shipped` | | the packs that come with the game, with their folder |
 | `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path}` | check returns the full list of what the pack contains and asks for |
 | `PATCH /api/settings` | partial settings | |
 

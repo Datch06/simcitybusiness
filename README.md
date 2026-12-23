@@ -4,7 +4,7 @@
 
 **A management game where your employees are AI agents: they do the work, and you say yes or no.**
 
-![The office in 3D, with a question from a team lead waiting on your desk](docs/images/home.png)
+![A short game: a mission is given, a lead brings a question to the boss, two pieces of work are approved](docs/images/play.gif)
 
 <!-- working -->"BOSS" is a working name: it will change.<!-- /working -->
 Early version. The demo company works from start to finish. Real work with an AI key is written but has never been run with a real key.

@@ -88,7 +88,8 @@ test/                   node --test
     decision: null|'approve'|'fix'|'drop', note, submittedAt, decidedAt
   }],
   rules: [{ id, text, roomId: null|id, createdAt, uses: 0 }],   // what the boss decided once and for all
-  rounds: [{ id, title, brief, employeeId, days: ['mon',…], at: '09:00', active, lastRunAt }],
+  rounds: [{ id, title, brief, employeeId, days: ['mon',…], at: '09:00', active, lastRunAt,
+             since, paused: null|'role_gone'|'no_one', roleId?, roleTitle? }],   // since: times before it never run
   decor: [{ id, itemId, roomId, x, z, r }],
   packs: [{ id, version, name, kinds: ['roles','rooms','decor','rounds'], source, enabled }],
   achievements: [{ id, at }],
@@ -134,7 +135,7 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/rounds` `PATCH /api/rounds/:id` `DELETE …` | | |
 | `GET /api/shop` `POST /api/shop/buy` | `{itemId, roomId, x, z, r}` | decor bought with coins |
 | `GET /api/packs/shipped` | | the packs that come with the game, with their folder |
-| `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path}` | check returns the full list of what the pack contains and asks for |
+| `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path, openRooms?, addRounds?}` | check returns the full list of what the pack contains and asks for. Install opens its rooms and adds its tasks (paused) only when asked |
 | `PATCH /api/settings` | partial settings | |
 
 Errors: `{ error: 'code', message }` with a 4xx status.

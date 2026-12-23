@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { answerQuestion, createMission, decideDelivery, stopMission } from '../core/commands-missions.js';
+import { addPack, dropPack, inspectPack } from '../core/commands-packs.js';
 import * as world from '../core/commands-world.js';
 import { missionDir } from '../core/delivery.js';
 import { notFound } from '../core/errors.js';
@@ -28,9 +29,9 @@ const ROUTES = [
   ['POST', '/api/shop/buy', (c, body) => world.buy(c, body)],
   ['GET', '/api/packs', (c) => ({ packs: c.state.packs })],
   ['GET', '/api/packs/shipped', () => ({ packs: shippedPacks() })],
-  ['POST', '/api/packs/check', (c, body) => world.inspectPack(c, body)],
-  ['POST', '/api/packs/install', (c, body) => world.addPack(c, body)],
-  ['DELETE', '/api/packs/:id', (c, _, id) => ok(world.dropPack(c, id))],
+  ['POST', '/api/packs/check', (c, body) => inspectPack(c, body)],
+  ['POST', '/api/packs/install', (c, body) => addPack(c, body)],
+  ['DELETE', '/api/packs/:id', (c, _, id) => ok(dropPack(c, id))],
   ['POST', '/api/quests/:id/claim', (c, _, id) => world.claimQuest(c, id)],
   ['PATCH', '/api/settings', (c, body) => { world.changeSettings(c, body); return c.view().settings; }],
 ].map(([method, route, run]) => ({

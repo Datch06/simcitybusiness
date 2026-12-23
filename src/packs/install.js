@@ -29,8 +29,24 @@ function load(root) {
   }
   validateManifest(manifest);
   const roles = (manifest.roles ?? []).map((file) => parseRole(read(root, file), file));
+  checkContent(manifest, roles);
   return { manifest, roles };
 }
+
+// What one entry says about another: ids are unique and a task names a role of the same pack.
+function checkContent(manifest, roles) {
+  const bad = (message) => new GameError('invalid_pack', `pack.json: ${message}`);
+  const lists = { roles, rooms: manifest.rooms ?? [], decor: manifest.decor ?? [], rounds: manifest.rounds ?? [] };
+  for (const [kind, list] of Object.entries(lists)) {
+    const ids = list.map((entry) => entry.id ?? entry.itemId);
+    if (new Set(ids).size !== ids.length) throw bad(`two entries of "${kind}" have the same id.`);
+  }
+  for (const round of lists.rounds) {
+    if (!roles.some((r) => r.id === round.roleId)) throw bad(`the task "${round.id}" names a role that is not in the pack.`);
+  }
+}
+
+export const readPack = (dataDir, id) => load(packDir(dataDir, id));
 
 // Everything the pack contains and asks for, without installing anything.
 export function checkPack(source) {

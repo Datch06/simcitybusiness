@@ -25,6 +25,7 @@
   "journal.delivery.approve": "Approved: {title}",
   "journal.delivery.fix": "To be fixed: {title}",
   "journal.delivery.drop": "Turned down: {title}",
+  "journal.round.paused": "Regular task paused: {title}",
   "journal.rule.added": "New house rule",
   "journal.decor.bought": "New decoration",
   "journal.pack.installed": "Pack installed: {name}",

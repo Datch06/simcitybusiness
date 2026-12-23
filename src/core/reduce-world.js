@@ -71,6 +71,9 @@ export const worldHandlers = {
     const rescheduled = (patch.active === true && !round.active) || 'at' in patch || 'days' in patch;
     Object.assign(round, patch);
     if (rescheduled) round.since = event.at;
+    if (patch.active) round.paused = null;
+    if (patch.paused) return { kind: 'round.paused', params: { title: round.title }, refs: { roundId: id } };
+    return undefined;
   },
   'round.ran'(state, { id }, event) {
     byId(state.rounds, id).lastRunAt = event.at;

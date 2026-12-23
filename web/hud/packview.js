@@ -14,7 +14,7 @@ const role = (r) => h('li', { class: 'box' },
   h('p', { class: 'muted', text: t('packs.tools', { tools: r.tools.map((name) => t(`tool.${name}`)).join(', ') }) }),
   h('details', {}, h('summary', { 'data-f': `read-${r.id}`, text: t('packs.instructions') }), h('pre', { class: 'plain', text: r.instructions })));
 
-const part = (title, list, note) => (list ? [h('h3', { text: title }), note && h('p', { class: 'muted', text: note }), list] : null);
+const part = (title, list) => (list ? [h('h3', { text: title }), list] : null);
 
 // One line of a file can match the same warning twice, in one language and in the other.
 const once = (findings) => [...new Map(findings.map((f) => [`${f.code}:${f.file}:${f.line}`, f])).values()];
@@ -27,9 +27,9 @@ export function packContents({ manifest, roles, files, findings, ok }) {
     findings.length > 0 ? h('ul', { class: 'findings' }, once(findings).map(finding)) : h('p', { class: 'muted', text: t('packs.clean') }),
     part(t('packs.roles'), roles.length > 0 && h('ul', { class: 'cards' }, roles.map(role))),
     part(t('packs.decor'), manifest?.decor && h('ul', {}, manifest.decor.map((d) => h('li', { text: t('packs.decorLine', { name: d.name, price: d.price }) })))),
-    part(t('packs.rooms'), manifest?.rooms && h('ul', {}, manifest.rooms.map((r) => h('li', { text: r.name }))), t('packs.roomsNote')),
+    part(t('packs.rooms'), manifest?.rooms && h('ul', {}, manifest.rooms.map((r) => h('li', { text: r.name })))),
     part(t('packs.rounds'), manifest?.rounds && h('ul', {}, manifest.rounds.map((r) => h('li', {},
-      h('b', { text: r.title }), ` · ${scheduleText(r.days, r.at)}`, h('p', { class: 'muted', text: r.brief })))), t('packs.roundsNote')),
+      h('b', { text: r.title }), ` · ${scheduleText(r.days, r.at)}`, h('p', { class: 'muted', text: r.brief }))))),
     h('details', {}, h('summary', { 'data-f': 'files', text: t('packs.files', { n: files.length }) }), h('ul', {}, files.map((f) => h('li', { text: f })))),
   ];
 }

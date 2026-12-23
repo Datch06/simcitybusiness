@@ -3,7 +3,6 @@ import { HIRE_COST, QUESTS, roomSlots } from './progress.js';
 import { requireCompany } from './commands-missions.js';
 import { DEFAULT_SETTINGS } from './state.js';
 import { catalogue, roles, SPARE_NAMES, starterCompany } from '../templates/index.js';
-import { checkPack, installPack, removePack } from '../packs/install.js';
 import { LOCALES } from '../i18n/index.js';
 import { ENGINE_IDS } from '../engines/index.js';
 import { MODELS } from '../engines/api/pricing.js';
@@ -89,7 +88,10 @@ export function hire(company, { roleId, roomId, name }) {
   return company.state.employees.find((e) => e.id === id);
 }
 
-export function addRoom(company, input) {
+export const addRoom = (company, input) => openRoom(company, { name: input.name, color: input.color, kind: 'office' });
+
+// The kind is chosen by the game or a checked pack, never by a request.
+export function openRoom(company, input) {
   const state = requireCompany(company);
   const slots = roomSlots(state.company.level);
   const used = new Set(state.rooms.map((r) => r.slot));
@@ -97,7 +99,7 @@ export function addRoom(company, input) {
   if (slot === undefined) throw new GameError('locked_level', 'Level up the company to open a new room slot.', 409);
   const room = {
     id: company.newId('room'), name: text(input.name, 'name', { max: 40 }),
-    kind: 'office', color: color(input.color), slot,
+    kind: input.kind, color: color(input.color), slot,
   };
   company.emit('room.added', { room });
   return company.state.rooms.find((r) => r.id === room.id);
@@ -133,18 +135,57 @@ function roundFields(state, input) {
   return out;
 }
 
-export function addRound(company, input) {
-  const state = requireCompany(company);
-  const fields = roundFields(state, { brief: '', days: DAYS.slice(0, 5), at: '09:00', active: true, title: '', employeeId: '', ...input });
-  const round = { id: company.newId('round'), ...fields };
+const knownRoles = (company) => new Set(roles(company.dir, company.state).map((r) => r.id));
+
+// Why a regular task cannot run: its role left with a pack, or there is nobody to do it.
+export function orphanReason(company, round, known = knownRoles(company)) {
+  const who = company.state.employees.find((e) => e.id === round.employeeId);
+  const roleId = who?.roleId ?? round.roleId;
+  if (roleId && !known.has(roleId)) return 'role_gone';
+  return who ? null : 'no_one';
+}
+
+const refuseOrphan = (company, round) => {
+  const reason = orphanReason(company, round);
+  if (reason === 'role_gone') throw new GameError(reason, 'Its role came with a pack that is not installed.', 409);
+  if (reason) throw new GameError(reason, 'Hire someone for this role first.', 409);
+};
+
+const roundDefaults = () => ({ brief: '', days: DAYS.slice(0, 5), at: '09:00', active: true, title: '' });
+
+function emitRound(company, round) {
   company.emit('round.added', { round });
   return company.state.rounds.find((r) => r.id === round.id);
 }
 
+export function addRound(company, input) {
+  const state = requireCompany(company);
+  const fields = roundFields(state, { ...roundDefaults(), employeeId: '', ...input });
+  if (fields.active) refuseOrphan(company, fields);
+  return emitRound(company, { id: company.newId('round'), ...fields });
+}
+
+// A task that comes with a pack arrives paused, even when nobody holds its role yet.
+export function addPackRound(company, { title, brief, days, at, roleId }) {
+  const state = requireCompany(company);
+  const role = exists(roles(company.dir, state), roleId, 'role');
+  const fields = roundFields(state, { title, brief, days, at, active: false });
+  const who = state.employees.find((e) => e.roleId === roleId);
+  return emitRound(company, { id: company.newId('round'), ...fields, employeeId: who?.id ?? null, roleId, roleTitle: role.title });
+}
+
 export function changeRound(company, id, input) {
   const state = requireCompany(company);
-  exists(state.rounds, id, 'round');
-  company.emit('round.changed', { id, patch: roundFields(state, input) });
+  const round = exists(state.rounds, id, 'round');
+  const patch = roundFields(state, input);
+  if (patch.active) {
+    const next = { ...round, ...patch };
+    // The first person hired for the role takes a task that was waiting for one.
+    const who = state.employees.find((e) => e.id === next.employeeId) ?? state.employees.find((e) => e.roleId === next.roleId);
+    if (who) next.employeeId = patch.employeeId = who.id;
+    refuseOrphan(company, next);
+  }
+  company.emit('round.changed', { id, patch });
 }
 
 export function removeRound(company, id) {
@@ -175,19 +216,4 @@ export function claimQuest(company, id) {
   if (!quest.done || quest.claimed) throw new GameError('not_claimable', 'This quest has nothing to collect.', 409);
   company.emit('quest.claimed', { id });
   return { coins: QUESTS.find((q) => q.id === id).coins };
-}
-
-export const inspectPack = (company, { path: source }) => checkPack(text(source, 'path', { max: 1000 }));
-
-export function addPack(company, { path: source }) {
-  requireCompany(company);
-  const pack = installPack(text(source, 'path', { max: 1000 }), company.dir);
-  company.emit('pack.installed', { pack });
-  return pack;
-}
-
-export function dropPack(company, id) {
-  exists(requireCompany(company).packs, id, 'pack');
-  removePack(company.dir, id);
-  company.emit('pack.removed', { id });
 }

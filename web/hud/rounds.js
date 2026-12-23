@@ -20,11 +20,14 @@ export function createRounds(actions, redraw) {
   let draft = blank();
   let error = '';
   let doomed = null;
+  let refused = null; // { id, code } of a task that could not be resumed
 
-  async function send(method, path, body, done) {
+  async function send(method, path, body, done, id = null) {
     error = '';
+    refused = null;
     const result = await actions.save(method, path, body);
     if (result.ok) done?.();
+    else if (id) refused = { id, code: result.code };
     else error = result.code === 'invalid' ? t('settings.refused') : refusal(result.code);
     redraw();
   }
@@ -36,14 +39,16 @@ export function createRounds(actions, redraw) {
     });
     return h('li', { class: 'box' },
       h('p', {}, h('b', { text: round.title }), !round.active && h('small', { class: 'tag', text: t('rounds.paused') })),
-      h('p', { class: 'muted', text: `${scheduleText(round.days, round.at)} · ${who?.name ?? t('rounds.nobody')}` }),
+      h('p', { class: 'muted', text: `${scheduleText(round.days, round.at)} · ${who?.name ?? (round.employeeId ? t('rounds.nobody') : round.roleTitle)}` }),
       round.active && h('p', { class: 'muted', text: nextText(round) }),
+      !round.active && (round.paused || !who) && h('p', { class: 'advice', text: t(`rounds.why.${round.paused ?? 'hire'}`) }),
+      refused?.id === round.id && warning(refusal(refused.code)),
       doomed === round.id
         ? h('div', { class: 'row' },
           button('drop', 'sure', t('rounds.sure'), () => send('DELETE', `/api/rounds/${round.id}`, undefined, () => { doomed = null; })),
           button('link', 'keep', t('cancel'), () => { doomed = null; redraw(); }))
         : h('div', { class: 'row' },
-          button('soft', 'toggle', t(round.active ? 'rounds.pause' : 'rounds.resume'), () => send('PATCH', `/api/rounds/${round.id}`, { active: !round.active })),
+          button('soft', 'toggle', t(round.active ? 'rounds.pause' : 'rounds.resume'), () => send('PATCH', `/api/rounds/${round.id}`, { active: !round.active }, null, round.id)),
           button('link', 'delete', t('rounds.delete'), () => { doomed = round.id; redraw(); })));
   };
 
@@ -88,7 +93,7 @@ export function createRounds(actions, redraw) {
 
   return {
     key: (state) => [state.company.locale, state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
-    reset() { error = ''; doomed = null; },
+    reset() { error = ''; doomed = null; refused = null; },
     escape() {
       if (!doomed) return false;
       doomed = null;

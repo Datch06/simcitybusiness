@@ -3,6 +3,7 @@ import { createBudget } from './budget.js';
 import { collectFiles, missionDir } from './delivery.js';
 import { consultChief, firstLevel } from './chain.js';
 import { createMission, submitDelivery } from './commands-missions.js';
+import { orphanReason } from './commands-world.js';
 import { localDay, nextMidnight } from './state.js';
 import { roles } from '../templates/index.js';
 import { getEngine } from '../engines/index.js';
@@ -153,7 +154,11 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       const ranToday = round.lastRunAt && localDay(new Date(round.lastRunAt)) === localDay(now);
       if (!round.active || ranToday || !round.days.includes(WEEK[now.getDay()]) || clock < round.at) continue;
       if (plannedOn(now, round.at) <= new Date(round.since)) continue;
-      if (!company.state.employees.some((e) => e.id === round.employeeId)) continue;
+      const reason = orphanReason(company, round);
+      if (reason) {
+        company.emit('round.changed', { id: round.id, patch: { active: false, paused: reason } });
+        continue;
+      }
       const mission = createMission(company, round, 'round');
       company.emit('round.ran', { id: round.id, missionId: mission.id });
     }

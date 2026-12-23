@@ -2,7 +2,7 @@
 import { api } from './api.js';
 import { h } from './dom.js';
 import { has, t } from './i18n.js';
-import { field, refusal, warning } from './forms.js';
+import { check, field, refusal, warning } from './forms.js';
 import { packContents } from './packview.js';
 
 export function createPacks(actions, redraw) {
@@ -10,6 +10,7 @@ export function createPacks(actions, redraw) {
   let loading = false;
   let preview = null; // { path, report }
   let path = '';
+  let wanted = { openRooms: false, addRounds: false };
   let error = '';
   let doomed = null;
   let busy = false;
@@ -35,6 +36,7 @@ export function createPacks(actions, redraw) {
 
   const look = (folder) => send('POST', '/api/packs/check', { path: folder }, (report) => {
     preview = { path: folder, report };
+    wanted = { openRooms: false, addRounds: false };
     queueMicrotask(() => { redraw(); focus('#pack-name'); });
   });
 
@@ -45,11 +47,27 @@ export function createPacks(actions, redraw) {
     focus('#pack-path');
   };
 
-  const install = () => send('POST', '/api/packs/install', { path: preview.path }, (pack) => {
+  const install = () => send('POST', '/api/packs/install', { path: preview.path, ...wanted }, (pack) => {
     preview = null;
     path = '';
     actions.toast(t('packs.done', { name: pack.name }), 'good');
   });
+
+  const tick = (key, label, hint, disabled = false) => check({
+    checked: wanted[key], disabled, 'data-f': key, onchange: (e) => { wanted[key] = e.target.checked; },
+  }, label, hint);
+
+  // What else the pack can bring in, ticked by the player and by nobody else.
+  const extras = ({ report }) => {
+    const { office, newRounds, manifest } = report;
+    if (!report.ok || !manifest) return null;
+    const locked = office?.needed > office?.free;
+    return [
+      office?.needed > 0 && tick('openRooms', t(office.needed > 1 ? 'packs.openMany' : 'packs.openOne'),
+        locked ? (office.nextLevel ? t('packs.openLater', { n: office.nextLevel }) : t('packs.openFull')) : t('packs.roomsNote'), locked),
+      newRounds > 0 && tick('addRounds', t('packs.addRounds'), t('packs.roundsNote')),
+    ];
+  };
 
   const installedRow = (pack) => {
     const button = (kind, id, text, onclick) => h('button', {
@@ -85,6 +103,7 @@ export function createPacks(actions, redraw) {
         return [
           h('button', { type: 'button', class: 'link', 'data-f': 'packBack', onclick: close, text: t('packs.back') }),
           packContents(preview.report),
+          extras(preview),
           warning(error),
           h('div', { class: 'row' },
             h('button', { type: 'button', class: 'primary', 'data-f': 'install', disabled: !preview.report.ok, onclick: install, text: t('packs.install') }),

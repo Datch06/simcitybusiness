@@ -14,7 +14,7 @@ const SHAPES = {
   decor: { itemId: id, name: string(40), price: (v) => Number.isInteger(v) && v >= 1 && v <= 10000 },
   rounds: {
     id, title: string(140), brief: string(2000), roleId: id,
-    days: (v) => Array.isArray(v) && v.length > 0 && v.every((d) => DAYS.includes(d)),
+    days: (v) => Array.isArray(v) && v.length > 0 && new Set(v).size === v.length && v.every((d) => DAYS.includes(d)),
     at: match(/^([01]\d|2[0-3]):[0-5]\d$/),
   },
 };

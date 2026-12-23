@@ -6,7 +6,9 @@ import { dataDir } from '../config.js';
 import { MODELS } from '../engines/api/pricing.js';
 import { checkPack } from '../packs/install.js';
 import { roles } from '../templates/index.js';
-import { HIRE_COST, roomSlots } from './progress.js';
+import { HIRE_COST, officeSlots } from './progress.js';
+
+export { officeSlots };
 
 const SHIPPED = fileURLToPath(new URL('../../packs/', import.meta.url));
 
@@ -16,15 +18,6 @@ const quote = (value) => (process.platform === 'win32' ? `"${value}"` : `'${valu
 export function keyCommandLine(dir) {
   const usual = dataDir(undefined, {});
   return path.resolve(dir) === usual ? 'node bin/cli.js key' : `node bin/cli.js key --data ${quote(dir)}`;
-}
-
-// Free spots for a new office and, when there is none, the level that opens one.
-export function officeSlots(level, rooms) {
-  const used = new Set(rooms.map((r) => r.slot));
-  const free = (at) => [...Array(roomSlots(at)).keys()].filter((n) => !used.has(n)).length;
-  if (free(level)) return { free: free(level), nextLevel: null };
-  for (let next = level + 1; next <= 100; next += 1) if (free(next)) return { free: 0, nextLevel: next };
-  return { free: 0, nextLevel: null };
 }
 
 export function gameOptions(company) {

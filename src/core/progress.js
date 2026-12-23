@@ -30,6 +30,15 @@ export const trustAfter = (trust, outcome) => Math.min(100, Math.max(0, trust + 
 
 export const roomSlots = (level) => Math.min(MAX_SLOTS, BASE_SLOTS + Math.floor(level / 2));
 
+// Free spots for new offices and, when there are not enough, the level that opens them.
+export function officeSlots(level, rooms, needed = 1) {
+  const used = new Set(rooms.map((r) => r.slot));
+  const free = (at) => [...Array(roomSlots(at)).keys()].filter((n) => !used.has(n)).length;
+  if (free(level) >= needed) return { free: free(level), nextLevel: null };
+  for (let next = level + 1; next <= 100; next += 1) if (free(next) >= needed) return { free: free(level), nextLevel: next };
+  return { free: free(level), nextLevel: null };
+}
+
 export const roomLevel = (approvals) => 1 + Math.floor(approvals / 5);
 
 const ACHIEVEMENTS = {

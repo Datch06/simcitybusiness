@@ -1,0 +1,93 @@
+// The office book: journal, goals, decor, house rules. Out of the way until asked for.
+import { api } from './api.js';
+import { h, swap } from './dom.js';
+import { LOCALES, has, t } from './i18n.js';
+
+const TABS = ['journal', 'goals', 'decor', 'rules'];
+
+export function createDrawer(actions) {
+  const el = h('section', { class: 'sheetview drawer' });
+  let tab = 'journal';
+  let signature = '';
+  let items = null;
+  let roomId = null;
+
+  const loadShop = async () => {
+    items = (await api('GET', '/api/shop')).items;
+    signature = '';
+    actions.refresh();
+  };
+
+  const panels = {
+    journal: ({ state }) => (state.journal.length
+      ? h('ol', { class: 'journal' }, state.journal.slice(-60).reverse().map((line) => h('li', {},
+        h('time', { datetime: line.at, text: new Date(line.at).toLocaleTimeString(document.documentElement.lang, { hour: '2-digit', minute: '2-digit' }) }),
+        h('span', { text: line.text }))))
+      : h('p', { class: 'muted', text: t('journal.empty') })),
+
+    goals: ({ state }) => [
+      h('ul', { class: 'goals' }, state.quests.map((q) => h('li', {},
+        h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress }), h('small', { class: 'muted', text: `${q.progress} / ${q.goal}` })),
+        q.claimed ? h('small', { class: 'tag approved', text: t('goals.done') })
+          : h('button', { type: 'button', class: q.done ? 'primary' : 'soft', disabled: !q.done, 'data-f': `q${q.id}`, onclick: () => actions.claim(q.id), text: t('goals.claim') })))),
+      h('h3', { text: t('goals.badges') }),
+      state.achievements.length
+        ? h('ul', { class: 'badges' }, state.achievements.map((a) => h('li', { text: has(`badge.${a.id}`) ? t(`badge.${a.id}`) : a.id })))
+        : h('p', { class: 'muted', text: t('goals.noBadge') }),
+    ],
+
+    decor: ({ state }) => {
+      if (!items) { loadShop().catch(actions.fail); return h('p', { class: 'muted', text: t('piece.loading') }); }
+      const rooms = state.rooms;
+      if (!rooms.some((r) => r.id === roomId)) roomId = rooms.find((r) => r.kind === 'office')?.id ?? rooms[0]?.id;
+      return [
+        h('label', { class: 'pick' }, h('span', { text: t('decor.where') }),
+          h('select', { 'data-f': 'room', onchange: (e) => { roomId = e.target.value; } },
+            rooms.map((r) => h('option', { value: r.id, selected: r.id === roomId, text: r.name })))),
+        h('ul', { class: 'shop' }, items.map((item) => {
+          const locked = state.company.level < item.minLevel;
+          return h('li', {}, h('span', { text: item.name }),
+            h('button', {
+              type: 'button', class: 'soft', 'data-f': `b${item.itemId}`, disabled: locked || state.company.coins < item.price,
+              'aria-label': locked ? t('decor.locked', { n: item.minLevel }) : t('decor.buy', { name: item.name, price: item.price }),
+              onclick: () => actions.buy(item, roomId),
+            }, locked ? t('decor.locked', { n: item.minLevel }) : [h('i', { class: 'coin', 'aria-hidden': 'true' }), String(item.price)]));
+        })),
+      ];
+    },
+
+    rules: ({ state }) => [
+      h('p', { class: 'muted', text: t('rules.explain') }),
+      state.rules.length
+        ? h('ul', { class: 'rules' }, state.rules.map((rule) => h('li', {}, h('span', { text: rule.text }),
+          h('button', { type: 'button', class: 'link', 'data-f': `r${rule.id}`, onclick: () => actions.removeRule(rule.id), text: t('rules.remove') }))))
+        : h('p', { class: 'muted', text: t('rules.empty') }),
+      h('label', { class: 'pick' }, h('span', { text: t('language') }),
+        h('select', { 'data-f': 'lang', onchange: (e) => actions.language(e.target.value) },
+          LOCALES.map((l) => h('option', { value: l, selected: l === document.documentElement.lang, text: t(`language.${l}`) })))),
+    ],
+  };
+
+  return {
+    el,
+    reset() { signature = ''; items = null; },
+    update(ctx) {
+      const { state } = ctx;
+      const next = JSON.stringify([ctx.locale, tab, state.seq, items?.length]);
+      if (next === signature) return;
+      signature = next;
+      const content = h('div', { class: 'content', id: 'tabpanel', role: 'tabpanel', tabindex: 0, 'aria-labelledby': `tab-${tab}` }, panels[tab](ctx));
+      const scroll = el.querySelector('.content')?.scrollTop ?? 0;
+      const same = el.querySelector('.content')?.dataset.tab === tab;
+      content.dataset.tab = tab;
+      swap(el,
+        h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
+        h('div', { class: 'tabs', role: 'tablist' }, TABS.map((name) => h('button', {
+          type: 'button', role: 'tab', id: `tab-${name}`, 'data-f': `tab${name}`, 'aria-controls': 'tabpanel',
+          'aria-selected': String(name === tab), onclick: () => { tab = name; if (name === 'decor') items = null; actions.refresh(); }, text: t(`tab.${name}`),
+        }))),
+        content);
+      if (same) content.scrollTop = scroll;
+    },
+  };
+}

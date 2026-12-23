@@ -1,0 +1,49 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { GameError } from './errors.js';
+
+const MAX_FILES = 50;
+const MAX_BYTES = 5 * 1024 * 1024;
+
+const KINDS = {
+  markdown: ['.md'],
+  text: ['.txt', '.csv'],
+  html: ['.html', '.htm'],
+  image: ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'],
+  code: ['.js', '.mjs', '.ts', '.py', '.css', '.json', '.sh'],
+};
+
+export const kindOf = (file) =>
+  Object.keys(KINDS).find((kind) => KINDS[kind].includes(path.extname(file).toLowerCase())) ?? 'other';
+
+export const missionDir = (dataDir, missionId) => path.join(dataDir, 'missions', missionId);
+
+export const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
+
+// What the engine says it wrote is never trusted: the folder itself is read.
+// Links and hidden files are not part of a delivery.
+export function collectFiles(root) {
+  const files = [];
+  const walk = (relative) => {
+    const entries = fs.readdirSync(path.join(root, relative), { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) continue;
+      const rel = relative ? `${relative}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(rel);
+      else if (entry.isFile()) {
+        const full = path.join(root, rel);
+        if (files.length >= MAX_FILES || fs.statSync(full).size > MAX_BYTES) {
+          throw new GameError('delivery_too_big', `A delivery holds at most ${MAX_FILES} files of 5 MB each.`);
+        }
+        const data = fs.readFileSync(full);
+        files.push({ path: rel, kind: kindOf(rel), bytes: data.length, sha256: sha256(data) });
+      }
+    }
+  };
+  if (fs.existsSync(root)) walk('');
+  return files.sort((a, b) => (a.path < b.path ? -1 : 1));
+}
+
+export const sealOf = (files) =>
+  sha256(files.map((f) => `${f.path}\0${f.sha256}\n`).sort().join(''));

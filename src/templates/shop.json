@@ -1,0 +1,8 @@
+[
+  { "itemId": "plant", "price": 20, "minLevel": 0, "name": { "en": "Plant", "fr": "Plante" } },
+  { "itemId": "poster", "price": 25, "minLevel": 0, "name": { "en": "Poster", "fr": "Affiche" } },
+  { "itemId": "coffee-machine", "price": 60, "minLevel": 1, "name": { "en": "Coffee machine", "fr": "Machine à café" } },
+  { "itemId": "bookshelf", "price": 45, "minLevel": 1, "name": { "en": "Bookshelf", "fr": "Bibliothèque" } },
+  { "itemId": "sofa", "price": 90, "minLevel": 2, "name": { "en": "Sofa", "fr": "Canapé" } },
+  { "itemId": "aquarium", "price": 150, "minLevel": 3, "name": { "en": "Aquarium", "fr": "Aquarium" } }
+]

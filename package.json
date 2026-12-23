@@ -1,0 +1,16 @@
+{
+  "name": "boss",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An open source company game where the employees are real AI agents.",
+  "type": "module",
+  "license": "UNDECIDED",
+  "engines": { "node": ">=20" },
+  "bin": { "boss": "bin/cli.js" },
+  "scripts": {
+    "start": "node bin/cli.js",
+    "demo": "node bin/cli.js --demo",
+    "test": "node --test",
+    "leaks": "node scripts/leak-scan.js"
+  }
+}

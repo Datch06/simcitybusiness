@@ -1,0 +1,102 @@
+import { QUESTS, START_TRUST } from './progress.js';
+
+const byId = (list, id) => list.find((item) => item.id === id);
+const without = (list, id) => list.filter((item) => item.id !== id);
+
+const newEmployee = (data) => ({
+  isChief: false, ...data, xp: 0, level: 0, trust: START_TRUST, status: 'idle', missionId: null, activity: '',
+});
+
+export const worldHandlers = {
+  'company.created'(state, { name, locale, rooms, employees, settings }, event) {
+    state.company = { name, locale, createdAt: event.at, level: 0, xp: 0, xpNext: 50, coins: 0, day: 1 };
+    Object.assign(state.settings, settings);
+    state.energy.max = state.settings.energyMax;
+    state.rooms = rooms.map((room) => ({ ...room, level: 1 }));
+    state.employees = employees.map(newEmployee);
+    return { params: { name } };
+  },
+
+  'settings.changed'(state, { patch }) {
+    const { locale, ...settings } = patch;
+    Object.assign(state.settings, settings);
+    if (locale) state.company.locale = locale;
+    state.energy.max = state.settings.energyMax;
+  },
+
+  'room.added'(state, { room }) {
+    state.rooms.push({ ...room, level: 1 });
+    return { params: { name: room.name } };
+  },
+  'room.renamed'(state, { id, name }) {
+    byId(state.rooms, id).name = name;
+  },
+
+  'employee.hired'(state, { employee, cost }) {
+    state.employees.push(newEmployee(employee));
+    state.company.coins -= cost;
+    state.private.stats.hires += 1;
+    return { params: { name: employee.name }, refs: { employeeId: employee.id } };
+  },
+  'employee.moved'(state, { id, roomId }) {
+    Object.assign(byId(state.employees, id), { roomId, isChief: false });
+  },
+  'employee.renamed'(state, { id, name }) {
+    byId(state.employees, id).name = name;
+  },
+  'employee.left'(state, { id }) {
+    const { name } = byId(state.employees, id);
+    state.employees = without(state.employees, id);
+    return { params: { name }, refs: { employeeId: id } };
+  },
+
+  'rule.added'(state, { rule }, event) {
+    state.rules.push({ ...rule, createdAt: event.at, uses: 0 });
+    state.private.stats.rules += 1;
+    return { refs: { ruleId: rule.id } };
+  },
+  'rule.removed'(state, { id }) {
+    state.rules = without(state.rules, id);
+  },
+  'rule.used'(state, { id }) {
+    byId(state.rules, id).uses += 1;
+  },
+
+  'round.added'(state, { round }) {
+    state.rounds.push({ ...round, lastRunAt: null });
+  },
+  'round.changed'(state, { id, patch }) {
+    Object.assign(byId(state.rounds, id), patch);
+  },
+  'round.ran'(state, { id }, event) {
+    byId(state.rounds, id).lastRunAt = event.at;
+  },
+  'round.removed'(state, { id }) {
+    state.rounds = without(state.rounds, id);
+  },
+
+  'decor.bought'(state, { decor, price }) {
+    state.decor.push(decor);
+    state.company.coins -= price;
+    state.private.stats.decor += 1;
+    return { refs: { decorId: decor.id, roomId: decor.roomId } };
+  },
+  'decor.moved'(state, { id, ...place }) {
+    Object.assign(byId(state.decor, id), place);
+  },
+
+  'pack.installed'(state, { pack }) {
+    state.packs = [...without(state.packs, pack.id), pack];
+    return { params: { name: pack.id } };
+  },
+  'pack.removed'(state, { id }) {
+    state.packs = without(state.packs, id);
+    return { params: { name: id } };
+  },
+
+  'quest.claimed'(state, { id }) {
+    byId(state.quests, id).claimed = true;
+    state.company.coins += QUESTS.find((q) => q.id === id).coins;
+    return {};
+  },
+};

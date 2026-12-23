@@ -1,0 +1,21 @@
+{
+  "rooms": [
+    { "id": "reception", "kind": "reception", "color": "#d9a441", "slot": 0, "name": { "en": "Reception", "fr": "Accueil" } },
+    { "id": "boss", "kind": "boss", "color": "#8c5e58", "slot": 1, "name": { "en": "Boss’s office", "fr": "Bureau du patron" } },
+    { "id": "studio", "kind": "office", "color": "#d4667a", "slot": 2, "name": { "en": "Studio", "fr": "Studio" } },
+    { "id": "workshop", "kind": "office", "color": "#4f86c6", "slot": 3, "name": { "en": "Workshop", "fr": "Atelier" } },
+    { "id": "lab", "kind": "office", "color": "#5aa469", "slot": 4, "name": { "en": "Lab", "fr": "Labo" } }
+  ],
+  "employees": [
+    { "name": "Noor", "roleId": "receptionist", "roomId": "reception" },
+    { "name": "Ines", "roleId": "content-lead", "roomId": "studio", "isChief": true },
+    { "name": "Mateo", "roleId": "writer", "roomId": "studio" },
+    { "name": "Aiko", "roleId": "planner", "roomId": "studio" },
+    { "name": "Jonas", "roleId": "tech-lead", "roomId": "workshop", "isChief": true },
+    { "name": "Priya", "roleId": "developer", "roomId": "workshop" },
+    { "name": "Luca", "roleId": "web-designer", "roomId": "workshop" },
+    { "name": "Amara", "roleId": "research-lead", "roomId": "lab", "isChief": true },
+    { "name": "Elif", "roleId": "analyst", "roomId": "lab" }
+  ],
+  "spareNames": ["Sofia", "Kofi", "Mila", "Arjun", "Lena", "Tariq", "Yuki", "Diego", "Freya", "Omar", "Zuri", "Niko"]
+}

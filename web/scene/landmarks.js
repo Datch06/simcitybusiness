@@ -11,7 +11,7 @@ const SPOTS = {
   sign: { left: 5.2, front: 2.5, w: 5.4, d: 2.6 },
   truck: { left: 13.4, front: 3.0, w: 6.4, d: 4 },
   pond: { left: 23.6, front: 3.1, w: 6.4, d: 4 },
-  statue: { left: 18.9, front: 3.0, w: 3.4, d: 3 },
+  statue: { left: 19.5, front: 3.0, w: 3.4, d: 3 },
   balloon: { left: -1.0, back: 0.4, w: 6, d: 6 },
 };
 
@@ -44,7 +44,7 @@ export function buildLandmarks(B, out, plan, level, rand) {
   if (!next) return;
   const garden = plan.empty.find((p) => !p.free);
   const spot = LEVELS[next] !== 'plot' ? spotOf(plan, LEVELS[next])
-    : garden ? plotOf(garden) : { ...spotOf(plan, 'statue'), x: (plan.bounds.minX + plan.bounds.maxX) / 2 };
+    : garden ? plotOf(garden) : { x: plan.bounds.maxX - 19.5, z: plan.bounds.maxZ + 6.4 };
   out.soon = { level: next, x: spot.x, z: spot.z };
   if (LEVELS[next] !== 'plot' && LEVELS[next] !== 'balloon') promise(B, spot);
 }

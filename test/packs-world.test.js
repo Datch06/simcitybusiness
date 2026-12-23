@@ -92,9 +92,11 @@ test('a French company gets the French words of a pack, and English where there 
 
 test('the example of docs/PACKS.md is accepted, and a translation of nothing is refused', (t) => {
   const doc = fs.readFileSync(new URL('../docs/PACKS.md', import.meta.url), 'utf8');
-  const [manifest, role, french] = [...doc.matchAll(/```(?:json)?\n((?:\{|---)[\s\S]*?)```/g)].map((m) => m[1]);
+  const [manifest, role, french, sample] = [...doc.matchAll(/```(?:json)?\n((?:\{|---)[\s\S]*?)```/g)].map((m) => m[1]);
   const dir = tempDir(t);
   fs.mkdirSync(path.join(dir, 'roles'));
+  fs.mkdirSync(path.join(dir, 'samples'));
+  fs.writeFileSync(path.join(dir, 'samples/flour-order.md'), sample);
   fs.writeFileSync(path.join(dir, 'pack.json'), manifest);
   fs.writeFileSync(path.join(dir, 'roles/baker-notes.md'), role);
   fs.writeFileSync(path.join(dir, 'roles/baker-notes.fr.md'), french);

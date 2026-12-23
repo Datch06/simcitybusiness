@@ -32,11 +32,14 @@ Ctrl+C dans le terminal arrête le jeu.
 2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
 3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
 4. **Juger la pièce finie.** Elle est montrée en entier, avec ce que tu avais demandé. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
-5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Les pièces servent à embaucher et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
+5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Chaque niveau ajoute quelque chose qui se voit : une enseigne, un terrain à bâtir, un food truck, un étang. Les pièces servent à embaucher, à construire et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
+6. **Faire venir une équipe.** Un pack, c'est une équipe toute prête avec son bureau. Tu vois qui arrive et un travail fini avant de dire oui.
 
 ![Un travail fini, avec les trois choix](docs/images/review.png)
 
 ![Embaucher un employé](docs/images/hire.png)
+
+![L'écran des packs : qui arrive, ce qu'ils savent faire, et un travail fini](docs/images/packs.png)
 
 ![La mise en page des petits écrans](docs/images/phone.png)
 
@@ -85,7 +88,7 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 23/12/2026 sur la [page offi
 
 ## Écrire un pack
 
-Un pack ajoute des métiers, des pièces, des décors ou des tâches régulières. C'est un dossier de fichiers texte, et rien n'y est jamais exécuté :
+Un pack ajoute un métier entier : ses rôles, son bureau, son équipe, des exemples de travail fini, des tâches régulières. C'est un dossier de fichiers texte, et rien n'y est jamais exécuté :
 
 ```
 boulangerie/
@@ -93,7 +96,7 @@ boulangerie/
   roles/notes-du-boulanger.md
 ```
 
-[docs/PACKS.md](docs/PACKS.md) (en anglais) donne un exemple complet et le contrôle de sécurité. Deux packs sont fournis : `packs/small-shop` et `packs/content-studio`.
+[docs/PACKS.md](docs/PACKS.md) (en anglais) donne un exemple complet et le contrôle de sécurité. Quatre packs sont fournis, gratuits : une petite boutique, un petit restaurant, un studio de contenu et un artisan du bâtiment. Ils sont dans `packs/`.
 
 ## Gratuit et payant
 

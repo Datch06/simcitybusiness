@@ -56,14 +56,15 @@ test/                   node --test
 ```js
 {
   seq: 128,                                  // last event number
-  company: { name, locale: 'en'|'fr', createdAt, level, xp, xpNext, coins, day: 3 },
+  company: { name, locale: 'en'|'fr', createdAt, level, xp, xpFrom, xpNext, coins, day: 3,
+             slots, nextPlot: level|null },      // rooms the land can hold, and the level that adds a plot
   settings: { engine: 'demo'|'api', energyMax: 20, concurrency: 2, chiefAnswers: true, sound: true,
               model: 'claude-opus-5-6'|'claude-sonnet-5-6'|'claude-haiku-5-5',
               dailyBudgetUsd: 2, missionBudgetUsd: 0.5 },
   spend: { todayUsd: 0 },                     // estimate; each mission also carries costUsd
   apiKeyPresent: false,                       // all the page ever learns about the key
   energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the game; money is bounded by the budgets
-  rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1 }],
+  rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1, theme? }],
   employees: [{
     id, name, roleId, title, roomId, isChief,
     look: { seed: 1234 },                     // everything visual derives from the seed
@@ -93,7 +94,7 @@ test/                   node --test
   rounds: [{ id, title, brief, employeeId, days: ['mon',…], at: '09:00', active, lastRunAt,
              since, paused: null|'role_gone'|'no_one', roleId?, roleTitle? }],   // since: times before it never run
   decor: [{ id, itemId, roomId, x, z, r }],
-  packs: [{ id, version, name, kinds: ['roles','rooms','decor','rounds'], source, enabled }],
+  packs: [{ id, version, name, kinds: ['roles','rooms','decor','rounds','samples'], source, enabled }],
   achievements: [{ id, at }],
   quests: [{ id, progress, goal, coins, done, claimed }],       // in the order they are shown, one at a time
   daily: { day, progress, goal, coins, done, claimed },        // the same small goal, back every day
@@ -124,9 +125,9 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | Method and path | Body | Answer |
 |---|---|---|
 | `GET /api/state` | | state |
-| `GET /api/options` | | models, key command, hiring price, roles, office slots |
+| `GET /api/options` | | models, key command, hiring price, roles, office slots, rooms to buy |
 | `GET /api/live` | | SSE: `change` `{seq, event, state}`, `activity` `{employeeId, missionId, text, tool}` |
-| `GET /api/ideas` | | jobs to give in one click, `{ideas: [{id, title, brief, roleId}]}`. Empty when the work is real |
+| `GET /api/ideas` | | jobs to give in one click, `{ideas: [{id, title, brief, roleId}]}`, with the examples of the installed packs. Empty when the work is real |
 | `POST /api/quests/:id/claim` | | collect a reward. `daily` is the goal of the day |
 | `POST /api/company` | `{name, locale, template}` | first launch |
 | `POST /api/missions` | `{title, brief, employeeId? , roomId?}` | mission. Without a person, the reception picks the best role |
@@ -135,12 +136,12 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/deliveries/:id/decide` | `{version, seal, decision, note}` | 409 `{error:'changed'}` if the seal no longer matches the files on disk |
 | `GET /api/deliveries/:id/file?path=` | | raw file, inside the mission folder only, `Content-Security-Policy: sandbox` |
 | `POST /api/employees` | `{roleId, roomId, name?}` | hire (costs coins above the starting team) |
-| `POST /api/rooms` | `{name, color}` | needs the company level that opens a slot |
+| `POST /api/rooms` | `{name, color, kind?}` | needs a free plot. An `office` is free, a `lounge` or a `meeting` room costs coins and opens at a level |
 | `POST /api/rules` `DELETE /api/rules/:id` | | |
 | `POST /api/rounds` `PATCH /api/rounds/:id` `DELETE …` | | |
 | `GET /api/shop` `POST /api/shop/buy` | `{itemId, roomId, x, z, r}` | decor bought with coins |
-| `GET /api/packs/shipped` | | the packs that come with the game, with their folder |
-| `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path, openRooms?, addRounds?}` | check returns the full list of what the pack contains and asks for. Install opens its rooms and adds its tasks (paused) only when asked |
+| `GET /api/packs/shipped` | | the packs that come with the game: folder, team, examples, and whether their office has a plot |
+| `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path, openRooms?, addRounds?}` | check returns the full list of what the pack contains and asks for. Install opens its rooms with their team, and adds its tasks (paused), only when asked |
 | `PATCH /api/settings` | partial settings | |
 
 Errors: `{ error: 'code', message }` with a 4xx status.
@@ -152,7 +153,7 @@ export default {
   id: 'demo',
   async probe() {},                        // -> { ok, label, detail }  can it run on this machine?
   // Runs one step of a mission until it delivers, asks, or fails.
-  // ctx: { mission, employee, role, room, rules, dir, locale, session, input, signal, onActivity(text, tool),
+  // ctx: { mission, employee, role, room, rules, packs, dir, locale, session, input, signal, onActivity(text, tool),
   //        dataDir, model, meter }   meter: { left(), reserve(usd) -> { settle(usd) } | null }
   //   dir     : the mission folder, the only place it may write
   //   session : opaque value returned by the previous step, to continue the same conversation
@@ -174,7 +175,10 @@ export default {
 - When the reducer computes something new, raise `SNAPSHOT_FORMAT` in `store.js`: old snapshots are dropped and the log is replayed. `test/fixtures/journal-0.1.0.jsonl` proves that a first save still opens.
 - Asking for a fix costs nothing. Dropping a mission gives nothing and takes nothing.
 - **Trust** (per employee): +6 on an approval at first try, +3 after a fix, -4 on a drop. At 70, their questions may be settled by their chief without a matching house rule. Trust never opens anything listed in rule 5.
-- Company levels open room slots, roles and decor. Level n needs `50 * n * (n + 1) / 2` XP in total.
+- Level n needs `10 * n * n + 40 * n` XP in total: the fourth good approval brings the first level, and a first hour about seven.
+- Every level brings something to see (`web/levels.js`): a plot of land at each even level, and in between a sign, a food truck, a pond, a balloon, a statue (`web/scene/landmarks.js`). The next one is announced in the office, near the goal and on the road of the book. Roles, rooms and decor open along the way.
+- There is always something to buy now and something to save for: `wishes` in `web/hud/model.js`, checked at every level by `test/progression.test.js`.
+- The demo knows more than fifty jobs. A role nobody holds shows none, so that a new trade brings its own. A new colleague's ideas come first.
 - Coins are earned, never bought. There is no real money inside the game loop.
 
 ## Scene API
@@ -184,11 +188,11 @@ const scene = await createScene(container, { onPick, onSlow, locale, quality: 'a
 // onSlow: ten seconds under 20 images a second. The page then opens the 'low' office, and the flat view only if that is still slow.
 scene.update(state);                 // full state, idempotent
 scene.activity({ employeeId, text }); // screen flickers, bubble over the head
-scene.focus('employee:ID' | 'room:ID' | 'decor:ID' | 'boss' | null);
+scene.focus('employee:ID' | 'room:ID' | 'decor:ID' | 'mark:LEVEL' | 'boss' | null);
 scene.celebrate(employeeId, { coins, xp });
 scene.stats();                       // { fps, drawCalls, triangles }
 scene.dispose();
-// onPick({ type:'employee'|'room'|'boss'|'decor'|'desk', id })
+// onPick({ type:'employee'|'room'|'boss'|'decor'|'desk'|'lot'|'soon', id })
 ```
 
 Who walks, and why:

@@ -11,7 +11,7 @@ export const MAX_SLOTS = 12;
 // The first hire comes with the third approved job: a new player should not wait longer to see the team grow.
 export const hireCost = (state) => (state.private?.stats?.hires ? HIRE_COST : FIRST_HIRE_COST);
 
-// Seven levels in a first hour: the third approval brings the first one, then a little more work each time.
+// Seven levels in a first hour: the fourth good approval brings the first one, then a little more work each time.
 export const xpForLevel = (level) => 10 * level * level + 40 * level;
 
 export function levelForXp(xp) {

@@ -31,11 +31,14 @@ Press Ctrl+C in the terminal to stop. Add `--lang fr` for French.
 2. **Watch who takes it.** Click a person to see what they are doing.
 3. **Answer the questions that reach you.** Employees ask their lead first.
 4. **Judge the finished piece.** It is shown in full, next to what you asked for. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
-5. **Grow.** Approved work pays coins and levels. Coins hire people and buy decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
+5. **Grow.** Approved work pays coins and levels. Each level adds something you can see: a sign, land to build on, a food truck, a pond. Coins hire people and buy rooms and decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
+6. **Bring in a team.** A pack is a ready-made team with its office. You see who comes and a piece of their work before you say yes.
 
 ![A finished piece of work, with the three choices](docs/images/review.png)
 
 ![Hiring a new employee](docs/images/hire.png)
+
+![The packs screen: who comes, what they do, and a finished piece](docs/images/packs.png)
 
 ![The narrow layout for small screens](docs/images/phone.png)
 
@@ -84,7 +87,7 @@ A web search costs 0.01 $. Prices read on 2026-12-23 on the [official page](http
 
 ## Write a pack
 
-A pack adds roles, offices, decor or regular tasks. It is a folder of text files, and nothing in it ever runs:
+A pack adds a trade: its roles, its office, its team, examples of finished work, regular tasks. It is a folder of text files, and nothing in it ever runs:
 
 ```
 bakery/
@@ -92,7 +95,7 @@ bakery/
   roles/baker-notes.md
 ```
 
-[docs/PACKS.md](docs/PACKS.md) gives a complete example and the safety check. Two packs come with the game: `packs/small-shop` and `packs/content-studio`.
+[docs/PACKS.md](docs/PACKS.md) gives a complete example and the safety check. Four packs come with the game, free: a small shop, a small restaurant, a content studio and the building trades. They are in `packs/`.
 
 ## Free and paid
 

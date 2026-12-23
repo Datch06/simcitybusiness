@@ -1,0 +1,275 @@
+// Wires the state, the 3D office and the panels together.
+import { api } from './hud/api.js';
+import { loadLooks } from './hud/avatar.js';
+import { createComposer } from './hud/composer.js';
+import { h, swap } from './hud/dom.js';
+import { createDrawer } from './hud/drawer.js';
+import { createFlat } from './hud/flat.js';
+import { LOCALES, locale, setLocale, t } from './hud/i18n.js';
+import { currentItem, waiting } from './hud/model.js';
+import { createPerson } from './hud/person.js';
+import { createQueue } from './hud/queue.js';
+import { armSound, play, setSound } from './hud/sound.js';
+import { startTour } from './hud/tour.js';
+import { createTopbar } from './hud/topbar.js';
+
+const $ = (id) => document.getElementById(id);
+const view = { mode: 'queue', personId: null };
+let state = null;
+let scene = null;
+let cardKey = null;
+let later = [];
+let known = null;
+let ui = null;
+let closeTour = () => false;
+
+const context = () => {
+  const items = waiting(state);
+  const entry = currentItem(items, cardKey, later);
+  cardKey = entry?.key ?? null;
+  return { state, view, items, entry, locale: locale() };
+};
+
+function toast(text, kind = '') {
+  const node = h('p', { class: `toast ${kind}`, text });
+  for (const old of [...$('toasts').children]) if (old.textContent === text) old.remove();
+  $('toasts').append(node);
+  while ($('toasts').children.length > 2) $('toasts').firstChild.remove();
+  setTimeout(() => node.remove(), 3000);
+}
+
+const fail = (error) => toast(t(`error.${error.code}`) === `error.${error.code}` ? t('error.other') : t(`error.${error.code}`), 'bad');
+
+// Every write goes through here: the outcome comes back on the live stream.
+async function write(method, path, body) {
+  try {
+    const result = await api(method, path, body);
+    await refresh();
+    return result ?? true;
+  } catch (error) {
+    fail(error);
+    await refresh().catch(() => {});
+    return null;
+  }
+}
+
+async function refresh() {
+  receive(await api('GET', '/api/state'));
+}
+
+function show(mode, personId = null) {
+  view.mode = mode;
+  view.personId = personId;
+  ui.person.reset();
+  ui.drawer.reset();
+  scene?.focus(personId ? `employee:${personId}` : null);
+  render();
+  $('desk').querySelector('h2, [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+}
+
+const actions = {
+  context,
+  refresh: () => render(),
+  fail,
+  close: () => show('queue'),
+  openPerson: (id) => show('person', id),
+  showItem(missionId) {
+    cardKey = waiting(state).find((i) => i.data.missionId === missionId)?.key ?? cardKey;
+    show('queue');
+  },
+  giveTo(id) {
+    ui.composer.giveTo(id);
+  },
+  later() {
+    later = [...later.filter((k) => k !== cardKey), cardKey];
+    cardKey = null;
+    render();
+  },
+  async answer(id, text, remember) {
+    if (await write('POST', `/api/questions/${id}/answer`, { text, remember })) {
+      play('answer');
+      toast(t(remember ? 'toast.rule' : 'toast.answered'));
+    }
+  },
+  async decide(delivery, decision, note) {
+    const { id, version, seal } = delivery;
+    if (await write('POST', `/api/deliveries/${id}/decide`, { version, seal, decision, note })) {
+      play(decision);
+      if (decision !== 'approve') toast(t(`toast.${decision}`));
+    }
+  },
+  async create(mission) {
+    const made = await write('POST', '/api/missions', mission);
+    if (!made) return false;
+    play('send');
+    const who = state.employees.find((e) => e.id === made.employeeId);
+    toast(t('toast.sent', { name: who?.name ?? '' }));
+    return true;
+  },
+  stop: (id) => write('POST', `/api/missions/${id}/stop`),
+  claim: (id) => write('POST', `/api/quests/${id}/claim`),
+  removeRule: (id) => write('DELETE', `/api/rules/${id}`),
+  language: (value) => write('PATCH', '/api/settings', { locale: value }),
+  async buy(item, roomId) {
+    // A spot somewhere in the room: the office slides it to the nearest free place.
+    const spread = (size) => Math.round((Math.random() - 0.5) * size * 10) / 10;
+    if (await write('POST', '/api/shop/buy', { itemId: item.itemId, roomId, x: spread(7), z: spread(5), r: 0 })) {
+      play('answer');
+      toast(t('toast.bought', { name: item.name }));
+    }
+  },
+};
+
+function render() {
+  if (!state?.company || !ui) return;
+  const ctx = context();
+  document.title = `${ctx.items.length ? `(${ctx.items.length}) ` : ''}${state.company.name}`;
+  document.body.dataset.card = view.mode === 'queue' ? (ctx.entry?.type ?? 'quiet') : view.mode;
+  ui.topbar(ctx);
+  ui.composer.update(ctx);
+  ui.flat?.(ctx);
+  const part = view.mode === 'person' ? ui.person : view.mode === 'drawer' ? ui.drawer : ui.queue;
+  const desk = $('desk');
+  if (desk.firstChild !== part.el) desk.replaceChildren(part.el);
+  part.update(ctx);
+}
+
+// What just happened, told from the difference between two states.
+function announce(before, after) {
+  const gain = after.company.coins - before.company.coins;
+  for (const delivery of after.deliveries) {
+    const old = before.deliveries.find((d) => d.id === delivery.id);
+    if (delivery.decision !== 'approve' || !old || old.decision) continue;
+    const xp = (after.employees.find((e) => e.id === delivery.employeeId)?.xp ?? 0)
+      - (before.employees.find((e) => e.id === delivery.employeeId)?.xp ?? 0);
+    scene?.celebrate(delivery.employeeId, { coins: gain, xp });
+    toast(t('toast.approved', { coins: gain }), 'good');
+  }
+  if (after.company.level > before.company.level) toast(t('toast.level', { n: after.company.level }), 'good');
+}
+
+let language = Promise.resolve();
+
+function receive(next) {
+  if (!next.company) return welcome();
+  if (state?.company && next.seq < state.seq) return undefined;
+  const before = state;
+  state = next;
+  language = language.then(async () => {
+    if (next.company.locale !== locale() || !ui) await setLocale(next.company.locale);
+  }).then(() => {
+    if (!ui) return;
+    setSound(state.settings.sound);
+    scene?.update(state);
+    const keys = waiting(state).map((i) => i.key);
+    if (known && keys.some((k) => !known.has(k))) play('arrive');
+    known = new Set(keys);
+    render();
+  }).catch((error) => console.error(error));
+  if (before?.company && next.seq > before.seq) language.then(() => announce(before, next));
+  return language;
+}
+
+async function startScene() {
+  try {
+    if (new URLSearchParams(location.search).has('flat')) throw new Error('flat view asked');
+    const { createScene } = await import('./scene/index.js');
+    scene = await createScene($('view'), {
+      locale: locale(),
+      t,
+      onPick(hit) {
+        if (hit.type === 'employee') actions.openPerson(hit.id);
+        else if (hit.type === 'boss') { show('queue'); scene.focus('boss'); }
+        else if (hit.type === 'room') scene.focus(`room:${hit.id}`);
+      },
+    });
+    scene.update(state);
+  } catch (error) {
+    console.warn(error);
+    $('view').hidden = true;
+    $('flat').hidden = false;
+    ui.flat = createFlat($('flat'), actions);
+    render();
+  }
+}
+
+let welcoming = false;
+
+async function welcome() {
+  if (welcoming) return;
+  welcoming = true;
+  const wanted = navigator.language.slice(0, 2);
+  await setLocale(LOCALES.includes(wanted) ? wanted : 'en');
+  const name = h('input', { type: 'text', id: 'company', maxlength: 60, required: true, autocomplete: 'off' });
+  swap($('overlay'), h('div', { class: 'welcome' }, h('form', {
+    onsubmit: async (event) => {
+      event.preventDefault();
+      if (!name.value.trim()) return;
+      try {
+        await api('POST', '/api/company', { name: name.value.trim(), locale: locale(), template: 'starter' });
+        location.reload();
+      } catch (error) {
+        fail(error);
+      }
+    },
+  }, h('h1', { text: t('welcome.title') }), h('label', { for: 'company', text: t('welcome.name') }), name,
+  h('button', { type: 'submit', class: 'primary', text: t('welcome.start') }))));
+  name.focus();
+}
+
+function listen() {
+  const live = new EventSource('/api/live');
+  let lost = false;
+  live.addEventListener('change', (event) => receive(JSON.parse(event.data).state));
+  live.addEventListener('activity', (event) => {
+    const data = JSON.parse(event.data);
+    const who = state?.employees.find((e) => e.id === data.employeeId);
+    if (!who) return;
+    who.activity = data.text;
+    scene?.activity(data);
+    if (view.mode === 'person' && view.personId === who.id) ui.person.update(context());
+  });
+  live.addEventListener('open', () => { if (lost) refresh().catch(fail); lost = false; });
+  live.addEventListener('error', () => { if (!lost) toast(t('error.offline'), 'bad'); lost = true; });
+}
+
+async function start() {
+  armSound();
+  await loadLooks();
+  const first = await api('GET', '/api/state');
+  if (!first.company) return welcome();
+  await setLocale(first.company.locale);
+  state = first;
+  setSound(state.settings.sound);
+  ui = {
+    topbar: createTopbar($('top'), {
+      onOffice: () => show(view.mode === 'drawer' ? 'queue' : 'drawer'),
+      onSound: () => write('PATCH', '/api/settings', { sound: !state.settings.sound }),
+    }),
+    composer: createComposer($('composer'), actions),
+    queue: createQueue(actions),
+    person: createPerson(actions),
+    drawer: createDrawer(actions),
+    flat: null,
+  };
+  known = new Set(waiting(state).map((i) => i.key));
+  render();
+  listen();
+  await startScene();
+  closeTour = startTour($('overlay'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (closeTour()) return;
+    if (ui.queue.closeFull()) return;
+    if (view.mode !== 'queue') show('queue');
+  });
+  // "Working for N minutes" moves on its own.
+  setInterval(render, 30000);
+  return undefined;
+}
+
+start().catch(async (error) => {
+  console.error(error);
+  await setLocale('en').catch(() => {});
+  fail(error);
+});

@@ -40,6 +40,11 @@ export function costOf(model, usage = {}) {
   return tokens / MTOK + (usage.server_tool_use?.web_search_requests ?? 0) * SEARCH_USD;
 }
 
+// One ordinary job, from the first request to the reading by the chief. Our own guess, made without a
+// single real job: it only serves until the player has a few of their own to go by.
+const ORDINARY = { input_tokens: 8000, output_tokens: 5000 };
+export const guessCost = (model) => costOf(model, ORDINARY);
+
 // The most a request can cost: the whole prompt written to the cache, the whole answer used.
 export function worstInput(model, inputTokens, searches = 0) {
   const tokens = inputTokens + searches * SEARCH_TOKENS;

@@ -1,25 +1,54 @@
 // The tool loop of one step. The conversation is only ever appended to.
 import { ApiError } from './client.js';
-import { MAX_TOKENS, RETRY_TOKENS, paidRequest, usedTokens } from './request.js';
+import { ALMOST_SPENT, CUT, NUDGE } from './prompt.js';
+import { MAX_TOKENS, paidRequest, usedTokens, worstCase } from './request.js';
 import { webSearch } from './search.js';
 import { runTools } from './tools.js';
 
 const MAX_REQUESTS = 25;
-const NUDGE = 'Nothing was handed in. Write your work to a file and call "deliver", or call "ask_boss".';
 
-const failed = (reason) => ({ kind: 'failed', reason });
+const failed = (reason, more = {}) => ({ kind: 'failed', reason, ...more });
 
+// `save` writes the conversation, `review` has the chief read a delivery.
 // -> { kind: 'question' | 'delivery', ... } (session.pending then waits for the reply) or { kind: 'failed' }
-export async function converse({ session, send, key, meter, dir, signal, onStep }) {
-  let cap = MAX_TOKENS;
+export async function converse({ session, send, key, meter, dir, signal, onStep, onWait, save, review }) {
   let nudged = false;
-  const offered = session.tools.some((t) => t.name === 'web_search');
-  const search = offered
-    ? (query) => webSearch({ send, key, meter, signal, model: session.model, session }, query)
+  let cut = false;
+  const search = session.tools.some((t) => t.name === 'web_search')
+    ? (query) => webSearch({ send, key, meter, signal, onWait, model: session.model, session }, query)
     : null;
+  const say = (content) => {
+    session.messages.push({ role: 'user', content });
+    save();
+  };
+
+  // Hands the end of the step over, or gives the chief's remarks back to the employee: then null.
+  async function finish({ id, results, outcome }) {
+    let read = null;
+    if (outcome.kind === 'delivery') {
+      if (!session.ready) {
+        session.ready = { id, results, outcome };
+        save();
+      }
+      read = await review(outcome, session);
+      session.ready = null;
+      if (read?.verdict === 'back') {
+        session.sentBack = read.note;
+        say([...results, { type: 'tool_result', tool_use_id: id, content:
+          `Your chief read it before the boss and asks for changes:\n${read.note}\nChange the files, then call "deliver" again.` }]);
+        return null;
+      }
+    } else session.asked += 1;
+    session.pending = { id, results };
+    return read ? { ...outcome, review: read } : outcome;
+  }
 
   for (let count = 0; count < MAX_REQUESTS; count += 1) {
     if (signal.aborted) throw new ApiError('aborted');
+    if (session.ready) {
+      const end = await finish(session.ready);
+      if (end) return end;
+    }
     onStep('thinking', '');
     const body = {
       model: session.model,
@@ -29,19 +58,23 @@ export async function converse({ session, send, key, meter, dir, signal, onStep 
       output_config: { effort: session.effort },
       cache_control: { type: 'ephemeral' },
     };
-    const answer = await paidRequest({ send, key, meter, signal, body, cap, tokens: session.tokens });
-    if (!answer) return failed('budget');
-    const { message, capped } = answer;
+    const { message, capped, short, needUsd } = await paidRequest({ send, key, meter, signal, onWait, body, tokens: session.tokens });
+    if (short) return failed(short, { needUsd });
 
     const stop = message.stop_reason;
     if (stop === 'refusal') return failed('refused');
     if (stop === 'model_context_window_exceeded') return failed('too_long');
     if (stop === 'schema_enforcement_failed') return failed('api_error');
-    // A cut answer is thrown away, its tool calls with it, and asked again with more room.
+    // A cut answer is thrown away, its tool calls with it: half a file is worth nothing.
     if (stop === 'max_tokens') {
-      if (capped) return failed('budget');
-      if (cap >= RETRY_TOKENS) return failed('truncated');
-      cap = RETRY_TOKENS;
+      // It ran into the budget, not into our own limit.
+      if (capped) {
+        const whole = worstCase(body, { tokens: session.tokens, output: MAX_TOKENS });
+        return failed(meter.shortOf(whole), { needUsd: whole });
+      }
+      if (cut) return failed('truncated');
+      cut = true;
+      say(CUT);
       continue;
     }
     if (!message.content.length) return failed('api_error');
@@ -51,17 +84,25 @@ export async function converse({ session, send, key, meter, dir, signal, onStep 
 
     const calls = message.content.filter((b) => b.type === 'tool_use');
     if (calls.length) {
-      const { results, end } = await runTools(dir, calls, onStep, search);
+      const { results, end } = await runTools(dir, calls, onStep, { search, asked: session.asked });
       if (end) {
-        session.pending = { id: end.id, results };
-        return end.outcome;
+        const done = await finish({ id: end.id, results, outcome: end.outcome });
+        if (done) return done;
+        continue;
       }
-      session.messages.push({ role: 'user', content: results });
+      // Better a piece with holes, clearly marked, than money spent and nothing to show.
+      const next = worstCase({ ...body, messages: [...session.messages, { role: 'user', content: results }] }, { tokens: session.tokens });
+      const last = !session.warned && meter.left() < 2 * next;
+      session.warned ||= last;
+      say(last ? [...results, { type: 'text', text: ALMOST_SPENT }] : results);
       continue;
     }
-    if (nudged) return failed('no_delivery');
+    if (nudged) {
+      save();
+      return failed('no_delivery');
+    }
     nudged = true;
-    session.messages.push({ role: 'user', content: NUDGE });
+    say(NUDGE);
   }
   return failed('too_many_steps');
 }

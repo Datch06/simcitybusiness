@@ -41,6 +41,7 @@ const SETTING_CHECKS = {
   energyMax: (v) => whole(v, 'energyMax', 0, 500),
   concurrency: (v) => whole(v, 'concurrency', 1, 8),
   chiefAnswers: (v) => flag(v, 'chiefAnswers'),
+  chiefReviews: (v) => flag(v, 'chiefReviews'),
   sound: (v) => flag(v, 'sound'),
   model: (v) => oneOf(v, MODELS, 'model'),
   dailyBudgetUsd: (v) => dollars(v, 'dailyBudgetUsd'),
@@ -60,7 +61,7 @@ function flag(value, name) {
 }
 
 export function changeSettings(company, input) {
-  requireCompany(company);
+  const before = requireCompany(company).settings.engine;
   const patch = {};
   for (const [key, value] of Object.entries(input)) {
     if (!Object.hasOwn(SETTING_CHECKS, key)) {
@@ -69,6 +70,11 @@ export function changeSettings(company, input) {
     patch[key] = SETTING_CHECKS[key](value);
   }
   company.emit('settings.changed', { patch });
+  if (patch.engine !== 'api' || before === 'api') return;
+  // Set up for free, a regular task never starts to cost money by itself: the player switches it back on.
+  for (const round of company.state.rounds.filter((r) => r.active)) {
+    company.emit('round.changed', { id: round.id, patch: { active: false, paused: 'real_work' } });
+  }
 }
 
 export function hire(company, { roleId, roomId, name }) {

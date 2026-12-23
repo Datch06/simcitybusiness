@@ -6,21 +6,28 @@ import { judgeQuestion } from './judge.js';
 import { hasKey, readKey } from './key.js';
 import { converse } from './loop.js';
 import { DEFAULT_MODEL, MODELS } from './pricing.js';
-import { missionMessage, replyText, rulesFor, systemPrompt } from './prompt.js';
-import { loadSession, newSession, saveSession } from './session.js';
+import { GO_ON, missionMessage, replyText, rulesFor, systemPrompt } from './prompt.js';
+import { reviewPiece, unseenLinks } from './review.js';
+import { checkpoint, loadSession, newSession, saveSession } from './session.js';
 import { toolsFor } from './tools.js';
 
 const ACTIVITIES = ['thinking', 'list_files', 'read_file', 'write_file', 'ask_boss', 'deliver', 'web_search'];
 const EFFORT = 'medium';
+// Two models may cut the same text into a different number of tokens.
+const OTHER_MODEL = 1.5;
 
 // `baseUrl`, `env` and `sleep` exist for the tests only: no setting, pack or variable reaches them.
 export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, retryBaseMs } = {}) {
   const send = createClient({ baseUrl, sleep, retryBaseMs });
 
+  // The reply of the boss enters the conversation once, whatever happens to the step afterwards.
   function resume({ session, input, rules, room }) {
     const known = new Set(session.ruleIds);
     const added = rulesFor(rules, room?.id).filter((r) => !known.has(r.id));
     session.ruleIds.push(...added.map((r) => r.id));
+    // A new version is read again by the chief.
+    session.sentBack = null;
+    session.said += `\n${input?.text ?? input?.note ?? ''}`;
     const content = replyText(input, added);
     if (!session.pending) session.messages.push({ role: 'user', content });
     else {
@@ -31,19 +38,29 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
   }
 
   function open(ctx) {
-    const saved = ctx.session ? loadSession(ctx.dataDir, ctx.mission.id, ctx.session) : null;
-    if (saved) {
-      resume({ ...ctx, session: saved });
-      return saved;
+    const model = ctx.model ?? DEFAULT_MODEL;
+    const session = loadSession(ctx.dataDir, ctx.mission, ctx.session);
+    if (!session) {
+      return newSession(ctx.mission, {
+        model,
+        effort: EFFORT,
+        system: systemPrompt(ctx),
+        tools: toolsFor(ctx.role),
+        ruleIds: rulesFor(ctx.rules, ctx.room?.id).map((r) => r.id),
+        said: ctx.input?.text ?? ctx.input?.note ?? '',
+        messages: [{ role: 'user', content: missionMessage(ctx) }],
+      });
     }
-    return newSession({
-      model: ctx.model ?? DEFAULT_MODEL,
-      effort: EFFORT,
-      system: systemPrompt(ctx),
-      tools: toolsFor(ctx.role),
-      ruleIds: rulesFor(ctx.rules, ctx.room?.id).map((r) => r.id),
-      messages: [{ role: 'user', content: missionMessage(ctx.mission, ctx.input) }],
-    });
+    // A mission goes on with the model chosen now: that is how the player gets past one that is not available.
+    if (session.model !== model) {
+      if (session.tokens) session.tokens.used = Math.ceil(session.tokens.used * OTHER_MODEL);
+      session.model = model;
+    }
+    if (!session.live) resume({ ...ctx, session });
+    else if (!session.ready && session.messages.at(-1).role === 'assistant') session.messages.push({ role: 'user', content: GO_ON });
+    // The player may have added money since.
+    session.warned = false;
+    return session;
   }
 
   return {
@@ -55,20 +72,39 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
     },
 
     async run(ctx) {
+      const { chief, dataDir, dir, locale, meter, mission, rules, room, signal } = ctx;
       try {
-        const key = readKey(ctx.dataDir, env);
-        fs.mkdirSync(ctx.dir, { recursive: true });
+        const key = readKey(dataDir, env);
+        fs.mkdirSync(dir, { recursive: true });
         const session = open(ctx);
         if (!MODELS.includes(session.model)) return { kind: 'failed', reason: 'model_unavailable' };
         const onStep = (step, file) => {
-          if (ACTIVITIES.includes(step)) ctx.onActivity(t(ctx.locale, `api.${step}`, { file }), step);
+          if (ACTIVITIES.includes(step)) ctx.onActivity(t(locale, `api.${step}`, { file }), step);
         };
-        const result = await converse({ session, send, key, meter: ctx.meter, dir: ctx.dir, signal: ctx.signal, onStep });
+        const onWait = (seconds) => ctx.onActivity(t(locale, 'api.waiting', { seconds }), 'waiting');
+        const save = () => checkpoint(dataDir, mission.id, session);
+
+        // One reading per version: the second time, the piece goes to the boss as it is.
+        const review = async (outcome) => {
+          if (!chief) return null;
+          if (session.sentBack) return { by: chief.name, verdict: 'fixed', note: session.sentBack };
+          ctx.onActivity(t(locale, 'api.review', { name: chief.name }), 'review');
+          return reviewPiece({
+            send, key, meter, signal, onWait, model: session.model, chief, mission, room, rules, locale, dir, outcome, seen: session.seen,
+          });
+        };
+
+        const result = await converse({ session, send, key, meter, dir, signal, onStep, onWait, save, review });
         if (result.kind === 'failed') return result;
-        return { ...result, session: saveSession(ctx.dataDir, ctx.mission.id, session) };
+        if (result.kind === 'delivery') {
+          const known = [mission.title, mission.brief, ...rules.map((r) => r.text), session.said, session.seen].join('\n');
+          const links = unseenLinks(dir, known).slice(0, 5);
+          if (links.length) result.checks = [...result.checks, t(locale, 'api.unseen_links', { links: links.join(', ') })];
+        }
+        return { ...result, session: saveSession(dataDir, mission.id, session) };
       } catch (error) {
         // Only a code goes further: an error message could quote what was sent.
-        return { kind: 'failed', reason: /^[a-z_]{2,40}$/.test(error.code ?? '') ? error.code : 'engine_error' };
+        return { kind: 'failed', reason: /^[a-z_]{2,40}$/.test(error.code ?? '') ? error.code : 'engine_error', waitMs: error.waitMs };
       }
     },
 

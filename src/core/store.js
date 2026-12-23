@@ -4,7 +4,7 @@ import { GameError } from './errors.js';
 
 const SNAPSHOT_EVERY = 100;
 // Raise it whenever the reducer computes something new: old snapshots are then dropped and the log replayed.
-const SNAPSHOT_FORMAT = 5;
+const SNAPSHOT_FORMAT = 6;
 
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {

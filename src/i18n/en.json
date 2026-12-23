@@ -44,5 +44,11 @@
   "api.write_file": "Writing {file}",
   "api.ask_boss": "Preparing a question",
   "api.deliver": "Handing in the work",
-  "api.web_search": "Searching the web"
+  "api.web_search": "Searching the web",
+  "journal.mission.retried": "Going on: {title}",
+  "journal.work.paused": "Real work is paused",
+  "journal.work.resumed": "Real work goes on",
+  "api.waiting": "The AI service asks to wait ({seconds} s)",
+  "api.review": "{name} reads it first",
+  "api.unseen_links": "These addresses come neither from your request nor from a web search. Open them before you use them: {links}"
 }

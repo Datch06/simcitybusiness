@@ -32,16 +32,20 @@ export const missionHandlers = {
   'mission.created'(state, { mission }, event) {
     if (mission.from === 'boss') state.private.stats.given += 1;
     state.missions.push({
+      // Older journals do not say it: the way of working of that moment stands in.
+      engine: state.settings.engine,
       ...mission, createdAt: event.at, startedAt: null, closedAt: null,
-      status: 'queued', deliveryId: null, questionIds: [], error: null, costUsd: 0,
+      status: 'queued', deliveryId: null, questionIds: [], error: null, needsYou: false,
+      costUsd: 0, unsureUsd: 0, extraUsd: 0, needUsd: null,
     });
     return { params: { title: mission.title }, refs: { missionId: mission.id } };
   },
 
-  'mission.started'(state, { id, day, resetsAt, first }, event) {
+  'mission.started'(state, { id, day, resetsAt, first, model }, event) {
     const mission = byId(state.missions, id);
     mission.status = 'working';
     mission.startedAt ??= event.at;
+    if (model) mission.model = model;
     if (state.private.energyDay !== day) state.energy.used = 0;
     state.private.energyDay = day;
     state.energy.resetsAt = resetsAt;
@@ -49,13 +53,41 @@ export const missionHandlers = {
     return { params: { name: nameOf(state, mission.employeeId), title: mission.title }, refs: { missionId: id } };
   },
 
-  'mission.spent'(state, { id, day, usd }) {
-    const add = (total) => Math.round((total + usd) * 1e6) / 1e6;
+  // The worst case of a request, set aside before it leaves.
+  'spend.held'(state, { hold, id, usd, day }) {
+    state.private.holds[hold] = { missionId: id, usd, day };
+  },
+
+  'spend.released'(state, { hold }) {
+    delete state.private.holds[hold];
+  },
+
+  // "estimated": a request cut on its way, counted at the most it can cost.
+  'mission.spent'(state, { id, day, usd, hold, estimated }) {
+    const add = (total = 0) => Math.round((total + usd) * 1e6) / 1e6;
+    if (hold) delete state.private.holds[hold];
     const mission = byId(state.missions, id);
     if (mission) mission.costUsd = add(mission.costUsd);
+    if (mission && estimated) mission.unsureUsd = add(mission.unsureUsd);
+    // Found again after a crash, a request of yesterday does not count for today.
+    if (state.private.spendDay && day < state.private.spendDay) return;
     if (state.private.spendDay !== day) state.spend.todayUsd = 0;
     state.private.spendDay = day;
     state.spend.todayUsd = add(state.spend.todayUsd);
+  },
+
+  // Something stops all real work: the mission goes back to the queue, and the others wait with it.
+  'work.paused'(state, { id, ...why }, event) {
+    byId(state.missions, id).status = 'queued';
+    // A second employee stopped by the same cause is not news.
+    const known = state.pause?.reason === why.reason;
+    state.pause = known ? { ...state.pause, ...why } : { missionId: id, at: event.at, ...why };
+    return known ? undefined : { refs: { missionId: id } };
+  },
+
+  'work.resumed'(state) {
+    state.pause = null;
+    return {};
   },
 
   'mission.requeued'(state, { id }) {
@@ -64,16 +96,25 @@ export const missionHandlers = {
     return { params: { title: mission.title }, refs: { missionId: id } };
   },
 
-  'mission.failed'(state, { id, error }, event) {
+  // The conversation and the files stay: the player may have it go on from there.
+  // "ask": shown to the player as something to settle. Failures of older journals are only told.
+  'mission.failed'(state, { id, error, ask = false, needUsd = null }, event) {
     const mission = byId(state.missions, id);
-    Object.assign(mission, { status: 'failed', error, closedAt: event.at });
-    forget(state, id);
+    Object.assign(mission, { status: 'failed', error, needUsd, needsYou: ask, closedAt: event.at });
+    return { params: { title: mission.title }, refs: { missionId: id } };
+  },
+
+  'mission.retried'(state, { id, extraUsd = 0 }) {
+    const mission = byId(state.missions, id);
+    // Nothing is left to go on from: the work starts again.
+    if (mission.error === 'files_gone') forget(state, id);
+    Object.assign(mission, { status: 'queued', error: null, needUsd: null, needsYou: false, closedAt: null, extraUsd: mission.extraUsd + extraUsd });
     return { params: { title: mission.title }, refs: { missionId: id } };
   },
 
   'mission.closed'(state, { id, status }, event) {
     const mission = byId(state.missions, id);
-    Object.assign(mission, { status, closedAt: event.at });
+    Object.assign(mission, { status, needsYou: false, closedAt: event.at });
     state.questions = state.questions.filter((q) => q.missionId !== id || q.answer);
     mission.questionIds = mission.questionIds.filter((qid) => byId(state.questions, qid));
     forget(state, id);

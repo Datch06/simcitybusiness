@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { answerQuestion, createMission, decideDelivery, stopMission } from '../core/commands-missions.js';
+import { answerQuestion, createMission, decideDelivery, resumeWork, retryMission, stopMission } from '../core/commands-missions.js';
 import { addPack, dropPack, inspectPack } from '../core/commands-packs.js';
 import * as world from '../core/commands-world.js';
 import { missionDir } from '../core/delivery.js';
@@ -17,6 +17,8 @@ const ROUTES = [
   ['POST', '/api/company', (c, body) => { world.foundCompany(c, body); return c.view(); }],
   ['POST', '/api/missions', (c, body) => createMission(c, body)],
   ['POST', '/api/missions/:id/stop', (c, _, id) => ok(stopMission(c, id))],
+  ['POST', '/api/missions/:id/retry', (c, body, id) => ok(retryMission(c, id, body))],
+  ['POST', '/api/work/resume', (c) => ok(resumeWork(c))],
   ['POST', '/api/questions/:id/answer', (c, body, id) => ok(answerQuestion(c, id, body))],
   ['POST', '/api/deliveries/:id/decide', (c, body, id) => ok(decideDelivery(c, id, body))],
   ['POST', '/api/employees', (c, body) => world.hire(c, body)],

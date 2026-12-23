@@ -42,6 +42,7 @@ export function createMission(company, input, from = 'boss') {
     : pickEmployee(company, title, brief, input.roomId);
   const mission = {
     id: company.newId('m'), title, brief, employeeId: employee.id, roomId: employee.roomId, from,
+    engine: state.settings.engine,
   };
   company.emit('mission.created', { mission });
   return company.state.missions.find((m) => m.id === mission.id);
@@ -55,24 +56,40 @@ export function stopMission(company, id) {
   company.emit('mission.closed', { id, status: 'dropped' });
 }
 
+// A job that stopped goes on where it was, with the same conversation and the same files.
+export function retryMission(company, id, { moreUsd = 0 } = {}) {
+  const state = requireCompany(company);
+  const mission = find(state.missions, id, 'mission');
+  if (mission.status !== 'failed') throw new GameError('closed', 'This mission is not waiting to go on.', 409);
+  find(state.employees, mission.employeeId, 'employee');
+  if (typeof moreUsd !== 'number' || !(moreUsd >= 0 && moreUsd <= 1000)) throw new GameError('invalid', '"moreUsd" is an amount from 0 to 1000.');
+  company.emit('mission.retried', { id, ...(moreUsd && { extraUsd: moreUsd }) });
+}
+
+export function resumeWork(company) {
+  if (requireCompany(company).pause) company.emit('work.resumed', {});
+}
+
 export function answerQuestion(company, id, input) {
   const state = requireCompany(company);
   const question = find(state.questions, id, 'question');
   if (question.answer) throw new GameError('answered', 'This question already has an answer.', 409);
-  const answer = text(input.text, 'text', { max: 2000 });
+  // Long enough to paste a price list or some notes. A document is not a house rule.
+  const answer = text(input.text, 'text', { max: 8000 });
   let ruleId = null;
-  if (input.remember === true) {
+  if (input.remember === true && answer.length <= 2000) {
     ruleId = company.newId('rule');
     company.emit('rule.added', { rule: { id: ruleId, text: ruleText(question.text, answer), roomId: null } });
   }
   company.emit('question.answered', { id, by: 'boss', text: answer, ruleId });
 }
 
-export function submitDelivery(company, mission, { title, summary, session, flaw }, files) {
+export function submitDelivery(company, mission, { title, summary, session, flaw, checks, review }, files) {
   const version = company.state.deliveries.filter((d) => d.missionId === mission.id).length + 1;
   company.emit('delivery.submitted', {
     id: company.newId('d'), missionId: mission.id, employeeId: mission.employeeId, version,
     title, summary, files, seal: sealOf(files), session, ...(flaw && { flaw }),
+    ...(checks?.length && { checks }), ...(review && { review }),
   });
 }
 
@@ -97,8 +114,8 @@ export function decideDelivery(company, id, { version, seal, decision, note }) {
     if (sealOf(files) !== delivery.seal) {
       if (files.length) {
         const session = state.private.sessions[mission.id];
-        submitDelivery(company, mission, { ...delivery, session, flaw: state.private.flaws[id] }, files);
-      } else company.emit('mission.failed', { id: mission.id, error: 'files_gone' });
+        submitDelivery(company, mission, { ...delivery, review: null, session, flaw: state.private.flaws[id] }, files);
+      } else company.emit('mission.failed', { id: mission.id, error: 'files_gone', ask: true });
       throw changed('The files changed after they were handed in. Nothing was approved: look at the new version.');
     }
   }

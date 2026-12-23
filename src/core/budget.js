@@ -1,35 +1,58 @@
-// Money: what is left today and for one mission, with a hold on requests that are still running.
+// Money: what is left today and for one mission, with a hold on every request that is still running.
+// The holds are in the journal: a game killed in the middle of a request finds them again.
 import { localDay } from './state.js';
 
 const round = (usd) => Math.round(usd * 1e6) / 1e6;
+// Sums of fractions of a cent: allow for rounding.
+const GRAIN = 1e-9;
+
+export const heldUsd = (state, missionId) => Object.values(state.private.holds)
+  .reduce((sum, hold) => sum + (!missionId || hold.missionId === missionId ? hold.usd : 0), 0);
+
+export const spentToday = (state, now) => (state.private.spendDay === localDay(now) ? state.spend.todayUsd : 0);
+
+export const dayLeft = (state, now) => state.settings.dailyBudgetUsd - spentToday(state, now) - heldUsd(state);
+
+// The player may give one mission more than the usual cap.
+export const capOf = (state, mission) => state.settings.missionBudgetUsd + (mission?.extraUsd ?? 0);
 
 export function createBudget(company) {
-  const holds = new Set();
-  const held = (missionId) => [...holds].reduce((sum, h) => sum + (!missionId || h.missionId === missionId ? h.usd : 0), 0);
+  const spend = (data) => company.emit('mission.spent', { day: localDay(company.now()), ...data, usd: round(data.usd) });
 
   return {
-    forMission(missionId) {
-      function left() {
-        const { settings, spend, missions, private: hidden } = company.state;
-        const today = hidden.spendDay === localDay(company.now()) ? spend.todayUsd : 0;
-        const mission = missions.find((m) => m.id === missionId);
-        return Math.min(
-          settings.dailyBudgetUsd - today - held(),
-          settings.missionBudgetUsd - (mission?.costUsd ?? 0) - held(missionId),
-        );
+    dayLeft: () => dayLeft(company.state, company.now()),
+
+    // Nobody knows what a request cut by a crash cost: its worst case is counted.
+    recover() {
+      for (const [hold, { missionId, usd, day }] of Object.entries(company.state.private.holds)) {
+        spend({ id: missionId, day, usd, estimated: true, hold });
       }
+    },
+
+    forMission(missionId) {
+      const missionLeft = () => {
+        const mission = company.state.missions.find((m) => m.id === missionId);
+        return capOf(company.state, mission) - (mission?.costUsd ?? 0) - heldUsd(company.state, missionId);
+      };
+      const today = () => dayLeft(company.state, company.now());
+      const left = () => Math.min(today(), missionLeft());
       return {
         left,
+        // Which of the two budgets is in the way of this amount. The mission's own comes first: tomorrow changes nothing to it.
+        shortOf: (usd) => (missionLeft() + GRAIN < usd ? 'budget_mission' : 'budget_day'),
         reserve(usd) {
-          // Sums of fractions of a cent: allow for rounding.
-          if (usd > left() + 1e-9) return null;
-          const hold = { missionId, usd };
-          holds.add(hold);
+          if (usd > left() + GRAIN) return null;
+          const hold = company.newId('hold');
+          // Written before the request leaves. Nothing is sent by a game that is closing.
+          if (!company.emit('spend.held', { hold, id: missionId, day: localDay(company.now()), usd: round(usd) })) return null;
+          let open = true;
           return {
             // Only the first call counts: a request is paid once.
             settle(actual, { estimated = false } = {}) {
-              if (!holds.delete(hold) || !(actual > 0)) return;
-              company.emit('mission.spent', { id: missionId, day: localDay(company.now()), usd: round(actual), estimated });
+              if (!open) return;
+              open = false;
+              if (actual > 0) spend({ id: missionId, usd: actual, estimated, hold });
+              else company.emit('spend.released', { hold });
             },
           };
         },

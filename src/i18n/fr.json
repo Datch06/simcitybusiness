@@ -32,8 +32,8 @@
   "journal.pack.removed": "Pack retiré : {name}",
   "journal.quest.claimed": "Récompense de quête encaissée",
   "journal.daily.claimed": "Quête du jour réussie",
-  "cli.key.prompt": "Collez votre clé API puis validez avec Entrée (rien ne s’affiche) : ",
-  "cli.key.saved": "Clé enregistrée dans {file}. L’usage vous est facturé par le fournisseur de l’API.",
+  "cli.key.prompt": "Colle ta clé API puis valide avec Entrée (rien ne s’affiche) : ",
+  "cli.key.saved": "Clé enregistrée dans {file}. L’usage t’est facturé par le fournisseur de l’API.",
   "cli.key.invalid": "Cela ne ressemble pas à une clé API. Rien n’a été enregistré.",
   "cli.key.forgotten": "Clé supprimée.",
   "cli.key.none": "Aucune clé n’était enregistrée.",
@@ -44,5 +44,11 @@
   "api.write_file": "Écrit {file}",
   "api.ask_boss": "Prépare une question",
   "api.deliver": "Remet son travail",
-  "api.web_search": "Cherche sur le web"
+  "api.web_search": "Cherche sur le web",
+  "journal.mission.retried": "On continue : {title}",
+  "journal.work.paused": "Le vrai travail est en pause",
+  "journal.work.resumed": "Le vrai travail reprend",
+  "api.waiting": "Le service d’IA demande d’attendre ({seconds} s)",
+  "api.review": "{name} relit d’abord",
+  "api.unseen_links": "Ces adresses ne viennent ni de ta demande ni d’une recherche sur le web. Ouvre-les avant de t’en servir : {links}"
 }

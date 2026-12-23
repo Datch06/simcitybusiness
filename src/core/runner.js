@@ -1,12 +1,20 @@
 import fs from 'node:fs';
 import { createBudget } from './budget.js';
 import { collectFiles, missionDir } from './delivery.js';
-import { consultChief, firstLevel } from './chain.js';
+import { chiefOf, consultChief, firstLevel } from './chain.js';
 import { createMission, submitDelivery } from './commands-missions.js';
 import { orphanReason } from './commands-world.js';
-import { localDay, nextMidnight } from './state.js';
+import { asleep, isReal, localDay, nextMidnight } from './state.js';
 import { roles } from '../templates/index.js';
 import { getEngine } from '../engines/index.js';
+import { keyStamp } from '../engines/api/key.js';
+
+// What stops all real work, not one job. The team then waits, and nothing is lost.
+export const PAUSES = ['key_missing', 'key_unsafe', 'key_invalid', 'key_refused', 'no_credit', 'model_unavailable',
+  'budget_day', 'network', 'overloaded', 'rate_limited'];
+// These cost nothing to try again: the team does it by itself, less and less often.
+const TRIED_AGAIN = ['network', 'overloaded', 'rate_limited'];
+const WAITS_MS = [30_000, 60_000, 2 * 60_000, 5 * 60_000, 15 * 60_000];
 
 const WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -17,25 +25,27 @@ const plannedOn = (day, at) => {
 
 export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000, tickMs = 5000, onActivity = () => {} } = {}) {
   const running = new Map(); // missionId -> AbortController
-  const judging = new Map(); // questionId -> AbortController
+  const judging = new Map(); // questionId -> { mission, controller }
   let timer = null;
   let unsubscribe = null;
   let scheduled = false;
   const budget = createBudget(company);
+  let tries = 0;
+  let keySeen = null; // the key that was there when the work stopped, as a date: never the key itself
 
-  const engine = () => engines(company.state.settings.engine);
+  const engineOf = (mission) => engines(mission.engine);
   const missionOf = (id) => company.state.missions.find((m) => m.id === id);
 
   function isBusy(mission) {
     return company.state.missions.some((other) => other.id !== mission.id && other.employeeId === mission.employeeId
       && (['working', 'question', 'review'].includes(other.status)
-        || (other.status === 'queued' && other.startedAt && !mission.startedAt)));
+        || (other.status === 'queued' && other.startedAt && !mission.startedAt && !asleep(company.state, other))));
   }
 
   function canStart(mission) {
     const { energy, private: hidden } = company.state;
     const used = hidden.energyDay === localDay(company.now()) ? energy.used : 0;
-    return !isBusy(mission) && (Boolean(mission.startedAt) || used < energy.max);
+    return !asleep(company.state, mission) && !isBusy(mission) && (Boolean(mission.startedAt) || used < energy.max);
   }
 
   function fill() {
@@ -54,6 +64,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
     const now = company.now();
     company.emit('mission.started', {
       id: mission.id, day: localDay(now), resetsAt: nextMidnight(now), first: !mission.startedAt,
+      ...(isReal(mission) && { model: company.state.settings.model }),
     });
     step(mission.id, controller).finally(() => {
       if (running.get(mission.id) === controller) running.delete(mission.id);
@@ -69,8 +80,11 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
     try {
       const dir = missionDir(company.dir, id);
       fs.mkdirSync(dir, { recursive: true });
-      const result = await engine().run({
+      const chief = chiefOf(state, employee);
+      const result = await engineOf(mission).run({
         mission, employee, dir,
+        // Who reads the piece before the boss does.
+        chief: state.settings.chiefReviews && chief && chief.id !== employee.id ? chief : null,
         dataDir: company.dir,
         model: state.settings.model,
         meter: budget.forMission(id),
@@ -90,13 +104,46 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       });
       if (!stale()) settle(mission, employee, result);
     } catch (error) {
-      if (!stale()) company.emit('mission.failed', { id, error: String(error.code ?? error.message).slice(0, 300) });
+      if (!stale()) fail(id, String(error.code ?? error.message).slice(0, 300));
     } finally {
       company.activities.delete(employee.id);
     }
   }
 
+  const fail = (id, error, more) => company.emit('mission.failed', { id, error, ask: true, ...more });
+
+  function pause(mission, { reason, needUsd, waitMs = 0 }) {
+    const { pause: before, settings } = company.state;
+    keySeen = keyStamp(company.dir);
+    const wait = Math.max(waitMs, WAITS_MS[Math.min(tries, WAITS_MS.length - 1)]);
+    // Two employees stopped by the same cause count once.
+    if (!before) tries += 1;
+    company.emit('work.paused', {
+      id: mission.id, reason,
+      ...(reason === 'budget_day' && { needUsd, leftUsd: budget.dayLeft() }),
+      ...(reason === 'model_unavailable' && { model: settings.model }),
+      ...(TRIED_AGAIN.includes(reason) && { retryAt: new Date(company.now().getTime() + wait).toISOString() }),
+    });
+  }
+
+  // Ends the pause as soon as its reason is gone.
+  function wake() {
+    const { pause: why, settings } = company.state;
+    if (!why) return;
+    const over = () => {
+      if (why.reason === 'model_unavailable') return settings.model !== why.model;
+      if (why.retryAt) return company.now() >= new Date(why.retryAt);
+      if (why.reason !== 'budget_day') return keyStamp(company.dir) !== keySeen;
+      // A new day, a higher budget, or money set aside by someone else and not used in the end.
+      const left = budget.dayLeft();
+      return left > why.leftUsd + 1e-6 && left >= Math.min(why.needUsd, settings.dailyBudgetUsd);
+    };
+    if (over()) company.emit('work.resumed', {});
+  }
+
   function settle(mission, employee, result) {
+    if (result.kind === 'failed' && PAUSES.includes(result.reason)) return pause(mission, result);
+    tries = 0;
     if (result.kind === 'question') {
       company.emit('question.asked', {
         id: company.newId('q'), missionId: mission.id, employeeId: employee.id,
@@ -105,11 +152,10 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       });
     } else if (result.kind === 'delivery') {
       const files = collectFiles(missionDir(company.dir, mission.id));
-      if (!files.length) company.emit('mission.failed', { id: mission.id, error: 'empty_delivery' });
+      if (!files.length) fail(mission.id, 'empty_delivery');
       else submitDelivery(company, mission, result, files);
-    } else {
-      company.emit('mission.failed', { id: mission.id, error: String(result.reason ?? 'failed') });
-    }
+    } else fail(mission.id, String(result.reason ?? 'failed'), result.needUsd && { needUsd: result.needUsd });
+    return undefined;
   }
 
   async function judge(questionId, controller) {
@@ -122,10 +168,11 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       && company.state.questions.find((q) => q.id === questionId && !q.answer && q.level === 'chief');
     const question = pending();
     if (!question) return;
+    const mission = missionOf(question.missionId);
     let verdict;
     try {
       verdict = await consultChief({
-        state: company.state, question, engine: engine(), signal,
+        state: company.state, question, mission, engine: engineOf(mission), signal,
         dataDir: company.dir, meter: budget.forMission(question.missionId),
       });
     } catch {
@@ -142,13 +189,17 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   function dispatchQuestions() {
     for (const question of company.state.questions) {
       if (question.answer || question.level !== 'chief' || judging.has(question.id)) continue;
+      const mission = missionOf(question.missionId);
+      if (asleep(company.state, mission)) continue;
       const controller = new AbortController();
-      judging.set(question.id, controller);
+      judging.set(question.id, { mission, controller });
       judge(question.id, controller).finally(() => judging.delete(question.id));
     }
   }
 
   function runRounds() {
+    // Real work is stopped: a task whose time comes waits with it, instead of piling up.
+    if (company.state.pause) return;
     const now = company.now();
     const clock = now.toTimeString().slice(0, 5);
     for (const round of company.state.rounds) {
@@ -168,7 +219,16 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   function pass() {
     scheduled = false;
     if (!unsubscribe || !company.state.company) return;
-    for (const [id, controller] of running) if (missionOf(id).status !== 'working') controller.abort();
+    for (const [id, controller] of running) {
+      const mission = missionOf(id);
+      // Back to the demonstration: from this moment on, nothing more is paid for.
+      if (mission.status === 'working' && isReal(mission) && company.state.settings.engine !== 'api') company.emit('mission.requeued', { id });
+      if (missionOf(id).status !== 'working') controller.abort();
+    }
+    for (const { mission, controller } of judging.values()) {
+      if (isReal(mission) && company.state.settings.engine !== 'api') controller.abort();
+    }
+    wake();
     runRounds();
     dispatchQuestions();
     fill();
@@ -182,6 +242,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
 
   return {
     start() {
+      budget.recover();
       // Whatever was working when the game stopped goes back to the queue, session kept.
       for (const mission of company.state.missions.filter((m) => m.status === 'working')) {
         company.emit('mission.requeued', { id: mission.id });
@@ -195,7 +256,8 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       unsubscribe?.();
       unsubscribe = null;
       clearInterval(timer);
-      for (const controller of [...running.values(), ...judging.values()]) controller.abort();
+      for (const controller of running.values()) controller.abort();
+      for (const { controller } of judging.values()) controller.abort();
     },
   };
 }

@@ -19,6 +19,7 @@ export const worldHandlers = {
 
   'settings.changed'(state, { patch }) {
     const { locale, ...settings } = patch;
+    if (settings.engine) state.pause = null;
     Object.assign(state.settings, settings);
     if (locale) state.company.locale = locale;
     state.energy.max = state.settings.energyMax;

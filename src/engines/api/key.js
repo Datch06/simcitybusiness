@@ -38,6 +38,16 @@ export function hasKey(dataDir, env = process.env) {
   }
 }
 
+// Tells whether the key changed, without reading it: when its file was written, or "env".
+export function keyStamp(dataDir, env = process.env) {
+  if ((env[KEY_ENV] ?? '').trim()) return 'env';
+  try {
+    return fs.lstatSync(keyFile(dataDir)).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
+
 export function writeKey(dataDir, value) {
   const key = String(value).trim();
   if (!isKey(key)) throw fail('key_invalid');

@@ -1,9 +1,11 @@
 // One paid request: check that its worst case still fits the budgets, send it, count what it cost.
 import { costOf, outputPrice, promptTokens, worstInput } from './pricing.js';
 
-export const MAX_TOKENS = 8000;
-export const RETRY_TOKENS = 16000;
-const MIN_TOKENS = 1500;
+// Room for the reasoning and one whole file. An answer that hits this is lost and paid for, so it is generous:
+// only what is really written is billed. https://platform.claude.com/docs/en/api/rate-limits#rate-limits
+export const MAX_TOKENS = 16000;
+// Below this, an answer would probably be cut: better not to pay for it.
+const MIN_TOKENS = 3000;
 // Tool system prompt added by the API (about 290 tokens) plus some margin.
 const OVERHEAD = 600;
 
@@ -14,23 +16,30 @@ function inputBound(body, tokens) {
   return tokens.used + Buffer.byteLength(JSON.stringify(body.messages.slice(tokens.messages))) + OVERHEAD;
 }
 
-// -> null when the budget is reached, else { message, maxTokens, capped }
-export async function paidRequest({ send, key, meter, signal, body, tokens = null, searches = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
+// The most a request with this much room for its answer can cost.
+export function worstCase(body, { tokens = null, searches = 0, output = MIN_TOKENS } = {}) {
   const input = inputBound(body, tokens);
-  const fixed = worstInput(body.model, input, searches);
-  const price = outputPrice(body.model, input);
+  return worstInput(body.model, input, searches) + output * outputPrice(body.model, input);
+}
+
+// -> { message, capped } , or { short: 'budget_mission' | 'budget_day', needUsd } when nothing was sent
+export async function paidRequest({ send, key, meter, signal, body, onWait, tokens = null, searches = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
+  const fixed = worstCase(body, { tokens, searches, output: 0 });
+  const price = outputPrice(body.model, inputBound(body, tokens));
   const maxTokens = Math.min(cap, Math.floor((meter.left() - fixed) / price));
-  if (maxTokens < floor) return null;
+  const needUsd = fixed + floor * price;
+  const short = () => ({ short: meter.shortOf(needUsd), needUsd });
+  if (maxTokens < floor) return short();
   const worst = fixed + maxTokens * price;
   const hold = meter.reserve(worst);
-  if (!hold) return null;
+  if (!hold) return short();
   // Synchronous, so that the cost of a stopped request is written before the game closes.
   const stopped = () => hold.settle(worst, { estimated: true });
   signal.addEventListener('abort', stopped, { once: true });
   try {
-    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal });
+    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait });
     hold.settle(costOf(body.model, message.usage));
-    return { message, maxTokens, capped: maxTokens < cap };
+    return { message, capped: maxTokens < cap };
   } catch (error) {
     hold.settle(error.sent ? worst : 0, { estimated: true });
     throw error;

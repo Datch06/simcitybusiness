@@ -4,7 +4,7 @@
 
 **Un jeu de gestion où tes employés sont des agents IA : ils font le travail, et tu dis oui ou non.**
 
-![Une courte partie : une mission est donnée, un chef d'équipe apporte une question au patron, deux travaux sont validés](docs/images/play.gif)
+![Une courte partie : un chef apporte une question, deux travaux sont validés, puis une erreur est repérée et renvoyée](docs/images/play.gif)
 
 <!-- working -->« BOSS » est un nom de travail : il va changer.<!-- /working -->
 Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA est écrit, mais n'a jamais tourné avec une vraie clé.

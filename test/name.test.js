@@ -25,7 +25,7 @@ function files(dir) {
 const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const matching = (root, patterns) => files(root).flatMap((file) =>
   fs.readFileSync(file, 'utf8').split('\n').flatMap((line, i) =>
-    (patterns.some((p) => p.test(line)) ? [`${path.relative(root, file)}:${i + 1}`] : [])));
+    (patterns.some((p) => p.test(line)) ? [`${path.relative(root, file).replaceAll('\\', '/')}:${i + 1}`] : [])));
 
 // Every shape the current name can take, without catching the player's "boss".
 const traces = () => [

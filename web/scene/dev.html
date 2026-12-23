@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scene harness</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfe0e0;font:13px system-ui,sans-serif}
+  #view{position:absolute;inset:0}
+  #bar{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:80%}
+  button{font:inherit;padding:7px 11px;border-radius:9px;border:0;background:#fff8eb;box-shadow:0 2px 0 #00000022;cursor:pointer}
+  #info{position:absolute;right:10px;bottom:10px;background:#fff8ebd0;border-radius:9px;padding:6px 10px;white-space:pre;text-align:right}
+  body.clean #bar,body.clean #info{display:none}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="bar">
+  <button data-do="small">3 rooms, 9 people</button>
+  <button data-do="day">Scripted day</button>
+  <button data-do="big">12 rooms, 60 people</button>
+  <button data-do="night">Night / day</button>
+  <button data-do="decor">Decor</button>
+  <button data-do="overview">Overview</button>
+  <button data-do="boss">Boss office</button>
+</div>
+<div id="info"></div>
+<script type="module">
+import { createScene } from './index.js';
+import { small, big, withDecor, DAY } from './dev-state.js';
+
+const params = new URLSearchParams(location.search);
+let hour = params.has('hour') ? Number(params.get('hour')) : 11;
+let state = params.get('set') === 'big' ? big() : small();
+let decor = params.has('decor');
+let log = '';
+if (params.has('clean')) document.body.classList.add('clean');
+
+const scene = await createScene(document.getElementById('view'), {
+  quality: params.get('quality') || 'auto',
+  hour: () => hour,
+  onPick: (hit) => { log = `picked ${hit.type} ${hit.id}`; },
+});
+const push = () => { state.seq++; scene.update(structuredClone(decor ? withDecor(state) : state)); };
+push();
+
+let run = 0;
+async function day(speed = 1) {
+  const mine = ++run;
+  state = small(); push();
+  for (const [delay, label, change] of DAY) {
+    await new Promise((ok) => setTimeout(ok, (delay * 1000) / speed));
+    if (mine !== run) return;
+    const out = change(state) || {};
+    log = label;
+    push();
+    if (out.activity) scene.activity({ employeeId: out.activity[0], text: out.activity[1] });
+    if (out.celebrate) scene.celebrate(...out.celebrate);
+  }
+}
+
+const actions = {
+  small: () => { run++; state = small(); push(); scene.focus(null); },
+  day,
+  big: () => { run++; state = big(); push(); scene.focus(null); },
+  night: () => { hour = hour > 6 && hour < 19 ? 21.5 : 11; },
+  decor: () => { decor = !decor; push(); },
+  overview: () => scene.focus(null),
+  boss: () => scene.focus('boss'),
+};
+document.getElementById('bar').addEventListener('click', (e) => actions[e.target.dataset.do]?.());
+
+// Play a single step of the day, for screenshots.
+let cursor = 0;
+window.dev = {
+  scene, actions,
+  get state() { return state; },
+  setHour: (h) => { hour = h; },
+  step() { const [, label, change] = DAY[cursor++]; const out = change(state) || {}; push(); if (out.activity) scene.activity({ employeeId: out.activity[0], text: out.activity[1] }); if (out.celebrate) scene.celebrate(...out.celebrate); return label; },
+  say: (id, text) => scene.activity({ employeeId: id, text }),
+  push,
+};
+
+setInterval(() => {
+  const s = scene.stats();
+  document.getElementById('info').textContent = `${s.fps} fps · ${s.drawCalls} calls · ${(s.triangles / 1000).toFixed(0)}k tris · ${s.quality}\n${log}`;
+}, 500);
+</script>
+</body>
+</html>

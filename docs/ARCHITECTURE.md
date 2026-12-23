@@ -34,7 +34,9 @@ src/core/progress.js    XP, levels, coins, trust, achievements, quests (pure fun
 src/core/runner.js      gives missions to the engine, respects energy and concurrency
 src/engines/index.js    engine interface and registry
 src/engines/demo.js     simulated company, deterministic with a seed
-src/engines/claude.js   real work through the user's own tools (see ENGINES.md)
+src/engines/api/        real work through the player's own API key (see ENGINES.md)
+src/core/budget.js      money left today and per mission
+src/key-command.js      `node bin/cli.js key [--forget]`
 src/packs/*.js          manifest validation, safety scan, install, remove
 src/server/http.js      static files, REST, Server-Sent Events
 web/index.html          one page
@@ -55,8 +57,12 @@ test/                   node --test
 {
   seq: 128,                                  // last event number
   company: { name, locale: 'en'|'fr', createdAt, level, xp, xpNext, coins, day: 3 },
-  settings: { engine: 'demo'|'claude', energyMax: 20, concurrency: 2, chiefAnswers: true, sound: true },
-  energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: protects the user's own plan
+  settings: { engine: 'demo'|'api', energyMax: 20, concurrency: 2, chiefAnswers: true, sound: true,
+              model: 'claude-opus-5-6'|'claude-sonnet-5-6'|'claude-haiku-5-5',
+              dailyBudgetUsd: 2, missionBudgetUsd: 0.5 },
+  spend: { todayUsd: 0 },                     // estimate; each mission also carries costUsd
+  apiKeyPresent: false,                       // all the page ever learns about the key
+  energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the game; money is bounded by the budgets
   rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1 }],
   employees: [{
     id, name, roleId, title, roomId, isChief,
@@ -96,7 +102,7 @@ test/                   node --test
 Every change is one line of `events.jsonl`: `{ seq, at, type, data }`. Types:
 
 `company.created` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
-`mission.created` `mission.started` `mission.failed` `mission.closed`
+`mission.created` `mission.started` `mission.spent` `mission.failed` `mission.closed`
 `question.asked` `question.escalated` `question.answered`
 `delivery.submitted` `delivery.decided`
 `rule.added` `rule.removed` `rule.used`
@@ -138,7 +144,8 @@ export default {
   id: 'demo',
   async probe() {},                        // -> { ok, label, detail }  can it run on this machine?
   // Runs one step of a mission until it delivers, asks, or fails.
-  // ctx: { mission, employee, role, room, rules, dir, locale, session, input, signal, onActivity(text, tool) }
+  // ctx: { mission, employee, role, room, rules, dir, locale, session, input, signal, onActivity(text, tool),
+  //        dataDir, model, meter }   meter: { left(), reserve(usd) -> { settle(usd) } | null }
   //   dir     : the mission folder, the only place it may write
   //   session : opaque value returned by the previous step, to continue the same conversation
   //   input   : null at first, then { kind:'answer', text } or { kind:'fix', note }
@@ -147,7 +154,7 @@ export default {
   // -> { kind:'delivery', title, summary, session }     files are read from dir by the core, never trusted from the engine
   // -> { kind:'failed', reason, session }
   // A chief answers a question from the team, or passes it up.
-  async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal } -> { answer } or { escalate: note }
+  async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal, dataDir, model, meter } -> { answer } or { escalate: note }
 }
 ```
 

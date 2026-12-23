@@ -148,6 +148,12 @@ const actions = {
     toast(t('hire.done', { name: who.name }), 'good');
     look(`room:${who.roomId}`);
   },
+  // A new room: the office shows it.
+  built(room) {
+    play('spotted');
+    toast(t('office.done', { name: room.name }), 'good');
+    look(`room:${room.id}`);
+  },
   removeRule: (id) => write('DELETE', `/api/rules/${id}`),
   // For forms: the refusal is handed back, to be shown next to the field.
   async save(method, path, body) {

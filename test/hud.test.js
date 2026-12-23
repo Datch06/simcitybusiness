@@ -88,7 +88,7 @@ test('a person has one status', () => {
 });
 
 test('progress and mission text', () => {
-  assert.equal(levelProgress({ level: 1, xp: 100, xpNext: 150 }), 0.5);
+  assert.equal(levelProgress({ xp: 100, xpFrom: 50, xpNext: 150 }), 0.5);
   assert.deepEqual(splitMission('  Write a note  '), { title: 'Write a note', brief: '' });
   const long = `${'word '.repeat(60)}end`;
   assert.ok(splitMission(long).title.length <= 140);

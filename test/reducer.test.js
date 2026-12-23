@@ -73,8 +73,8 @@ test('a damaged line in the middle stops with a helpful error', (t) => {
 });
 
 test('levels and rewards follow the contract', () => {
-  assert.deepEqual([1, 2, 3].map(xpForLevel), [50, 150, 300]);
-  assert.deepEqual([0, 49, 50, 149, 150].map(levelForXp), [0, 0, 1, 1, 2]);
+  assert.deepEqual([1, 2, 3].map(xpForLevel), [50, 120, 210]);
+  assert.deepEqual([0, 49, 50, 119, 120].map(levelForXp), [0, 0, 1, 1, 2]);
   assert.deepEqual(rewards({ firstTry: false }), { xp: 20, companyXp: 10, coins: 15 });
   assert.deepEqual(rewards({ firstTry: true }), { xp: 30, companyXp: 15, coins: 23 });
 });

@@ -1,6 +1,6 @@
 import { initialState } from './state.js';
 import { deriveEmployees } from './derive.js';
-import { levelForXp, newAchievements, newDaily, questProgress, roomLevel, xpForLevel } from './progress.js';
+import { levelForXp, newAchievements, newDaily, nextPlot, questProgress, roomLevel, roomSlots, xpForLevel } from './progress.js';
 import { missionHandlers } from './reduce-missions.js';
 import { worldHandlers } from './reduce-world.js';
 import { t } from '../i18n/index.js';
@@ -25,7 +25,9 @@ function step(state, event) {
 
   const { company } = state;
   company.level = levelForXp(company.xp);
+  company.xpFrom = xpForLevel(company.level);
   company.xpNext = xpForLevel(company.level + 1);
+  Object.assign(company, { slots: roomSlots(company.level), nextPlot: nextPlot(company.level) });
   for (const employee of state.employees) employee.level = levelForXp(employee.xp);
   for (const room of state.rooms) room.level = roomLevel(state.private.roomApprovals[room.id] ?? 0);
   state.quests = state.quests.map((q) => questProgress(q, state.private.stats));

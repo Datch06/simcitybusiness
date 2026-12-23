@@ -24,9 +24,11 @@ export const worldHandlers = {
     state.energy.max = state.settings.energyMax;
   },
 
-  'room.added'(state, { room }) {
+  'room.added'(state, { room, cost = 0 }) {
     state.rooms.push({ ...room, level: 1 });
+    state.company.coins -= cost;
     if (room.kind === 'office') state.private.stats.offices += 1;
+    if (room.kind === 'lounge') state.private.stats.lounges += 1;
     return { params: { name: room.name } };
   },
   'room.renamed'(state, { id, name }) {
@@ -36,7 +38,8 @@ export const worldHandlers = {
   'employee.hired'(state, { employee, cost }) {
     state.employees.push(newEmployee(employee));
     state.company.coins -= cost;
-    state.private.stats.hires += 1;
+    // The team of a pack comes for free: it is not somebody the player chose and paid for.
+    if (cost) state.private.stats.hires += 1;
     return { params: { name: employee.name }, refs: { employeeId: employee.id } };
   },
   'employee.moved'(state, { id, roomId }) {
@@ -94,6 +97,7 @@ export const worldHandlers = {
   },
 
   'pack.installed'(state, { pack }) {
+    if (!byId(state.packs, pack.id)) state.private.stats.packs += 1;
     state.packs = [...without(state.packs, pack.id), pack];
     return { params: { name: pack.id } };
   },

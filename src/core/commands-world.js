@@ -1,5 +1,5 @@
 import { GameError, notFound, text } from './errors.js';
-import { QUESTS, hireCost, roomSlots } from './progress.js';
+import { EXTRA_ROOMS, QUESTS, hireCost, roomSlots } from './progress.js';
 import { requireCompany } from './commands-missions.js';
 import { DEFAULT_SETTINGS } from './state.js';
 import { catalogue, roles, SPARE_NAMES, starterCompany } from '../templates/index.js';
@@ -89,10 +89,18 @@ export function hire(company, { roleId, roomId, name }) {
   return company.state.employees.find((e) => e.id === id);
 }
 
-export const addRoom = (company, input) => openRoom(company, { name: input.name, color: input.color, kind: 'office' });
+// An office is free: the level is what it takes. A break room or a meeting room is bought.
+export function addRoom(company, { name, color: paint, kind = 'office' }) {
+  const state = requireCompany(company);
+  oneOf(kind, ['office', ...Object.keys(EXTRA_ROOMS)], 'kind');
+  const { price = 0, minLevel = 0 } = EXTRA_ROOMS[kind] ?? {};
+  if (state.company.level < minLevel) throw new GameError('locked_level', `This room opens at level ${minLevel}.`, 409);
+  if (state.company.coins < price) throw new GameError('coins', `This room costs ${price} coins.`, 409);
+  return openRoom(company, { name, color: paint, kind }, price);
+}
 
-// The kind is chosen by the game or a checked pack, never by a request.
-export function openRoom(company, input) {
+// Called by the game or for a checked pack: the kind and the cost never come from a request.
+export function openRoom(company, input, cost = 0) {
   const state = requireCompany(company);
   const slots = roomSlots(state.company.level);
   const used = new Set(state.rooms.map((r) => r.slot));
@@ -102,7 +110,7 @@ export function openRoom(company, input) {
     id: company.newId('room'), name: text(input.name, 'name', { max: 40 }),
     kind: input.kind, color: color(input.color), slot,
   };
-  company.emit('room.added', { room });
+  company.emit('room.added', { room, ...(cost && { cost }) });
   return company.state.rooms.find((r) => r.id === room.id);
 }
 

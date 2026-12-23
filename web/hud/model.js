@@ -84,8 +84,18 @@ export const pastMissions = (state, employeeId, currentId, limit = 3) => state.m
   .slice(-limit)
   .reverse();
 
-// The level that opens the first extra office.
-const OFFICE_LEVEL = 2;
+// Goals that need a free plot of land, and the level of the rooms that open later.
+const NEEDS_PLOT = { 'new-office': 0, 'first-pack': 0, 'break-room': 4, 'offices-2': 0 };
+
+export const freePlots = (state) => state.company.slots - state.rooms.length;
+
+// The level a goal waits for, or 0 when it can be reached now.
+function waitsFor(state, id) {
+  if (!(id in NEEDS_PLOT)) return 0;
+  const { level, nextPlot } = state.company;
+  const opens = Math.max(NEEDS_PLOT[id], freePlots(state) > 0 ? 0 : nextPlot ?? Infinity);
+  return opens > level ? opens : 0;
+}
 
 // The one goal to show: a reward to collect first, then the next step, then the goal of the day.
 // A step the company is too small for waits behind the goal of the day.
@@ -94,7 +104,7 @@ export function currentGoal(state) {
   const ready = [...state.quests, daily].find((q) => q.done && !q.claimed);
   if (ready) return { ...ready, kind: 'collect' };
   const steps = state.quests.filter((q) => !q.done)
-    .map((q) => (q.id === 'new-office' && state.company.level < OFFICE_LEVEL ? { ...q, locked: OFFICE_LEVEL } : q));
+    .map((q) => ({ ...q, locked: waitsFor(state, q.id) }));
   const next = [...steps.filter((q) => !q.locked), ...(daily.done ? [] : [daily]), ...steps.filter((q) => q.locked)][0];
   return next ? { ...next, kind: 'next' } : { id: 'tomorrow', kind: 'rest', coins: state.daily.coins };
 }
@@ -124,11 +134,9 @@ export function lastVisit(state, now = new Date()) {
   return { approved: state.missions.filter((m) => m.status === 'approved' && new Date(m.closedAt).toDateString() === last).length };
 }
 
-// Same curve as the game: level n starts at 25 n (n + 1) points.
-export function levelProgress(company) {
-  const floor = 25 * company.level * (company.level + 1);
-  const span = company.xpNext - floor;
-  return span > 0 ? Math.min(1, Math.max(0, (company.xp - floor) / span)) : 0;
+export function levelProgress({ xp, xpFrom, xpNext }) {
+  const span = xpNext - xpFrom;
+  return span > 0 ? Math.min(1, Math.max(0, (xp - xpFrom) / span)) : 0;
 }
 
 export const TITLE_MAX = 140;

@@ -6,12 +6,13 @@ export const CHIEF_TRUST = 70;
 export const HIRE_COST = 150;
 export const FIRST_HIRE_COST = 75;
 export const BASE_SLOTS = 5;
-export const MAX_SLOTS = 9;
+export const MAX_SLOTS = 12;
 
 // The first hire comes with the third approved job: a new player should not wait longer to see the team grow.
 export const hireCost = (state) => (state.private?.stats?.hires ? HIRE_COST : FIRST_HIRE_COST);
 
-export const xpForLevel = (level) => (50 * level * (level + 1)) / 2;
+// Seven levels in a first hour: the third approval brings the first one, then a little more work each time.
+export const xpForLevel = (level) => 10 * level * level + 40 * level;
 
 export function levelForXp(xp) {
   let level = 0;
@@ -45,6 +46,12 @@ export function officeSlots(level, rooms, needed = 1) {
   return { free: free(level), nextLevel: null };
 }
 
+// The level that brings the next free plot, or null when the land is full.
+export const nextPlot = (level) => (roomSlots(level) < MAX_SLOTS ? level + 2 - (level % 2) : null);
+
+// Rooms that are not offices: they cost coins, and open at a level.
+export const EXTRA_ROOMS = { lounge: { price: 200, minLevel: 4 }, meeting: { price: 250, minLevel: 6 } };
+
 export const roomLevel = (approvals) => 1 + Math.floor(approvals / 5);
 
 const ACHIEVEMENTS = {
@@ -75,6 +82,16 @@ export const QUESTS = [
   { id: 'first-try-5', stat: 'firstTry', goal: 5, coins: 50 },
   { id: 'first-rule', stat: 'rules', goal: 1, coins: 20 },
   { id: 'new-office', stat: 'offices', goal: 1, coins: 40 },
+  { id: 'spotted-2', stat: 'spotted', goal: 2, coins: 40 },
+  { id: 'first-pack', stat: 'packs', goal: 1, coins: 50 },
+  { id: 'approve-15', stat: 'approved', goal: 15, coins: 60 },
+  { id: 'hires-3', stat: 'hires', goal: 3, coins: 60 },
+  { id: 'decor-5', stat: 'decor', goal: 5, coins: 40 },
+  { id: 'break-room', stat: 'lounges', goal: 1, coins: 60 },
+  { id: 'approve-30', stat: 'approved', goal: 30, coins: 100 },
+  { id: 'spotted-6', stat: 'spotted', goal: 6, coins: 80 },
+  { id: 'offices-2', stat: 'offices', goal: 2, coins: 80 },
+  { id: 'approve-50', stat: 'approved', goal: 50, coins: 150 },
 ];
 
 // A small goal that comes back every day.

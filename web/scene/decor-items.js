@@ -180,3 +180,39 @@ export function vending(p, rand, glow) {
   p.box(0.13, 0.42, 0.02, 0.29, 0.98, 0.318, P.paper);
   p.box(0.5, 0.14, 0.02, -0.08, 0.2, 0.318, P.metal);
 }
+export function piano(p) {
+  p.box(1.5, 0.95, 0.42, 0, 0.5, -0.1, P.woodDark, { r: 0.03 });
+  p.box(1.56, 0.05, 0.5, 0, 1.0, -0.08, mix(P.woodDark, '#ffffff', 0.12), { r: 0.02 });
+  p.box(1.42, 0.07, 0.24, 0, 0.62, 0.22, P.woodDark, { r: 0.02 });
+  p.box(1.34, 0.03, 0.17, 0, 0.665, 0.23, P.paper);
+  for (let i = 0; i < 14; i++) if (![2, 6, 9, 13].includes(i)) p.box(0.045, 0.03, 0.1, -0.6 + i * 0.092, 0.69, 0.195, P.black);
+  p.box(0.5, 0.26, 0.02, 0, 0.84, 0.125, P.paper, { rx: -0.2 });
+  for (const s of [-1, 1]) p.box(0.06, 0.6, 0.1, s * 0.66, 0.3, 0.28, P.woodDark);
+  p.box(0.62, 0.07, 0.28, 0, 0.42, 0.62, P.plum, { r: 0.03 });
+  for (const s of [-1, 1]) p.box(0.05, 0.4, 0.22, s * 0.24, 0.2, 0.62, P.woodDark);
+}
+export function telescope(p) {
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; p.cyl(0.016, 0.02, 0.92, Math.sin(a) * 0.17, 0.43, Math.cos(a) * 0.17, P.wood, { rx: -Math.cos(a) * 0.38, rz: Math.sin(a) * 0.38, seg: 7 }); }
+  p.ball(0.055, 0, 0.87, 0, P.metal);
+  p.cyl(0.085, 0.1, 0.72, 0, 1.02, 0.1, P.teal, { rx: 0.95, seg: 14 });
+  p.cyl(0.115, 0.115, 0.07, 0, 1.23, 0.4, P.gold, { rx: 0.95, seg: 14 });
+  p.cyl(0.05, 0.05, 0.16, 0, 0.76, -0.27, P.gold, { rx: 0.95, seg: 10 });
+}
+export function jukebox(p, rand, glow) {
+  p.box(0.82, 0.86, 0.5, 0, 0.43, 0, P.coral, { r: 0.05, seg: 2 });
+  p.cyl(0.41, 0.41, 0.5, 0, 0.88, 0, P.coral, { rx: Math.PI / 2, seg: 20 });
+  glow.cyl(0.35, 0.35, 0.02, 0, 0.88, 0.25, '#ffd98a', { rx: Math.PI / 2, seg: 20 });
+  p.cyl(0.24, 0.24, 0.03, 0, 0.88, 0.26, P.black, { rx: Math.PI / 2, seg: 18 });
+  p.cyl(0.08, 0.08, 0.04, 0, 0.88, 0.265, P.mustard, { rx: Math.PI / 2, seg: 12 });
+  for (const s of [-1, 1]) glow.box(0.05, 0.74, 0.02, s * 0.35, 0.44, 0.255, s > 0 ? '#7fe0d0' : '#ffb27a');
+  for (let i = 0; i < 5; i++) p.box(0.52, 0.045, 0.02, 0, 0.16 + i * 0.08, 0.255, P.gold);
+}
+export function trophy(p) {
+  p.box(0.52, 0.62, 0.52, 0, 0.31, 0, P.paper, { r: 0.04 });
+  p.box(0.3, 0.12, 0.02, 0, 0.36, 0.265, P.gold);
+  p.cyl(0.17, 0.2, 0.07, 0, 0.66, 0, P.woodDark, { seg: 14 });
+  p.cyl(0.035, 0.09, 0.2, 0, 0.78, 0, P.gold, { seg: 12 });
+  p.cyl(0.24, 0.08, 0.34, 0, 1.03, 0, P.gold, { seg: 18 });
+  p.cyl(0.255, 0.255, 0.035, 0, 1.2, 0, mix(P.gold, '#ffffff', 0.35), { seg: 18 });
+  for (const s of [-1, 1]) { p.box(0.13, 0.03, 0.04, s * 0.29, 1.13, 0, P.gold); p.box(0.03, 0.17, 0.04, s * 0.345, 1.06, 0, P.gold); p.box(0.12, 0.03, 0.04, s * 0.27, 0.98, 0, P.gold); }
+}

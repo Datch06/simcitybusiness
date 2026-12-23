@@ -7,7 +7,7 @@ import path from 'node:path';
 import { openCompany, replay } from '../src/core/company.js';
 import { createMission, decideDelivery } from '../src/core/commands-missions.js';
 import * as world from '../src/core/commands-world.js';
-import { QUESTS } from '../src/core/progress.js';
+import { QUESTS, nextPlot, roomSlots } from '../src/core/progress.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import { startGame } from '../src/game.js';
 import { currentGoal } from '../web/hud/model.js';
@@ -128,7 +128,8 @@ test('yesterday’s goal cannot be collected this morning', async (t) => {
 test('there is always one goal to show', () => {
   const quests = (done, claimed = done) => QUESTS.map((q) => ({ ...q, progress: 0, done: done.includes(q.id), claimed: claimed.includes(q.id) }));
   const daily = { progress: 0, goal: 3, coins: 25, done: false, claimed: false };
-  const goal = (list, level = 0, today = daily) => currentGoal({ quests: list, daily: today, company: { level } });
+  const rooms = [1, 2, 3, 4, 5];
+  const goal = (list, level = 0, today = daily) => currentGoal({ quests: list, daily: today, rooms, company: { level, slots: roomSlots(level), nextPlot: nextPlot(level) } });
   assert.deepEqual([goal(quests([])).id, goal(quests([])).kind], ['first-approval', 'next']);
   assert.deepEqual([goal(quests(['approve-3'], [])).id, goal(quests(['approve-3'], [])).kind], ['approve-3', 'collect']);
   const all = QUESTS.map((q) => q.id);
@@ -136,6 +137,8 @@ test('there is always one goal to show', () => {
   assert.equal(goal(quests(butOffice)).id, 'daily', 'the office waits for its level');
   assert.equal(goal(quests(butOffice), 2).id, 'new-office');
   assert.equal(goal(quests(butOffice), 0, { ...daily, done: true, claimed: true }).locked, 2);
+  const butBreakRoom = all.filter((id) => id !== 'break-room');
+  assert.equal(goal(quests(butBreakRoom), 2, { ...daily, done: true, claimed: true }).locked, 4, 'a free plot is not enough');
   assert.equal(goal(quests(all), 3, { ...daily, done: true, claimed: true }).kind, 'rest');
 });
 

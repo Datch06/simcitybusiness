@@ -6,7 +6,10 @@ import { currentGoal } from './model.js';
 const coins = (n) => [h('i', { class: 'coin', 'aria-hidden': 'true' }), `+${n}`, h('span', { class: 'sr', text: t('top.coins') })];
 
 // Goals that are reached in the office book, and the tab where.
-const PLACES = { 'first-hire': 'team', 'first-decor': 'decor', 'new-office': 'team' };
+const PLACES = {
+  'first-hire': 'team', 'hires-3': 'team', 'new-office': 'team', 'break-room': 'team', 'offices-2': 'team',
+  'first-decor': 'decor', 'decor-5': 'decor', 'first-pack': 'packs',
+};
 
 export function createGoal(actions) {
   const el = h('section', { class: 'goal' });
@@ -21,7 +24,7 @@ export function createGoal(actions) {
       const hadFocus = el.contains(document.activeElement);
       el.className = `goal ${goal.kind}`;
       el.setAttribute('aria-label', t('goal.title'));
-      const place = goal.kind === 'next' && PLACES[goal.id];
+      const place = goal.kind === 'next' && !goal.locked && PLACES[goal.id];
       const collect = goal.kind === 'collect' && h('button', {
         type: 'button', class: 'primary', 'data-f': 'collect', 'aria-label': t('goal.collect', { coins: goal.coins }),
         onclick: (event) => { event.currentTarget.disabled = true; actions.claim(goal.id); },

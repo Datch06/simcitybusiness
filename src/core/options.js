@@ -7,7 +7,7 @@ import { MODELS } from '../engines/api/pricing.js';
 import { ideas } from '../engines/demo/pieces.js';
 import { checkPack } from '../packs/install.js';
 import { roles } from '../templates/index.js';
-import { hireCost, officeSlots } from './progress.js';
+import { EXTRA_ROOMS, hireCost, officeSlots } from './progress.js';
 
 export { officeSlots };
 
@@ -30,6 +30,7 @@ export function gameOptions(company) {
     roles: roles(company.dir, state).map(({ id, title, minLevel, description = '', packId = null }) =>
       ({ id, title, minLevel, description, packId })),
     slots: officeSlots(state.company.level, state.rooms),
+    extraRooms: Object.entries(EXTRA_ROOMS).map(([kind, rule]) => ({ kind, ...rule })),
   };
 }
 

@@ -11,7 +11,8 @@ export function prepareDemo(company, locale) {
   if (company.state.company) return;
   const { starter } = load(locale);
   foundCompany(company, { name: starter.company, locale });
-  changeSettings(company, { concurrency: 3 });
+  // The daily limit protects a real budget. Here nothing is spent: it must not end the first visit.
+  changeSettings(company, { concurrency: 3, energyMax: 100 });
   // "start": not asked for by the player, so it does not count as a job they gave.
   for (const { title, brief, roleId } of starters(locale)) {
     const who = company.state.employees.find((e) => e.roleId === roleId);

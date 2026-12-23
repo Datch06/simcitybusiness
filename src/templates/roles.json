@@ -30,5 +30,11 @@
     "keywords": ["proofread", "relire", "relecture", "correct", "corriger", "polish"] },
   { "id": "tester", "minLevel": 3, "output": "report", "dept": "workshop",
     "title": { "en": "Tester", "fr": "Testeur" },
-    "keywords": ["test", "verify", "verifier", "check", "controle", "quality", "qualite"] }
+    "keywords": ["test", "verify", "verifier", "check", "controle", "quality", "qualite"] },
+  { "id": "translator", "minLevel": 4, "output": "document", "dept": "studio",
+    "title": { "en": "Translator", "fr": "Traducteur" },
+    "keywords": ["translate", "translation", "traduire", "traduis", "traduction"] },
+  { "id": "event-planner", "minLevel": 5, "output": "sheet", "dept": "studio",
+    "title": { "en": "Event planner", "fr": "Organisateur de fêtes" },
+    "keywords": ["event", "evenement", "fete", "party", "birthday", "anniversaire"] }
 ]

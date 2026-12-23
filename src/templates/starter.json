@@ -17,5 +17,5 @@
     { "name": "Amara", "roleId": "research-lead", "roomId": "lab", "isChief": true },
     { "name": "Elif", "roleId": "analyst", "roomId": "lab" }
   ],
-  "spareNames": ["Sofia", "Kofi", "Mila", "Arjun", "Lena", "Tariq", "Yuki", "Diego", "Freya", "Omar", "Zuri", "Niko"]
+  "spareNames": ["Sofia", "Kofi", "Mila", "Arjun", "Lena", "Tariq", "Yuki", "Diego", "Freya", "Omar", "Zuri", "Niko", "Salma", "Theo", "Ivy", "Bao", "Leila", "Hugo", "Nadia", "Sven", "Aya", "Rafael", "Olga", "Kenji", "Maya", "Idris", "Clara", "Pavel"]
 }

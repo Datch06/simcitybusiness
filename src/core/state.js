@@ -23,7 +23,7 @@ export function initialState() {
     private: {
       energyDay: null, spendDay: null, lastDate: null, sessions: {}, inputs: {}, fixed: {}, roomApprovals: {},
       flaws: {}, spotted: {},
-      stats: { approved: 0, firstTry: 0, rules: 0, hires: 0, decor: 0, given: 0, spotted: 0, offices: 0 },
+      stats: { approved: 0, firstTry: 0, rules: 0, hires: 0, decor: 0, given: 0, spotted: 0, offices: 0, packs: 0, lounges: 0 },
     },
   };
 }

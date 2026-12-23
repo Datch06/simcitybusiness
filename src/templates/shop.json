@@ -22,5 +22,9 @@
   {"itemId": "foosball", "price": 160, "minLevel": 3, "name": {"en": "Table football", "fr": "Baby-foot"}},
   {"itemId": "cat", "price": 200, "minLevel": 3, "name": {"en": "Office cat", "fr": "Chat du bureau"}},
   {"itemId": "arcade", "price": 220, "minLevel": 4, "name": {"en": "Arcade machine", "fr": "Borne d’arcade"}},
-  {"itemId": "ping_pong", "price": 250, "minLevel": 4, "name": {"en": "Ping-pong table", "fr": "Table de ping-pong"}}
+  {"itemId": "ping_pong", "price": 250, "minLevel": 4, "name": {"en": "Ping-pong table", "fr": "Table de ping-pong"}},
+  {"itemId": "piano", "price": 300, "minLevel": 5, "name": {"en": "Upright piano", "fr": "Piano droit"}},
+  {"itemId": "telescope", "price": 260, "minLevel": 6, "name": {"en": "Telescope", "fr": "Télescope"}},
+  {"itemId": "jukebox", "price": 320, "minLevel": 7, "name": {"en": "Jukebox", "fr": "Juke-box"}},
+  {"itemId": "trophy", "price": 400, "minLevel": 8, "name": {"en": "Golden cup", "fr": "Coupe en or"}}
 ]

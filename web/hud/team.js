@@ -5,7 +5,7 @@ import { choices, field, refusal, warning } from './forms.js';
 
 export function createTeam(actions, redraw, options) {
   let hire = { roleId: null, roomId: null, name: '' };
-  let office = { name: '', color: '#4f86c6' };
+  let office = { kind: 'office', name: '', color: '#4f86c6' };
   let errors = {};
 
   async function send(which, path, body, done) {
@@ -55,28 +55,41 @@ export function createTeam(actions, redraw, options) {
       (locked || missing > 0) && earn()));
   }
 
-  function opening(data) {
+  function opening(state, data) {
     const { free, nextLevel } = data.slots;
     if (!free) {
       return h('div', { class: 'box' },
         h('p', { text: nextLevel ? t('office.next', { n: nextLevel }) : t('office.full') }),
         nextLevel && earn());
     }
+    const kinds = [{ kind: 'office', price: 0, minLevel: 0 }, ...data.extraRooms];
+    const { price, minLevel } = kinds.find((k) => k.kind === office.kind);
+    const locked = minLevel > state.company.level;
+    const missing = price - state.company.coins;
+    const label = (k) => t(`office.kind.${k.kind}`, { price: k.price });
     return h('form', {
       onsubmit: (e) => {
         e.preventDefault();
         if (!office.name.trim()) { errors = { office: t('office.needName') }; redraw(); return; }
-        send('office', '/api/rooms', { name: office.name.trim(), color: office.color }, (room) => {
-          office.name = '';
-          hire.roomId = room.id;
-          actions.toast(t('office.done', { name: room.name }), 'good');
+        send('office', '/api/rooms', { name: office.name.trim(), color: office.color, kind: office.kind }, (room) => {
+          if (room.kind === 'office') hire.roomId = room.id;
+          office = { ...office, kind: 'office', name: '' };
+          actions.built(room);
         });
       },
     },
+    field(t('office.kind'), h('select', { id: 'office-kind', 'data-f': 'office-kind', onchange: (e) => {
+      office.kind = e.target.value;
+      office.name = office.kind === 'office' ? '' : t(`office.default.${office.kind}`);
+      errors = {};
+      redraw();
+    } }, choices(kinds.map((k) => [k.kind, k.minLevel > state.company.level ? t('office.kindLocked', { title: label(k), n: k.minLevel }) : label(k)]), office.kind))),
     field(t('office.name'), h('input', { type: 'text', id: 'office-name', 'data-f': 'office-name', maxlength: 40, autocomplete: 'off', value: office.name, oninput: (e) => { office.name = e.target.value; } })),
     field(t('office.color'), h('input', { type: 'color', id: 'office-color', 'data-f': 'office-color', value: office.color, oninput: (e) => { office.color = e.target.value; } })),
+    locked && h('p', { class: 'advice', text: t('decor.lockedLong', { n: minLevel }) }),
+    !locked && missing > 0 && h('p', { class: 'advice', text: t('hire.short', { missing }) }),
     warning(errors.office),
-    h('button', { type: 'submit', class: 'primary', 'data-f': 'open', text: t('office.go') }));
+    h('button', { type: 'submit', class: 'primary', 'data-f': 'open', disabled: locked || missing > 0, text: t('office.go') }));
   }
 
   return {
@@ -86,7 +99,7 @@ export function createTeam(actions, redraw, options) {
     draw({ state }) {
       const data = options.get(state);
       if (!data?.roles.length) return h('p', { class: 'muted', text: t('piece.loading') });
-      return [h('h3', { text: t('hire.title') }), hiring(state, data), h('h3', { text: t('office.title') }), opening(data)];
+      return [h('h3', { text: t('hire.title') }), hiring(state, data), h('h3', { text: t('office.title') }), opening(state, data)];
     },
   };
 }

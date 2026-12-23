@@ -1,4 +1,4 @@
-// The 24 decor items of the shop, and how they are laid into a room.
+// The decor items of the shop, and how they are laid into a room.
 import { placer } from './geom.js';
 import { hash, rng } from './palette.js';
 import * as I from './decor-items.js';
@@ -29,6 +29,10 @@ export const CATALOGUE = [
   item('whiteboard', 1.52, 0.44, 1.42, I.whiteboard),
   item('guitar', 0.44, 0.32, 1.3, I.guitar),
   item('vending', 0.84, 0.64, 1.42, I.vending),
+  item('piano', 1.6, 1.1, 1.05, I.piano),
+  item('telescope', 0.7, 0.7, 1.4, I.telescope),
+  item('jukebox', 0.86, 0.56, 1.32, I.jukebox, { glows: true }),
+  item('trophy', 0.56, 0.56, 1.25, I.trophy),
   item('cat', 0.5, 0.5, 0.45, null, { cat: true }),
 ];
 

@@ -6,6 +6,9 @@ const speaker = (on) => s('svg', { width: 20, height: 20, viewBox: '0 0 24 24', 
   s('path', { d: 'M4 9h4l5-4v14l-5-4H4z' }),
   s('path', { d: on ? 'M16 9q3 3 0 6M19 6q5 6 0 12' : 'M16 9l6 6M22 9l-6 6' }));
 
+// Jobs left for today, shown from here down.
+const LOW = 10;
+
 export function createTopbar(box, { onOffice, onSound }) {
   let signature = '';
   let coins = null;
@@ -26,7 +29,8 @@ export function createTopbar(box, { onOffice, onSound }) {
         h('b', { text: t('top.level', { n: c.level }) }),
         h('progress', { max: 100, value: percent, 'aria-label': t('top.progress', { percent }) })),
       h('div', { class: `stat coins${richer ? ' up' : ''}` }, h('i', { class: 'coin', 'aria-hidden': 'true' }), h('b', { text: c.coins }), h('span', { class: 'sr', text: t('top.coins') })),
-      h('div', { class: `stat energy${left ? '' : ' empty'}`, title: t('top.energyHint', { max: state.energy.max }) },
+      // Only when it starts to matter: a number that never matters is noise.
+      left <= LOW && h('div', { class: `stat energy${left ? '' : ' empty'}`, title: t('top.energyHint', { max: state.energy.max }) },
         h('b', { text: tn('top.left', left) })),
       h('div', { class: 'stat day' }, h('b', { text: t('top.day', { n: c.day }) })),
       h('div', { class: 'tools' },

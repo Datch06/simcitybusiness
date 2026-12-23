@@ -35,11 +35,29 @@ test('only a lasting slowness gives up on 3D', () => {
   assert.equal(run(16, 60), null);
   assert.equal(run(45, 60), null);
   const after = run(90, 60);
-  assert.ok(after >= 10000 && after < 12000, String(after));
+  assert.ok(after >= 14000 && after < 15000, String(after));
   const watch = createSlowWatch();
   let now = 0;
   // Loading, then a hiccup of a second or two: not enough.
   for (const [interval, frames] of [[200, 20], [16, 400], [120, 20], [16, 400]]) {
     for (let i = 0; i < frames; i += 1) assert.equal(watch.sample(interval, (now += interval)), false);
   }
+});
+
+test('a passing slowdown or a game left behind another window stays in 3D', () => {
+  const watch = createSlowWatch();
+  let now = 0;
+  const run = (interval, ms, front) => {
+    let gaveUp = false;
+    for (const end = now + ms; now < end;) gaveUp = watch.sample(interval, (now += interval), front) || gaveUp;
+    return gaveUp;
+  };
+  assert.equal(run(16, 8000), false);
+  assert.equal(run(500, 8000), false, 'eight very slow seconds');
+  assert.equal(run(16, 8000), false);
+  assert.equal(run(120, 6000), false, 'six slow seconds');
+  assert.equal(run(16, 8000), false);
+  assert.equal(run(120, 60000, false), false, 'not in front');
+  assert.equal(run(120, 13000), false, 'loading again, then not yet ten seconds');
+  assert.equal(run(120, 3000), true);
 });

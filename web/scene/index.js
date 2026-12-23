@@ -235,7 +235,7 @@ export async function createScene(container, options = {}) {
 
   function frame(now) {
     frameId = requestAnimationFrame(frame);
-    if (justDrew && onSlow && watch.sample(now - last, now)) return onSlow();
+    if (justDrew && onSlow && watch.sample(now - last, now, !document.hidden && document.hasFocus())) return onSlow();
     last = now;
     justDrew = false;
     const busy = moving();

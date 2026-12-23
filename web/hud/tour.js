@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { t } from './i18n.js';
 
-const STEPS = [['tour.office', '#stage'], ['tour.desk', '#desk'], ['tour.mission', '#composer']];
+const STEPS = [['tour.office', '#stage', 'stage'], ['tour.desk', '#desk', 'desk'], ['tour.goal', '.goal', 'goal']];
 const KEY = 'tour-done';
 
 const remembered = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
@@ -17,12 +17,12 @@ export function startTour(box) {
     remember();
     target?.classList.remove('spot');
     box.replaceChildren();
-    // The keyboard lands where the first job is written, not at the top of the page.
-    document.getElementById('mission')?.focus({ preventScroll: true });
+    // The keyboard lands on what to do now, not at the top of the page.
+    document.querySelector('#desk .slot h2')?.focus({ preventScroll: true });
     return true;
   };
   const show = () => {
-    const [key, selector] = STEPS[step];
+    const [key, selector, place] = STEPS[step];
     target?.classList.remove('spot');
     target = document.querySelector(selector);
     target.classList.add('spot');
@@ -30,7 +30,7 @@ export function startTour(box) {
       type: 'button', class: 'primary', onclick: () => { step += 1; if (step < STEPS.length) show(); else close(); },
       text: t(step === STEPS.length - 1 ? 'tour.done' : 'tour.next'),
     });
-    box.replaceChildren(h('div', { class: `bubble at-${selector.slice(1)}`, role: 'dialog', 'aria-label': t('tour.title') },
+    box.replaceChildren(h('div', { class: `bubble at-${place}`, role: 'dialog', 'aria-label': t('tour.title') },
       h('p', { text: t(key) }),
       h('div', { class: 'row' }, h('span', { class: 'muted', text: `${step + 1} / ${STEPS.length}` }),
         h('button', { type: 'button', class: 'link', onclick: close, text: t('tour.skip') }), next)));

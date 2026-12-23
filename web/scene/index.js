@@ -150,6 +150,8 @@ export async function createScene(container, options = {}) {
       a.jacket = mix(a.roomColor, '#221c30', 0.72);
       a.collar = mix(a.look.shirt, '#ffffff', 0.45);
     }
+    // Nobody goes on talking about a job they have handed in.
+    for (const e of next.employees || []) if (e.status !== 'working') says.delete(e.id);
     refreshGoals(first);
     if (moved && !first) for (const a of actors.values()) a.replan?.();
     // People who left the company walk out.
@@ -180,6 +182,13 @@ export async function createScene(container, options = {}) {
     if (kind === 'employee') {
       const a = actors.get(id);
       if (a) view.focus({ x: a.x, z: a.z, w: 3.6, d: 3 });
+      return;
+    }
+    if (kind === 'decor') {
+      const thing = built.decor.find((d) => d.id === id);
+      if (!thing) return;
+      view.focus({ x: thing.x, z: thing.z, w: 5, d: 4 });
+      fx.burst(thing.x, thing.z);
       return;
     }
     const room = built.rooms.find((r) => (kind === 'boss' ? r.kind === 'boss' : r.id === id));

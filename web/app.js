@@ -15,6 +15,7 @@ import { armSound, play, setSound } from './hud/sound.js';
 import { startTour } from './hud/tour.js';
 import { createTopbar } from './hud/topbar.js';
 
+const LOOK_MS = 5000;
 const $ = (id) => document.getElementById(id);
 const view = { mode: 'queue', personId: null };
 let state = null;
@@ -57,11 +58,30 @@ async function write(method, path, body) {
 }
 
 async function refresh() {
-  receive(await api('GET', '/api/state'));
+  await receive(await api('GET', '/api/state'));
+}
+
+// Shows a place of the office for a moment, then comes back. On a phone the office takes the top of the screen meanwhile.
+let looking = null;
+
+async function look(target) {
+  stopLooking();
+  document.body.dataset.look = '';
+  looking = setTimeout(() => { stopLooking(); scene?.focus(view.personId ? `employee:${view.personId}` : null); }, LOOK_MS);
+  // The view first takes its new size.
+  await new Promise((next) => { requestAnimationFrame(() => requestAnimationFrame(next)); });
+  scene?.focus(target);
+}
+
+function stopLooking() {
+  clearTimeout(looking);
+  looking = null;
+  delete document.body.dataset.look;
 }
 
 function show(mode, personId = null) {
   chip?.close();
+  stopLooking();
   view.mode = mode;
   view.personId = personId;
   ui.person.reset();
@@ -84,6 +104,9 @@ const actions = {
   giveTo(id) {
     ui.composer.giveTo(id);
   },
+  suggest(text) {
+    ui.composer.write(text);
+  },
   later() {
     later = [...later.filter((k) => k !== cardKey), cardKey];
     cardKey = null;
@@ -97,10 +120,14 @@ const actions = {
   },
   async decide(delivery, decision, note) {
     const { id, version, seal } = delivery;
-    if (await write('POST', `/api/deliveries/${id}/decide`, { version, seal, decision, note })) {
-      play(decision);
-      if (decision !== 'approve') toast(t(`toast.${decision}`));
-    }
+    ui.queue.hush();
+    if (decision === 'approve') play('approve');
+    if (!await write('POST', `/api/deliveries/${id}/decide`, { version, seal, decision, note })) return false;
+    if (decision === 'approve') return true;
+    const spotted = state.deliveries.find((d) => d.id === id)?.flaw;
+    play(spotted ? 'spotted' : decision);
+    if (!spotted) toast(t(`toast.${decision}`));
+    return true;
   },
   async create(mission) {
     const made = await write('POST', '/api/missions', mission);
@@ -111,7 +138,16 @@ const actions = {
     return true;
   },
   stop: (id) => write('POST', `/api/missions/${id}/stop`),
-  claim: (id) => write('POST', `/api/quests/${id}/claim`),
+  async claim(id) {
+    if (await write('POST', `/api/quests/${id}/claim`)) play('coins');
+  },
+  // Someone new: their page opens, and the office shows where they will sit.
+  welcome(who) {
+    show('person', who.id);
+    play('spotted');
+    toast(t('hire.done', { name: who.name }), 'good');
+    look(`room:${who.roomId}`);
+  },
   removeRule: (id) => write('DELETE', `/api/rules/${id}`),
   // For forms: the refusal is handed back, to be shown next to the field.
   async save(method, path, body) {
@@ -139,10 +175,11 @@ const actions = {
   async buy(item, roomId) {
     // A spot somewhere in the room: the office slides it to the nearest free place.
     const spread = (size) => Math.round((Math.random() - 0.5) * size * 10) / 10;
-    if (await write('POST', '/api/shop/buy', { itemId: item.itemId, roomId, x: spread(7), z: spread(5), r: 0 })) {
-      play('answer');
-      toast(t('toast.bought', { name: item.name }));
-    }
+    const bought = await write('POST', '/api/shop/buy', { itemId: item.itemId, roomId, x: spread(7), z: spread(5), r: 0 });
+    if (!bought) return;
+    play('coins');
+    toast(t('toast.bought', { name: item.name }), 'good');
+    look(`decor:${bought.id}`);
   },
 };
 
@@ -162,14 +199,15 @@ function render() {
 
 // What just happened, told from the difference between two states.
 function announce(before, after) {
-  const gain = after.company.coins - before.company.coins;
   for (const delivery of after.deliveries) {
     const old = before.deliveries.find((d) => d.id === delivery.id);
-    if (delivery.decision !== 'approve' || !old || old.decision) continue;
-    const xp = (after.employees.find((e) => e.id === delivery.employeeId)?.xp ?? 0)
-      - (before.employees.find((e) => e.id === delivery.employeeId)?.xp ?? 0);
-    scene?.celebrate(delivery.employeeId, { coins: gain, xp });
-    toast(t('toast.approved', { coins: gain }), 'good');
+    if (!delivery.decision || !old || old.decision) continue;
+    const { flaw, reward } = delivery;
+    const kind = delivery.decision === 'approve' ? (flaw ? 'missed' : 'approved') : flaw ? 'spotted' : null;
+    if (reward) scene?.celebrate(delivery.employeeId, reward);
+    if (!kind) continue;
+    const employee = after.employees.find((e) => e.id === delivery.employeeId);
+    ui.queue.tell({ kind, title: delivery.title, employee, room: after.rooms.find((r) => r.id === employee?.roomId), flaw, ...reward });
   }
   for (const mission of after.missions) {
     const old = before.missions.find((m) => m.id === mission.id);
@@ -320,8 +358,14 @@ async function start() {
     if (view.mode === 'drawer' && ui.drawer.escape()) return;
     if (view.mode !== 'queue') show('queue');
   });
-  // "Working for N minutes" moves on its own.
-  setInterval(render, 30000);
+  // "Working for N minutes" moves on its own. Past midnight, the jobs and the goal of the day are new.
+  let today = new Date().toDateString();
+  setInterval(() => {
+    const day = new Date().toDateString();
+    if (day === today) return render();
+    today = day;
+    return refresh().catch(() => {});
+  }, 30000);
   return undefined;
 }
 

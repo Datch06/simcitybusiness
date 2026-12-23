@@ -3,8 +3,13 @@ import { avatar } from './avatar.js';
 import { h, swap } from './dom.js';
 import { t, tn } from './i18n.js';
 import { failureText, money } from './forms.js';
-import { notStarted, personStatus, previousNote } from './model.js';
+import { createGoal } from './goals.js';
+import { createIdeas } from './ideas.js';
+import { lastVisit, notStarted, personStatus, previousNote } from './model.js';
 import { createPiece } from './piece.js';
+import { createResult } from './result.js';
+
+const STAMP_MS = 620;
 
 function header(entry) {
   const { chief, employee, room, mission } = entry;
@@ -44,7 +49,7 @@ function questionCard(entry, actions) {
   ];
 }
 
-function deliveryCard(state, entry, actions, piece) {
+function deliveryCard(state, entry, actions, piece, stamp) {
   const d = entry.data;
   const note = previousNote(state, d);
   const foot = h('footer', {});
@@ -54,7 +59,8 @@ function deliveryCard(state, entry, actions, piece) {
   const decide = async (decision, word = '') => {
     if (busy) return;
     busy = true;
-    await actions.decide(d, decision, word);
+    if (decision === 'approve') stamp(true);
+    if (!await actions.decide(d, decision, word)) stamp(false);
     busy = false;
   };
 
@@ -95,6 +101,7 @@ function deliveryCard(state, entry, actions, piece) {
     h('div', { class: 'body', tabindex: 0 },
       d.version > 1 && h('p', { class: 'advice' }, h('b', { text: t('delivery.version', { n: d.version }) }), ' ',
         h('span', { text: note ? t('delivery.youAsked', { note }) : '' })),
+      entry.mission?.brief && h('p', { class: 'asked' }, h('b', { text: t('delivery.asked') }), ' ', h('span', { text: entry.mission.brief })),
       h('p', { class: 'muted', text: d.summary }),
       state.settings.engine === 'api' && entry.mission?.costUsd > 0
         && h('p', { class: 'muted', text: t('spend.mission', { amount: money(entry.mission.costUsd) }) }),
@@ -114,8 +121,8 @@ function held(state) {
     all.length > 2 && h('p', { class: 'muted', text: t('held.more', { n: all.length - 2 }) })];
 }
 
-// Shown when nothing waits: who is busy, in a few words.
-function quiet(state, actions) {
+// Shown when nothing waits: who is busy, in a few words, and what could be asked next.
+function quiet(state, actions, ideas) {
   const busy = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
   const withChief = state.questions.filter((q) => !q.answer && q.level === 'chief').length;
   const stuck = state.employees.map((e) => [e, personStatus(state, e)]).filter(([, status]) => status.kind === 'stuck');
@@ -124,12 +131,16 @@ function quiet(state, actions) {
     return h('li', {}, h('button', { type: 'button', class: `person ${kind}`, 'data-f': `p${e.id}`, onclick: () => actions.openPerson(e.id) },
       avatar(e, room, 36), h('span', {}, h('b', { text: e.name }), h('small', { text: line }))));
   };
+  const back = lastVisit(state);
+  const title = back ? t('quiet.back', { n: state.company.day }) : t(busy.length ? 'quiet.title' : 'quiet.free');
   return h('div', { class: 'quiet' },
-    h('h2', { tabindex: -1, text: t('quiet.title') }),
+    h('h2', { tabindex: -1, text: title }),
+    back?.approved > 0 && h('p', { text: tn('quiet.last', back.approved) }),
     h('p', { class: 'muted', text: busy.length ? tn('quiet.busy', busy.length) : t('quiet.idle') }),
     withChief > 0 && h('p', { class: 'muted', text: tn('quiet.withChief', withChief) }),
     h('ul', {}, stuck.slice(-3).map(([e, status]) => row(e, failureText(status.mission.error), 'stuck')),
-      busy.slice(0, 5).map((e) => row(e, state.missions.find((m) => m.id === e.missionId)?.title ?? '', 'busy'))));
+      busy.slice(0, 5).map((e) => row(e, state.missions.find((m) => m.id === e.missionId)?.title ?? '', 'busy'))),
+    ideas.draw(state));
 }
 
 export function createQueue(actions) {
@@ -137,10 +148,21 @@ export function createQueue(actions) {
   const slot = h('div', { class: 'slot' });
   const waitingJobs = h('div', { class: 'held', role: 'status', hidden: true });
   let heldShown = '';
-  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, count, waitingJobs, slot);
+  const goal = createGoal(actions);
+  const ideas = createIdeas(actions);
+  const result = createResult(actions);
+  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, goal.el, result.el, count, waitingJobs, slot);
   let shown = null;
   let piece = null;
   let full = false;
+  let stampedUntil = 0;
+
+  // The stamp lands on the piece before the next card comes.
+  const stamp = (on) => {
+    slot.querySelector('.card')?.classList.toggle('stamped', on);
+    stampedUntil = on ? performance.now() + STAMP_MS : 0;
+    if (on) setTimeout(actions.refresh, STAMP_MS + 20);
+  };
 
   const setFull = (value) => {
     full = value;
@@ -155,8 +177,12 @@ export function createQueue(actions) {
   return {
     el,
     closeFull: () => (full ? (setFull(false), true) : false),
+    tell: result.show,
+    hush: result.close,
     update(ctx) {
       const { state, items, entry } = ctx;
+      if (performance.now() < stampedUntil) return undefined;
+      goal.update(ctx);
       // Read before anything is redrawn: a redraw can take the focused control away.
       const hadFocus = Boolean(shown) && el.contains(document.activeElement);
       el.setAttribute('aria-label', t('queue.title'));
@@ -167,6 +193,7 @@ export function createQueue(actions) {
         waitingJobs.hidden = !lines.length;
         swap(waitingJobs, lines);
       }
+      count.hidden = !items.length;
       count.replaceChildren(h('b', { text: t('queue.title') }),
         items.length > 1 ? h('span', { class: 'more', text: tn('queue.more', items.length - 1) }) : '',
         items.length > 1 ? h('button', { type: 'button', class: 'link', 'data-f': 'later', onclick: actions.later, text: t('queue.later') }) : '',
@@ -175,21 +202,22 @@ export function createQueue(actions) {
           text: t(full ? 'piece.smaller' : 'piece.bigger'),
         }) : '');
       const key = entry ? `${entry.key}:${ctx.locale}` : `quiet:${ctx.locale}:${JSON.stringify([
-        state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length])}`;
-      if (key === shown) return;
+        state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length,
+        ideas.key(state), state.settings.engine, state.energy.used >= state.energy.max, Boolean(lastVisit(state))])}`;
+      if (key === shown) return undefined;
       shown = key;
       piece?.dispose();
       piece = null;
       if (!entry || entry.type !== 'delivery') setFull(false);
       if (!entry) {
-        swap(slot, quiet(state, actions));
+        swap(slot, quiet(state, actions, ideas));
         // The card that held the keyboard is gone: stay in this column.
         if (hadFocus && !el.contains(document.activeElement)) slot.querySelector('h2').focus({ preventScroll: true });
         return undefined;
       }
       if (entry.type === 'delivery') piece = createPiece(entry.data);
-      const card = h('article', { class: `card ${entry.type}` }, header(entry),
-        entry.type === 'question' ? questionCard(entry, actions) : deliveryCard(state, entry, actions, piece));
+      const card = h('article', { class: `card ${entry.type}`, 'data-stamp': t('delivery.stamp') }, header(entry),
+        entry.type === 'question' ? questionCard(entry, actions) : deliveryCard(state, entry, actions, piece, stamp));
       slot.replaceChildren(card);
       if (hadFocus && !el.contains(document.activeElement)) card.querySelector('h2').focus({ preventScroll: true });
       return undefined;

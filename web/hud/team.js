@@ -23,7 +23,9 @@ export function createTeam(actions, redraw, options) {
     if (!rooms.some((r) => r.id === hire.roomId)) hire.roomId = rooms.find((r) => r.kind === 'office')?.id ?? rooms[0]?.id;
     const level = state.company.level;
     if (!data.roles.some((r) => r.id === hire.roleId)) {
-      hire.roleId = data.roles.find((r) => r.minLevel <= level && r.id !== 'receptionist')?.id ?? data.roles[0]?.id;
+      // Not a second lead by default: a room follows only one.
+      const led = new Set(state.employees.filter((e) => e.isChief).map((e) => e.roleId));
+      hire.roleId = data.roles.find((r) => r.minLevel <= level && r.id !== 'receptionist' && !led.has(r.id))?.id ?? data.roles[0]?.id;
     }
     const role = data.roles.find((r) => r.id === hire.roleId);
     const locked = role.minLevel > level;
@@ -33,7 +35,7 @@ export function createTeam(actions, redraw, options) {
         e.preventDefault();
         send('hire', '/api/employees', { roleId: hire.roleId, roomId: hire.roomId, name: hire.name.trim() }, (who) => {
           hire.name = '';
-          actions.toast(t('hire.done', { name: who.name }), 'good');
+          actions.welcome(who);
         });
       },
     },

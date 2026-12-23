@@ -49,7 +49,7 @@ export function createPerson(actions) {
           h('p', { class: `pill ${status.kind}`, text: statusText(status) }),
           m && h('div', { class: 'now' },
             h('h3', { text: m.title }),
-            h('p', { class: 'muted', text: t(m.from === 'round' ? 'from.round' : 'from.boss') }),
+            h('p', { class: 'muted', text: t(m.from === 'round' ? 'from.round' : m.from === 'start' ? 'from.start' : 'from.boss') }),
             status.kind === 'working' && live,
             m && cost(m) && h('p', { class: 'muted', text: cost(m) }),
             why && h('p', { class: 'warning', text: why }),

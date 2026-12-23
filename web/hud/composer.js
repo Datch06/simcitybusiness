@@ -41,6 +41,13 @@ export function createComposer(box, actions) {
     if (id) input.focus();
   }
 
+  // Puts a sentence in the box, ready to be changed and sent.
+  function write(text) {
+    input.value = text;
+    send.disabled = false;
+    input.focus();
+  }
+
   function update(next) {
     ctx = next;
     const { state } = ctx;
@@ -67,5 +74,5 @@ export function createComposer(box, actions) {
   }
 
   swap(box, note, h('form', { onsubmit: submit }, label, input, serviceLabel, select, chip, send));
-  return { update, giveTo };
+  return { update, giveTo, write };
 }

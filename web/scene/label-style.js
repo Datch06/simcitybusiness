@@ -31,7 +31,7 @@ export const CSS = `
 .bs-queue.bs-lead.bs-min{width:42px;height:42px;border:3px solid #c2410c}
 .bs-lead s{background:#c2410c}
 @keyframes bs-ring{0%{box-shadow:0 0 0 0 rgba(194,65,12,.6),0 6px 16px rgba(70,40,20,.22)}100%{box-shadow:0 0 0 11px rgba(194,65,12,0),0 6px 16px rgba(70,40,20,.22)}}
-.bs-coin{font-size:14px;font-weight:900;color:#fff8e2;text-shadow:0 1px 0 #7a4a12,0 0 6px rgba(120,70,10,.6);animation:bs-rise 2.4s ease-out forwards;display:flex;gap:9px;align-items:center}
+.bs-coin{font-size:16px;font-weight:900;color:#fff8e2;background:#2f6b42;border:2px solid #f6ffe9;border-radius:20px;padding:4px 12px;box-shadow:0 6px 16px rgba(70,40,20,.3);animation:bs-rise 2.4s ease-out forwards;display:flex;gap:9px;align-items:center}
 .bs-coin span{display:flex;gap:4px;align-items:center}
 .bs-coin em{width:12px;height:12px;border-radius:50%;background:#f2bd45;border:2px solid #ffe7a3;box-shadow:0 1px 0 #7a4a12}
 @keyframes bs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}

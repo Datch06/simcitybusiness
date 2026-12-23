@@ -84,6 +84,46 @@ export const pastMissions = (state, employeeId, currentId, limit = 3) => state.m
   .slice(-limit)
   .reverse();
 
+// The level that opens the first extra office.
+const OFFICE_LEVEL = 2;
+
+// The one goal to show: a reward to collect first, then the next step, then the goal of the day.
+// A step the company is too small for waits behind the goal of the day.
+export function currentGoal(state) {
+  const daily = { ...state.daily, id: 'daily' };
+  const ready = [...state.quests, daily].find((q) => q.done && !q.claimed);
+  if (ready) return { ...ready, kind: 'collect' };
+  const steps = state.quests.filter((q) => !q.done)
+    .map((q) => (q.id === 'new-office' && state.company.level < OFFICE_LEVEL ? { ...q, locked: OFFICE_LEVEL } : q));
+  const next = [...steps.filter((q) => !q.locked), ...(daily.done ? [] : [daily]), ...steps.filter((q) => q.locked)][0];
+  return next ? { ...next, kind: 'next' } : { id: 'tomorrow', kind: 'rest', coins: state.daily.coins };
+}
+
+// Ideas not used yet come first. Each day starts further down the list.
+export function pickIdeas(ideas, missions, day = 1, count = 3) {
+  const used = (idea) => missions.filter((m) => m.title === idea.title).length;
+  const start = ((day - 1) * count) % (ideas.length || 1);
+  return [...ideas.slice(start), ...ideas.slice(0, start)]
+    .map((idea, i) => ({ idea, i, used: used(idea) }))
+    .sort((a, b) => a.used - b.used || a.i - b.i)
+    .slice(0, count)
+    .map((x) => x.idea);
+}
+
+// Whoever holds this role and has the least to do.
+export function whoFor(state, roleId) {
+  const load = (e) => state.missions.filter((m) => m.employeeId === e.id && !['approved', 'dropped', 'failed'].includes(m.status)).length;
+  return state.employees.filter((e) => e.roleId === roleId).sort((a, b) => load(a) - load(b))[0] ?? null;
+}
+
+// Back after at least one night and nothing done yet today: what was approved the last time.
+export function lastVisit(state, now = new Date()) {
+  const days = state.missions.map((m) => m.closedAt ?? m.createdAt).filter(Boolean).map((at) => new Date(at).toDateString());
+  const last = days.at(-1);
+  if (!last || days.includes(now.toDateString())) return null;
+  return { approved: state.missions.filter((m) => m.status === 'approved' && new Date(m.closedAt).toDateString() === last).length };
+}
+
 // Same curve as the game: level n starts at 25 n (n + 1) points.
 export function levelProgress(company) {
   const floor = 25 * company.level * (company.level + 1);

@@ -3,6 +3,8 @@ import * as THREE from '../vendor/three/three.module.js';
 
 const FOV = 28;
 const HOME_POL = 0.78;
+// Share of the view the building may take: a little air is left for the trees around it.
+const FILL = 0.95;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function createCamera(element, { reducedMotion }) {
@@ -46,7 +48,7 @@ export function createCamera(element, { reducedMotion }) {
 
   function frame(box) {
     bounds = box;
-    home = fitDistance(box, HOME_AZ, HOME_POL, 1.03);
+    home = fitDistance(box, HOME_AZ, HOME_POL, FILL);
     if (overview) showAll();
     limit();
   }
@@ -146,7 +148,7 @@ export function createCamera(element, { reducedMotion }) {
 
   return {
     camera, frame, focus, update, open,
-    resize: (aspect) => { camera.aspect = aspect; camera.updateProjectionMatrix(); HOME_AZ = aspect < 0.8 ? 1.05 : 0.3; home = fitDistance(bounds, HOME_AZ, HOME_POL, 1.03); if (overview) { showAll(); Object.assign(now, goal); } },
+    resize: (aspect) => { camera.aspect = aspect; camera.updateProjectionMatrix(); HOME_AZ = aspect < 0.8 ? 1.05 : 0.3; home = fitDistance(bounds, HOME_AZ, HOME_POL, FILL); if (overview) { showAll(); Object.assign(now, goal); } },
     get dragged() { return moved >= 5; },
     get moving() { return Boolean(intro) || Object.keys(now).some((key) => Math.abs(goal[key] - now[key]) > 0.004); },
     get distance() { return now.dist; },

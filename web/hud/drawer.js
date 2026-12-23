@@ -41,8 +41,9 @@ export function createDrawer(actions) {
       : h('p', { class: 'muted', text: t('journal.empty') })),
 
     goals: ({ state }) => [
-      h('ul', { class: 'goals' }, state.quests.map((q) => h('li', {},
-        h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress }), h('small', { class: 'muted', text: `${q.progress} / ${q.goal}` })),
+      h('ul', { class: 'goals' }, [{ ...state.daily, id: 'daily' }, ...state.quests].map((q) => h('li', { class: q.id === 'daily' && 'today' },
+        h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress }),
+          h('small', { class: 'muted' }, `${q.progress} / ${q.goal} · `, h('i', { class: 'coin', 'aria-hidden': 'true' }), ` +${q.coins}`)),
         q.claimed ? h('small', { class: 'tag approved', text: t('goals.done') })
           : h('button', { type: 'button', class: q.done ? 'primary' : 'soft', disabled: !q.done, 'data-f': `q${q.id}`, onclick: () => actions.claim(q.id), text: t('goals.claim') })))),
       h('h3', { text: t('goals.badges') }),

@@ -1,5 +1,5 @@
 import { h, s, swap } from './dom.js';
-import { t } from './i18n.js';
+import { t, tn } from './i18n.js';
 import { levelProgress } from './model.js';
 
 const speaker = (on) => s('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
@@ -8,6 +8,7 @@ const speaker = (on) => s('svg', { width: 20, height: 20, viewBox: '0 0 24 24', 
 
 export function createTopbar(box, { onOffice, onSound }) {
   let signature = '';
+  let coins = null;
   return (ctx) => {
     const { state, view } = ctx;
     const c = state.company;
@@ -17,14 +18,16 @@ export function createTopbar(box, { onOffice, onSound }) {
     signature = next;
     const percent = Math.round(levelProgress(c) * 100);
     const left = Math.max(0, state.energy.max - state.energy.used);
+    const richer = coins !== null && c.coins > coins;
+    coins = c.coins;
     swap(box,
       h('h1', { text: c.name }),
       h('div', { class: 'stat level', title: t('top.progress', { percent }) },
         h('b', { text: t('top.level', { n: c.level }) }),
         h('progress', { max: 100, value: percent, 'aria-label': t('top.progress', { percent }) })),
-      h('div', { class: 'stat coins' }, h('i', { class: 'coin', 'aria-hidden': 'true' }), h('b', { text: c.coins }), h('span', { class: 'sr', text: t('top.coins') })),
-      h('div', { class: `stat energy${left ? '' : ' empty'}`, title: t('top.energyHint') },
-        h('b', { text: t('top.energy', { used: state.energy.used, max: state.energy.max }) })),
+      h('div', { class: `stat coins${richer ? ' up' : ''}` }, h('i', { class: 'coin', 'aria-hidden': 'true' }), h('b', { text: c.coins }), h('span', { class: 'sr', text: t('top.coins') })),
+      h('div', { class: `stat energy${left ? '' : ' empty'}`, title: t('top.energyHint', { max: state.energy.max }) },
+        h('b', { text: tn('top.left', left) })),
       h('div', { class: 'stat day' }, h('b', { text: t('top.day', { n: c.day }) })),
       h('div', { class: 'tools' },
         h('button', {

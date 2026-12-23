@@ -7,6 +7,7 @@ import { startGame } from '../src/game.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
 import { LOCALES, t } from '../src/i18n/index.js';
+import { keyCommand } from '../src/key-command.js';
 
 const systemLocale = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2);
 let locale = LOCALES.includes(systemLocale) ? systemLocale : 'en';
@@ -19,8 +20,10 @@ function openBrowser(url) {
 }
 
 async function main() {
-  const { values } = parseArgs({
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
     options: {
+      forget: { type: 'boolean' },
       demo: { type: 'boolean' }, port: { type: 'string' }, data: { type: 'string' }, lang: { type: 'string' },
       speed: { type: 'string' }, 'no-open': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
     },
@@ -30,6 +33,11 @@ async function main() {
     locale = values.lang;
   }
   if (values.help) return console.log(t(locale, 'cli.help'));
+  if (positionals.length || values.forget) {
+    // A key typed after the command would stay in the shell history: it is never accepted there.
+    if (positionals.length !== 1 || positionals[0] !== 'key') throw new Error(t(locale, 'cli.help'));
+    return keyCommand({ dir: dataDir(values.data), forget: values.forget, locale });
+  }
 
   const port = Number(values.port ?? DEFAULT_PORT);
   const speed = Number(values.speed ?? 1);

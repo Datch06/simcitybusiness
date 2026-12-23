@@ -27,7 +27,7 @@ export const missionHandlers = {
   'mission.created'(state, { mission }, event) {
     state.missions.push({
       ...mission, createdAt: event.at, startedAt: null, closedAt: null,
-      status: 'queued', deliveryId: null, questionIds: [], error: null,
+      status: 'queued', deliveryId: null, questionIds: [], error: null, costUsd: 0,
     });
     return { params: { title: mission.title }, refs: { missionId: mission.id } };
   },
@@ -41,6 +41,15 @@ export const missionHandlers = {
     state.energy.resetsAt = resetsAt;
     if (first) state.energy.used += 1;
     return { params: { name: nameOf(state, mission.employeeId), title: mission.title }, refs: { missionId: id } };
+  },
+
+  'mission.spent'(state, { id, day, usd }) {
+    const add = (total) => Math.round((total + usd) * 1e6) / 1e6;
+    const mission = byId(state.missions, id);
+    if (mission) mission.costUsd = add(mission.costUsd);
+    if (state.private.spendDay !== day) state.spend.todayUsd = 0;
+    state.private.spendDay = day;
+    state.spend.todayUsd = add(state.spend.todayUsd);
   },
 
   'mission.requeued'(state, { id }) {

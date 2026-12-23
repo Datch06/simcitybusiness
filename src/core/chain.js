@@ -37,13 +37,14 @@ export function firstLevel(state, employee) {
 }
 
 // -> { answer, ruleId } or { escalate: note }
-export async function consultChief({ state, question, engine, signal }) {
+export async function consultChief({ state, question, engine, signal, ...extra }) {
   const employee = state.employees.find((e) => e.id === question.employeeId);
   const chief = chiefOf(state, employee);
   const match = matchRule(state.rules, question.text, employee.roomId);
   if (match) return { answer: match.answer, ruleId: match.rule.id };
   const verdict = await engine.judge({
     question, chief, rules: state.rules, locale: state.company.locale, signal,
+    model: state.settings.model, ...extra,
   });
   // Without a matching rule, the chief only decides for someone who has earned it.
   if (typeof verdict.answer === 'string') {

@@ -1,7 +1,7 @@
 {
   "cli.ready": "{app} is running at {url}",
   "cli.stopped": "{app} stopped.",
-  "cli.help": "Usage: node bin/cli.js [--demo] [--port N] [--data DIR] [--lang en|fr] [--speed N] [--no-open]",
+  "cli.help": "Usage: node bin/cli.js [--demo] [--port N] [--data DIR] [--lang en|fr] [--speed N] [--no-open]\n       node bin/cli.js key [--forget] [--data DIR]",
   "activity.idle": "Taking a break",
   "activity.working": "Working on: {title}",
   "activity.asking": "Has a question about: {title}",
@@ -29,5 +29,18 @@
   "journal.decor.bought": "New decoration",
   "journal.pack.installed": "Pack installed: {name}",
   "journal.pack.removed": "Pack removed: {name}",
-  "journal.quest.claimed": "Quest reward collected"
+  "journal.quest.claimed": "Quest reward collected",
+  "cli.key.prompt": "Paste your API key, then press Enter (nothing is shown): ",
+  "cli.key.saved": "Key saved in {file}. Usage is billed to you by the API provider.",
+  "cli.key.invalid": "That does not look like an API key. Nothing was saved.",
+  "cli.key.forgotten": "Key removed.",
+  "cli.key.none": "There was no saved key.",
+  "cli.key.env": "Note: the ANTHROPIC_API_KEY variable is set and comes before the saved file.",
+  "api.thinking": "Thinking",
+  "api.list_files": "Looking through the folder",
+  "api.read_file": "Reading {file}",
+  "api.write_file": "Writing {file}",
+  "api.ask_boss": "Preparing a question",
+  "api.deliver": "Handing in the work",
+  "api.web_search": "Searching the web"
 }

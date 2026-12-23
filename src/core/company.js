@@ -1,6 +1,7 @@
 import { openStore } from './store.js';
 import { replay, apply } from './reducer.js';
 import { publicState } from './state.js';
+import { hasKey } from '../engines/api/key.js';
 
 export { apply, replay };
 
@@ -25,7 +26,8 @@ export function openCompany({ dir, now = () => new Date() }) {
     get state() {
       return state;
     },
-    view: () => publicState(state, now(), activities),
+    // Whether a key exists is all the page ever learns about it.
+    view: () => ({ ...publicState(state, now(), activities), apiKeyPresent: hasKey(dir) }),
     newId: (prefix) => `${prefix}${state.seq + 1}`,
     emit(type, data) {
       if (closed) return null;

@@ -1,7 +1,7 @@
 {
   "cli.ready": "{app} tourne sur {url}",
   "cli.stopped": "{app} est arrêté.",
-  "cli.help": "Usage : node bin/cli.js [--demo] [--port N] [--data DOSSIER] [--lang en|fr] [--speed N] [--no-open]",
+  "cli.help": "Usage : node bin/cli.js [--demo] [--port N] [--data DOSSIER] [--lang en|fr] [--speed N] [--no-open]\n        node bin/cli.js key [--forget] [--data DOSSIER]",
   "activity.idle": "Fait une pause",
   "activity.working": "Travaille sur : {title}",
   "activity.asking": "A une question sur : {title}",
@@ -29,5 +29,18 @@
   "journal.decor.bought": "Nouvelle décoration",
   "journal.pack.installed": "Pack installé : {name}",
   "journal.pack.removed": "Pack retiré : {name}",
-  "journal.quest.claimed": "Récompense de quête encaissée"
+  "journal.quest.claimed": "Récompense de quête encaissée",
+  "cli.key.prompt": "Collez votre clé API puis validez avec Entrée (rien ne s’affiche) : ",
+  "cli.key.saved": "Clé enregistrée dans {file}. L’usage vous est facturé par le fournisseur de l’API.",
+  "cli.key.invalid": "Cela ne ressemble pas à une clé API. Rien n’a été enregistré.",
+  "cli.key.forgotten": "Clé supprimée.",
+  "cli.key.none": "Aucune clé n’était enregistrée.",
+  "cli.key.env": "À noter : la variable ANTHROPIC_API_KEY est définie et passe avant le fichier enregistré.",
+  "api.thinking": "Réfléchit",
+  "api.list_files": "Parcourt le dossier",
+  "api.read_file": "Lit {file}",
+  "api.write_file": "Écrit {file}",
+  "api.ask_boss": "Prépare une question",
+  "api.deliver": "Remet son travail",
+  "api.web_search": "Cherche sur le web"
 }

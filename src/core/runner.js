@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createBudget } from './budget.js';
 import { collectFiles, missionDir } from './delivery.js';
 import { consultChief, firstLevel } from './chain.js';
 import { createMission, submitDelivery } from './commands-missions.js';
@@ -14,6 +15,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   let timer = null;
   let unsubscribe = null;
   let scheduled = false;
+  const budget = createBudget(company);
 
   const engine = () => engines(company.state.settings.engine);
   const missionOf = (id) => company.state.missions.find((m) => m.id === id);
@@ -63,6 +65,9 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       fs.mkdirSync(dir, { recursive: true });
       const result = await engine().run({
         mission, employee, dir,
+        dataDir: company.dir,
+        model: state.settings.model,
+        meter: budget.forMission(id),
         role: roles(company.dir, state).find((r) => r.id === employee.roleId) ?? null,
         room: state.rooms.find((r) => r.id === mission.roomId),
         rules: state.rules,
@@ -112,7 +117,10 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
     if (!question) return;
     let verdict;
     try {
-      verdict = await consultChief({ state: company.state, question, engine: engine(), signal });
+      verdict = await consultChief({
+        state: company.state, question, engine: engine(), signal,
+        dataDir: company.dir, meter: budget.forMission(question.missionId),
+      });
     } catch {
       verdict = { escalate: null };
     }

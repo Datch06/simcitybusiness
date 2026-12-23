@@ -6,6 +6,7 @@ import { catalogue, roles, SPARE_NAMES, starterCompany } from '../templates/inde
 import { checkPack, installPack, removePack } from '../packs/install.js';
 import { LOCALES } from '../i18n/index.js';
 import { ENGINE_IDS } from '../engines/index.js';
+import { MODELS } from '../engines/api/pricing.js';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -42,7 +43,14 @@ const SETTING_CHECKS = {
   concurrency: (v) => whole(v, 'concurrency', 1, 8),
   chiefAnswers: (v) => flag(v, 'chiefAnswers'),
   sound: (v) => flag(v, 'sound'),
+  model: (v) => oneOf(v, MODELS, 'model'),
+  dailyBudgetUsd: (v) => dollars(v, 'dailyBudgetUsd'),
+  missionBudgetUsd: (v) => dollars(v, 'missionBudgetUsd'),
 };
+function dollars(value, name) {
+  if (typeof value !== 'number' || !(value >= 0 && value <= 1000)) throw invalid(`"${name}" is an amount from 0 to 1000.`);
+  return value;
+}
 function whole(value, name, min, max) {
   if (!Number.isInteger(value) || value < min || value > max) throw invalid(`"${name}" is a whole number from ${min} to ${max}.`);
   return value;

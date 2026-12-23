@@ -3,7 +3,7 @@ import path from 'node:path';
 import { GameError } from './errors.js';
 
 const SNAPSHOT_EVERY = 100;
-const SNAPSHOT_FORMAT = 1;
+const SNAPSHOT_FORMAT = 2;
 
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {

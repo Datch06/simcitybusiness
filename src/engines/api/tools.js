@@ -12,14 +12,19 @@ const CLIENT_TOOLS = [
     input_schema: schema({ path: string('Relative path, for example "notes.md".') }, ['path']) },
   { name: 'write_file', description: 'Create or replace a text file in your mission folder.',
     input_schema: schema({ path: string('Relative path.'), content: string('The whole file.') }, ['path', 'content']) },
-  { name: 'ask_boss', description: 'Ask one question and stop until it is answered. Only for what you cannot decide yourself.',
+  { name: 'ask_boss', description: 'Ask the boss your one question and stop until it is answered. Only for what you cannot decide yourself.',
     input_schema: schema({
       text: string('The question, understandable on its own.'),
       options: { type: 'array', items: { type: 'string' }, description: 'Up to four possible answers.' },
       suggestion: string('The answer you would choose.'),
     }, ['text']) },
   { name: 'deliver', description: 'Hand in the finished work. The files of your folder are what gets delivered.',
-    input_schema: schema({ title: string('Short title.'), summary: string('What you made, in a few sentences.') }, ['title', 'summary']) },
+    input_schema: schema({
+      title: string('Short title.'),
+      summary: string('What the boss is getting, in one to three sentences.'),
+      to_check: { type: 'array', items: { type: 'string' },
+        description: 'One short sentence per point: what you could not verify, what you assumed, what is left to fill in. Empty if there is nothing.' },
+    }, ['title', 'summary', 'to_check']) },
 ];
 
 const WEB_SEARCH = { name: 'web_search', description: 'Search the web. A mission has very few searches.',
@@ -36,8 +41,9 @@ const RUN = {
 };
 
 // Turns ask_boss or deliver into the result of the step, or explains why it cannot.
-function ending(dir, { name, input }) {
+function ending(dir, { name, input }, asked) {
   if (name === 'ask_boss') {
+    if (asked) throw new ToolError('You have already asked your one question. Decide yourself, and say in "to_check" what you assumed.');
     const text = clip(input.text, 2000);
     if (!text) throw new ToolError('"text" is required.');
     const options = (Array.isArray(input.options) ? input.options : []).map((o) => clip(o, 200)).filter(Boolean).slice(0, 4);
@@ -52,11 +58,12 @@ function ending(dir, { name, input }) {
     throw new ToolError('The folder is too big to deliver: at most 50 files of 5 MB each.');
   }
   if (!files.length) throw new ToolError('Your folder is empty: write your work to a file first.');
-  return { kind: 'delivery', title, summary: clip(input.summary, 2000) };
+  const checks = (Array.isArray(input.to_check) ? input.to_check : []).map((c) => clip(c, 300)).filter(Boolean).slice(0, 8);
+  return { kind: 'delivery', title, summary: clip(input.summary, 2000), checks };
 }
 
 // Runs every call of one answer. -> { results, end: null | { id, outcome } }
-export async function runTools(dir, calls, onCall, search) {
+export async function runTools(dir, calls, onCall, { search = null, asked = 0 } = {}) {
   const results = [];
   let end = null;
   // Files first, so that a delivery made in the same answer sees them.
@@ -72,7 +79,7 @@ export async function runTools(dir, calls, onCall, search) {
       else if (call.name === 'web_search' && search) reply(await search(input.query));
       else if (!['ask_boss', 'deliver'].includes(call.name)) reply('There is no such tool.', true);
       else if (end) reply('Ignored: one question or one delivery at a time.', true);
-      else end = { id: call.id, outcome: ending(dir, { name: call.name, input }) };
+      else end = { id: call.id, outcome: ending(dir, { name: call.name, input }, asked) };
     } catch (error) {
       // An error of the API or a stop ends the step, it is not something to tell the model.
       if (error instanceof ApiError) throw error;

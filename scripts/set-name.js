@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Renames the game everywhere: node scripts/set-name.js "Display Name" identifier
+// Renames the game everywhere: node scripts/set-name.js "Display Name" identifier [--repo URL] [--site URL]
 // The code reads the name from src/config.js. A few static files cannot, so they are rewritten here.
+// --repo: where the source code is published. --site: where the page that plays in the browser is.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 
-const SKIP = new Set(['.git', 'node_modules', 'vendor']);
+const SKIP = new Set(['.git', 'node_modules', 'vendor', 'dist-web']);
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .'’-]{0,39}$/u;
 const ID = /^[a-z][a-z0-9-]{1,39}$/;
 
@@ -22,7 +24,13 @@ function markdownFiles(dir) {
   });
 }
 
-export function setName(root, name, id) {
+function webAddress(value) {
+  const { protocol, href } = new URL(value);
+  if (protocol !== 'https:') throw new Error(`Not an https address: ${value}`);
+  return href.replace(/\/$/, '');
+}
+
+export function setName(root, name, id, { repo, site } = {}) {
   if (!NAME.test(name ?? '')) throw new Error('The name: 1 to 40 letters, digits, spaces, dots, dashes or apostrophes.');
   if (!ID.test(id ?? '')) throw new Error('The identifier: 2 to 40 lower case letters, digits and dashes, starting with a letter.');
   const config = path.join(root, 'src/config.js');
@@ -42,7 +50,9 @@ export function setName(root, name, id) {
 
   edit(config,
     [/(?<=export const APP_NAME = ).*(?=;)/, quoted(name)],
-    [/(?<=export const SLUG = ).*(?=;)/, quoted(id)]);
+    [/(?<=export const SLUG = ).*(?=;)/, quoted(id)],
+    ...(repo ? [[/(?<=export const REPOSITORY = ).*(?=;)/, quoted(webAddress(repo))]] : []),
+    ...(site ? [[/(?<=export const SITE = ).*(?=;)/, quoted(webAddress(site))]] : []));
   edit(path.join(root, 'package.json'),
     [new RegExp(`(?<="name": ")${was}(?=")`), id],
     [new RegExp(`(?<="bin": \\{ ")${was}(?=")`), id]);
@@ -60,13 +70,15 @@ export function setName(root, name, id) {
   return changed;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1] ?? '')).href) {
   try {
-    const changed = setName(fileURLToPath(new URL('..', import.meta.url)), process.argv[2], process.argv[3]);
+    const { positionals, values } = parseArgs({ allowPositionals: true, options: { repo: { type: 'string' }, site: { type: 'string' } } });
+    const changed = setName(fileURLToPath(new URL('..', import.meta.url)), positionals[0], positionals[1], values);
     console.log(changed.length ? `Changed:\n  ${changed.join('\n  ')}` : 'Nothing to change.');
     console.log('Now run: node --test');
+    console.log('The page that plays in the browser holds a copy of the name. Make it again: node scripts/build-web.js');
   } catch (error) {
-    console.error(`${error.message}\nUsage: node scripts/set-name.js "Display Name" identifier`);
+    console.error(`${error.message}\nUsage: node scripts/set-name.js "Display Name" identifier [--repo URL] [--site URL]`);
     process.exit(1);
   }
 }

@@ -28,4 +28,6 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: node --test
+      # The leak check reads the page that plays in the browser too.
+      - run: node scripts/build-web.js
       - run: node scripts/leak-scan.js

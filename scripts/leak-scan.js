@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Looks for what must never be published, in the tracked files and in the whole history.
+// Looks for what must never be published: in the tracked files, in the whole history,
+// and in the page made by scripts/build-web.js when it is there.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,7 +58,13 @@ function inspect(line, where, vendored) {
   }
 }
 
-for (const file of git('ls-files', '-z').split('\0').filter(Boolean)) {
+const made = path.join(ROOT, 'dist-web');
+const built = fs.existsSync(made)
+  ? fs.readdirSync(made, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+    .map((e) => path.relative(ROOT, path.join(e.parentPath ?? e.path, e.name)).replaceAll('\\', '/'))
+  : [];
+
+for (const file of [...git('ls-files', '-z').split('\0').filter(Boolean), ...built]) {
   inspect(file, `${file} (name)`, false);
   const full = path.join(ROOT, file);
   if (!fs.existsSync(full)) continue;
@@ -79,4 +86,4 @@ if (hits.size) {
   console.error(`${hits.size} problem(s) found.`);
   process.exit(1);
 }
-console.log(`Nothing found${words.length ? ` (${words.length} private words checked)` : ''}.`);
+console.log(`Nothing found${words.length ? ` (${words.length} private words checked)` : ''}${built.length ? `, the ${built.length} files of dist-web/ included` : ''}.`);

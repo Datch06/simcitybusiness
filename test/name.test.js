@@ -2,6 +2,7 @@
 // The word "boss" alone may stay: it is the player, their office and their character.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,7 +11,7 @@ import { setName } from '../scripts/set-name.js';
 import { tempDir } from '../scripts/testing.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SKIP = new Set(['.git', 'node_modules', 'vendor']);
+const SKIP = new Set(['.git', 'node_modules', 'vendor', 'dist-web']);
 const BINARY = /\.(png|jpe?g|webp|gif)$/;
 
 function files(dir) {
@@ -37,13 +38,13 @@ const traces = () => [
 
 function copy(t) {
   const dir = tempDir(t);
-  fs.cpSync(ROOT, dir, { recursive: true, filter: (from) => !['.git', 'node_modules'].includes(path.basename(from)) });
+  fs.cpSync(ROOT, dir, { recursive: true, filter: (from) => !['.git', 'node_modules', 'dist-web'].includes(path.basename(from)) });
   return dir;
 }
 
 test('outside its one place, the code never spells the name', () => {
   const [name, header, env, folder] = traces();
-  for (const folderName of ['src', 'web', 'bin', 'scripts']) {
+  for (const folderName of ['src', 'web', 'play', 'bin', 'scripts']) {
     const found = matching(path.join(ROOT, folderName), [name, header, env, folder]);
     assert.deepEqual(found.filter((f) => !f.startsWith('config.js:')), [], folderName);
   }
@@ -69,6 +70,21 @@ test('one command renames everything and leaves no old name behind', async (t) =
   // This file spells the made-up words itself.
   assert.deepEqual(matching(dir, [/zorblax/i]).filter((f) => !f.startsWith('test/name.test.js:')), []);
   assert.notEqual(TOKEN_HEADER, 'x-quibble-token');
+});
+
+test('the page that plays in the browser takes the new name and the new addresses', (t) => {
+  const dir = copy(t);
+  const before = traces();
+  setName(dir, 'Zorblax Town', 'zorblax-town', { repo: 'https://git.example.org/me/zorblax/', site: 'https://zorblax.example.org' });
+  const made = spawnSync(process.execPath, [path.join(dir, 'scripts/build-web.js')], { encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
+  const site = path.join(dir, 'dist-web');
+  assert.deepEqual(matching(site, before), []);
+  const page = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+  assert.match(page, /<title>Zorblax Town: /);
+  assert.ok(page.includes('href="https://git.example.org/me/zorblax#start-in-two-minutes"'));
+  assert.ok(page.includes('content="https://zorblax.example.org/share.en.jpg"'));
+  assert.throws(() => setName(dir, 'Ok', 'ok', { repo: 'http://plain.example.org' }), /https/);
 });
 
 test('a name that could break a file is refused', (t) => {

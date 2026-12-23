@@ -299,7 +299,7 @@
   "play.damaged": "The company kept in this browser could not be opened. You can start again with a new one.",
   "play.restart": "Start a new company",
   "play.demo": "Demo: nobody uses AI here.",
-  "play.unsaved": "Your company is no longer kept. Save it to a file.",
+  "play.unsaved": "This company is not kept: save it to a file.",
   "play.install": "Get real work done",
   "play.moved": "Your company is open in another tab.",
   "play.movedWhy": "Only one tab plays at a time, so that nothing gets mixed up.",

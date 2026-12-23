@@ -72,7 +72,7 @@ test('the page may only speak to itself', (t) => {
 });
 
 test('a page to share, in both languages, that leads to the installation', (t) => {
-  const { files, read } = build(t, { repo: `${REPO}/`, site: 'https://play.example.org/office' });
+  const { files, read, folder } = build(t, { repo: `${REPO}/`, site: 'https://play.example.org/office' });
   const [en, fr] = [read('index.html'), read('fr.html')];
   assert.match(en, /<html lang="en" data-lang="auto">/);
   assert.match(fr, /<html lang="fr">/);
@@ -90,6 +90,11 @@ test('a page to share, in both languages, that leads to the installation', (t) =
     const titles = nodeFs.readFileSync(nodePath.join(ROOT, file), 'utf8').split('\n').filter((l) => l.startsWith('## ')).map((l) => slug(l.slice(3)));
     assert.ok(titles.includes(anchor), `${file}#${anchor}`);
   }
+  // Both languages are in the page, and the style shows one: every text that carries a language sits where the rule looks.
+  const twice = [...en.matchAll(/^.*<(?:span|a|img)[^>]* lang="(?:en|fr)".*$/gm)].map((m) => m[0]);
+  assert.ok(twice.length > 6);
+  assert.deepEqual(twice.filter((l) => !/class="both"|^ +<img lang=|class="install"/.test(l)), []);
+  assert.match(read(`${folder}/play/style.css`), /:is\(\.both, #strip\) > \[lang="fr"\]/);
   // Nothing is published yet: no link, and no address made up.
   const bare = build(t).read('index.html');
   assert.doesNotMatch(bare, /class="install"|og:image|canonical/);

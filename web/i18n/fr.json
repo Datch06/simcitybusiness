@@ -299,7 +299,7 @@
   "play.damaged": "L’entreprise gardée dans ce navigateur n’a pas pu être ouverte. Tu peux repartir avec une nouvelle.",
   "play.restart": "Créer une nouvelle entreprise",
   "play.demo": "Démonstration : personne n’utilise l’IA ici.",
-  "play.unsaved": "Ton entreprise n’est plus gardée. Enregistre-la dans un fichier.",
+  "play.unsaved": "Cette entreprise n’est pas gardée : enregistre-la dans un fichier.",
   "play.install": "Faire du vrai travail",
   "play.moved": "Ton entreprise est ouverte dans un autre onglet.",
   "play.movedWhy": "Un seul onglet joue à la fois, pour que rien ne se mélange.",

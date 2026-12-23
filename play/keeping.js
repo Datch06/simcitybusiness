@@ -32,7 +32,7 @@ export function createKeeping({ game, keep, dir }) {
       actions.toast(t('keep.saved'), 'good');
     };
     const ask = (value) => { sure = value; redraw(); };
-    const kept = keep && document.body.dataset.unsaved === undefined;
+    const kept = keep && document.documentElement.dataset.unsaved === undefined;
     return h('div', { class: 'box', id: 'keeping' },
       h('h3', { text: t('keep.title') }),
       h('p', { text: t(kept ? 'keep.here' : 'keep.nowhere') }),

@@ -30,7 +30,7 @@ function again() {
 }
 
 function unsaved() {
-  document.body.dataset.unsaved = '';
+  root.dataset.unsaved = '';
 }
 
 // Another tab took the company: this one stops for good.

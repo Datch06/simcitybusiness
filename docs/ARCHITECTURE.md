@@ -180,7 +180,8 @@ export default {
 ## Scene API
 
 ```js
-const scene = await createScene(container, { onPick, locale, quality: 'auto'|'low'|'high' });
+const scene = await createScene(container, { onPick, onSlow, locale, quality: 'auto'|'low'|'high', arrival: true });
+// onSlow: ten seconds under 20 images a second. The page then opens the 'low' office, and the flat view only if that is still slow.
 scene.update(state);                 // full state, idempotent
 scene.activity({ employeeId, text }); // screen flickers, bubble over the head
 scene.focus('employee:ID' | 'room:ID' | 'decor:ID' | 'boss' | null);

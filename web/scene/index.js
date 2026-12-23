@@ -25,7 +25,7 @@ function pickQuality(wanted) {
 }
 
 export async function createScene(container, options = {}) {
-  const { onPick = () => {}, onSlow, quality = 'auto', t, hour } = options;
+  const { onPick = () => {}, onSlow, quality = 'auto', arrival = true, t, hour } = options;
   const level = pickQuality(quality), low = level === 'low';
   const reducedMotion = options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
@@ -164,7 +164,7 @@ export async function createScene(container, options = {}) {
     refreshSignals();
     hourClock = 99;
     touch();
-    if (first) view.open();
+    if (first) view.open(arrival);
   }
 
   function activity({ employeeId, text }) {

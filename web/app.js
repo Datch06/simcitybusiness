@@ -251,26 +251,31 @@ function showFlat(slow) {
         $('view').hidden = false;
         ui.flat = null;
         // Asked for by the player: it stays, however slow.
-        startScene(false);
+        startScene({ watched: false, quality: 'low' });
       },
     }));
   ui.flat = createFlat($('flat'), actions, note || null);
   render();
 }
 
+// First a lighter office, without shadows and less sharp. The simple view only if that is not enough.
 function onSlow() {
+  const { quality } = scene.stats();
   scene.dispose();
   scene = null;
-  showFlat(true);
+  if (quality === 'low') showFlat(true);
+  else startScene({ quality: 'low', arrival: false });
 }
 
-async function startScene(watched = true) {
+async function startScene({ watched = true, quality, arrival } = {}) {
   try {
     if (new URLSearchParams(location.search).has('flat')) throw new Error('flat view asked');
     const { createScene } = await import('./scene/index.js');
     scene = await createScene($('view'), {
       locale: locale(),
       t,
+      quality,
+      arrival,
       onSlow: watched ? onSlow : undefined,
       onPick(hit) {
         if (hit.type === 'employee') actions.openPerson(hit.id);

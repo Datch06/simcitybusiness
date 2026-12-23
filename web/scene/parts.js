@@ -11,20 +11,20 @@ function build(fn) {
   return kit.build();
 }
 const W = '#ffffff';
-const ball = (p, r, x, y, z, o = {}) => p.ball(r, x, y, z, o.color || W, { ws: 11, hs: 8, ...o });
+const ball = (p, r, x, y, z, o = {}) => p.ball(r, x, y, z, o.color || W, { ws: 9, hs: 6, ...o });
 
 // A limb segment hanging from the origin towards -y, slightly tapered.
 function limb(len, r0, r1) {
   return build((p) => {
-    p.cyl(r0, r1, len, 0, -len / 2, 0, W, { seg: 9 });
-    p.ball(r0, 0, 0, 0, W, { ws: 9, hs: 6 });
-    p.ball(r1, 0, -len, 0, W, { ws: 9, hs: 6 });
+    p.cyl(r0, r1, len, 0, -len / 2, 0, W, { seg: 8 });
+    p.ball(r0, 0, 0, 0, W, { ws: 8, hs: 5 });
+    p.ball(r1, 0, -len, 0, W, { ws: 8, hs: 5 });
   });
 }
 
 // Partial sphere used for hair caps, beard and headscarf.
 function shell(p, r, x, y, z, o = {}) {
-  const geo = new THREE.SphereGeometry(r, 18, 10, o.phi0 ?? 0, o.phi ?? Math.PI * 2, o.theta0 ?? 0, o.theta ?? Math.PI * 0.5);
+  const geo = new THREE.SphereGeometry(r, 13, 7, o.phi0 ?? 0, o.phi ?? Math.PI * 2, o.theta0 ?? 0, o.theta ?? Math.PI * 0.5);
   p.add(geo, o.color || W, x, y, z, o);
 }
 
@@ -56,11 +56,11 @@ function hairStyles() {
     // 5 curls
     (p) => {
       cap(p, { r: R + 0.038 }); back(p, 0.68);
-      for (let i = 0; i < 46; i++) {
-        const y = 1 - (i / 45) * 1.25, rr = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.399;
+      for (let i = 0; i < 30; i++) {
+        const y = 1 - (i / 29) * 1.25, rr = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.399;
         const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
         if (z > 0.45 && y < 0.62) continue;
-        ball(p, 0.052, x * 0.242, y * 0.242 + 0.016, z * 0.242 - 0.016, { ws: 8, hs: 6 });
+        ball(p, 0.064, x * 0.242, y * 0.242 + 0.016, z * 0.242 - 0.016, { ws: 7, hs: 5 });
       }
     },
     // 6 quiff
@@ -109,7 +109,7 @@ export function characterGeometries() {
     fore: limb(BONE.fore, 0.048, 0.042),
     hand: build((p) => { ball(p, 0.057, 0, 0, 0, { sy: 0.9 }); ball(p, 0.025, 0.035, 0.012, 0.028); }),
     head: build((p) => {
-      p.ball(R, 0, 0, 0, W, { ws: 18, hs: 13, sy: 0.96 });
+      p.ball(R, 0, 0, 0, W, { ws: 15, hs: 11, sy: 0.96 });
       for (const s of [-1, 1]) p.ball(0.052, s * R * 0.99, -0.02, -0.01, W, { sx: 0.6, sy: 1.1 });
       p.ball(0.036, 0, -0.035, R * 0.975, '#f6e3dc', { sz: 0.9 });
       p.cyl(0.07, 0.08, 0.1, 0, -R * 0.95, -0.01, '#e8d8d4', { seg: 10 });

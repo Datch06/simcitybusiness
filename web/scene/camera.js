@@ -148,6 +148,7 @@ export function createCamera(element, { reducedMotion }) {
     camera, frame, focus, update, open,
     resize: (aspect) => { camera.aspect = aspect; camera.updateProjectionMatrix(); HOME_AZ = aspect < 0.8 ? 1.05 : 0.3; home = fitDistance(bounds, HOME_AZ, HOME_POL, 1.03); if (overview) { showAll(); Object.assign(now, goal); } },
     get dragged() { return moved >= 5; },
+    get moving() { return Boolean(intro) || Object.keys(now).some((key) => Math.abs(goal[key] - now[key]) > 0.004); },
     get distance() { return now.dist; },
     dispose: () => { for (const [type, fn] of listeners) element.removeEventListener(type, fn); },
   };

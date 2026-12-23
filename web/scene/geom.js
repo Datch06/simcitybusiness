@@ -108,8 +108,8 @@ export function placer(kit, x, z, yaw = 0, y = 0, scale = 1) {
     // Thin parts stay plain boxes: rounding them costs triangles nobody can see.
     box: (w, h, d, px, py, pz, color, o = {}) => add(Math.min(w, h, d) < 0.042 || o.r <= 0.012 ? plainBox(w, h, d)
       : roundedBox(w, h, d, o.r ?? Math.min(w, h, d) * 0.3, o.seg || 1), color, px, py, pz, o),
-    cyl: (rt, rb, h, px, py, pz, color, o = {}) => add(cylinder(rt, rb, h, o.seg || 14), color, px, py, pz, o),
-    ball: (r, px, py, pz, color, o = {}) => add(sphere(r, o.ws || 12, o.hs || 9), color, px, py, pz, o),
+    cyl: (rt, rb, h, px, py, pz, color, o = {}) => add(cylinder(rt, rb, h, o.seg || 12), color, px, py, pz, o),
+    ball: (r, px, py, pz, color, o = {}) => add(sphere(r, o.ws || 10, o.hs || 7), color, px, py, pz, o),
     ring: (r, t, px, py, pz, color, o = {}) => add(torus(r, t, 6, o.seg || 18, o.arc || Math.PI * 2), color, px, py, pz, o),
     cone: (r, h, px, py, pz, color, o = {}) => add(cone(r, h, o.seg || 12), color, px, py, pz, o),
     // World position of a local point.

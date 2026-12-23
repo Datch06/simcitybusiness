@@ -201,13 +201,39 @@ function receive(next) {
   return language;
 }
 
-async function startScene() {
+// The simple view, with one line saying why when the office was too slow, and the way back.
+function showFlat(slow) {
+  $('view').hidden = true;
+  $('flat').hidden = false;
+  const note = slow && h('div', { class: 'box slow', role: 'status' }, h('p', { text: t('flat.slow') }),
+    h('button', {
+      type: 'button', class: 'soft', 'data-f': 'back3d', text: t('flat.back'),
+      onclick: () => {
+        $('flat').hidden = true;
+        $('view').hidden = false;
+        ui.flat = null;
+        // Asked for by the player: it stays, however slow.
+        startScene(false);
+      },
+    }));
+  ui.flat = createFlat($('flat'), actions, note || null);
+  render();
+}
+
+function onSlow() {
+  scene.dispose();
+  scene = null;
+  showFlat(true);
+}
+
+async function startScene(watched = true) {
   try {
     if (new URLSearchParams(location.search).has('flat')) throw new Error('flat view asked');
     const { createScene } = await import('./scene/index.js');
     scene = await createScene($('view'), {
       locale: locale(),
       t,
+      onSlow: watched ? onSlow : undefined,
       onPick(hit) {
         if (hit.type === 'employee') actions.openPerson(hit.id);
         else if (hit.type === 'boss') show('queue');
@@ -217,10 +243,7 @@ async function startScene() {
     scene.update(state);
   } catch (error) {
     console.warn(error);
-    $('view').hidden = true;
-    $('flat').hidden = false;
-    ui.flat = createFlat($('flat'), actions);
-    render();
+    showFlat(false);
   }
 }
 

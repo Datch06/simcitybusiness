@@ -242,6 +242,8 @@
   "rounds.preview": "Elle partira {when}.",
   "rounds.note": "Elle ne tourne que quand le jeu est ouvert.",
   "rounds.next": "prochaine : {day} à {time}",
+  "flat.slow": "Le bureau en 3D était trop lent sur cet appareil : voici la vue simple.",
+  "flat.back": "Revenir au bureau en 3D",
   "rounds.add": "Ajouter la tâche",
   "rounds.done": "Tâche régulière ajoutée.",
   "rounds.needTitle": "Dis ce qu’il faut faire.",

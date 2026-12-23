@@ -5,7 +5,7 @@ import { t } from './i18n.js';
 import { personStatus } from './model.js';
 import { statusText } from './person.js';
 
-export function createFlat(box, actions) {
+export function createFlat(box, actions, note = null) {
   let signature = '';
   return (ctx) => {
     const { state } = ctx;
@@ -13,7 +13,7 @@ export function createFlat(box, actions) {
     const next = JSON.stringify([ctx.locale, state.rooms.map((r) => [r.id, r.name]), people.map(([e, s]) => [e.id, s.kind, s.minutes, s.mission?.id])]);
     if (next === signature) return;
     signature = next;
-    swap(box, h('div', { class: 'rooms' }, state.rooms.map((room) => {
+    swap(box, note, h('div', { class: 'rooms' }, state.rooms.map((room) => {
       const inside = people.filter(([e]) => e.roomId === room.id);
       if (room.kind === 'boss' && !inside.length) return null;
       return h('section', { style: `--room:${/^#[0-9a-f]{6}$/i.test(room.color) ? room.color : '#b98a5e'}` },

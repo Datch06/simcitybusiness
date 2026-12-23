@@ -43,5 +43,5 @@ export function createFx(scene, { reducedMotion }) {
     if (!alive) mesh.visible = false;
   }
 
-  return { burst, update, dispose: () => { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); } };
+  return { burst, update, get active() { return mesh.visible; }, dispose: () => { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); } };
 }

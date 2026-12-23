@@ -14,6 +14,7 @@ import { createCamera } from './camera.js';
 import { createPicking } from './picking.js';
 import { createLabels } from './labels.js';
 import { createFx } from './fx.js';
+import { createSlowWatch, frameGap, pixelRatio } from './pace.js';
 import { screenFor, wallFor, labelsFor } from './signals.js';
 import { mix } from './palette.js';
 
@@ -24,15 +25,16 @@ function pickQuality(wanted) {
 }
 
 export async function createScene(container, options = {}) {
-  const { onPick = () => {}, quality = 'auto', t, hour } = options;
+  const { onPick = () => {}, onSlow, quality = 'auto', t, hour } = options;
   const level = pickQuality(quality), low = level === 'low';
   const reducedMotion = options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
 
   const renderer = new THREE.WebGLRenderer({ antialias: !low, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(low ? 1.5 : 2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = !low;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Shadows are drawn again only when something that casts them has moved.
+  renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.info.autoReset = false;
   const canvas = renderer.domElement;
@@ -57,6 +59,9 @@ export async function createScene(container, options = {}) {
   const animals = createAnimals(scene, materials.solid, () => nav);
 
   let state = null, plan = null, built = null, signature = '', queue = [], time = 0, width = 1, height = 1, frameId = 0, last = 0, disposed = false;
+  let dirty = true, drawnAt = 0, justDrew = false;
+  const watch = createSlowWatch();
+  const touch = () => { dirty = true; };
   const actors = new Map(), says = new Map(), samples = [];
   let fps = 0, drawCalls = 0, triangles = 0, goalClock = 0, hourClock = 99, labelClock = 0;
   const context = {
@@ -156,6 +161,7 @@ export async function createScene(container, options = {}) {
     }
     refreshSignals();
     hourClock = 99;
+    touch();
     if (first) view.open();
   }
 
@@ -163,10 +169,12 @@ export async function createScene(container, options = {}) {
     if (!state || !actors.has(employeeId)) return;
     says.set(employeeId, { text: String(text || ''), until: time + 5 });
     refreshSignals();
+    touch();
   }
 
   function focus(target) {
     if (!built) return;
+    touch();
     if (!target) return view.focus(null);
     const [kind, id] = String(target).split(':');
     if (kind === 'employee') {
@@ -182,6 +190,7 @@ export async function createScene(container, options = {}) {
     const a = actors.get(employeeId);
     if (!a || a.mode === 'gone') return;
     a.party = 3.2;
+    touch();
     fx.burst(a.x, a.z);
     const parts = [];
     if (coins) parts.push(['coin', `+${coins}`]);
@@ -191,7 +200,9 @@ export async function createScene(container, options = {}) {
 
   function resize() {
     width = Math.max(1, container.clientWidth); height = Math.max(1, container.clientHeight);
+    renderer.setPixelRatio(pixelRatio(width, height, window.devicePixelRatio, low));
     renderer.setSize(width, height, false);
+    touch();
     view.resize(width / height);
   }
 
@@ -201,7 +212,7 @@ export async function createScene(container, options = {}) {
       goalClock += dt; hourClock += dt; labelClock += dt;
       for (const [id, s] of says) if (s.until < time) { says.delete(id); goalClock = 9; }
       if (goalClock > 0.5) { goalClock = 0; refreshGoals(false); refreshSignals(); }
-      if (hourClock > 2 || typeof hour === 'function') { hourClock = 0; light.set(currentHour()); }
+      if (hourClock > 2 || typeof hour === 'function') { hourClock = 0; if (light.set(currentHour())) touch(); }
       crowd.begin();
       for (const [id, a] of actors) {
         a.update(dt);
@@ -218,15 +229,27 @@ export async function createScene(container, options = {}) {
     picking.update(time);
   }
 
+  // Walking, sitting down, confetti or the camera: anything that must look smooth.
+  const moving = () => dirty || view.moving || fx.active
+    || [...actors.values()].some((a) => a.party > 0 || a.mode === 'walk' || a.mode === 'sit' || a.mode === 'rise');
+
   function frame(now) {
     frameId = requestAnimationFrame(frame);
-    const elapsed = last ? (now - last) / 1000 : 1 / 60;
+    if (justDrew && onSlow && watch.sample(now - last, now)) return onSlow();
     last = now;
+    justDrew = false;
+    const busy = moving();
+    if (now - drawnAt < frameGap(busy, { low, reducedMotion })) return;
+    const elapsed = drawnAt ? (now - drawnAt) / 1000 : 1 / 60;
+    drawnAt = now;
+    justDrew = true;
+    dirty = false;
     samples.push(elapsed);
     let total = samples.reduce((a, b) => a + b, 0);
     while (total > 1 && samples.length > 1) total -= samples.shift();
     fps = samples.length / total;
-    step(Math.min(0.05, elapsed));
+    step(Math.min(0.1, elapsed));
+    renderer.shadowMap.needsUpdate = busy;
     renderer.info.reset();
     renderer.render(scene, view.camera);
     drawCalls = renderer.info.render.calls;
@@ -236,15 +259,25 @@ export async function createScene(container, options = {}) {
     }
   }
 
+  // A hidden tab draws nothing at all.
   const onVisibility = () => {
     cancelAnimationFrame(frameId);
-    last = 0; samples.length = 0;
+    last = 0; drawnAt = 0; justDrew = false; samples.length = 0; watch.reset();
+    touch();
     if (!document.hidden && !disposed) frameId = requestAnimationFrame(frame);
   };
   let pending = null;
   const onMove = (e) => {
     if (e.buttons) { picking.hover(null); canvas.style.cursor = 'grabbing'; return; }
-    if (!pending) requestAnimationFrame(() => { if (pending && !disposed) picking.hover(picking.cast(pending.x, pending.y, pending.pointer)); pending = null; });
+    if (!pending) requestAnimationFrame(() => {
+      if (pending && !disposed) {
+        const before = picking.hovered;
+        const hit = picking.cast(pending.x, pending.y, pending.pointer);
+        picking.hover(hit);
+        if (before?.type !== hit?.type || before?.id !== hit?.id) touch();
+      }
+      pending = null;
+    });
     pending = { x: e.clientX, y: e.clientY, pointer: e.pointerType };
   };
   const strip = (hit) => ({ type: hit.type, id: hit.id });
@@ -260,7 +293,7 @@ export async function createScene(container, options = {}) {
     else if (hit?.type === 'employee') focus(`employee:${hit.id}`);
     else focus(null);
   };
-  const onLeave = () => picking.hover(null);
+  const onLeave = () => { picking.hover(null); touch(); };
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('click', onClick);

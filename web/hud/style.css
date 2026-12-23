@@ -126,6 +126,8 @@ button.stat.empty { background: var(--note); }
 .card.delivery { flex: 1; }
 .card { position: relative; }
 .asked { background: var(--note); border-radius: 12px; padding: 8px 12px; }
+/* The first line is the title of the job, the details follow: as the player typed them. */
+.asked span { white-space: pre-line; }
 .card::after { content: attr(data-stamp); position: absolute; left: 50%; top: 42%; padding: 6px 22px; border: 6px solid var(--ok); border-radius: 14px; color: var(--ok); background: var(--card); font-size: 40px; font-weight: 900; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-9deg); }
 .card.stamped::after { opacity: 1; animation: stamp .3s cubic-bezier(.2, 1.6, .4, 1); }
 .card.stamped { animation: none; }

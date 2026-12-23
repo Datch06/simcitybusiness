@@ -208,3 +208,12 @@ test('a job that has not started says what it is waiting for', () => {
   assert.equal(reasons().m2, 'tomorrow');
 });
 
+
+test('the title of a job and its details stay on separate lines on the card', () => {
+  const { title, brief } = splitMission('A poster for the Saturday bread club\nOrders until Thursday noon');
+  assert.equal(title, 'A poster for the Saturday bread club');
+  assert.equal(brief.split('\n').length, 2);
+  // The card shows the whole brief as text: only this rule keeps the line break the player typed.
+  assert.match(web('hud/style.css'), /\.asked span \{[^}]*white-space: pre-line/);
+  for (const file of ['hud/queue.js', 'hud/trouble.js']) assert.match(web(file), /class: 'asked' \}, h\('b'[^\n]*, h\('span', \{ text: (entry\.)?mission\.brief/, file);
+});

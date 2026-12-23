@@ -33,7 +33,7 @@
     "write"
    ],
    [
-    "Tuning spacing and colours",
+    "Tuning spacing and colors",
     "write"
    ]
   ],
@@ -102,7 +102,7 @@
    ]
   },
   {
-   "text": "Should the first version favour speed or polish?",
+   "text": "Should the first version favor speed or polish?",
    "options": [
     "A quick draft",
     "A polished version"
@@ -238,16 +238,6 @@
   ]
  ],
  "starter": {
-  "company": "Sample & Co",
-  "missions": [
-   {
-    "title": "Design a landing page",
-    "brief": "One page that presents an imaginary product."
-   },
-   {
-    "title": "Compare three options in a table",
-    "brief": "An example comparison, with a CSV."
-   }
-  ]
+  "company": "Sample & Co"
  }
 }

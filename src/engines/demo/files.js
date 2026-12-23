@@ -1,4 +1,4 @@
-const escapeHtml = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const escapeHtml = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const oneLine = (value) => value.replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/\*\//g, '* /');
 
 // A cell starting with these is run as a formula by spreadsheets.

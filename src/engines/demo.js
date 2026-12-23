@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { buildFiles } from './demo/files.js';
+import { buildPiece, findPiece } from './demo/pieces.js';
 
 const load = (locale) => JSON.parse(fs.readFileSync(new URL(`./demo/${locale}.json`, import.meta.url), 'utf8'));
 const CONTENT = { en: load('en'), fr: load('fr') };
@@ -46,13 +47,16 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
       const { mission } = ctx;
       const rng = random(`${options.seed}:${mission.id}:${mission.title}`);
       const session = { ...ctx.session };
-      const duration = rng.int(20, 60) * 1000;
-      const asks = rng.int(1, 3) === 1;
-      const steps = [...content.activities.start, ...content.activities[ctx.role?.output ?? 'document']];
+      const piece = findPiece(mission.title);
+      const seconds = rng.int(14, 30);
+      const duration = (piece?.seconds ?? seconds) * 1000;
+      const asks = piece ? Boolean(piece.ask) : rng.int(1, 3) === 1;
+      const steps = [...content.activities.start,
+        ...(piece?.doing.map((line) => [line, 'write']) ?? content.activities[ctx.role?.output ?? 'document'])];
 
       if (asks && !session.asked) {
         await work(ctx, steps.slice(0, 2), duration * 0.35);
-        const question = rng.pick(content.questions);
+        const question = piece?.ask ?? rng.pick(content.questions);
         return {
           kind: 'question', text: question.text, options: question.options,
           suggestion: question.options[0], session: { asked: true },
@@ -62,6 +66,14 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
       if (ctx.input?.kind === 'fix') session.fix = ctx.input.note || content.noNote;
 
       await work(ctx, [...steps, ...content.activities.end], duration * (session.asked || session.fix ? 0.65 : 1));
+      const write = (files) => {
+        for (const [name, body] of Object.entries(files)) fs.writeFileSync(path.join(ctx.dir, name), body);
+      };
+      if (piece) {
+        write(buildPiece(piece, { answer: session.decision, fix: session.fix, author: ctx.employee.name }));
+        const flaw = session.fix ? undefined : piece.flaw;
+        return { kind: 'delivery', title: mission.title, summary: piece.summary, session, flaw };
+      }
       const values = {
         title: mission.title,
         brief: mission.brief || content.noBrief,
@@ -70,9 +82,7 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
         decision: session.decision ?? content.noDecision,
         fix: session.fix ?? content.noFix,
       };
-      for (const [name, body] of Object.entries(buildFiles(ctx.role?.output, content, values))) {
-        fs.writeFileSync(path.join(ctx.dir, name), body);
-      }
+      write(buildFiles(ctx.role?.output, content, values));
       return { kind: 'delivery', title: mission.title, summary: content.summary, session };
     },
 

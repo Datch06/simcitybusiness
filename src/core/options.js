@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dataDir } from '../config.js';
 import { MODELS } from '../engines/api/pricing.js';
+import { ideas } from '../engines/demo/pieces.js';
 import { checkPack } from '../packs/install.js';
 import { roles } from '../templates/index.js';
 import { hireCost, officeSlots } from './progress.js';
@@ -31,6 +32,9 @@ export function gameOptions(company) {
     slots: officeSlots(state.company.level, state.rooms),
   };
 }
+
+// Jobs to give in one click. Only the simulated team has some: real work costs money and has a real subject.
+export const jobIdeas = ({ state }) => (state.company && state.settings.engine === 'demo' ? ideas(state.company.locale) : []);
 
 // The packs that come with the game, with the folder to check or install them from.
 export function shippedPacks(root = SHIPPED) {

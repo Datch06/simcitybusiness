@@ -4,7 +4,7 @@ import { addPack, dropPack, inspectPack } from '../core/commands-packs.js';
 import * as world from '../core/commands-world.js';
 import { missionDir } from '../core/delivery.js';
 import { notFound } from '../core/errors.js';
-import { gameOptions, shippedPacks } from '../core/options.js';
+import { gameOptions, jobIdeas, shippedPacks } from '../core/options.js';
 import { contentType, resolveInside, send } from './static.js';
 
 const ok = () => ({ ok: true });
@@ -13,6 +13,7 @@ const ok = () => ({ ok: true });
 const ROUTES = [
   ['GET', '/api/state', (c) => c.view()],
   ['GET', '/api/options', (c) => gameOptions(c)],
+  ['GET', '/api/ideas', (c) => ({ ideas: jobIdeas(c) })],
   ['POST', '/api/company', (c, body) => { world.foundCompany(c, body); return c.view(); }],
   ['POST', '/api/missions', (c, body) => createMission(c, body)],
   ['POST', '/api/missions/:id/stop', (c, _, id) => ok(stopMission(c, id))],

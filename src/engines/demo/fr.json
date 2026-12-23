@@ -238,16 +238,6 @@
   ]
  ],
  "starter": {
-  "company": "Exemple & Cie",
-  "missions": [
-   {
-    "title": "Faire une page web de présentation",
-    "brief": "Une page qui présente un produit imaginaire."
-   },
-   {
-    "title": "Comparer trois options dans un tableau",
-    "brief": "Une comparaison d’exemple, avec un CSV."
-   }
-  ]
+  "company": "Exemple & Cie"
  }
 }

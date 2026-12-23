@@ -1,0 +1,169 @@
+{
+  "sample": "Exemple produit par le moteur de démonstration : écrit d’avance, aucune IA utilisée.",
+  "after": "Changé après ta remarque : « {fix} »",
+  "starters": ["lemonade-page", "lemon-suppliers"],
+  "pieces": [
+    {
+      "id": "lemonade-page", "roleId": "web-designer", "seconds": 10,
+      "title": "Faire la page de notre nouvelle limonade",
+      "brief": "Une petite page web : le nom, une phrase et le prix, 3 euros la bouteille.",
+      "summary": "La page est prête, avec le nom que tu as choisi.",
+      "doing": ["Dessine une bouteille", "Pousse le prix de deux pixels à gauche"],
+      "ask": { "text": "Comment s’appelle la nouvelle limonade ?", "options": ["Plein Soleil", "Citronnette", "Vieux Jaune"] },
+      "files": {
+        "index.html": { "art": "bottle", "color": "#f2bd45", "heading": "{answer}", "line": "Des citrons frais, un peu de sucre, rien d’autre.", "tag": "3 euros la bouteille" }
+      }
+    },
+    {
+      "id": "lemon-suppliers", "roleId": "analyst", "seconds": 9,
+      "title": "Comparer trois vendeurs de citrons",
+      "brief": "100 kilos de citrons, livraison comprise. Lequel est le moins cher ?",
+      "summary": "Trois offres côte à côte. La réponse est en haut.",
+      "doing": ["Appelle les trois vendeurs", "Goûte un citron, pour vérifier"],
+      "files": {
+        "reponse.md": ["# La Ferme du Soleil est la moins chère", "", "**210 euros en tout, livraison comprise.**", "", "Le Vieux Port vend ses citrons moins cher, mais sa livraison coûte plus."],
+        "tableau.csv": ["vendeur,citrons,livraison,total", "Colline Verte,180,40,220", "Ferme du Soleil,200,10,210", "Vieux Port,170,55,225"]
+      }
+    },
+    {
+      "id": "summer-party", "roleId": "writer",
+      "title": "Inviter nos clients à la fête de l’été",
+      "brief": "Samedi à 18 h, dans le jardin. Chacun apporte une chaise.",
+      "summary": "L’invitation est prête à lire.",
+      "doing": ["Compte les chaises", "Hésite entre deux points d’exclamation"],
+      "files": {
+        "invitation.md": ["# Tu es invité !", "", "**Samedi à 18 h**, notre jardin est à toi.", "", "Il y aura de la limonade, de la musique et une très longue table.", "", "Un détail : apporte une chaise. On a compté les nôtres, deux fois.", "", "À samedi !"]
+      },
+      "flaw": "Tu avais dit 18 h, l’invitation disait 20 h.",
+      "mistakes": [{ "file": "invitation.md", "right": "Samedi à 18 h", "wrong": "Samedi à 20 h" }]
+    },
+    {
+      "id": "market-poster", "roleId": "web-designer",
+      "title": "Dessiner une affiche pour le marché du dimanche",
+      "brief": "Le jour, et une bonne raison de s’arrêter.",
+      "summary": "Une affiche, dans la couleur que tu as choisie.",
+      "doing": ["Mélange les couleurs", "Recule pour mieux voir"],
+      "ask": { "text": "De quelle couleur, l’affiche ?", "options": ["Jaune citron", "Vert menthe", "Bleu nuit"], "picks": ["#f2bd45", "#7cc6a4", "#34508c"] },
+      "files": {
+        "affiche.html": { "art": "sun", "color": "{pick}", "heading": "Stop. Bois. Souris.", "line": "De la limonade fraîche au marché. Le premier verre est offert.", "tag": "Chaque dimanche, près de la fontaine" }
+      }
+    },
+    {
+      "id": "office-cat", "roleId": "content-lead",
+      "title": "Trouver un nom au chat du bureau",
+      "brief": "Un nom court, qui sonne bien quand on l’appelle pour manger.",
+      "summary": "C’est officiel. Le chat est prévenu.",
+      "doing": ["Appelle le chat avec chaque nom", "Note sa réaction"],
+      "ask": { "text": "Il reste trois noms. On garde lequel ?", "options": ["Cornichon", "Capitaine", "Soupe"] },
+      "files": {
+        "certificat.md": ["# {answer}", "", "À partir d’aujourd’hui, le chat du bureau s’appelle **{answer}**.", "", "- Poste : chef des siestes", "- Salaire : un poisson par jour", "- Son supérieur : personne", "", "{answer} a appris la nouvelle et s’est rendormi."]
+      }
+    },
+    {
+      "id": "may-sales", "roleId": "analyst",
+      "title": "Faire le total des ventes de mai",
+      "brief": "Jus, sirop et confiture, puis le total.",
+      "summary": "Tout le mois de mai dans un petit tableau.",
+      "doing": ["Compte les étagères vides", "Les recompte"],
+      "files": {
+        "mai.md": ["# 245 ventes en mai", "", "Le jus fait presque la moitié à lui seul."],
+        "mai.csv": ["produit,vendus", "Jus,120", "Sirop,80", "Confiture,45", "Total,245"]
+      },
+      "flaw": "120, 80 et 45 font 245, pas 265.",
+      "mistakes": [{ "file": "mai.md", "right": "245", "wrong": "265" }, { "file": "mai.csv", "right": "245", "wrong": "265" }]
+    },
+    {
+      "id": "welcome-note", "roleId": "writer",
+      "title": "Écrire un mot de bienvenue aux nouveaux clients",
+      "brief": "Trois phrases. Dis-leur que la première livraison est gratuite.",
+      "summary": "Trois phrases, pas une de plus.",
+      "doing": ["Écrit neuf phrases", "En barre six"],
+      "ask": { "text": "Quel ton prend-on avec les clients ?", "options": ["Chaleureux et simple", "Court et formel"], "picks": ["On est si contents que tu nous aies trouvés !", "Merci pour cette première commande."] },
+      "files": {
+        "bienvenue.md": ["# Bienvenue", "", "{pick} **Ta première livraison est gratuite.** Au moindre souci, écris-nous et {author} te répondra."]
+      }
+    },
+    {
+      "id": "opening-hours", "roleId": "web-designer",
+      "title": "Faire un panneau avec nos horaires",
+      "brief": "Ouvert du mardi au samedi, de 9 h à 18 h. Fermé les autres jours.",
+      "summary": "Le panneau pour la porte d’entrée.",
+      "doing": ["Mesure la porte d’entrée", "Aligne les chiffres"],
+      "files": {
+        "panneau.html": { "art": "sun", "color": "#e58a5c", "heading": "Entre donc !", "line": "Si la porte coince, pousse avec l’épaule.", "rows": [["Du mardi au samedi", "9 h à 18 h"], ["Dimanche et lundi", "fermé"]], "tag": "À bientôt" }
+      }
+    },
+    {
+      "id": "slogan", "roleId": "content-lead",
+      "title": "Trouver un slogan pour la limonade",
+      "brief": "Cinq mots au plus.",
+      "summary": "J’en ai jeté quarante. Celui-là reste.",
+      "doing": ["Le dit à voix haute", "Compte sur ses doigts"],
+      "files": {
+        "slogan.md": ["# « Réveille toute la rue »", "", "Pourquoi celui-là :", "", "- Il dit ce que fait la boisson.", "- On peut le crier par la fenêtre."]
+      },
+      "flaw": "Cinq mots au plus : ce slogan en avait sept.",
+      "mistakes": [{ "file": "slogan.md", "right": "« Réveille", "wrong": "« La limonade qui réveille" }]
+    },
+    {
+      "id": "team-lunch", "roleId": "planner",
+      "title": "Faire la liste des courses pour le repas d’équipe",
+      "brief": "10 personnes. Un sandwich et une boisson chacun, et un gâteau pour tout le monde.",
+      "summary": "Tout tient dans deux sacs.",
+      "doing": ["Demande qui aime les cornichons", "Défend le gâteau"],
+      "files": {
+        "liste.csv": ["quoi,combien", "Sandwichs,10", "Boissons,10", "Gâteaux,1"],
+        "note.md": ["Dix de chaque, et un gâteau. Le gâteau ne se discute pas."]
+      }
+    },
+    {
+      "id": "delivery-week", "roleId": "planner",
+      "title": "Prévoir la semaine de la camionnette",
+      "brief": "Deux arrêts par jour, du lundi au vendredi. Elle se repose le mercredi.",
+      "summary": "Cinq jours sur une page.",
+      "doing": ["Cherche la route la plus courte", "Cherche les clés de la camionnette"],
+      "files": {
+        "semaine.csv": ["jour,matin,après-midi", "Lundi,Boulangerie,École", "Mardi,Marché,Bibliothèque", "Mercredi,repos,repos", "Jeudi,Hôtel,Boulangerie", "Vendredi,École,Bar de la plage"],
+        "note.md": ["Huit arrêts dans la semaine, jamais plus de deux par jour."]
+      },
+      "flaw": "La camionnette devait se reposer mercredi : elle avait deux arrêts.",
+      "mistakes": [{ "file": "semaine.csv", "right": "Mercredi,repos,repos", "wrong": "Mercredi,Musée,Garage" }]
+    },
+    {
+      "id": "tip-tool", "roleId": "developer",
+      "title": "Écrire un petit outil qui ajoute un pourboire",
+      "brief": "On donne l’addition et un pourcentage, il donne la somme à payer.",
+      "summary": "Quatre lignes de code, et un exemple pour vérifier.",
+      "doing": ["Renomme une variable", "L’essaie sur un café très cher"],
+      "files": {
+        "LISEZ-MOI.md": ["# La somme à payer, pourboire compris", "", "Une addition de 40 avec 10 pour cent de pourboire fait **44** à payer."],
+        "pourboire.js": ["// {sample}", "export function aPayer(addition, pourcentage) {", "  const pourboire = (addition * pourcentage) / 100;", "  return addition + pourboire;", "}", "", "aPayer(40, 10); // 44"]
+      }
+    },
+    {
+      "id": "broken-bottle", "roleId": "writer",
+      "title": "Répondre à une cliente dont la bouteille est arrivée cassée",
+      "brief": "Présente nos excuses, et envoie-lui une bouteille neuve, gratuite.",
+      "summary": "Une lettre courte. Il a fallu trois brouillons.",
+      "doing": ["Imagine la bouteille cassée", "Cherche le bon mot pour s’excuser"],
+      "ask": { "text": "Quel ton prend-on avec les clients ?", "options": ["Chaleureux et simple", "Court et formel"], "picks": ["Oh non ! On est vraiment désolés pour ta bouteille.", "Toutes nos excuses pour cette bouteille cassée."] },
+      "files": {
+        "lettre.md": ["# Ta bouteille cassée", "", "Bonjour,", "", "{pick}", "", "Une nouvelle part aujourd’hui. **Elle est gratuite**, bien sûr.", "", "Attention à tes doigts avec l’ancienne.", "", "{author}"]
+      },
+      "flaw": "La nouvelle bouteille devait être gratuite : la lettre demandait 2 euros.",
+      "mistakes": [{ "file": "lettre.md", "right": "**Elle est gratuite**, bien sûr.", "wrong": "**Elle coûte seulement 2 euros** cette fois." }]
+    },
+    {
+      "id": "ten-comments", "roleId": "research-lead",
+      "title": "Résumer dix avis de clients",
+      "brief": "Ce qu’ils aiment, ce qu’ils n’aiment pas, et une chose à changer.",
+      "summary": "Dix avis, lus deux fois.",
+      "doing": ["Lit les avis", "Essaie d’ouvrir une bouteille"],
+      "files": {
+        "avis.md": ["# Dix avis en bref", "", "Ce qu’ils aiment :", "", "- Le goût : 6 avis", "", "Ce qu’ils n’aiment pas :", "", "- Le bouchon, dur à ouvrir : 3 avis", "", "Et 1 avis disait juste bonjour.", "", "**Une chose à changer :** le bouchon."]
+      },
+      "flaw": "Il y avait dix avis : 6, 5 et 1 font douze.",
+      "mistakes": [{ "file": "avis.md", "right": "ouvrir : 3 avis", "wrong": "ouvrir : 5 avis" }]
+    }
+  ]
+}

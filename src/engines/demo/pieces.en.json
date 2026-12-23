@@ -1,0 +1,169 @@
+{
+  "sample": "Sample produced by the demo engine: written in advance, no AI was used.",
+  "after": "Changed after your note: “{fix}”",
+  "starters": ["lemonade-page", "lemon-suppliers"],
+  "pieces": [
+    {
+      "id": "lemonade-page", "roleId": "web-designer", "seconds": 10,
+      "title": "Design the page of our new lemonade",
+      "brief": "A small web page: the name, one sentence and the price, 3 dollars a bottle.",
+      "summary": "The page is ready, with the name you chose.",
+      "doing": ["Drawing a bottle", "Moving the price two pixels to the left"],
+      "ask": { "text": "What do we call the new lemonade?", "options": ["Sunny Side", "Lemon Day", "Old Yellow"] },
+      "files": {
+        "index.html": { "art": "bottle", "color": "#f2bd45", "heading": "{answer}", "line": "Fresh lemons, a little sugar, nothing else.", "tag": "3 dollars a bottle" }
+      }
+    },
+    {
+      "id": "lemon-suppliers", "roleId": "analyst", "seconds": 9,
+      "title": "Compare three lemon suppliers",
+      "brief": "100 kilos of lemons, delivery included. Which one is the cheapest?",
+      "summary": "Three offers side by side. The answer is at the top.",
+      "doing": ["Calling the three suppliers", "Tasting a lemon, to be sure"],
+      "files": {
+        "answer.md": ["# Sun Farm is the cheapest", "", "**210 dollars in all, delivery included.**", "", "Old Port sells the lemons for less, but its delivery costs more."],
+        "table.csv": ["supplier,lemons,delivery,total", "Green Hill,180,40,220", "Sun Farm,200,10,210", "Old Port,170,55,225"]
+      }
+    },
+    {
+      "id": "summer-party", "roleId": "writer",
+      "title": "Invite our customers to the summer party",
+      "brief": "Saturday at 6 pm, in the garden. Everybody brings a chair.",
+      "summary": "The invitation is ready to read.",
+      "doing": ["Counting the chairs", "Choosing between two exclamation marks"],
+      "files": {
+        "invitation.md": ["# You are invited!", "", "On **Saturday at 6 pm**, our garden is yours.", "", "There will be lemonade, music and a very long table.", "", "One small thing: bring a chair. We counted ours, twice.", "", "See you on Saturday!"]
+      },
+      "flaw": "The brief said 6 pm, the invitation said 8 pm.",
+      "mistakes": [{ "file": "invitation.md", "right": "Saturday at 6 pm", "wrong": "Saturday at 8 pm" }]
+    },
+    {
+      "id": "market-poster", "roleId": "web-designer",
+      "title": "Draw a poster for the Sunday market",
+      "brief": "The day, and one good reason to stop.",
+      "summary": "One poster, in the color you picked.",
+      "doing": ["Mixing the colors", "Stepping back to look at it"],
+      "ask": { "text": "Which color should the poster be?", "options": ["Lemon yellow", "Mint green", "Night blue"], "picks": ["#f2bd45", "#7cc6a4", "#34508c"] },
+      "files": {
+        "poster.html": { "art": "sun", "color": "{pick}", "heading": "Stop. Sip. Smile.", "line": "Fresh lemonade at the market. The first glass is on us.", "tag": "Every Sunday, by the fountain" }
+      }
+    },
+    {
+      "id": "office-cat", "roleId": "content-lead",
+      "title": "Find a name for the office cat",
+      "brief": "Something short, that sounds good when we call it for dinner.",
+      "summary": "It is official. The cat has been told.",
+      "doing": ["Calling the cat by every name", "Writing down how it reacts"],
+      "ask": { "text": "Three names are left. Which one do we keep?", "options": ["Pickle", "Captain", "Soup"] },
+      "files": {
+        "certificate.md": ["# {answer}", "", "From today, the office cat is called **{answer}**.", "", "- Position: head of naps", "- Pay: one fish a day", "- Reports to: nobody", "", "{answer} heard the news and went back to sleep."]
+      }
+    },
+    {
+      "id": "may-sales", "roleId": "analyst",
+      "title": "Add up what we sold in May",
+      "brief": "Juice, syrup and jam, then the total.",
+      "summary": "All of May in one small table.",
+      "doing": ["Counting the empty shelves", "Counting them again"],
+      "files": {
+        "may.md": ["# 245 sold in May", "", "Juice alone makes almost half of it."],
+        "may.csv": ["product,sold", "Juice,120", "Syrup,80", "Jam,45", "Total,245"]
+      },
+      "flaw": "120, 80 and 45 make 245, not 265.",
+      "mistakes": [{ "file": "may.md", "right": "245", "wrong": "265" }, { "file": "may.csv", "right": "245", "wrong": "265" }]
+    },
+    {
+      "id": "welcome-note", "roleId": "writer",
+      "title": "Write a welcome note for new customers",
+      "brief": "Three sentences. Tell them that the first delivery is free.",
+      "summary": "Three sentences, not one more.",
+      "doing": ["Writing nine sentences", "Crossing out six of them"],
+      "ask": { "text": "Which tone should we use with customers?", "options": ["Warm and simple", "Short and formal"], "picks": ["We are so happy you found us!", "Thank you for your first order."] },
+      "files": {
+        "welcome.md": ["# Welcome", "", "{pick} **Your first delivery is free.** If anything goes wrong, write to us and {author} will answer."]
+      }
+    },
+    {
+      "id": "opening-hours", "roleId": "web-designer",
+      "title": "Make a sign with our opening hours",
+      "brief": "Open Tuesday to Saturday, 9 to 6. Closed the other days.",
+      "summary": "The sign for the front door.",
+      "doing": ["Measuring the front door", "Lining up the numbers"],
+      "files": {
+        "sign.html": { "art": "sun", "color": "#e58a5c", "heading": "Come in!", "line": "If the door sticks, push with your shoulder.", "rows": [["Tuesday to Saturday", "9 to 6"], ["Sunday and Monday", "closed"]], "tag": "See you soon" }
+      }
+    },
+    {
+      "id": "slogan", "roleId": "content-lead",
+      "title": "Find a slogan for the lemonade",
+      "brief": "Five words at most.",
+      "summary": "I threw away forty of them. This one stays.",
+      "doing": ["Saying it out loud", "Counting on their fingers"],
+      "files": {
+        "slogan.md": ["# “Wakes up the whole street”", "", "Why this one:", "", "- It says what the drink does.", "- It can be shouted from a window."]
+      },
+      "flaw": "Five words at most: this slogan had eight.",
+      "mistakes": [{ "file": "slogan.md", "right": "“Wakes up", "wrong": "“The lemonade that wakes up" }]
+    },
+    {
+      "id": "team-lunch", "roleId": "planner",
+      "title": "Write the shopping list for the team lunch",
+      "brief": "10 people. One sandwich and one drink each, and one cake for everybody.",
+      "summary": "Everything fits in two bags.",
+      "doing": ["Asking who eats pickles", "Defending the cake"],
+      "files": {
+        "list.csv": ["what,how many", "Sandwiches,10", "Drinks,10", "Cakes,1"],
+        "note.md": ["Ten of each, and one cake. The cake is not up for discussion."]
+      }
+    },
+    {
+      "id": "delivery-week", "roleId": "planner",
+      "title": "Plan the week of the delivery van",
+      "brief": "Two stops a day, Monday to Friday. The van rests on Wednesday.",
+      "summary": "Five days on one page.",
+      "doing": ["Looking for the shortest road", "Looking for the van keys"],
+      "files": {
+        "week.csv": ["day,morning,afternoon", "Monday,Bakery,School", "Tuesday,Market,Library", "Wednesday,rest,rest", "Thursday,Hotel,Bakery", "Friday,School,Beach bar"],
+        "note.md": ["Eight stops in the week, and never more than two in a day."]
+      },
+      "flaw": "The van was meant to rest on Wednesday: it had two stops.",
+      "mistakes": [{ "file": "week.csv", "right": "Wednesday,rest,rest", "wrong": "Wednesday,Museum,Garage" }]
+    },
+    {
+      "id": "tip-tool", "roleId": "developer",
+      "title": "Write a small tool that adds a tip",
+      "brief": "It takes the bill and a percentage, and gives the amount to pay.",
+      "summary": "Four lines of code, and one example to check it.",
+      "doing": ["Renaming a variable", "Trying it on a very expensive coffee"],
+      "files": {
+        "README.md": ["# What to pay, tip included", "", "A bill of 40 with a tip of 10 percent makes **44** to pay."],
+        "tip.js": ["// {sample}", "export function toPay(bill, percent) {", "  const tip = (bill * percent) / 100;", "  return bill + tip;", "}", "", "toPay(40, 10); // 44"]
+      }
+    },
+    {
+      "id": "broken-bottle", "roleId": "writer",
+      "title": "Answer a customer whose bottle arrived broken",
+      "brief": "Say sorry, and send her a new bottle for free.",
+      "summary": "A short letter. It took three drafts.",
+      "doing": ["Imagining the broken bottle", "Looking for the right word for sorry"],
+      "ask": { "text": "Which tone should we use with customers?", "options": ["Warm and simple", "Short and formal"], "picks": ["Oh no! We are so sorry about your bottle.", "Please accept our apologies for the broken bottle."] },
+      "files": {
+        "letter.md": ["# Your broken bottle", "", "Hello,", "", "{pick}", "", "A new one leaves today. **It is free**, of course.", "", "Take care of your fingers with the old one.", "", "{author}"]
+      },
+      "flaw": "The new bottle was meant to be free: the letter asked for 2 dollars.",
+      "mistakes": [{ "file": "letter.md", "right": "**It is free**, of course.", "wrong": "**It is only 2 dollars** this time." }]
+    },
+    {
+      "id": "ten-comments", "roleId": "research-lead",
+      "title": "Sum up ten customer comments",
+      "brief": "What they like, what they do not like, and one thing to change.",
+      "summary": "Ten comments, read twice.",
+      "doing": ["Reading the comments", "Trying to open a bottle"],
+      "files": {
+        "comments.md": ["# Ten comments in short", "", "What they like:", "", "- The taste: 6 comments", "", "What they do not like:", "", "- The cap is hard to open: 3 comments", "", "And 1 comment only said hello.", "", "**One thing to change:** the cap."]
+      },
+      "flaw": "There were ten comments: 6, 5 and 1 make twelve.",
+      "mistakes": [{ "file": "comments.md", "right": "open: 3 comments", "wrong": "open: 5 comments" }]
+    }
+  ]
+}

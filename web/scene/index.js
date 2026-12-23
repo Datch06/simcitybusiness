@@ -244,17 +244,17 @@ export async function createScene(container, options = {}) {
   let pending = null;
   const onMove = (e) => {
     if (e.buttons) { picking.hover(null); canvas.style.cursor = 'grabbing'; return; }
-    if (!pending) requestAnimationFrame(() => { if (pending && !disposed) picking.hover(picking.cast(pending.x, pending.y)); pending = null; });
-    pending = { x: e.clientX, y: e.clientY };
+    if (!pending) requestAnimationFrame(() => { if (pending && !disposed) picking.hover(picking.cast(pending.x, pending.y, pending.pointer)); pending = null; });
+    pending = { x: e.clientX, y: e.clientY, pointer: e.pointerType };
   };
   const strip = (hit) => ({ type: hit.type, id: hit.id });
   const onClick = (e) => {
     if (view.dragged) return;
-    const hit = picking.cast(e.clientX, e.clientY);
+    const hit = picking.cast(e.clientX, e.clientY, e.pointerType || (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'));
     if (hit) onPick(strip(hit));
   };
   const onDouble = (e) => {
-    const hit = picking.cast(e.clientX, e.clientY);
+    const hit = picking.cast(e.clientX, e.clientY, e.pointerType || (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'));
     if (hit?.type === 'room') focus(`room:${hit.id}`);
     else if (hit?.type === 'boss') focus('boss');
     else if (hit?.type === 'employee') focus(`employee:${hit.id}`);

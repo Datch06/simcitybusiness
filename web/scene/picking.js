@@ -1,9 +1,10 @@
 // What is under the pointer: people, decor, desks, the boss office or a room. Plus the hover highlight.
 import * as THREE from '../vendor/three/three.module.js';
+import { REACH, nearest } from './reach.js';
 
 export function createPicking(scene, camera, element) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), v = new THREE.Vector3();
-  const box = new THREE.Box3(), ball = new THREE.Sphere(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const box = new THREE.Box3(), side = new THREE.Vector3(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   let targets = { people: () => [], decor: [], desks: [], boss: null, rooms: [] };
 
   const material = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.95, depthWrite: false });
@@ -16,18 +17,29 @@ export function createPicking(scene, camera, element) {
   scene.add(ring, frame);
   let current = null;
 
-  function cast(clientX, clientY) {
+  function person(x, y, r, reach) {
+    const screen = (px, py, pz) => {
+      v.set(px, py, pz).project(camera);
+      return [((v.x + 1) / 2) * r.width, ((1 - v.y) / 2) * r.height];
+    };
+    side.setFromMatrixColumn(camera.matrixWorld, 0);
+    const people = targets.people().map((p) => {
+      const chest = screen(p.x, 0.75, p.z), edge = screen(p.x + side.x * 0.4, 0.75 + side.y * 0.4, p.z + side.z * 0.4);
+      const top = p.mode === 'place' && p.spot?.seat ? 1.05 : 1.3;
+      return { id: p.id, feet: screen(p.x, 0.2, p.z), head: screen(p.x, top, p.z), width: Math.hypot(edge[0] - chest[0], edge[1] - chest[1]) };
+    });
+    return nearest(x, y, people, reach);
+  }
+
+  // People come first: whatever else is under the pointer is bigger and easier to hit.
+  function cast(clientX, clientY, pointer = 'mouse') {
     const r = element.getBoundingClientRect();
+    const who = person(clientX - r.left, clientY - r.top, r, pointer === 'touch' ? REACH.touch : REACH.mouse);
+    if (who) return { type: 'employee', id: who.id };
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     let best = null, bestD = Infinity;
     const take = (d, hit) => { if (d < bestD) { bestD = d; best = hit; } };
-    for (const p of targets.people()) {
-      for (const [y, radius] of [[1.1, 0.4], [0.55, 0.36]]) {
-        ball.center.set(p.x, y, p.z); ball.radius = radius;
-        if (ray.ray.intersectSphere(ball, v)) take(v.distanceTo(ray.ray.origin) - 1.2, { type: 'employee', id: p.id });
-      }
-    }
     const hitBox = (o, hit, top) => {
       box.min.set(o.x - o.hw, 0, o.z - o.hd); box.max.set(o.x + o.hw, top, o.z + o.hd);
       if (ray.ray.intersectBox(box, v)) take(v.distanceTo(ray.ray.origin), { ...hit, box: o });

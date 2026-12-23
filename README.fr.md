@@ -82,6 +82,25 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 23/12/2026 sur la [page offi
 - Le jeu n'envoie rien à ses auteurs. Aucune mesure d'usage.
 - Pour repartir de zéro, arrête le jeu et efface le dossier.
 
+## La démonstration en page web
+
+Pour ceux qui n'installeront rien, une commande fabrique la démonstration sous forme de simple page web :
+
+```
+node scripts/build-web.js --serve
+```
+
+Elle s'ouvre à l'adresse écrite dans le terminal, et les fichiers sont dans `dist-web/`. Pose-les chez n'importe quel hébergeur de fichiers, dans un sous-dossier si tu veux. Il n'y a aucun serveur à faire tourner.
+L'entreprise de chaque joueur reste dans son navigateur. La page n'envoie rien, et le travail réel n'y est pas.
+
+Dans les réglages de cette page, « Enregistrer dans un fichier » donne un fichier que le jeu installé sait ouvrir :
+
+```
+node bin/cli.js open FICHIER
+```
+
+Une entreprise que tu as déjà n'est jamais remplacée : ajoute `--data DOSSIER` pour ouvrir l'autre à côté.
+
 ## Ce qu'il ne fait pas
 
 - Il n'envoie, ne publie et ne paie rien. Les employés écrivent seulement des fichiers dans le dossier de leur mission.

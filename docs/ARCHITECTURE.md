@@ -38,17 +38,41 @@ src/engines/api/        real work through the player's own API key (see ENGINES.
 src/core/budget.js      money left today and per mission, and what is put aside for requests on their way
 src/core/quote.js       what the next job will probably cost
 src/key-command.js      `node bin/cli.js key [--forget]`
+src/save-file.js        a demo company in one file: `node bin/cli.js open FILE`
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
 src/server/http.js      static files, REST, Server-Sent Events
+src/server/routes.js    the table of commands, without a word about HTTP: the web page uses it too
 web/index.html          one page
 web/app.js              wires state, scene and HUD together
 web/scene/*.js          three.js office
 web/hud/*.js            panels, badges, sounds
+web/hud/api.js          the only door between the page and the game
 web/i18n/en.json fr.json
 web/vendor/three/       three.js, LICENSE, PROVENANCE.txt
+play/                   what the demo needs to run in a page without a server (see below)
+scripts/build-web.js    makes that page: dist-web/
 packs/                  packs shipped with the game
 test/                   node --test
 ```
+
+## The demo in a web page
+
+`scripts/build-web.js` copies the files of the game, unchanged, next to a page. There is no second game to maintain: only two thin borders are replaced, by the import map of the page.
+
+| Border | On the computer | In the page |
+| --- | --- | --- |
+| between the page and the game | `web/hud/api.js`: HTTP and Server-Sent Events | `play/api.js`: calls the same table of commands directly |
+| between the game and the machine | `node:fs`, `node:crypto`, `node:path`… | `play/node/`: a disk in memory, SHA-256, paths |
+
+`src/engines/index.js` is replaced too, by a list with the demo engine alone: the code that does real work is not in the folder.
+
+- **Start.** `play/start.js` puts the texts and the packs on the disk in memory (`game-files.json`), then the company kept in the browser, and only then loads the game.
+- **Weight.** The 3D library comes last. The simple view is played meanwhile, and stays if the browser asks to save data. The comments of three.js are left out, its license is not.
+- **Keeping the company.** Every write on the disk goes to IndexedDB (`play/keep.js`). The last tab opened owns the company, and each write checks the owner in the same transaction: an older tab can stop, never overwrite.
+- **No storage.** The game is played all the same, and the strip at the top says that nothing is kept.
+- **Nothing leaves.** The page has a strict content security policy: scripts and data from its own address only, no form, no frame to elsewhere.
+- **Publishing.** All addresses are relative. Everything but `index.html`, `fr.html` and the two pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
+- **The save file.** The journal, the files of the missions and the packs, as text. `src/save-file.js` replays it aside before accepting it, and refuses anything that touches real work or its budgets.
 
 ## State
 

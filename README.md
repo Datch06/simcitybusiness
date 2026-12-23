@@ -81,6 +81,25 @@ A web search costs 0.01 $. Prices read on 2026-12-23 on the [official page](http
 - The game sends nothing to its authors. There is no telemetry.
 - To start over, stop the game and delete the folder.
 
+## The demo as a web page
+
+For people who will not install anything, one command makes the demo as a plain web page:
+
+```
+node scripts/build-web.js --serve
+```
+
+It opens at the address printed in the terminal, and the files are in `dist-web/`. Put them on any host for static files, in a sub folder if you like. There is no server to run.
+The company of each player stays in their own browser. The page sends nothing, and real work is not in it.
+
+In the settings of that page, "Save to a file" gives a file that the installed game opens:
+
+```
+node bin/cli.js open FILE
+```
+
+A company you already have is never replaced: add `--data DIR` to open the other one next to it.
+
 ## What it does not do
 
 - It does not send, publish or pay anything. Employees only write files in their mission folder.

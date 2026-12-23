@@ -13,16 +13,18 @@ Thank you for helping. Small changes are easiest to review.
 
 ```
 node --test
+node scripts/build-web.js
 node scripts/leak-scan.js
 ```
 
-Both run on every pull request. The second one refuses keys, personal e-mail addresses, IP addresses and home folder paths, in the files and in the history.
+All three run on every pull request. The second one makes the page that plays in the browser. The last one refuses keys, personal e-mail addresses, IP addresses and home folder paths, in the files, in that page and in the history.
 Commit with the private address your git service gives you (on GitHub: Settings, Emails), or the check will fail.
 
 ## Rules
 
 - Texts shown to the player exist in English and in French. A test checks it.
-- Never write the name of the game in the code. It lives in `src/config.js`; `node scripts/set-name.js "Name" identifier` changes it everywhere.
+- Never write the name of the game in the code. It lives in `src/config.js`; `node scripts/set-name.js "Name" identifier` changes it everywhere. `--repo` and `--site` do the same for the two public addresses.
+- The game also runs in a web page, with the same files. Code it uses may only call what `play/node/` offers: the build or a test tells you.
 - An agent's text is data: never turn it into markup or commands.
 - Nothing may send, publish, pay or delete outside a mission folder.
 

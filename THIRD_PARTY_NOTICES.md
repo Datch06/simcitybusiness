@@ -4,7 +4,7 @@ The game has no dependency to install. One component is copied into the reposito
 
 ## three.js r187
 
-- Files: `web/vendor/three/three.module.js` and `three.core.js`, unchanged.
+- Files: `web/vendor/three/three.module.js` and `three.core.js`, unchanged. The page made by `scripts/build-web.js` carries the same code without its comments, and with its license.
 - Source: https://github.com/mrdoob/three.js
 - License: MIT, also in `web/vendor/three/LICENSE`:
 

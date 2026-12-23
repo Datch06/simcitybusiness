@@ -22,10 +22,19 @@ export const CSS = `
 .bs-min{padding:3px;border-radius:50%;gap:0}
 .bs-min .body{display:none}
 .bs-min::after{display:none}
+.bs-chief{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;background:#ffc21f;color:#3a2204;border:2px solid #fffaf0;box-shadow:0 1px 4px rgba(50,25,5,.55)}
+.bs-narrow .bs-chief{width:13px;height:13px;font-size:8px;border-width:1px}
+.bs-queue s{position:absolute;right:-6px;top:-7px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;text-decoration:none;font-size:11px;font-weight:900;line-height:1;background:#48301f;color:#fffaf0;border:2px solid #fffaf0}
+.bs-queue.bs-min{width:34px;height:34px;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid #fff3d2}
+.bs-queue.bs-min u{width:24px;height:24px}
+.bs-lead{border:3px solid #c2410c;animation:bs-ring 1.6s ease-out infinite}
+.bs-queue.bs-lead.bs-min{width:42px;height:42px;border:3px solid #c2410c}
+.bs-lead s{background:#c2410c}
+@keyframes bs-ring{0%{box-shadow:0 0 0 0 rgba(194,65,12,.6),0 6px 16px rgba(70,40,20,.22)}100%{box-shadow:0 0 0 11px rgba(194,65,12,0),0 6px 16px rgba(70,40,20,.22)}}
 .bs-coin{font-size:14px;font-weight:900;color:#fff8e2;text-shadow:0 1px 0 #7a4a12,0 0 6px rgba(120,70,10,.6);animation:bs-rise 2.4s ease-out forwards;display:flex;gap:9px;align-items:center}
 .bs-coin span{display:flex;gap:4px;align-items:center}
 .bs-coin em{width:12px;height:12px;border-radius:50%;background:#f2bd45;border:2px solid #ffe7a3;box-shadow:0 1px 0 #7a4a12}
 @keyframes bs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @keyframes bs-rise{0%{opacity:0;translate:0 8px}12%{opacity:1}75%{opacity:1}100%{opacity:0;translate:0 -44px}}
-@media (prefers-reduced-motion:reduce){.bs-boss u{animation:none}.bs-coin{animation-duration:2.4s}}
+@media (prefers-reduced-motion:reduce){.bs-boss u,.bs-lead{animation:none}.bs-coin{animation-duration:2.4s}}
 `;

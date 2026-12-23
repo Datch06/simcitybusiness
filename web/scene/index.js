@@ -232,7 +232,7 @@ export async function createScene(container, options = {}) {
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
     if (state && built) {
-      labels.update(labelsFor({ state, actors, queue, rooms: built.rooms, says, hovered: picking.hovered, distance: view.distance }), view.camera, width, height);
+      labels.update(labelsFor({ state, actors, queue, rooms: built.rooms, says, hovered: picking.hovered, distance: view.distance }), view.camera, width, height, [...actors.values()].filter((a) => a.mode !== 'gone'));
     }
   }
 

@@ -47,9 +47,11 @@ export function labelsFor(ctx) {
     const color = roomColor.get(e.roomId) || '#b08060';
     const hit = { type: 'employee', id: e.id };
     const over = hovered?.type === 'employee' && hovered.id === e.id;
-    const bubble = (kind, priority, fields) => out.push({ key: `b:${e.id}`, kind, priority, pos, hit, ...fields });
-    const above = { ...pos, y: pos.y + 0.5 };
+    const bubble = (kind, priority, fields) => out.push({ key: `b:${e.id}`, kind, priority, pos, hit, star: e.isChief, ...fields });
     const carry = carried.get(e.id);
+    // Above the head, at every zoom: who leads the room.
+    if (e.isChief) out.push({ key: `c:${e.id}`, kind: 'chief', priority: 101, hit, pos: { x: a.x, y: seated ? 1.42 : 1.66, z: a.z } });
+    const star = e.isChief;
     const question = (state.questions || []).find((q) => !q.answer && q.employeeId === e.id);
     const delivery = (state.deliveries || []).find((d) => !d.decision && d.employeeId === e.id);
     let spoke = true;
@@ -58,9 +60,9 @@ export function labelsFor(ctx) {
       const item = carry.items[0];
       const more = carry.items.length > 1 ? ` +${carry.items.length - 1}` : '';
       const who = item.employee.id === e.id ? e.name : `${e.name} · ${item.employee.name}`;
-      const compact = carry.k > 0 && !over;
-      if (item.type === 'question') bubble('boss', 100 - carry.k, { title: item.data.text, sub: who + more, icon: '?', compact, ...(compact ? {} : { pos: above }) });
-      else bubble('ready', 90 - carry.k, { title: item.data?.title || item.employee.activity || '', sub: who + more, icon: '✓', compact, ...(compact ? {} : { pos: above }) });
+      const line = { sub: who + more, queue: carry.k + 1, compact: carry.k > 0 && !over, open: over };
+      if (item.type === 'question') bubble('boss', 100 - carry.k, { title: item.data.text, icon: '?', ...line });
+      else bubble('ready', 100 - carry.k, { title: item.data?.title || item.employee.activity || '', icon: '✓', ...line });
     } else if (question && !inQueue.has(question.id)) bubble('ask', 70, { title: question.text, sub: close ? e.name : '', icon: '?' });
     else if (says.has(e.id)) bubble('say', over ? 82 : 42, { title: says.get(e.id).text });
     else if (delivery && !inQueue.has(delivery.id)) bubble('ready', 60, { title: delivery.title, icon: '✓' });
@@ -69,7 +71,7 @@ export function labelsFor(ctx) {
     if (over || (close && !(spoke && carry)) || (mid && e.isChief && !spoke)) {
       out.push({
         key: `n:${e.id}`, kind: 'name', priority: over ? 85 : e.isChief ? 30 : 20, hit, color,
-        title: e.name, sub: over || distance < 13 ? e.title : '',
+        title: e.name, sub: over || distance < 13 ? e.title : '', star,
         pos: { x: a.x, y: seated ? 1.5 : 1.74, z: a.z },
       });
     }

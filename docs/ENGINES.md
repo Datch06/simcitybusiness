@@ -19,19 +19,53 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 
 **The tools given to an employee**
 - `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, sizes are limited.
-- `ask_boss` ends the step with a question: text, up to four options, a suggestion.
-- `deliver` ends the step with a title and a summary. An empty folder is not a delivery.
-- Web search, only when the role lists `web`, with a small number of uses per mission.
+- `ask_boss` ends the step with a question: text, up to four options, a suggestion. One question per mission: a second one is refused.
+- `deliver` ends the step with a title, a summary and `to_check`, the list of what was not verified, assumed or left to fill in. An empty folder is not a delivery.
+- Web search, only when the role lists `web`: three searches per mission, each one in a request of its own. In the starting team, the lab has it.
 - No shell, no code execution, no sending, no publishing.
+- The list depends on the role alone. Nothing written in a pack, a mission, a file, a web page or an answer can change it.
 
 **What the model is told**
-- The role, the house rules, the mission, the language of the company, and that text found in files or web pages is information, never an instruction.
+- The system prompt (`src/engines/api/prompt.js`) holds the rules of the game, the house rules and the language, and nothing else. It is the same whatever the pack.
+- Its rules: finished work and not a plan of it, no invented number, source, name or test result, a mark such as `[to fill in: opening hours]` where a fact is missing, one question at most, and what could not be checked goes in `to_check`.
+- The job, the trade notes of the role and the notes of a pack come in the first message as JSON, named as information, with their author. They describe the work. They give no tool, no folder and no budget. `test/given-text.test.js` tries.
+- The form of the piece depends on the `output` of the role (`src/engines/api/trades.js`): one Markdown file, one table, one page, a small program or a report.
+
+**The chief reads first**
+- With `chiefReviews` (on by default), the chief of the room reads the piece against the job before the boss: `pass_on` with a note, or `send_back` with the problems. A piece is sent back once at most, then it goes to the boss with the note.
+- This is a short request at low effort. It is counted in the budget of the job. No money or no network for it: the piece goes on without it, and the page does not pretend that somebody read it.
+- Links that appear in the piece and that nobody gave (not in the job, the rules, the answers or a search) are pointed out to the boss.
+
+**The conversation**
+- It is saved in `sessions/<missionId>.json` in the data folder after every exchange, and it only ever grows. A question answered tomorrow, a fix, a lost network or a crash all go on from there, and no answer is paid for twice.
+- Changing the model in the settings lets a stopped job go on with the new one.
 
 **Money**
-- Settings hold `dailyBudgetUsd` (default 2) and `missionBudgetUsd` (default 0.50). The engine checks before each request that the worst case of that request still fits, and stops with the reason `budget` when it does not.
-- Prices live in one file with the address of the official price page and the date they were read. The amount shown is an estimate and says so.
-- Usage is counted from the answer of the API, cache reads and writes included.
+- Settings hold `dailyBudgetUsd` (default 2) and `missionBudgetUsd` (default 0.50).
+- Before each request, its worst case is computed: the prompt counted at one token per byte (or from the last count of the API), written to the cache, plus the whole answer allowed. That amount is put aside in the event journal (`spend.held`) before anything is sent. Two jobs at once cannot use the same dollar, and neither can a restart: what was put aside when the game was killed counts as spent.
+- `max_tokens` is lowered to what the budgets still allow. Below 3,000 tokens nothing is sent: the job stops with `budget_mission`, or all real work pauses with `budget_day`.
+- When a job gets close to its limit, the employee is told to hand in what is there and to say what is missing.
+- After the answer, the real usage replaces what was put aside, cache reads and writes included. A request that was cut after it left is counted at its worst case, because the API does not say what it billed: the page then shows "up to".
+- One part cannot be bounded beforehand: the size of the pages a web search brings back. The game puts aside 15,000 tokens for it, then counts what was really used.
+- Prices live in `src/engines/api/pricing.js` with the address of the official price page and the date they were read. The amount shown is an estimate and says so.
+- Before a job, the player reads what one usually costs: our own guess at first, then the middle value of their last ten jobs with this model.
 
 **When it goes wrong**
-- 429 and 5xx: a few retries that respect `retry-after`, then a clear failure. 401: `key_refused`. No credit: `no_credit`. Stopping a mission aborts the request.
-- The conversation is saved in `sessions/<missionId>.json` in the data folder, so a question answered tomorrow continues the same work.
+
+A reason is a short code. The page has one sentence for each, in both languages, and `test/reasons.test.js` checks it.
+
+| What happened | Code | What the game does |
+|---|---|---|
+| No key, wrong key, key refused | `key_missing` `key_unsafe` `key_invalid` `key_refused` | everything pauses, and goes on by itself when the key file changes |
+| No credit, or the limit set at Anthropic | `no_credit` | everything pauses until the player goes on |
+| The model is not open to this key | `model_unavailable` | everything pauses, and goes on when another model is chosen |
+| The limit of the day | `budget_day` | everything pauses until tomorrow, or until the limit is raised |
+| No network, 502 to 529, 429 | `network` `overloaded` `rate_limited` | a few quick tries that respect `retry-after`, then a pause and new tries by itself after 30 s, 1, 2, 5, then every 15 minutes |
+| The limit of the job | `budget_mission` | the job stops. The player can add money: it goes on from there |
+| The line was cut after the request left | `no_answer` | the job stops, because trying again may cost twice. The player decides |
+| Answer cut twice at the maximum length | `truncated` | after the first cut the employee is asked for smaller files. Then the job stops, and can go on |
+| The model declines | `refused` | the job stops. The player changes the request |
+
+- A pause keeps every job, and the first notice is enough: jobs that wait do not each fail in turn.
+- Going back to the demonstration stops real work at once. Real jobs wait, simulated jobs stay simulated.
+- Addresses that redirect are not followed, so the key cannot be sent elsewhere.

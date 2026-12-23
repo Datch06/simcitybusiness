@@ -55,9 +55,13 @@ node bin/cli.js
 ```
 
 The first command asks for the key and does not show it. The second starts your own company, apart from the demo.
-In the game, open **Office book**, then **Settings**, and choose **Real work**.
+In the game, open **Office book**, then **Settings**, and choose **Real work**. The game says what is sent, what a job usually costs and where it stops, then waits for your yes.
 
-**What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both.
+**What you get.** A finished file, read by the lead before you, with the list of what the employee could not check. Facts nobody gave are marked `[to fill in]`, not invented. It is still an AI: check figures and facts.
+
+**When something stops** (no network, key refused, limit reached), nothing is lost. The game says why in one sentence, and the work goes on from where it was.
+
+**What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job.
 These are estimates computed by the game: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
 
 | Model | Input, per million tokens | Output, per million tokens |

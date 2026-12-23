@@ -35,7 +35,8 @@ src/core/runner.js      gives missions to the engine, respects energy and concur
 src/engines/index.js    engine interface and registry
 src/engines/demo.js     simulated company, deterministic with a seed
 src/engines/api/        real work through the player's own API key (see ENGINES.md)
-src/core/budget.js      money left today and per mission
+src/core/budget.js      money left today and per mission, and what is put aside for requests on their way
+src/core/quote.js       what the next job will probably cost
 src/key-command.js      `node bin/cli.js key [--forget]`
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
 src/server/http.js      static files, REST, Server-Sent Events
@@ -58,10 +59,12 @@ test/                   node --test
   seq: 128,                                  // last event number
   company: { name, locale: 'en'|'fr', createdAt, level, xp, xpFrom, xpNext, coins, day: 3,
              slots, nextPlot: level|null },      // rooms the land can hold, and the level that adds a plot
-  settings: { engine: 'demo'|'api', energyMax: 20, concurrency: 2, chiefAnswers: true, sound: true,
+  settings: { engine: 'demo'|'api', energyMax: 20, concurrency: 2, chiefAnswers: true, chiefReviews: true, sound: true,
               model: 'claude-opus-5-6'|'claude-sonnet-5-6'|'claude-haiku-5-5',
               dailyBudgetUsd: 2, missionBudgetUsd: 0.5 },
   spend: { todayUsd: 0 },                     // estimate; each mission also carries costUsd
+  quote: { usualUsd, from: 'guess'|'jobs', leftTodayUsd },     // what the next real job will probably cost
+  pause: null | { reason, at, missionId, retryAt?, needUsd?, model? },   // real work stopped, for all jobs at once
   apiKeyPresent: false,                       // all the page ever learns about the key
   energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the game; money is bounded by the budgets
   rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1, theme? }],
@@ -75,7 +78,9 @@ test/                   node --test
   missions: [{
     id, title, brief, employeeId, roomId, from: 'boss'|'round'|'start', createdAt, startedAt, closedAt,
     status: 'queued'|'working'|'question'|'review'|'approved'|'dropped'|'failed',
-    deliveryId: null|id, questionIds: [], error: null|string
+    deliveryId: null|id, questionIds: [], error: null|string,
+    engine: 'demo'|'api',                     // chosen when the mission is created, never changed: simulated work is never paid
+    needsYou, costUsd, unsureUsd, extraUsd, needUsd   // failed but can go on; spent; of which only an upper bound; money added; missing
   }],
   questions: [{
     id, missionId, employeeId, text, options: [string], suggestion: string|null,
@@ -87,12 +92,14 @@ test/                   node --test
     files: [{ path, kind: 'markdown'|'text'|'html'|'image'|'code'|'other', bytes, sha256 }],
     seal,                                     // sha256 over the sorted list of path + sha256
     decision: null|'approve'|'fix'|'drop', note, submittedAt, decidedAt,
+    checks?: [string],                        // what the employee could not verify, assumed, or left to fill in
+    review?: { by, verdict: 'ok'|'fixed'|'skipped', note },    // what the chief said before the boss
     reward?: { coins, xp, companyXp },        // once approved
     flaw?: 'short sentence'                   // a mistake the demo hid in this version, told only after the decision
   }],
   rules: [{ id, text, roomId: null|id, createdAt, uses: 0 }],   // what the boss decided once and for all
   rounds: [{ id, title, brief, employeeId, days: ['mon',…], at: '09:00', active, lastRunAt,
-             since, paused: null|'role_gone'|'no_one', roleId?, roleTitle? }],   // since: times before it never run
+             since, paused: null|'role_gone'|'no_one'|'real_work', roleId?, roleTitle? }],   // since: times before it never run
   decor: [{ id, itemId, roomId, x, z, r }],
   packs: [{ id, version, name, kinds: ['roles','rooms','decor','rounds','samples'], source, enabled }],
   achievements: [{ id, at }],
@@ -107,7 +114,8 @@ test/                   node --test
 Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day` is the player's own calendar day; journals written by 0.1.0 do not have it and use the date of `at`. Types:
 
 `company.created` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
-`mission.created` `mission.started` `mission.spent` `mission.failed` `mission.closed`
+`mission.created` `mission.started` `mission.spent` `mission.failed` `mission.retried` `mission.closed`
+`spend.held` `spend.released` `work.paused` `work.resumed`
 `question.asked` `question.escalated` `question.answered`
 `delivery.submitted` `delivery.decided`
 `rule.added` `rule.removed` `rule.used`
@@ -132,6 +140,8 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/company` | `{name, locale, template}` | first launch |
 | `POST /api/missions` | `{title, brief, employeeId? , roomId?}` | mission. Without a person, the reception picks the best role |
 | `POST /api/missions/:id/stop` | | |
+| `POST /api/missions/:id/retry` | `{moreUsd?}` | a job that stopped goes on from where it was, with more money if given |
+| `POST /api/work/resume` | | ends a pause of real work. It comes back if nothing changed |
 | `POST /api/questions/:id/answer` | `{text, remember: bool}` | `remember` turns the answer into a house rule |
 | `POST /api/deliveries/:id/decide` | `{version, seal, decision, note}` | 409 `{error:'changed'}` if the seal no longer matches the files on disk |
 | `GET /api/deliveries/:id/file?path=` | | raw file, inside the mission folder only, `Content-Security-Policy: sandbox` |
@@ -154,15 +164,16 @@ export default {
   async probe() {},                        // -> { ok, label, detail }  can it run on this machine?
   // Runs one step of a mission until it delivers, asks, or fails.
   // ctx: { mission, employee, role, room, rules, packs, dir, locale, session, input, signal, onActivity(text, tool),
-  //        dataDir, model, meter }   meter: { left(), reserve(usd) -> { settle(usd) } | null }
+  //        chief, dataDir, model, meter }     chief: who reads the piece first, or null
+  //   meter   : { left(), shortOf(usd) -> 'budget_mission'|'budget_day', reserve(usd) -> { settle(usd, { estimated }) } | null }
   //   dir     : the mission folder, the only place it may write
   //   session : opaque value returned by the previous step, to continue the same conversation
   //   input   : null at first, then { kind:'answer', text } or { kind:'fix', note }
   async run(ctx) {},
   // -> { kind:'question', text, options, suggestion, session }
-  // -> { kind:'delivery', title, summary, session, flaw? }     files are read from dir by the core, never trusted from the engine
-  // -> { kind:'failed', reason, session }
-  // A chief answers a question from the team, or passes it up.
+  // -> { kind:'delivery', title, summary, session, checks?, review?, flaw? }     files are read from dir by the core, never trusted from the engine
+  // -> { kind:'failed', reason, session, needUsd?, waitMs? }    a reason of PAUSES in runner.js pauses real work instead of failing the mission
+  // A chief answers a question from the team, or passes it up. ctx also has the mission.
   async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal, dataDir, model, meter } -> { answer } or { escalate: note }
 }
 ```

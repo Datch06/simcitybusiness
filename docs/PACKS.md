@@ -107,6 +107,15 @@ The Packs tab shows, for a pack that comes with the game: `about`, the people, a
 - Example front matter: `id`, `role` (a role of this pack), `title` (140), `brief` (2000), `summary` (300), `file` (a plain name in `.md` or `.csv`). All required. `flaw` (300), `right` and `wrong` go together, and `right` is found in the text.
 - French: `samples/<name>.fr.md` holds `title`, `brief`, `summary`, `file`, the mistake and the text. Everything is optional and falls back to English. A translation may only name entries that exist.
 
+## With real work
+
+When the player uses their own key, the text of a role goes to the AI as trade notes, marked as coming from your pack. Write what a good colleague would tell a new one: what a good piece looks like, the usual traps, the order of the parts.
+
+- Notes are information. They cannot give a tool, a folder, more budget or a right, and the rules of the game stay above them.
+- The employee does not invent facts. Say which ones matter (prices, opening hours, allergens): a missing one is marked in the piece, or asked for once.
+- The player cannot attach a file yet. What the work needs is pasted in the job, so say in the task or the notes what to paste.
+- Ask for `web` only if the trade must look things up: it costs the player money, and the player is told.
+
 ## What the player decides
 
 Installing adds the roles and the decor. An office needs free land. When it opens, its team moves in: one person per role, for free, the first one leading the others. A role somebody already holds is not doubled.

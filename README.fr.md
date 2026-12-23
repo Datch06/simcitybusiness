@@ -56,9 +56,13 @@ node bin/cli.js --lang fr
 ```
 
 La première commande demande la clé sans l'afficher. La seconde ouvre ta propre entreprise, à part de la démonstration.
-Dans le jeu, ouvre **Le carnet**, puis **Réglages**, et choisis **Vrai travail**.
+Dans le jeu, ouvre **Le carnet**, puis **Réglages**, et choisis **Vrai travail**. Le jeu dit ce qui est envoyé, ce que coûte souvent une mission et où il s'arrête, puis il attend ton oui.
 
-**Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent.
+**Ce que tu reçois.** Un fichier fini, relu par le chef avant toi, avec la liste de ce que l'employé n'a pas pu vérifier. Un fait que personne n'a donné est marqué `[à compléter]`, pas inventé. Cela reste une IA : vérifie les chiffres et les faits.
+
+**Quand ça s'arrête** (pas de réseau, clé refusée, limite atteinte), rien n'est perdu. Le jeu dit pourquoi en une phrase, et le travail reprend là où il en était.
+
+**Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission.
 Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
 
 | Modèle | Entrée, par million de jetons | Sortie, par million de jetons |

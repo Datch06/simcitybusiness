@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { startGame } from '../src/game.js';
 import demo from '../src/engines/demo.js';
+import { dataDir } from '../src/config.js';
+import { keyCommandLine } from '../src/core/options.js';
+import { MODELS } from '../src/engines/api/pricing.js';
 import { missionDir } from '../src/core/delivery.js';
 import { cleanup, request, tempDir, until } from '../scripts/testing.js';
 
@@ -139,4 +142,13 @@ test('live stream, shop, quests and unknown routes', async (t) => {
   assert.equal((await post('/api/settings', { sound: false }, good, 'PATCH')).status, 200);
   assert.equal((await get('/api/nothing')).status, 404);
   assert.equal(JSON.parse((await get('/api/state')).text).private, undefined);
+});
+
+test('the options list the models and the key command, and nothing secret', async (t) => {
+  const { get, dir } = await serve(t);
+  const options = JSON.parse((await get('/api/options')).text);
+  assert.deepEqual(options.models, MODELS);
+  assert.equal(options.keyCommand, keyCommandLine(dir));
+  assert.match(options.keyCommand, /^node bin\/cli\.js key --data /);
+  assert.equal(keyCommandLine(dataDir(undefined, {})), 'node bin/cli.js key');
 });

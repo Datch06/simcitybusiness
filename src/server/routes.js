@@ -3,6 +3,7 @@ import { answerQuestion, createMission, decideDelivery, stopMission } from '../c
 import * as world from '../core/commands-world.js';
 import { missionDir } from '../core/delivery.js';
 import { notFound } from '../core/errors.js';
+import { gameOptions } from '../core/options.js';
 import { contentType, resolveInside, send } from './static.js';
 
 const ok = () => ({ ok: true });
@@ -10,6 +11,7 @@ const ok = () => ({ ok: true });
 // [method, path, (company, body, id) => answer]
 const ROUTES = [
   ['GET', '/api/state', (c) => c.view()],
+  ['GET', '/api/options', (c) => gameOptions(c)],
   ['POST', '/api/company', (c, body) => { world.foundCompany(c, body); return c.view(); }],
   ['POST', '/api/missions', (c, body) => createMission(c, body)],
   ['POST', '/api/missions/:id/stop', (c, _, id) => ok(stopMission(c, id))],

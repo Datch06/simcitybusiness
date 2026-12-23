@@ -1,8 +1,12 @@
 // One person, one subject: what they are on right now.
 import { avatar } from './avatar.js';
 import { h, swap } from './dom.js';
-import { has, t, tn } from './i18n.js';
+import { failureText, money } from './forms.js';
+import { t, tn } from './i18n.js';
 import { pastMissions, personStatus } from './model.js';
+
+// Failures the player mends in the settings.
+const SETTING_REASONS = ['key_missing', 'key_unsafe', 'key_invalid', 'key_refused', 'no_credit', 'budget', 'model_unavailable', 'engine_unavailable'];
 
 export const statusText = (status) => {
   if (status.kind !== 'working') return t(`status.${status.kind}`);
@@ -28,12 +32,16 @@ export function createPerson(actions) {
       const past = pastMissions(state, e.id, m?.id);
       // A lead also brings what their room needs, even when their own work is elsewhere.
       const brings = ctx.items.find((i) => i.chief?.id === e.id || i.employee?.id === e.id);
-      const next = JSON.stringify([ctx.locale, e.id, status.kind, status.minutes, m?.id, past.map((p) => [p.id, p.status]), e.trust, stopAsked, brings?.key]);
+      const real = state.settings.engine === 'api';
+      const cost = (mission) => real && mission.costUsd > 0 && t('spend.mission', { amount: money(mission.costUsd) });
+      const next = JSON.stringify([ctx.locale, e.id, status.kind, status.minutes, m?.id, past.map((p) => [p.id, p.status]), e.trust, stopAsked, brings?.key,
+        real, m?.costUsd]);
       if (next !== signature) {
         signature = next;
         live = h('p', { class: 'live muted' });
         const open = m && !['failed'].includes(status.kind) && status.kind !== 'free';
-        const why = m?.status === 'failed' && (has(`fail.${m.error}`) ? t(`fail.${m.error}`) : t('fail.other'));
+        const why = m?.status === 'failed' && failureText(m.error);
+        const fixable = why && SETTING_REASONS.includes(m.error);
         swap(el,
           h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
           h('header', { class: 'who' }, avatar(e, room, 64),
@@ -43,7 +51,9 @@ export function createPerson(actions) {
             h('h3', { text: m.title }),
             h('p', { class: 'muted', text: t(m.from === 'round' ? 'from.round' : 'from.boss') }),
             status.kind === 'working' && live,
-            why && h('p', { class: 'warning', text: why })),
+            m && cost(m) && h('p', { class: 'muted', text: cost(m) }),
+            why && h('p', { class: 'warning', text: why }),
+            fixable && h('button', { type: 'button', class: 'soft', 'data-f': 'settings', onclick: () => actions.openBook('settings'), text: t('person.settings') })),
           h('div', { class: 'row' },
             brings && h('button', { type: 'button', class: 'primary', 'data-f': 'see', onclick: () => actions.showItem(brings.data.missionId), text: t('person.see') }),
             status.kind === 'stuck' && h('button', { type: 'button', class: 'primary', 'data-f': 'retry', onclick: () => actions.create({ title: m.title, brief: m.brief, employeeId: e.id }), text: t('person.retry') }),
@@ -60,7 +70,11 @@ export function createPerson(actions) {
             h('meter', { min: 0, max: 100, value: e.trust, 'aria-label': t('person.trust') }),
             h('small', { class: 'muted', text: t(e.trust >= 70 ? 'person.trustHigh' : 'person.trustLow') })),
           past.length > 0 && h('div', { class: 'past' }, h('h3', { text: t('person.past') }),
-            h('ul', {}, past.map((p) => h('li', {}, h('span', { text: p.title }), h('small', { class: `tag ${p.status}`, text: t(`mission.${p.status}`) }))))));
+            h('ul', {}, past.map((p) => h('li', {},
+              h('span', {}, h('span', { text: p.title }),
+                p.status === 'failed' && h('small', { class: 'warning', text: failureText(p.error) }),
+                cost(p) && h('small', { class: 'muted', text: cost(p) })),
+              h('small', { class: `tag ${p.status}`, text: t(`mission.${p.status}`) }))))));
       }
       live.textContent = e.status === 'working' ? e.activity : '';
       return undefined;

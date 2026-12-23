@@ -2,7 +2,8 @@
 import { avatar } from './avatar.js';
 import { h, swap } from './dom.js';
 import { t, tn } from './i18n.js';
-import { previousNote } from './model.js';
+import { failureText, money } from './forms.js';
+import { personStatus, previousNote } from './model.js';
 import { createPiece } from './piece.js';
 
 function header(entry) {
@@ -95,6 +96,8 @@ function deliveryCard(state, entry, actions, piece) {
       d.version > 1 && h('p', { class: 'advice' }, h('b', { text: t('delivery.version', { n: d.version }) }), ' ',
         h('span', { text: note ? t('delivery.youAsked', { note }) : '' })),
       h('p', { class: 'muted', text: d.summary }),
+      state.settings.engine === 'api' && entry.mission?.costUsd > 0
+        && h('p', { class: 'muted', text: t('spend.mission', { amount: money(entry.mission.costUsd) }) }),
       piece.el),
     foot,
   ];
@@ -104,16 +107,18 @@ function deliveryCard(state, entry, actions, piece) {
 function quiet(state, actions) {
   const busy = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
   const withChief = state.questions.filter((q) => !q.answer && q.level === 'chief').length;
+  const stuck = state.employees.map((e) => [e, personStatus(state, e)]).filter(([, status]) => status.kind === 'stuck');
+  const row = (e, line, kind) => {
+    const room = state.rooms.find((r) => r.id === e.roomId);
+    return h('li', {}, h('button', { type: 'button', class: `person ${kind}`, 'data-f': `p${e.id}`, onclick: () => actions.openPerson(e.id) },
+      avatar(e, room, 36), h('span', {}, h('b', { text: e.name }), h('small', { text: line }))));
+  };
   return h('div', { class: 'quiet' },
     h('h2', { tabindex: -1, text: t('quiet.title') }),
     h('p', { class: 'muted', text: busy.length ? tn('quiet.busy', busy.length) : t('quiet.idle') }),
     withChief > 0 && h('p', { class: 'muted', text: tn('quiet.withChief', withChief) }),
-    h('ul', {}, busy.slice(0, 5).map((e) => {
-      const room = state.rooms.find((r) => r.id === e.roomId);
-      const mission = state.missions.find((m) => m.id === e.missionId);
-      return h('li', {}, h('button', { type: 'button', class: 'person', 'data-f': `p${e.id}`, onclick: () => actions.openPerson(e.id) },
-        avatar(e, room, 36), h('span', {}, h('b', { text: e.name }), h('small', { text: mission?.title ?? '' }))));
-    })));
+    h('ul', {}, stuck.slice(-3).map(([e, status]) => row(e, failureText(status.mission.error), 'stuck')),
+      busy.slice(0, 5).map((e) => row(e, state.missions.find((m) => m.id === e.missionId)?.title ?? '', 'busy'))));
 }
 
 export function createQueue(actions) {
@@ -148,7 +153,7 @@ export function createQueue(actions) {
           text: t(full ? 'piece.smaller' : 'piece.bigger'),
         }) : '');
       const key = entry ? `${entry.key}:${ctx.locale}` : `quiet:${ctx.locale}:${JSON.stringify([
-        state.employees.map((e) => [e.status, e.missionId]), state.questions.filter((q) => !q.answer).length])}`;
+        state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length])}`;
       if (key === shown) return;
       const hadFocus = el.contains(document.activeElement) && shown && !shown.startsWith('quiet');
       shown = key;

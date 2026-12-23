@@ -5,6 +5,7 @@ import { createComposer } from './hud/composer.js';
 import { h, swap } from './hud/dom.js';
 import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
+import { failureText } from './hud/forms.js';
 import { LOCALES, locale, setLocale, t } from './hud/i18n.js';
 import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
@@ -30,12 +31,12 @@ const context = () => {
   return { state, view, items, entry, locale: locale() };
 };
 
-function toast(text, kind = '') {
+function toast(text, kind = '', lasts = 3000) {
   const node = h('p', { class: `toast ${kind}`, text });
   for (const old of [...$('toasts').children]) if (old.textContent === text) old.remove();
   $('toasts').append(node);
   while ($('toasts').children.length > 2) $('toasts').firstChild.remove();
-  setTimeout(() => node.remove(), 3000);
+  setTimeout(() => node.remove(), lasts);
 }
 
 const fail = (error) => toast(t(`error.${error.code}`) === `error.${error.code}` ? t('error.other') : t(`error.${error.code}`), 'bad');
@@ -109,7 +110,24 @@ const actions = {
   stop: (id) => write('POST', `/api/missions/${id}/stop`),
   claim: (id) => write('POST', `/api/quests/${id}/claim`),
   removeRule: (id) => write('DELETE', `/api/rules/${id}`),
-  language: (value) => write('PATCH', '/api/settings', { locale: value }),
+  // For forms: the refusal is handed back, to be shown next to the field.
+  async save(method, path, body) {
+    try {
+      const data = await api(method, path, body);
+      await refresh();
+      return { ok: true, data };
+    } catch (error) {
+      await refresh().catch(() => {});
+      return { ok: false, code: error.code, message: error.message };
+    }
+  },
+  sync: () => refresh().catch(fail),
+  openBook(tab) {
+    ui.drawer.open(tab);
+    show('drawer');
+    if (tab === 'settings') actions.sync();
+  },
+  toast,
   async buy(item, roomId) {
     // A spot somewhere in the room: the office slides it to the nearest free place.
     const spread = (size) => Math.round((Math.random() - 0.5) * size * 10) / 10;
@@ -144,6 +162,11 @@ function announce(before, after) {
       - (before.employees.find((e) => e.id === delivery.employeeId)?.xp ?? 0);
     scene?.celebrate(delivery.employeeId, { coins: gain, xp });
     toast(t('toast.approved', { coins: gain }), 'good');
+  }
+  for (const mission of after.missions) {
+    const old = before.missions.find((m) => m.id === mission.id);
+    if (mission.status !== 'failed' || old?.status === 'failed') continue;
+    toast(t('toast.failed', { title: mission.title, reason: failureText(mission.error) }), 'bad', 8000);
   }
   if (after.company.level > before.company.level) toast(t('toast.level', { n: after.company.level }), 'good');
 }

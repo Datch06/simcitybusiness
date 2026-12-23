@@ -24,6 +24,9 @@ export const s = (tag, props, ...children) => fill(document.createElementNS(SVG,
 export function swap(box, ...children) {
   const active = document.activeElement;
   const mark = active && box.contains(active) ? active.dataset.f : null;
+  const caret = mark ? [active.selectionStart, active.selectionEnd] : null;
   box.replaceChildren(...children.flat().filter(Boolean));
-  if (mark) box.querySelector(`[data-f="${CSS.escape(mark)}"]`)?.focus({ preventScroll: true });
+  const again = mark ? box.querySelector(`[data-f="${CSS.escape(mark)}"]`) : null;
+  again?.focus({ preventScroll: true });
+  if (again && typeof caret[0] === 'number') again.setSelectionRange?.(caret[0], caret[1]);
 }

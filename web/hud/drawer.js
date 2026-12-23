@@ -1,9 +1,11 @@
-// The office book: journal, goals, decor, house rules. Out of the way until asked for.
+// The office book: journal, goals, decor, house rules, settings. Out of the way until asked for.
 import { api } from './api.js';
 import { h, swap } from './dom.js';
-import { LOCALES, has, t } from './i18n.js';
+import { has, t } from './i18n.js';
+import { createOptions } from './options.js';
+import { createSettings } from './settings.js';
 
-const TABS = ['journal', 'goals', 'decor', 'rules'];
+const TABS = ['journal', 'goals', 'decor', 'rules', 'settings'];
 
 export function createDrawer(actions) {
   const el = h('section', { class: 'sheetview drawer' });
@@ -11,6 +13,11 @@ export function createDrawer(actions) {
   let signature = '';
   let items = null;
   let roomId = null;
+  let version = 0;
+  const redraw = () => { version += 1; actions.refresh(); };
+  const options = createOptions(actions, redraw);
+  // Panels with forms redraw only when what they show moves, so typing is not disturbed.
+  const forms = { settings: createSettings(actions, redraw, options) };
 
   const loadShop = async () => {
     items = (await api('GET', '/api/shop')).items;
@@ -62,21 +69,25 @@ export function createDrawer(actions) {
         ? h('ul', { class: 'rules' }, state.rules.map((rule) => h('li', {}, h('span', { text: rule.text }),
           h('button', { type: 'button', class: 'link', 'data-f': `r${rule.id}`, onclick: () => actions.removeRule(rule.id), text: t('rules.remove') }))))
         : h('p', { class: 'muted', text: t('rules.empty') }),
-      h('label', { class: 'pick' }, h('span', { text: t('language') }),
-        h('select', { 'data-f': 'lang', onchange: (e) => actions.language(e.target.value) },
-          LOCALES.map((l) => h('option', { value: l, selected: l === document.documentElement.lang, text: t(`language.${l}`) })))),
     ],
   };
 
   return {
     el,
-    reset() { signature = ''; items = null; },
+    reset() {
+      signature = '';
+      items = null;
+      options.forget();
+      for (const panel of Object.values(forms)) panel.reset();
+    },
+    open(name) { tab = name; },
     update(ctx) {
       const { state } = ctx;
-      const next = JSON.stringify([ctx.locale, tab, state.seq, items?.length]);
+      const form = forms[tab];
+      const next = JSON.stringify([ctx.locale, tab, form ? form.key(state) : state.seq, items?.length, version]);
       if (next === signature) return;
       signature = next;
-      const content = h('div', { class: 'content', id: 'tabpanel', role: 'tabpanel', tabindex: 0, 'aria-labelledby': `tab-${tab}` }, panels[tab](ctx));
+      const content = h('div', { class: 'content', id: 'tabpanel', role: 'tabpanel', tabindex: 0, 'aria-labelledby': `tab-${tab}` }, form ? form.draw(ctx) : panels[tab](ctx));
       const scroll = el.querySelector('.content')?.scrollTop ?? 0;
       const same = el.querySelector('.content')?.dataset.tab === tab;
       content.dataset.tab = tab;
@@ -84,10 +95,17 @@ export function createDrawer(actions) {
         h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
         h('div', { class: 'tabs', role: 'tablist' }, TABS.map((name) => h('button', {
           type: 'button', role: 'tab', id: `tab-${name}`, 'data-f': `tab${name}`, 'aria-controls': 'tabpanel',
-          'aria-selected': String(name === tab), onclick: () => { tab = name; if (name === 'decor') items = null; actions.refresh(); }, text: t(`tab.${name}`),
+          'aria-selected': String(name === tab), onclick: () => {
+            tab = name;
+            if (name === 'decor') items = null;
+            if (name === 'settings') actions.sync();
+            actions.refresh();
+          }, text: t(`tab.${name}`),
         }))),
         content);
       if (same) content.scrollTop = scroll;
+      // A control that vanished with the redraw must not leave the keyboard nowhere.
+      if (same && document.activeElement === document.body) content.focus({ preventScroll: true });
     },
   };
 }

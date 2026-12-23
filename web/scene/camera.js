@@ -55,7 +55,7 @@ export function createCamera(element, { reducedMotion }) {
 
   function showAll() {
     overview = true;
-    Object.assign(goal, { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 + 0.6, dist: home, az: HOME_AZ, pol: HOME_POL });
+    Object.assign(goal, { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 + (bounds.maxZ - bounds.minZ) * 0.06, dist: home, az: HOME_AZ, pol: HOME_POL });
   }
 
   // With arrival, the camera flies in. Without, it is already there.

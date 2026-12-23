@@ -139,6 +139,28 @@ export function levelProgress({ xp, xpFrom, xpNext }) {
   return span > 0 ? Math.min(1, Math.max(0, (xp - xpFrom) / span)) : 0;
 }
 
+// Work that is right the first time pays 15 points. Rounded up: a promise the game can keep.
+export const approvalsLeft = ({ xp, xpNext }) => Math.max(1, Math.ceil((xpNext - xp) / 15));
+
+// The finest thing within reach, and the next one to save for. Things already owned are not offered again.
+export function wishes(state, items, { hireCost, extraRooms = [] }) {
+  const { coins, level } = state.company;
+  const owned = new Set(state.decor.map((d) => d.itemId));
+  const land = freePlots(state) > 0;
+  const all = [
+    { kind: 'hire', price: hireCost, minLevel: 0 },
+    ...extraRooms.filter((r) => land && !state.rooms.some((have) => have.kind === r.kind)),
+    ...items.filter((i) => !owned.has(i.itemId)).map((item) => ({ kind: 'decor', item, price: item.price, minLevel: item.minLevel })),
+  ].sort((a, b) => a.price - b.price);
+  const open = all.filter((w) => w.minLevel <= level);
+  const later = open.find((w) => w.price > coins);
+  const locked = all.filter((w) => w.minLevel > level).sort((a, b) => a.minLevel - b.minLevel || a.price - b.price)[0];
+  return {
+    now: open.filter((w) => w.price <= coins).at(-1) ?? null,
+    later: later ? { ...later, missing: later.price - coins } : locked ? { ...locked, level: locked.minLevel } : null,
+  };
+}
+
 export const TITLE_MAX = 140;
 
 // One box for a mission: the first line is the title, everything is kept as the brief when it is longer.

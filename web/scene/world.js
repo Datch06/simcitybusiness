@@ -5,6 +5,7 @@ import { accent, rng, hash } from './palette.js';
 import { roomShell, corridors } from './shell.js';
 import { furnish, hallway } from './interiors.js';
 import { island } from './island.js';
+import { buildLandmarks } from './landmarks.js';
 import { chairParts } from './furniture.js';
 import { placeDecor } from './catalogue.js';
 import { SCALE } from './layout.js';
@@ -80,6 +81,7 @@ export function createWorld(scene, materials) {
     corridors(B, plan);
     hallway(B, out, plan, rng(91));
     island(B, plan, rng(4211));
+    buildLandmarks(B, out, plan, state.company?.level ?? 0, rng(77));
     placeDecor(B, out, plan, state.decor || []);
 
     const add = (mesh, cast, receive) => { mesh.castShadow = cast; mesh.receiveShadow = receive; group.add(mesh); return mesh; };

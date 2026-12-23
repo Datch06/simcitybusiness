@@ -12,6 +12,8 @@ export const DESK_YAW = -1.98;
 // Stable slot order: the building grows without moving existing rooms.
 const SLOTS = [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 0], [3, 1], [3, 2]];
 export const MAX_DESKS = 12;
+// Grass in front of the building, where the levels put a sign, a pond...
+export const FRONT = 4.6;
 
 export function buildPlan(state) {
   const source = (state.rooms || []).slice(0, SLOTS.length);
@@ -27,7 +29,10 @@ export function buildPlan(state) {
     const slot = free(); used.add(slot);
     rooms.push({ id: '__boss', name: '', kind: 'boss', color: null, slot });
   }
+  // The next free plot takes its place on the land before anything is built on it.
+  const lot = free() < Math.min(state.company?.slots ?? 0, SLOTS.length) ? free() : null;
   let maxCol = 0, maxRow = 0;
+  if (lot !== null) [maxCol, maxRow] = SLOTS[lot];
   for (const r of rooms) {
     const [col, row] = SLOTS[r.slot] || SLOTS[0];
     Object.assign(r, { col, row, x: col * ROOM_W, z: row * (ROOM_D + CORRIDOR), w: ROOM_W, d: ROOM_D });
@@ -46,12 +51,15 @@ export function buildPlan(state) {
   const empty = [];
   for (let col = 0; col <= maxCol; col++) for (let row = 0; row <= maxRow; row++) {
     if (!rooms.some((r) => r.col === col && r.row === row)) {
-      empty.push({ x: col * ROOM_W, z: row * (ROOM_D + CORRIDOR), w: ROOM_W, d: ROOM_D, col, row });
+      const slot = SLOTS.findIndex(([c, r]) => c === col && r === row);
+      empty.push({ slot, free: slot === lot, x: col * ROOM_W, z: row * (ROOM_D + CORRIDOR), w: ROOM_W, d: ROOM_D, col, row });
     }
   }
+  const bounds = { minX: -spine, maxX: width, minZ: 0, maxZ: depth };
   return {
-    rooms, corridors, empty, spine, maxRow, maxCol,
-    bounds: { minX: -spine, maxX: width, minZ: 0, maxZ: depth },
+    rooms, corridors, empty, spine, maxRow, maxCol, bounds,
+    // What the camera shows and the light covers.
+    view: { ...bounds, maxZ: depth + FRONT - 1.6 },
     entrance: { x: width - 0.35, z: ROOM_D + CORRIDOR / 2 },
   };
 }

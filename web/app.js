@@ -148,6 +148,7 @@ const actions = {
     toast(t('hire.done', { name: who.name }), 'good');
     look(`room:${who.roomId}`);
   },
+  look,
   // A new room: the office shows it.
   built(room) {
     play('spotted');
@@ -220,7 +221,13 @@ function announce(before, after) {
     if (mission.status !== 'failed' || old?.status === 'failed') continue;
     toast(t('toast.failed', { title: mission.title, reason: failureText(mission.error) }), 'bad', 8000);
   }
-  if (after.company.level > before.company.level) toast(t('toast.level', { n: after.company.level }), 'good');
+  const { level } = after.company;
+  if (level > before.company.level) {
+    ui.queue.levelUp(level);
+    // The new thing is shown at once, unless the player is busy elsewhere in the book.
+    if (view.mode === 'queue') look(`mark:${level}`);
+    else toast(t('toast.level', { n: level }), 'good');
+  }
 }
 
 let language = Promise.resolve();
@@ -286,6 +293,8 @@ async function startScene({ watched = true, quality, arrival } = {}) {
       onPick(hit) {
         if (hit.type === 'employee') actions.openPerson(hit.id);
         else if (hit.type === 'boss') show('queue');
+        else if (hit.type === 'lot') actions.openBook('team', { build: true });
+        else if (hit.type === 'soon') actions.openBook('goals');
         else if (hit.type === 'room') chip.show(state.rooms.find((r) => r.id === hit.id));
       },
     });

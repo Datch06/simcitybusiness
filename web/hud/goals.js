@@ -1,6 +1,7 @@
 // One goal at a time, always in sight: what to do next, and what it pays.
 import { h } from './dom.js';
 import { t } from './i18n.js';
+import { nextLine } from './levels.js';
 import { currentGoal } from './model.js';
 
 const coins = (n) => [h('i', { class: 'coin', 'aria-hidden': 'true' }), `+${n}`, h('span', { class: 'sr', text: t('top.coins') })];
@@ -11,6 +12,9 @@ const PLACES = {
   'first-decor': 'decor', 'decor-5': 'decor', 'first-pack': 'packs',
 };
 
+// Goals reached by building on a free plot.
+const BUILD = ['new-office', 'break-room', 'offices-2'];
+
 export function createGoal(actions) {
   const el = h('section', { class: 'goal' });
   let signature = '';
@@ -18,7 +22,7 @@ export function createGoal(actions) {
     el,
     update(ctx) {
       const goal = currentGoal(ctx.state);
-      const next = JSON.stringify([ctx.locale, goal]);
+      const next = JSON.stringify([ctx.locale, goal, ctx.state.company.xp]);
       if (next === signature) return;
       signature = next;
       const hadFocus = el.contains(document.activeElement);
@@ -37,7 +41,8 @@ export function createGoal(actions) {
           goal.goal > 1 && goal.kind === 'next' && h('progress', { max: goal.goal, value: goal.progress, 'aria-label': `${goal.progress} / ${goal.goal}` })),
         collect || h('div', { class: 'pay' },
           goal.kind === 'next' && h('span', { class: 'worth' }, ...coins(goal.coins)),
-          place ? h('button', { type: 'button', class: 'soft', 'data-f': 'goalgo', onclick: () => actions.openBook(place, {}), text: t(`goal.go.${place}`) }) : ''));
+          place ? h('button', { type: 'button', class: 'soft', 'data-f': 'goalgo', onclick: () => actions.openBook(place, { build: BUILD.includes(goal.id) }), text: t(`goal.go.${place}`) }) : ''),
+        nextLine(ctx.state) || '');
       if (hadFocus && !el.contains(document.activeElement)) (el.querySelector('button') ?? document.querySelector('.slot h2'))?.focus({ preventScroll: true });
     },
   };

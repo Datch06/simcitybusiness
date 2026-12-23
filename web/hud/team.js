@@ -7,6 +7,7 @@ export function createTeam(actions, redraw, options) {
   let hire = { roleId: null, roomId: null, name: '' };
   let office = { kind: 'office', name: '', color: '#4f86c6' };
   let errors = {};
+  let building = false; // asked for the free plot: it comes first
 
   async function send(which, path, body, done) {
     errors = {};
@@ -94,12 +95,16 @@ export function createTeam(actions, redraw, options) {
 
   return {
     key: (state) => [state.company.locale, state.company.coins, state.company.level, state.rooms.map((r) => [r.id, r.name]), state.packs, options.version],
-    reset() { errors = {}; },
-    preset({ roomId }) { hire.roomId = roomId; },
+    reset() { errors = {}; building = false; },
+    preset({ roomId, build }) {
+      if (roomId) hire.roomId = roomId;
+      building = Boolean(build);
+    },
     draw({ state }) {
       const data = options.get(state);
       if (!data?.roles.length) return h('p', { class: 'muted', text: t('piece.loading') });
-      return [h('h3', { text: t('hire.title') }), hiring(state, data), h('h3', { text: t('office.title') }), opening(state, data)];
+      const parts = [[h('h3', { text: t('hire.title') }), hiring(state, data)], [h('h3', { text: t('office.title') }), opening(state, data)]];
+      return building ? parts.reverse() : parts;
     },
   };
 }

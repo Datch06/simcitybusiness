@@ -160,6 +160,41 @@ button.person em { font-style: normal; font-size: 12px; color: var(--muted); }
 .goal button { flex: none; white-space: nowrap; }
 .goal.collect { background: var(--warn); color: var(--on-warn); animation: arrive .35s ease-out; }
 .goal.collect small { color: inherit; }
+.goal { flex-wrap: wrap; }
+.goal .what { flex: 1 1 200px; }
+.soon { flex: 1 0 100%; display: flex; gap: 7px; align-items: baseline; padding-top: 7px; border-top: 1px solid var(--line); }
+.goal .soon b { font-size: 13px; }
+.goal.collect .soon { border-top-color: currentColor; }
+.goal.collect .soon .muted { color: inherit; }
+.star { font-style: normal; color: var(--primary); }
+.goal.collect .star { color: inherit; }
+body[data-card="delivery"] .soon, body[data-card="question"] .soon { display: none; }
+
+/* A level reached */
+.levelup { flex: none; display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; padding: 14px; background: var(--card); border: 3px solid var(--warn); animation: arrive .35s ease-out; }
+.levelup[hidden] { display: none; }
+.levelup .badge { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; background: var(--warn); color: var(--on-warn); }
+.levelup .what { display: grid; gap: 4px; min-width: 0; }
+.levelup h3 { font-size: 20px; }
+.levelup small { font-weight: 700; color: var(--muted); }
+.levelup .row { margin-top: 6px; }
+
+/* The road: every level and what it brings */
+.road { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0 0 6px; }
+.road li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border-radius: 12px; }
+.road li > i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; background: var(--bg); }
+.road li > div { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.road p { font-size: 13px; }
+.road .done > i { background: var(--ok); color: var(--on-ok); }
+.road .next { background: var(--note); }
+.road .next > i { background: var(--warn); color: var(--on-warn); }
+
+/* Something to buy now, something to save for */
+.wishes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quiet .wishes li + li { margin-top: 0; }
+.wish { width: 100%; height: 100%; display: grid; justify-items: start; align-content: start; gap: 2px; text-align: left; padding: 9px 12px; border-color: var(--line); background: var(--paper); }
+.wish small { font-weight: 700; color: var(--muted); }
+.wish span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
 .goals .today { background: var(--note); border-radius: 12px; padding-inline: 10px; }
 
 /* What the last decision brought */
@@ -297,6 +332,12 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   .goal .pay { display: flex; align-items: center; }
   /* A card needs the room, except while the visit points at the goal. */
   body:is([data-card="delivery"], [data-card="question"]) .goal:not(.collect, .spot) { display: none; }
+  /* A level reached has the small screen for itself, until the player goes on. */
+  .levelup:not([hidden]) ~ * { display: none !important; }
+  .levelup { padding: 11px; gap: 11px; }
+  .soon { padding-top: 5px; }
+  .goal .soon b, .soon span { font-size: 12px; }
+  .wish { padding: 7px 9px; }
   .result { padding: 6px 8px; }
   .gains { font-size: 13px; }
   .result .told > b { font-size: 15px; }

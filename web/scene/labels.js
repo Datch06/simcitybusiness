@@ -9,6 +9,9 @@ const el = (tag, className, parent) => {
   return node;
 };
 
+// Names of places: a room, a free plot, what the next level brings.
+const PLACES = ['room', 'lot', 'soon'];
+
 function render(node, item) {
   node.textContent = '';
   if (item.color) node.style.setProperty('--c', item.color);
@@ -20,8 +23,8 @@ function render(node, item) {
   } else if (item.kind === 'chief') {
     node.className = 'bs-tag bs-chief';
     node.textContent = '★';
-  } else if (item.kind === 'room') {
-    node.className = 'bs-tag bs-room';
+  } else if (PLACES.includes(item.kind)) {
+    node.className = `bs-tag bs-room bs-${item.kind}`;
     node.textContent = item.title;
   } else {
     node.className = `bs-tag bs-bubble bs-${item.kind}`;
@@ -69,7 +72,7 @@ export function createLabels(container, { onClick }) {
       const at_ = screen(item);
       if (!at_) { n.node.style.visibility = 'hidden'; continue; }
       const [sx, sy] = at_;
-      const bubble = item.kind !== 'name' && item.kind !== 'room' && item.kind !== 'chief';
+      const bubble = item.kind !== 'name' && !PLACES.includes(item.kind) && item.kind !== 'chief';
       if (item.queue) row ??= layoutQueue(items.filter((i) => i.queue && screen(i)).map((i) => ({ item: i, n: prepare(i, height), anchor: screen(i) })), placed, bodies, width, height);
       const spot = item.queue ? row.get(item.key)
         : item.kind === 'chief' ? placeMark(n, sx, sy, placed)
@@ -154,7 +157,7 @@ export function createLabels(container, { onClick }) {
       // Keep last frame's choice when it still works, so that labels do not jitter.
       // Small marks stay as close to their owner as they can.
       for (const k of min ? [0, 2, 3, 1] : [n.try, 0, 1, 2, 3, 4, 5, 6]) {
-        if (!bubble && k > 1 && item.kind !== 'room') continue;
+        if (!bubble && k > 1 && !PLACES.includes(item.kind)) continue;
         const [ox, oy] = offsets[k];
         const r = { x: sx - w / 2 + ox, y: sy - h - lift + oy, w, h, min };
         if (bubble) { r.x = Math.min(width - w - 4, Math.max(4, r.x)); r.y = Math.min(height - h - 4, Math.max(4, r.y)); }

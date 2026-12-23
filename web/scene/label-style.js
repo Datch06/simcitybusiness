@@ -6,6 +6,9 @@ export const CSS = `
 .bs-name i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
 .bs-name small{font-size:10px;font-weight:600;opacity:.6}
 .bs-room{font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:9px;background:var(--c);color:#fffaf0;text-shadow:0 1px 1px rgba(60,30,10,.35);box-shadow:0 2px 0 rgba(70,40,20,.22),0 5px 12px rgba(70,40,20,.14)}
+.bs-lot,.bs-soon{pointer-events:auto;cursor:pointer;text-shadow:none}
+.bs-lot{background:#fffaf0;color:#8a4a1c;border:2px dashed #c98a4c}
+.bs-soon{background:rgba(255,250,240,.82);color:#6b4a30;font-weight:700}
 .bs-bubble{font-size:12px;font-weight:600;line-height:1.28;padding:7px 11px;border-radius:14px;background:#fffaf0;box-shadow:0 2px 0 rgba(90,55,30,.16),0 6px 16px rgba(70,40,20,.22);width:max-content;max-width:190px;white-space:normal;display:flex;gap:8px;align-items:flex-start;pointer-events:auto;cursor:pointer}
 .bs-bubble.tail::after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:2px;z-index:-1}
 .bs-bubble .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

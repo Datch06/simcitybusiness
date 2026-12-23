@@ -10,6 +10,7 @@ import { createCrowd } from './crowd.js';
 import { createActor } from './actor.js';
 import { createDirector } from './director.js';
 import { createAnimals } from './animals.js';
+import { createLandmarks } from './landmarks.js';
 import { createCamera } from './camera.js';
 import { createPicking } from './picking.js';
 import { createLabels } from './labels.js';
@@ -57,6 +58,7 @@ export async function createScene(container, options = {}) {
   const fx = createFx(scene, { reducedMotion });
   let nav = null;
   const animals = createAnimals(scene, materials.solid, () => nav);
+  const landmarks = createLandmarks(scene, materials.solid);
 
   let state = null, plan = null, built = null, signature = '', queue = [], time = 0, width = 1, height = 1, frameId = 0, last = 0, disposed = false;
   let dirty = true, drawnAt = 0, justDrew = false;
@@ -77,6 +79,7 @@ export async function createScene(container, options = {}) {
 
   function layoutSignature(next) {
     return JSON.stringify([
+      next.company?.name, next.company?.level, next.company?.slots,
       (next.rooms || []).map((r) => [r.id, r.slot, r.kind, r.color]),
       (next.employees || []).map((e) => [e.id, e.roomId, !!e.isChief]),
       (next.decor || []).map((d) => [d.id, d.itemId, d.roomId, d.x, d.z, d.r]),
@@ -93,6 +96,7 @@ export async function createScene(container, options = {}) {
     screens.setDesks(built.desks);
     wall.place(built.wall);
     animals.setup(built.animated);
+    landmarks.setup(built, next.company?.name ?? '');
     director.set(next, built, plan, people);
     const bossDesk = built.bossDesk && { ...built.bossDesk, wall: built.wall && { x: built.wall.x, z: built.wall.z, hw: 1.6, hd: 0.2 } };
     picking.set({
@@ -102,7 +106,7 @@ export async function createScene(container, options = {}) {
       boss: bossDesk,
       rooms: built.rooms,
     });
-    const b = plan.bounds, grew = !before || before.bounds.maxX !== b.maxX || before.bounds.maxZ !== b.maxZ;
+    const b = plan.view, grew = !before || before.view.maxX !== b.maxX || before.view.maxZ !== b.maxZ;
     if (grew) { view.frame(b); light.fit(b); }
     return people;
   }
@@ -191,6 +195,13 @@ export async function createScene(container, options = {}) {
       fx.burst(thing.x, thing.z);
       return;
     }
+    if (kind === 'mark') {
+      const mark = built.marks[id];
+      if (!mark) return;
+      view.focus({ x: mark.x, z: mark.z, w: Math.max(7, mark.w), d: Math.max(5, mark.d) });
+      fx.burst(mark.x, mark.z);
+      return;
+    }
     const room = built.rooms.find((r) => (kind === 'boss' ? r.kind === 'boss' : r.id === id));
     if (room) view.focus({ x: room.x + room.w / 2, z: room.z + room.d / 2 + 0.2, w: room.w, d: room.d });
   }
@@ -230,6 +241,7 @@ export async function createScene(container, options = {}) {
       }
       crowd.end();
       animals.update(dt);
+      landmarks.update(dt);
       world.update();
       screens.tick(dt, reducedMotion);
       fx.update(dt);
@@ -264,7 +276,7 @@ export async function createScene(container, options = {}) {
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
     if (state && built) {
-      labels.update(labelsFor({ state, actors, queue, rooms: built.rooms, says, hovered: picking.hovered, distance: view.distance }), view.camera, width, height, [...actors.values()].filter((a) => a.mode !== 'gone'));
+      labels.update(labelsFor({ state, actors, queue, rooms: built.rooms, lot: built.lot, soon: built.soon, t, says, hovered: picking.hovered, distance: view.distance }), view.camera, width, height, [...actors.values()].filter((a) => a.mode !== 'gone'));
     }
   }
 
@@ -325,7 +337,7 @@ export async function createScene(container, options = {}) {
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       for (const [type, fn] of [['pointermove', onMove], ['pointerleave', onLeave], ['click', onClick], ['dblclick', onDouble]]) canvas.removeEventListener(type, fn);
-      for (const part of [view, picking, labels, fx, animals, crowd, screens, wall, light, world]) part.dispose();
+      for (const part of [view, picking, labels, fx, animals, landmarks, crowd, screens, wall, light, world]) part.dispose();
       Object.values(materials).forEach((m) => { m.map?.dispose(); m.dispose(); });
       renderer.dispose();
       canvas.remove();

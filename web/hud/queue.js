@@ -5,9 +5,11 @@ import { t, tn } from './i18n.js';
 import { failureText, money } from './forms.js';
 import { createGoal } from './goals.js';
 import { createIdeas } from './ideas.js';
+import { createLevelUp } from './levels.js';
 import { lastVisit, notStarted, personStatus, previousNote } from './model.js';
 import { createPiece } from './piece.js';
 import { createResult } from './result.js';
+import { createWishes } from './wishes.js';
 
 const STAMP_MS = 620;
 
@@ -122,7 +124,7 @@ function held(state) {
 }
 
 // Shown when nothing waits: who is busy, in a few words, and what could be asked next.
-function quiet(state, actions, ideas) {
+function quiet(state, actions, ideas, wishes) {
   const busy = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
   const withChief = state.questions.filter((q) => !q.answer && q.level === 'chief').length;
   const stuck = state.employees.map((e) => [e, personStatus(state, e)]).filter(([, status]) => status.kind === 'stuck');
@@ -140,7 +142,8 @@ function quiet(state, actions, ideas) {
     withChief > 0 && h('p', { class: 'muted', text: tn('quiet.withChief', withChief) }),
     h('ul', {}, stuck.slice(-3).map(([e, status]) => row(e, failureText(status.mission.error), 'stuck')),
       busy.slice(0, 5).map((e) => row(e, state.missions.find((m) => m.id === e.missionId)?.title ?? '', 'busy'))),
-    ideas.draw(state));
+    ideas.draw(state),
+    wishes.draw(state));
 }
 
 export function createQueue(actions) {
@@ -150,8 +153,10 @@ export function createQueue(actions) {
   let heldShown = '';
   const goal = createGoal(actions);
   const ideas = createIdeas(actions);
+  const wishes = createWishes(actions);
+  const levelUp = createLevelUp(actions);
   const result = createResult(actions);
-  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, goal.el, result.el, count, waitingJobs, slot);
+  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, levelUp.el, goal.el, result.el, count, waitingJobs, slot);
   let shown = null;
   let piece = null;
   let full = false;
@@ -179,6 +184,7 @@ export function createQueue(actions) {
     closeFull: () => (full ? (setFull(false), true) : false),
     tell: result.show,
     hush: result.close,
+    levelUp: levelUp.show,
     update(ctx) {
       const { state, items, entry } = ctx;
       if (performance.now() < stampedUntil) return undefined;
@@ -203,14 +209,14 @@ export function createQueue(actions) {
         }) : '');
       const key = entry ? `${entry.key}:${ctx.locale}` : `quiet:${ctx.locale}:${JSON.stringify([
         state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length,
-        ideas.key(state), state.settings.engine, state.energy.used >= state.energy.max, Boolean(lastVisit(state))])}`;
+        ideas.key(state), wishes.key(state), state.settings.engine, state.energy.used >= state.energy.max, Boolean(lastVisit(state))])}`;
       if (key === shown) return undefined;
       shown = key;
       piece?.dispose();
       piece = null;
       if (!entry || entry.type !== 'delivery') setFull(false);
       if (!entry) {
-        swap(slot, quiet(state, actions, ideas));
+        swap(slot, quiet(state, actions, ideas, wishes));
         // The card that held the keyboard is gone: stay in this column.
         if (hadFocus && !el.contains(document.activeElement)) slot.querySelector('h2').focus({ preventScroll: true });
         return undefined;

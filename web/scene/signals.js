@@ -33,7 +33,7 @@ export function wallFor(state, queue) {
 
 // Labels for one frame. `ctx`: { state, actors, queue, rooms, says, hovered, distance, now }
 export function labelsFor(ctx) {
-  const { state, actors, queue, rooms, says, hovered, distance } = ctx;
+  const { state, actors, queue, rooms, says, hovered, distance, t } = ctx;
   const out = [];
   const roomColor = new Map(rooms.map((r) => [r.id, r.color]));
   const carried = new Map(queue.map((q, k) => [q.id, { ...q, k }]));
@@ -75,6 +75,11 @@ export function labelsFor(ctx) {
         pos: { x: a.x, y: seated ? 1.5 : 1.74, z: a.z },
       });
     }
+  }
+  if (distance > 17 && t) {
+    if (ctx.lot) out.push({ key: 'lot', kind: 'lot', priority: 34, title: t('scene.lot'), hit: { type: 'lot' }, pos: { x: ctx.lot.x, y: 0.1, z: ctx.lot.z + 2.4 } });
+    // What comes next, written on the place it will take.
+    if (ctx.soon) out.push({ key: 'soon', kind: 'soon', priority: 32, title: t('scene.soon', { n: ctx.soon.level, what: t(`level.${ctx.soon.level}`) }), hit: { type: 'soon' }, pos: { x: ctx.soon.x, y: 0.4, z: ctx.soon.z } });
   }
   if (distance > 17) {
     for (const r of rooms) {

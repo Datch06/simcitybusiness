@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { h, swap } from './dom.js';
 import { has, t } from './i18n.js';
+import { road } from './levels.js';
 import { createOptions } from './options.js';
 import { createPacks } from './packs.js';
 import { createRounds } from './rounds.js';
@@ -41,6 +42,8 @@ export function createDrawer(actions) {
       : h('p', { class: 'muted', text: t('journal.empty') })),
 
     goals: ({ state }) => [
+      road(state),
+      h('h3', { text: t('goals.title') }),
       h('ul', { class: 'goals' }, [{ ...state.daily, id: 'daily' }, ...state.quests].map((q) => h('li', { class: q.id === 'daily' && 'today' },
         h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress }),
           h('small', { class: 'muted' }, `${q.progress} / ${q.goal} · `, h('i', { class: 'coin', 'aria-hidden': 'true' }), ` +${q.coins}`)),

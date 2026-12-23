@@ -2,6 +2,7 @@
 import { placer } from './geom.js';
 import { P, mix } from './palette.js';
 import { sofa } from './furniture.js';
+import { FRONT } from './layout.js';
 
 const MARGIN = 2.3;
 
@@ -32,7 +33,7 @@ function bush(B, x, z, s, rand) {
 
 export function island(B, plan, rand) {
   const { minX, maxX, minZ, maxZ } = plan.bounds;
-  const x0 = minX - MARGIN, x1 = maxX + MARGIN, z0 = minZ - MARGIN, z1 = maxZ + MARGIN;
+  const x0 = minX - MARGIN, x1 = maxX + MARGIN, z0 = minZ - MARGIN, z1 = maxZ + FRONT;
   const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   const g = placer(B.flat, 0, 0);
   g.box(w, 0.5, d, cx, -0.39, cz, P.grass, { r: 0.24, seg: 2, noShade: true });
@@ -58,7 +59,7 @@ export function island(B, plan, rand) {
   for (let px = x0 + 1; px < x1 - 0.6; px += 2.1 + rand() * 1.8) {
     if (rand() < 0.7) tree(B, px, z0 + 0.8 + rand() * 0.45, 0.75 + rand() * 0.55, rand);
     else bush(B, px, z0 + 0.9, 1.2, rand);
-    bush(B, px + rand(), z1 - 0.75 - rand() * 0.5, 0.7 + rand() * 0.5, rand);
+    if (rand() < 0.6) bush(B, px + rand(), z1 - 0.45 - rand() * 0.2, 0.6 + rand() * 0.35, rand);
   }
   for (let pz = z0 + 2.6; pz < z1 - 1.4; pz += 2.0 + rand() * 1.7) {
     if (rand() < 0.65) tree(B, x0 + 0.85 + rand() * 0.3, pz, 0.7 + rand() * 0.5, rand);
@@ -67,7 +68,7 @@ export function island(B, plan, rand) {
   }
   for (let i = 0; i < 70; i++) {
     const px = x0 + 0.4 + rand() * (w - 0.8);
-    const pz = i % 2 ? z1 - 0.35 - rand() * (MARGIN - 0.8) : z0 + 0.35 + rand() * (MARGIN - 0.8);
+    const pz = i % 2 ? z1 - 0.35 - rand() * (FRONT - 0.8) : z0 + 0.35 + rand() * (MARGIN - 0.8);
     g.cone(0.045, 0.13, px, -0.08, pz, rand() < 0.5 ? P.grassDark : '#c4d481', { seg: 5 });
   }
   // Entrance path.
@@ -76,7 +77,12 @@ export function island(B, plan, rand) {
   lamp.cyl(0.035, 0.05, 1.2, 0, 0.5, 0, P.metal, { seg: 8 }); lamp.cone(0.2, 0.14, 0, 1.33, 0, P.woodDark);
   glow.ball(0.1, 0, 1.18, 0, '#ffdc96');
   B.pool(maxX + 0.55, plan.entrance.z - 1.1, 2.4);
-  for (const plot of plan.empty) garden(B, plot, rand);
+  // Stepping stones from the entrance to the front garden.
+  const lane = [];
+  for (let z = plan.entrance.z + 1.1; z < maxZ + 1; z += 0.82) lane.push([maxX + 1.25 + Math.sin(z) * 0.12, z]);
+  for (let x = maxX + 0.9; x > minX + 2; x -= 0.86) lane.push([x, maxZ + 0.95 + Math.sin(x * 0.9) * 0.14]);
+  for (const [px, pz] of lane) g.cyl(0.27, 0.29, 0.05, px, -0.135, pz, P.stone, { seg: 8 });
+  for (const plot of plan.empty) if (!plot.free) garden(B, plot, rand);
 }
 
 // A plot with no room yet: a small courtyard waiting for the company to grow.

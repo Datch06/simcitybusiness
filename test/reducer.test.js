@@ -7,6 +7,7 @@ import { initialState } from '../src/core/state.js';
 import * as world from '../src/core/commands-world.js';
 import { answerQuestion, createMission, decideDelivery, stopMission } from '../src/core/commands-missions.js';
 import { levelForXp, rewards, xpForLevel } from '../src/core/progress.js';
+import * as progress from '../src/core/progress.js';
 import { scriptedEngine, setup, tempDir, until } from '../scripts/testing.js';
 
 const asksOnce = () => scriptedEngine({
@@ -88,4 +89,11 @@ test('an early hire never gets the id of someone already there', (t) => {
   const ids = [company.state.rooms, company.state.employees, company.state.missions].flat().map((x) => x.id);
   assert.equal(new Set(ids).size, ids.length, ids.join(' '));
   assert.ok(who.id && mission.id);
+});
+
+test('the first hire is within reach after three approved jobs, the next ones cost more', () => {
+  assert.equal(progress.hireCost({ private: { stats: { hires: 0 } } }), 75);
+  assert.equal(progress.hireCost({ private: { stats: { hires: 1 } } }), 150);
+  const quest = progress.QUESTS.find((q) => q.id === 'approve-3');
+  assert.ok(3 * progress.BASE_REWARD.coins + quest.coins >= progress.FIRST_HIRE_COST);
 });

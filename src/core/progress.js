@@ -4,8 +4,12 @@ export const FIRST_TRY_BONUS = 1.5;
 export const START_TRUST = 50;
 export const CHIEF_TRUST = 70;
 export const HIRE_COST = 150;
+export const FIRST_HIRE_COST = 75;
 export const BASE_SLOTS = 5;
 export const MAX_SLOTS = 9;
+
+// The first hire comes with the third approved job: a new player should not wait longer to see the team grow.
+export const hireCost = (state) => (state.private?.stats?.hires ? HIRE_COST : FIRST_HIRE_COST);
 
 export const xpForLevel = (level) => (50 * level * (level + 1)) / 2;
 

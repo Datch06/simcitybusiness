@@ -1,5 +1,5 @@
 import { GameError, notFound, text } from './errors.js';
-import { HIRE_COST, QUESTS, roomSlots } from './progress.js';
+import { QUESTS, hireCost, roomSlots } from './progress.js';
 import { requireCompany } from './commands-missions.js';
 import { DEFAULT_SETTINGS } from './state.js';
 import { catalogue, roles, SPARE_NAMES, starterCompany } from '../templates/index.js';
@@ -77,14 +77,15 @@ export function hire(company, { roleId, roomId, name }) {
   const room = exists(state.rooms, roomId, 'room');
   if (room.kind === 'boss') throw invalid('Nobody else sits in the boss’s office.');
   if (state.company.level < role.minLevel) throw new GameError('locked_level', `This role opens at level ${role.minLevel}.`, 409);
-  if (state.company.coins < HIRE_COST) throw new GameError('coins', `Hiring costs ${HIRE_COST} coins.`, 409);
+  const cost = hireCost(state);
+  if (state.company.coins < cost) throw new GameError('coins', `Hiring costs ${cost} coins.`, 409);
   const taken = new Set(state.employees.map((e) => e.name));
   const chosen = text(name, 'name', { max: 40, required: false })
     || SPARE_NAMES.find((n) => !taken.has(n)) || `${role.title} ${state.employees.length + 1}`;
   const id = company.newId('e');
   const isChief = room.kind === 'office' && !state.employees.some((e) => e.roomId === roomId && e.isChief);
   const employee = { id, name: chosen, roleId, title: role.title, roomId, isChief, look: { seed: seedOf(`${chosen}${id}`) } };
-  company.emit('employee.hired', { employee, cost: HIRE_COST });
+  company.emit('employee.hired', { employee, cost });
   return company.state.employees.find((e) => e.id === id);
 }
 

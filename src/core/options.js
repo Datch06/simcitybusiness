@@ -6,7 +6,7 @@ import { dataDir } from '../config.js';
 import { MODELS } from '../engines/api/pricing.js';
 import { checkPack } from '../packs/install.js';
 import { roles } from '../templates/index.js';
-import { HIRE_COST, officeSlots } from './progress.js';
+import { hireCost, officeSlots } from './progress.js';
 
 export { officeSlots };
 
@@ -22,7 +22,7 @@ export function keyCommandLine(dir) {
 
 export function gameOptions(company) {
   const { state } = company;
-  const base = { models: MODELS, keyCommand: keyCommandLine(company.dir), hireCost: HIRE_COST };
+  const base = { models: MODELS, keyCommand: keyCommandLine(company.dir), hireCost: hireCost(state) };
   if (!state.company) return { ...base, roles: [], slots: null };
   return {
     ...base,

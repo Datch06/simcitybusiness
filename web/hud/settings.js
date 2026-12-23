@@ -70,6 +70,7 @@ export function createSettings(actions, redraw, options) {
     const paid = state.missions.filter((m) => m.costUsd > 0).slice(-5).reverse();
     return h('div', { class: 'box' },
       h('p', {}, h('b', { text: t('spend.today', { amount: money(state.spend.todayUsd) }) })),
+      paid.length > 0 && h('p', { class: 'muted', text: t('spend.last') }),
       paid.length > 0 && h('ul', { class: 'costs' }, paid.map((m) => h('li', {},
         h('span', { text: m.title }), h('small', { text: money(m.costUsd) })))),
       h('p', { class: 'muted', text: t('spend.estimate') }));

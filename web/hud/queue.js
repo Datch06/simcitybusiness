@@ -6,7 +6,7 @@ import { failureText, money } from './forms.js';
 import { createGoal } from './goals.js';
 import { createIdeas } from './ideas.js';
 import { createLevelUp } from './levels.js';
-import { lastVisit, notStarted, personStatus, previousNote } from './model.js';
+import { lastVisit, notStarted, onHold, personStatus, previousNote } from './model.js';
 import { createPause } from './pause.js';
 import { createPiece } from './piece.js';
 import { createResult } from './result.js';
@@ -138,7 +138,9 @@ function held(state) {
 
 // Shown when nothing waits: who is busy, in a few words, and what could be asked next.
 function quiet(state, actions, ideas, wishes) {
-  const busy = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
+  const held = new Set(onHold(state).map((m) => m.employeeId));
+  const active = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
+  const busy = active.filter((e) => !held.has(e.id));
   const withChief = state.questions.filter((q) => !q.answer && q.level === 'chief').length;
   const stuck = state.employees.map((e) => [e, personStatus(state, e)]).filter(([, status]) => status.kind === 'stuck');
   const row = (e, line, kind) => {
@@ -147,14 +149,14 @@ function quiet(state, actions, ideas, wishes) {
       avatar(e, room, 36), h('span', {}, h('b', { text: e.name }), h('small', { text: line }))));
   };
   const back = lastVisit(state);
-  const title = back ? t('quiet.back', { n: state.company.day }) : t(busy.length ? 'quiet.title' : 'quiet.free');
+  const title = back ? t('quiet.back', { n: state.company.day }) : t(active.length ? 'quiet.title' : 'quiet.free');
   return h('div', { class: 'quiet' },
     h('h2', { tabindex: -1, text: title }),
     back?.approved > 0 && h('p', { text: tn('quiet.last', back.approved) }),
-    h('p', { class: 'muted', text: busy.length ? tn('quiet.busy', busy.length) : t('quiet.idle') }),
+    h('p', { class: 'muted', text: busy.length || !held.size ? (busy.length ? tn('quiet.busy', busy.length) : t('quiet.idle')) : tn('quiet.onHold', held.size) }),
     withChief > 0 && h('p', { class: 'muted', text: tn('quiet.withChief', withChief) }),
     h('ul', {}, stuck.slice(-3).map(([e, status]) => row(e, failureText(status.mission.error), 'stuck')),
-      busy.slice(0, 5).map((e) => {
+      active.slice(0, 5).map((e) => {
         const m = state.missions.find((x) => x.id === e.missionId);
         return row(e, [m?.title, m?.costUsd > 0 && money(m.costUsd)].filter(Boolean).join(' · '), 'busy');
       })),

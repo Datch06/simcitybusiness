@@ -8,10 +8,16 @@ export function format(template, params = {}) {
   return template.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''));
 }
 
+// In French, a sign that goes with a word never starts the next line.
+const glue = (text) => text.replace(/« /g, '«\u00a0').replace(/ (?=[»?!:;])/g, '\u00a0');
+export const glued = (table) => Object.fromEntries(Object.entries(table).map(([key, text]) => [key, glue(text)]));
+
 export async function setLocale(locale) {
   const wanted = LOCALES.includes(locale) ? locale : 'en';
   for (const name of new Set(['en', wanted])) {
-    tables[name] ??= await fetch(`./i18n/${name}.json`).then((r) => r.json());
+    if (tables[name]) continue;
+    const table = await fetch(`./i18n/${name}.json`).then((r) => r.json());
+    tables[name] = name === 'fr' ? glued(table) : table;
   }
   current = wanted;
   document.documentElement.lang = wanted;

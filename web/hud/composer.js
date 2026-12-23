@@ -19,13 +19,23 @@ export function createComposer(box, actions) {
   let busy = false;
 
   // One line until more is written: a job worth paying for deserves a few details.
-  const fit = () => {
+  const grow = () => {
     input.style.height = 'auto';
     input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+    return input.offsetHeight;
+  };
+  const fit = () => {
+    // On a phone, a text of several lines gets the whole width.
+    input.form.classList.remove('long');
+    if (grow() > 60) {
+      input.form.classList.add('long');
+      grow();
+    }
   };
   input.addEventListener('input', () => { send.disabled = !input.value.trim(); fit(); });
   input.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    // The keyboard of a phone has no other way to start a line, and the button is right there.
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || matchMedia('(pointer: coarse)').matches) return;
     event.preventDefault();
     input.form.requestSubmit();
   });

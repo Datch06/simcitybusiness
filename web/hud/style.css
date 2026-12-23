@@ -299,6 +299,7 @@ input[type="radio"], input[type="checkbox"] { width: 22px; height: 22px; accent-
 .command { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .command code { flex: 1 1 14em; min-width: 0; background: var(--bg); border-radius: 10px; padding: 10px 12px; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 .costs li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.costs small { white-space: nowrap; }
 .past li > span { display: grid; gap: 2px; min-width: 0; }
 button.person.stuck small { color: var(--bad); white-space: normal; }
 
@@ -370,9 +371,17 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   .goal .pay { display: flex; align-items: center; }
   /* A card needs the room, except while the visit points at the goal. */
   body:is([data-card="delivery"], [data-card="question"], [data-card="trouble"]) .goal:not(.collect, .spot) { display: none; }
+  body:is([data-card="question"], [data-card="trouble"]) :is(.goal:not(.spot), .result) { display: none; }
+  /* A pause comes first, and everything under it stays within reach. */
+  body:has(.pause:not([hidden])):not([data-card="drawer"], :has(.levelup:not([hidden]))) { --stage: 12dvh; }
+  .queue:has(> .pause:not([hidden])) { overflow-y: auto; }
+  .queue:has(> .pause:not([hidden])) > .slot { flex: none; max-height: 60dvh; }
   /* A level reached has the small screen for itself, until the player goes on. */
   .levelup:not([hidden]) ~ * { display: none !important; }
   .levelup { padding: 11px; gap: 11px; }
+  .queue:has(> .levelup:not([hidden])) { overflow-y: auto; }
+  body:has(.levelup:not([hidden])) #composer .price { display: none; }
+  body[data-look]:has(.levelup:not([hidden])) { --stage: 48dvh; }
   .soon { padding-top: 5px; }
   .goal .soon b, .soon span { font-size: 12px; }
   .wish { padding: 7px 9px; }
@@ -393,6 +402,10 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   #composer select { max-width: 6.8em; padding-inline: 6px; }
   #composer button { padding-inline: 10px; }
   .note { margin: 0; border-radius: 0; }
+  #composer form.long { flex-wrap: wrap; justify-content: flex-end; }
+  #composer form.long textarea { flex: 1 0 100%; }
+  /* While something is being read, the price waits for the next job to be written. */
+  body:is([data-card="delivery"], [data-card="question"], [data-card="trouble"], [data-card="drawer"], [data-card="person"]) #composer:not(:focus-within):has(textarea:placeholder-shown) .price { display: none; }
   #desk { border-left: 0; border-top: 2px solid var(--line); padding: 6px 8px 8px; }
   .queue { gap: 4px; }
   .count { gap: 6px; flex-wrap: nowrap; white-space: nowrap; }

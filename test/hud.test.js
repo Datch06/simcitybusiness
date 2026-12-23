@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { currentItem, notStarted, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { currentItem, notStarted, onHold, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
-import { format } from '../web/hud/i18n.js';
+import { format, glued } from '../web/hud/i18n.js';
+import { priceNote } from '../web/hud/forms.js';
+import { moreMoney } from '../web/hud/trouble.js';
 import { startGame } from '../src/game.js';
 import { cleanup, request, tempDir } from '../scripts/testing.js';
 
@@ -101,6 +103,39 @@ test('documents and tables are read as plain blocks', () => {
   assert.equal(blocks[4].text, '<x>');
   assert.deepEqual(inline('a **b** `c`').map((p) => p.kind), ['text', 'b', 'text', 'code']);
   assert.deepEqual(parseCsv('a,"b,""c"""\r\n1,2\n'), [['a', 'b,"c"'], ['1', '2']]);
+});
+
+test('tables, rules and links of a real piece stay readable, and a link shows where it goes', () => {
+  const [table, rule, last] = parseMarkdown('| A | B |\n|---|:-:|\n| 1 | **2** |\n\n---\n\nend');
+  assert.deepEqual([table.type, table.rows], ['table', [['A', 'B'], ['1', '**2**']]]);
+  assert.deepEqual([rule.type, last.type], ['rule', 'p']);
+  assert.equal(inline('see [the page](https://example.test/a)').map((p) => p.text).join(''), 'see the page (https://example.test/a)');
+  assert.doesNotMatch(inline('[x](javascript:alert(1))').map((p) => p.kind).join(), /link/);
+});
+
+test('a job that stopped waits for the player, a job on hold does not', () => {
+  const base = { company: {}, settings: { engine: 'api' }, pause: { reason: 'network' }, questions: [], deliveries: [], rooms: [],
+    employees: [{ id: 'e1', roomId: 'r', isChief: true }] };
+  const mission = (id, status, more) => ({ id, employeeId: 'e1', engine: 'api', status, closedAt: '2026-01-01', ...more });
+  const state = { ...base, missions: [mission('a', 'failed', { needsYou: true }), mission('b', 'failed', { needsYou: false }), mission('c', 'queued')] };
+  assert.deepEqual(waiting(state).map((x) => [x.type, x.mission.id]), [['trouble', 'a']]);
+  assert.deepEqual(onHold(state).map((m) => m.id), ['c']);
+  assert.equal(personStatus({ ...state, missions: [mission('c', 'queued')] }, state.employees[0]).kind, 'onHold');
+});
+
+test('the money offered is enough to go on, and the price line says what matters first', () => {
+  const settings = { missionBudgetUsd: 0.5 };
+  assert.equal(moreMoney({ costUsd: 0.4, extraUsd: 0, needUsd: 0.2 }, settings), 0.5);
+  const big = { costUsd: 0.4, extraUsd: 0, needUsd: 0.9 };
+  const more = moreMoney(big, settings);
+  assert.ok(0.5 + more - big.costUsd >= big.needUsd && more < 0.82, String(more));
+  // Without its table, a text is its own key.
+  const note = (usualUsd, leftTodayUsd, apiKeyPresent = true) => priceNote({ quote: { usualUsd, leftTodayUsd }, settings, apiKeyPresent });
+  assert.deepEqual([note(0.1, 2), note(0.6, 2), note(0.1, 0.05), note(0.1, 2, false)], ['price.usual', 'price.cap', 'price.day', 'price.noKey']);
+});
+
+test('in French, no line starts with a closing mark', () => {
+  assert.doesNotMatch(Object.values(glued(tables.fr)).join('\n'), / [»?!:;]|« /);
 });
 
 test('text colours keep a readable contrast in light and dark', () => {

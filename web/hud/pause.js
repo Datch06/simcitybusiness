@@ -6,13 +6,16 @@ import { onHold } from './model.js';
 import { createOptions } from './options.js';
 
 const KEY = ['key_missing', 'key_unsafe', 'key_invalid', 'key_refused'];
-const SETTINGS = ['budget_day', 'model_unavailable'];
+const SETTINGS = ['budget_day', 'model_unavailable']; // what the player can change lies there
 
 const hour = (at) => new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(new Date(at));
 
 export function createPause(actions) {
   const options = createOptions(actions, () => actions.refresh());
   const el = h('section', { class: 'pause', role: 'alert', hidden: true });
+  const settings = (kind) => h('button', {
+    type: 'button', class: kind, 'data-f': 'pauseSettings', onclick: () => actions.openBook('settings'), text: t('person.settings'),
+  });
   let shown = '';
   return {
     el,
@@ -33,10 +36,13 @@ export function createPause(actions) {
         line && command(line),
         why.retryAt && h('p', { class: 'muted', text: t('pause.auto', { time: hour(why.retryAt) }) }),
         h('div', { class: 'row' },
-          h('button', { type: 'button', class: 'primary', 'data-f': 'resume', onclick: actions.resume, text: t(why.retryAt ? 'pause.now' : 'pause.resume') }),
-          (SETTINGS.includes(why.reason) || KEY.includes(why.reason)) && h('button', {
-            type: 'button', class: 'soft', 'data-f': 'pauseSettings', onclick: () => actions.openBook('settings'), text: t('person.settings'),
-          })));
+          SETTINGS.includes(why.reason) && settings('primary'),
+          // The day's limit gives way only to a higher one, or to tomorrow.
+          why.reason !== 'budget_day' && h('button', {
+            type: 'button', class: SETTINGS.includes(why.reason) ? 'soft' : 'primary', 'data-f': 'resume',
+            onclick: actions.resume, text: t(why.retryAt ? 'pause.now' : 'pause.resume'),
+          }),
+          KEY.includes(why.reason) && settings('soft')));
     },
   };
 }

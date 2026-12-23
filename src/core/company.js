@@ -3,6 +3,9 @@ import { replay, apply } from './reducer.js';
 import { publicState } from './state.js';
 import { hasKey } from '../engines/api/key.js';
 
+// Above any fixed id of the starting team (e1 to e9) and any id made by earlier versions.
+const ID_BASE = 1000;
+
 export { apply, replay };
 
 // The only place events are born: a command validates, then emits.
@@ -28,7 +31,8 @@ export function openCompany({ dir, now = () => new Date() }) {
     },
     // Whether a key exists is all the page ever learns about it.
     view: () => ({ ...publicState(state, now(), activities), apiKeyPresent: hasKey(dir) }),
-    newId: (prefix) => `${prefix}${state.seq + 1}`,
+    // The event number only grows, so an id is never given twice.
+    newId: (prefix) => `${prefix}${ID_BASE + state.seq + 1}`,
     emit(type, data) {
       if (closed) return null;
       const event = { seq: state.seq + 1, at: now().toISOString(), type, data };

@@ -77,3 +77,15 @@ test('levels and rewards follow the contract', () => {
   assert.deepEqual(rewards({ firstTry: false }), { xp: 20, companyXp: 10, coins: 15 });
   assert.deepEqual(rewards({ firstTry: true }), { xp: 30, companyXp: 15, coins: 23 });
 });
+
+test('an early hire never gets the id of someone already there', (t) => {
+  const { company } = setup(t);
+  world.foundCompany(company, { name: 'Test' });
+  // Enough coins before the event numbers pass the fixed ids of the starting team.
+  for (let i = 0; i < 3; i += 1) company.emit('quest.claimed', { id: 'first-try-5' });
+  const who = world.hire(company, { roleId: 'writer', roomId: 'studio' });
+  const mission = createMission(company, { title: 'First', employeeId: who.id });
+  const ids = [company.state.rooms, company.state.employees, company.state.missions].flat().map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length, ids.join(' '));
+  assert.ok(who.id && mission.id);
+});

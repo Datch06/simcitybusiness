@@ -74,5 +74,5 @@ const back = await state();
 const save = packSave('/company');
 second.letGo();
 
-console.log(JSON.stringify({ tried, changes, sealed: seen === file.sha256, refused, state: back, save }));
-process.exit(0);
+// Leaves once all of it is written: a long answer goes out in several pieces.
+process.stdout.write(JSON.stringify({ tried, changes, sealed: seen === file.sha256, refused, state: back, save }), () => process.exit(0));

@@ -1,0 +1,179 @@
+# Architecture
+
+> Working codename: **BOSS**. The public name lives in one place only: `src/config.js` (`APP_NAME`, `SLUG`). Never hard-code it elsewhere.
+
+## The idea in five lines
+
+You run a company. Your employees are real AI agents, and the work they do is real.
+You hand out missions, people walk to their desk and get to work, and when they are stuck they do not
+interrupt you: they ask their chief first. Only what a chief cannot settle reaches your office.
+Finished work is brought to you, you look at it and you decide. Approved work makes the company grow.
+
+It is a video game on the surface and a decision system underneath. The game is never decorative:
+**every animation, badge and coin is caused by something that really happened.**
+
+## Rules that never bend
+
+1. **Local first.** The server listens on `127.0.0.1` only. No account, no telemetry, no outgoing call except the ones the chosen engine makes.
+2. **Zero runtime dependency.** Node 20 or later, plain ES modules, no build step. The only vendored library is three.js (MIT).
+3. **Safe by default.** An employee works inside its own mission folder. No shell command, no access to the rest of the disk unless the boss turns it on.
+4. **The seal.** An approval is worth only for the exact version the boss saw: it carries the SHA-256 of the files. If anything changes, the approval is void and the piece comes back.
+5. **Nothing leaves without the boss.** No level, no trust score and no pack can ever unlock sending, publishing, paying or deleting outside the mission folder.
+6. **Try it for free.** The `demo` engine plays a whole company without any AI and without any key.
+7. **English and French** from day one. No user-facing string in the code: everything goes through `web/i18n/*.json`.
+
+## Layout
+
+```
+bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--no-open]
+src/config.js           name, slug, version, defaults
+src/core/store.js       append-only event log (events.jsonl) + snapshot, crash safe
+src/core/company.js     commands -> events, and the pure reducer apply(state, event)
+src/core/chain.js       the decision chain: employee -> chief -> boss, house rules
+src/core/progress.js    XP, levels, coins, trust, achievements, quests (pure functions)
+src/core/runner.js      gives missions to the engine, respects energy and concurrency
+src/engines/index.js    engine interface and registry
+src/engines/demo.js     simulated company, deterministic with a seed
+src/engines/claude.js   real work through the user's own tools (see ENGINES.md)
+src/packs/*.js          manifest validation, safety scan, install, remove
+src/server/http.js      static files, REST, Server-Sent Events
+web/index.html          one page
+web/app.js              wires state, scene and HUD together
+web/scene/*.js          three.js office
+web/hud/*.js            panels, badges, sounds
+web/i18n/en.json fr.json
+web/vendor/three/       three.js, LICENSE, PROVENANCE.txt
+packs/                  packs shipped with the game
+test/                   node --test
+```
+
+## State
+
+`GET /api/state` returns this object. The reducer is the single source of truth: replaying `events.jsonl` from zero must give the same state.
+
+```js
+{
+  seq: 128,                                  // last event number
+  company: { name, locale: 'en'|'fr', createdAt, level, xp, xpNext, coins, day: 3 },
+  settings: { engine: 'demo'|'claude', energyMax: 20, concurrency: 2, chiefAnswers: true, sound: true },
+  energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: protects the user's own plan
+  rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1 }],
+  employees: [{
+    id, name, roleId, title, roomId, isChief,
+    look: { seed: 1234 },                     // everything visual derives from the seed
+    xp, level, trust: 0..100,
+    status: 'idle'|'walking'|'working'|'asking'|'waiting'|'presenting'|'celebrating'|'off',
+    missionId: null|id, activity: 'short sentence, what they are doing now'
+  }],
+  missions: [{
+    id, title, brief, employeeId, roomId, from: 'boss'|'round', createdAt, startedAt, closedAt,
+    status: 'queued'|'working'|'question'|'review'|'approved'|'dropped'|'failed',
+    deliveryId: null|id, questionIds: [], error: null|string
+  }],
+  questions: [{
+    id, missionId, employeeId, text, options: [string], suggestion: string|null,
+    level: 'chief'|'boss', chiefNote: string|null,
+    answer: null | { by: 'chief'|'boss', text, ruleId }, askedAt, answeredAt
+  }],
+  deliveries: [{
+    id, missionId, employeeId, version: 1, title, summary,
+    files: [{ path, kind: 'markdown'|'text'|'html'|'image'|'code'|'other', bytes, sha256 }],
+    seal,                                     // sha256 over the sorted list of path + sha256
+    decision: null|'approve'|'fix'|'drop', note, submittedAt, decidedAt
+  }],
+  rules: [{ id, text, roomId: null|id, createdAt, uses: 0 }],   // what the boss decided once and for all
+  rounds: [{ id, title, brief, employeeId, days: ['mon',…], at: '09:00', active, lastRunAt }],
+  decor: [{ id, itemId, roomId, x, z, r }],
+  packs: [{ id, version, name, kinds: ['roles','rooms','decor','rounds'], source, enabled }],
+  achievements: [{ id, at }],
+  quests: [{ id, progress, goal, done, claimed }],
+  journal: [{ at, kind, text, refs }]         // the last 200 lines, human readable
+}
+```
+
+## Events
+
+Every change is one line of `events.jsonl`: `{ seq, at, type, data }`. Types:
+
+`company.created` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
+`mission.created` `mission.started` `mission.failed` `mission.closed`
+`question.asked` `question.escalated` `question.answered`
+`delivery.submitted` `delivery.decided`
+`rule.added` `rule.removed` `rule.used`
+`round.added` `round.changed` `round.ran` `round.removed`
+`decor.bought` `decor.moved` `pack.installed` `pack.removed` `quest.claimed`
+
+XP, coins, levels, trust and achievements are **computed by the reducer** from these events. They are never sent by a client.
+
+Fine-grained activity (one line per tool used by an agent) is not stored in the log. It travels on the live stream only.
+
+## HTTP
+
+Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry `x-boss-token` (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most.
+
+| Method and path | Body | Answer |
+|---|---|---|
+| `GET /api/state` | | state |
+| `GET /api/live` | | SSE: `change` `{seq, event, state}`, `activity` `{employeeId, missionId, text, tool}` |
+| `POST /api/company` | `{name, locale, template}` | first launch |
+| `POST /api/missions` | `{title, brief, employeeId? , roomId?}` | mission. Without a person, the reception picks the best role |
+| `POST /api/missions/:id/stop` | | |
+| `POST /api/questions/:id/answer` | `{text, remember: bool}` | `remember` turns the answer into a house rule |
+| `POST /api/deliveries/:id/decide` | `{version, seal, decision, note}` | 409 `{error:'changed'}` if the seal no longer matches the files on disk |
+| `GET /api/deliveries/:id/file?path=` | | raw file, inside the mission folder only, `Content-Security-Policy: sandbox` |
+| `POST /api/employees` | `{roleId, roomId, name?}` | hire (costs coins above the starting team) |
+| `POST /api/rooms` | `{name, color}` | needs the company level that opens a slot |
+| `POST /api/rules` `DELETE /api/rules/:id` | | |
+| `POST /api/rounds` `PATCH /api/rounds/:id` `DELETE …` | | |
+| `GET /api/shop` `POST /api/shop/buy` | `{itemId, roomId, x, z, r}` | decor bought with coins |
+| `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path}` | check returns the full list of what the pack contains and asks for |
+| `PATCH /api/settings` | partial settings | |
+
+Errors: `{ error: 'code', message }` with a 4xx status.
+
+## Engine interface
+
+```js
+export default {
+  id: 'demo',
+  async probe() {},                        // -> { ok, label, detail }  can it run on this machine?
+  // Runs one step of a mission until it delivers, asks, or fails.
+  // ctx: { mission, employee, role, room, rules, dir, locale, session, input, signal, onActivity(text, tool) }
+  //   dir     : the mission folder, the only place it may write
+  //   session : opaque value returned by the previous step, to continue the same conversation
+  //   input   : null at first, then { kind:'answer', text } or { kind:'fix', note }
+  async run(ctx) {},
+  // -> { kind:'question', text, options, suggestion, session }
+  // -> { kind:'delivery', title, summary, session }     files are read from dir by the core, never trusted from the engine
+  // -> { kind:'failed', reason, session }
+  // A chief answers a question from the team, or passes it up.
+  async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal } -> { answer } or { escalate: note }
+}
+```
+
+## Progress
+
+- Approving a delivery: 20 XP to the employee, 10 XP to the company, 15 coins. First try without a fix: XP and coins x1.5.
+- Asking for a fix costs nothing. Dropping a mission gives nothing and takes nothing.
+- **Trust** (per employee): +6 on an approval at first try, +3 after a fix, -4 on a drop. At 70, their questions may be settled by their chief without a matching house rule. Trust never opens anything listed in rule 5.
+- Company levels open room slots, roles and decor. Level n needs `50 * n * (n + 1) / 2` XP in total.
+- Coins are earned, never bought. There is no real money inside the game loop.
+
+## Scene API
+
+```js
+const scene = await createScene(container, { onPick, locale, quality: 'auto'|'low'|'high' });
+scene.update(state);                 // full state, idempotent
+scene.activity({ employeeId, text }); // screen flickers, bubble over the head
+scene.focus('employee:ID' | 'room:ID' | 'boss' | null);
+scene.celebrate(employeeId, { coins, xp });
+scene.stats();                       // { fps, drawCalls, triangles }
+scene.dispose();
+// onPick({ type:'employee'|'room'|'boss'|'decor'|'desk', id })
+```
+
+Who walks, and why:
+- `asking` with level `chief`: the employee gets up and goes to the chief's desk.
+- `asking` with level `boss`, or `presenting`: **the chief** walks to the boss's office and queues there. The boss only ever sees chiefs, and each chief brings the questions of the whole room.
+- `working`: at the desk, typing, the screen shows the real activity.
+- `idle`: coffee, lounge, chat. Calm, never frantic.

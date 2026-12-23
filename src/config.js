@@ -5,6 +5,9 @@ import path from 'node:path';
 export const APP_NAME = 'BOSS';
 export const SLUG = 'boss';
 export const VERSION = '0.1.0';
+// Where the source code and the page to play in the browser are published. Empty until they are: nothing links to them.
+export const REPOSITORY = '';
+export const SITE = '';
 export const DEFAULT_PORT = 4870;
 export const ENV_PREFIX = SLUG.toUpperCase().replaceAll('-', '_');
 export const DATA_ENV = `${ENV_PREFIX}_DATA`;

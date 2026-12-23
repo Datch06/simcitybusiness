@@ -1,0 +1,78 @@
+// Run by test/play.test.js: plays the page made by build-web.js without a browser, with the very import map of the page.
+// node scripts/play-in-node.js FOLDER -> one line of JSON.
+import fs from 'node:fs';
+import { register } from 'node:module';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { cutNetwork, memoryStorage } from './testing-browser.js';
+
+const out = fs.realpathSync(path.resolve(process.argv[2]));
+const page = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+const base = `${pathToFileURL(out).href}/`;
+const { imports } = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(page)[1]);
+const map = Object.fromEntries(Object.entries(imports).map(([name, target]) =>
+  [name.startsWith('./') ? new URL(name, base).href : name, new URL(target, base).href]));
+
+// Inside the page there is no Node: what the import map does not name does not exist.
+register(`data:text/javascript,${encodeURIComponent(`
+  const map = ${JSON.stringify(map)};
+  const base = ${JSON.stringify(base)};
+  export async function resolve(name, context, next) {
+    if (!context.parentURL?.startsWith(base)) return next(name, context);
+    const url = map[name] ?? (/^\\.\\.?\\//.test(name) ? new URL(name, context.parentURL).href : null);
+    if (!url) throw new Error('The page asks for ' + name);
+    return next(map[url] ?? url, context);
+  }`)}`);
+
+const tried = cutNetwork();
+const storage = memoryStorage();
+Object.assign(globalThis, { indexedDB: storage.indexedDB, IDBKeyRange: storage.IDBKeyRange });
+
+const folder = new URL(/href="(\.\/v-\w+\/)game-files\.json"/.exec(page)[1], base);
+const load = (file) => import(new URL(file, folder).href);
+const { mount } = await load('play/node/fs.js');
+mount('/game', Object.entries(JSON.parse(fs.readFileSync(new URL('game-files.json', folder), 'utf8'))));
+const { openKeep } = await load('play/keep.js');
+const { begin, api, listen, readPiece, fingerprint } = await load('play/api.js');
+const { packSave } = await load('src/save-file.js');
+(await load('src/engines/demo.js')).default.configure({ speed: 400 });
+
+const pace = { chiefDelayMs: 5, tickMs: 20 };
+const state = () => api('GET', '/api/state');
+const until = async (label, check) => {
+  for (const end = Date.now() + 40_000; Date.now() < end;) {
+    const found = check(await state());
+    if (found) return found;
+    await new Promise((resolve) => { setTimeout(resolve, 10); });
+  }
+  throw new Error(`Never happened: ${label}`);
+};
+const refusal = async (...call) => api(...call).then(() => null, (error) => error.code);
+
+const keep = await openKeep();
+const first = begin({ keep, saved: await keep.take(), locale: 'fr', pace });
+let changes = 0;
+listen({ change: () => { changes += 1; }, activity() {} });
+
+const question = await until('a question', (s) => s.questions.find((q) => q.level === 'boss' && !q.answer));
+await api('POST', `/api/questions/${question.id}/answer`, { text: question.options[0] });
+const review = await until('a piece of work', (s) => s.deliveries.find((d) => !d.decision));
+const [file] = review.files;
+const seen = await fingerprint(await readPiece(review.id, file.path));
+await api('POST', `/api/deliveries/${review.id}/decide`, { decision: 'approve', version: review.version, seal: review.seal });
+await until('nobody at work', (s) => s.missions.every((m) => !['queued', 'working'].includes(m.status)) && s.deliveries.filter((d) => !d.decision).length);
+const refused = { key: await refusal('PATCH', '/api/settings', { engine: 'api' }), address: await refusal('GET', '/api/nothing') };
+const [shipped] = (await api('GET', '/api/packs/shipped')).packs;
+await api('POST', '/api/packs/install', { path: shipped.path, addRounds: true });
+await first.settled();
+first.letGo();
+
+// Coming back later: everything is read again from the storage of the browser.
+const again = await openKeep();
+const second = begin({ keep: again, saved: await again.take(), locale: 'en', pace });
+const back = await state();
+const save = packSave('/company');
+second.letGo();
+
+console.log(JSON.stringify({ tried, changes, sealed: seen === file.sha256, refused, state: back, save }));
+process.exit(0);

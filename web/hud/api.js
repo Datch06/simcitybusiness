@@ -20,6 +20,12 @@ export async function api(method, path, body) {
   return data;
 }
 
+// The seal of what the player is reading, computed here and not taken from the server.
+export async function fingerprint(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 // The bytes of one file of a finished piece.
 export async function readPiece(deliveryId, file) {
   const response = await fetch(`/api/deliveries/${deliveryId}/file?path=${encodeURIComponent(file)}`, { cache: 'no-store' });

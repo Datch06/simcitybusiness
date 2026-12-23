@@ -1,13 +1,11 @@
 // Shows a finished piece in full. Each file is checked against the fingerprint of what was handed in:
 // what the boss reads is what the boss approves.
-import { readPiece } from './api.js';
+import { fingerprint, readPiece } from './api.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { inline, parseCsv, parseMarkdown } from './text.js';
 
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
-
-const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 const spans = (value) => inline(value).map((p) => (p.kind === 'text' ? p.text : h(p.kind, { text: p.text })));
 
@@ -75,7 +73,7 @@ export function createPiece(delivery) {
     box.append(slot);
     try {
       const bytes = await readPiece(delivery.id, file.path);
-      const same = hex(await crypto.subtle.digest('SHA-256', bytes)) === file.sha256;
+      const same = await fingerprint(bytes) === file.sha256;
       slot.lastChild.replaceWith(view(file, bytes, urls));
       if (!same) slot.lastChild.before(h('p', { class: 'warning', text: t('piece.changed') }));
       return true;

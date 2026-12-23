@@ -8,6 +8,9 @@ const KEY = 'tour-done';
 const remembered = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 const remember = () => { try { localStorage.setItem(KEY, '1'); } catch { /* private window */ } };
 
+// A company erased leaves nothing behind, the visit included.
+export const forgetTour = () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } };
+
 export function startTour(box) {
   if (remembered()) return () => false;
   let step = 0;

@@ -1,0 +1,278 @@
+// The page that plays without a server: the same files as the local game, nothing sent, and a company that is not lost.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import nodeCrypto from 'node:crypto';
+import nodeFs from 'node:fs';
+import nodePath from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildWeb, lighter, policy, serveWeb } from '../scripts/build-web.js';
+import { cleanup, request, tempDir } from '../scripts/testing.js';
+import { memoryStorage } from '../scripts/testing-browser.js';
+import { openCompany } from '../src/core/company.js';
+import { openSave } from '../src/save-file.js';
+import fs, { mount, onWrite } from '../play/node/fs.js';
+import path from '../play/node/path.js';
+import { sha256 } from '../play/node/crypto.js';
+import { setTimeout as sleep } from '../play/node/timers.js';
+import { openKeep, saver } from '../play/keep.js';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const REPO = 'https://git.example.org/someone/game';
+
+function build(t, options = {}) {
+  const made = buildWeb({ out: nodePath.join(tempDir(t), 'site'), repo: '', site: '', ...options });
+  const files = nodeFs.readdirSync(made.out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+    .map((e) => nodePath.relative(made.out, nodePath.join(e.parentPath ?? e.path, e.name)).replaceAll('\\', '/'));
+  const read = (file) => nodeFs.readFileSync(nodePath.join(made.out, file), 'utf8');
+  return { ...made, files, read };
+}
+
+test('the page holds everything it asks for, by relative addresses, and nothing of the server', (t) => {
+  const { files, read, folder, out } = build(t);
+  for (const page of ['index.html', 'fr.html']) {
+    const html = read(page);
+    assert.doesNotMatch(html, /\{\{/, 'a blank was not filled');
+    const { imports } = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(html)[1]);
+    const asked = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map((m) => m[1]).filter((a) => !a.startsWith('data:'));
+    assert.ok(asked.length > 80);
+    for (const address of [...asked, ...Object.values(imports)]) {
+      assert.match(address, new RegExp(`^\\./${folder}/`), 'the page must also work in a sub folder');
+      assert.ok(files.includes(address.slice(2)), address);
+    }
+  }
+  const shipped = files.map((f) => f.replace(`${folder}/`, ''));
+  // The code that speaks to an AI service, holds a key or opens a port is not even there.
+  assert.deepEqual(shipped.filter((f) => /^src\/(engines\/api\/(?!key|pricing)|engines\/index|server\/(?!routes)|game|key-command)|^web\/hud\/api\.js|^bin\//.test(f)), []);
+  assert.ok(['web/app.js', 'src/core/reducer.js', 'src/engines/demo.js', 'web/scene/index.js', 'web/vendor/three/LICENSE'].every((f) => shipped.includes(f)));
+  // The same files as the local game, to the byte. Only the comments of the 3D library are left out.
+  for (const file of shipped.filter((f) => /^(src|web|play)\//.test(f) && !f.includes('/three/three.'))) {
+    assert.ok(nodeFs.readFileSync(nodePath.join(out, folder, file)).equals(nodeFs.readFileSync(nodePath.join(ROOT, file))), file);
+  }
+});
+
+test('the page may only speak to itself', (t) => {
+  const { files, read } = build(t, { repo: REPO });
+  const html = read('index.html');
+  const rules = Object.fromEntries(/http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1].split('; ').map((rule) => [rule.split(' ')[0], rule.split(' ').slice(1).join(' ')]));
+  assert.equal(rules['default-src'], "'none'");
+  assert.equal(rules['connect-src'], "'self'");
+  assert.equal(rules['form-action'], "'none'");
+  assert.doesNotMatch(Object.entries(rules).filter(([name]) => name !== 'style-src').join(), /unsafe|\*|https?:/);
+  // Both inline scripts are allowed by their exact content, and by nothing else.
+  const inline = [...html.matchAll(/<script(?: type="importmap")?>(.*?)<\/script>/gs)].map((m) => m[1]);
+  assert.equal(inline.length, 2);
+  assert.equal(policy(inline).match(/script-src [^;]+/)[0], `script-src ${rules['script-src']}`);
+  assert.doesNotMatch(html, /\son\w+=/);
+  // No other address in the code than names of formats and pages to read.
+  const known = /^https?:\/\/(www\.w3\.org|www\.khronos\.org|stackoverflow\.com|ideone\.com|www\.apache\.org|platform\.claude\.com\/docs)\//;
+  for (const file of files.filter((f) => /\.(js|css|json|html)$/.test(f))) {
+    for (const [address] of read(file).matchAll(/https?:\/\/[^\s"'`)<>]+/g)) assert.ok(known.test(address) || address.startsWith(REPO), `${file}: ${address}`);
+  }
+});
+
+test('a page to share, in both languages, that leads to the installation', (t) => {
+  const { files, read } = build(t, { repo: `${REPO}/`, site: 'https://play.example.org/office' });
+  const [en, fr] = [read('index.html'), read('fr.html')];
+  assert.match(en, /<html lang="en" data-lang="auto">/);
+  assert.match(fr, /<html lang="fr">/);
+  assert.match(fr, /<title>[^<]*entreprise/);
+  for (const [html, picture] of [[en, 'share.en.jpg'], [fr, 'share.fr.jpg']]) {
+    assert.ok(html.includes(`property="og:image" content="https://play.example.org/office/${picture}"`));
+    assert.ok(files.includes(picture));
+    for (const wanted of ['name="description"', 'property="og:title"', 'property="og:description"', 'twitter:card']) assert.ok(html.includes(wanted), wanted);
+    assert.ok(html.includes('Demo: nobody uses AI here.') && html.includes('Démonstration'));
+  }
+  // The links lead to a title that exists.
+  const slug = (title) => title.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
+  for (const [file, link] of [['README.md', `${REPO}#`], ['README.fr.md', `${REPO}/blob/main/README.fr.md#`]]) {
+    const anchor = new RegExp(`href="${link.replace(/[.?]/g, '\\$&')}([^"]+)"`).exec(en)?.[1];
+    const titles = nodeFs.readFileSync(nodePath.join(ROOT, file), 'utf8').split('\n').filter((l) => l.startsWith('## ')).map((l) => slug(l.slice(3)));
+    assert.ok(titles.includes(anchor), `${file}#${anchor}`);
+  }
+  // Nothing is published yet: no link, and no address made up.
+  const bare = build(t).read('index.html');
+  assert.doesNotMatch(bare, /class="install"|og:image|canonical/);
+  assert.throws(() => buildWeb({ out: nodePath.join(tempDir(t), 'x'), repo: 'javascript:alert(1)', site: '' }), /https/);
+});
+
+test('the page is light, and the 3D office comes after the first decision', (t) => {
+  const { first, later, game, office, out } = build(t);
+  assert.ok(first.bytes < 260 * 1024, `${first.bytes} bytes before the first decision`);
+  assert.ok(first.bytes + later.bytes < 600 * 1024, `${later.bytes} more for the 3D`);
+  assert.deepEqual(game.filter((f) => /vendor|scene\/index/.test(f)), []);
+  assert.ok(office.some((f) => f.includes('vendor/three')));
+  // A folder that holds something else is never emptied.
+  nodeFs.writeFileSync(nodePath.join(out, 'mine.txt'), 'x');
+  assert.throws(() => buildWeb({ out, repo: '', site: '' }), /mine\.txt/);
+  assert.ok(nodeFs.existsSync(nodePath.join(out, 'mine.txt')));
+});
+
+test('leaving comments out of the 3D library changes no code', () => {
+  const source = '/**\n * @license\n * MIT\n */\n/** gone\n * all */\nconst a = `x\n\ty`;\n// gone\n\tif ( a ) { /* kept */ }\n/** short */ const b = 1;\n\n';
+  assert.equal(lighter(source), '/**\n * @license\n * MIT\n */\nconst a = `x\ny`;\nif ( a ) { /* kept */ }\n/** short */ const b = 1;');
+});
+
+test('what stands for Node gives the answers of Node', async (t) => {
+  for (const text of ['', 'abc', 'é'.repeat(100), 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(64), 'x'.repeat(100_000)]) {
+    assert.equal(sha256(text), nodeCrypto.createHash('sha256').update(text).digest('hex'), `${text.length} letters`);
+  }
+  const { posix } = nodePath;
+  for (const value of ['/a/b.c', '/a/b/', '/a/.hidden', '/a/x.tar.gz', '/a/noext', '/']) {
+    for (const name of ['basename', 'dirname', 'extname', 'resolve']) assert.equal(path[name](value), posix[name](value), `${name} ${value}`);
+  }
+  for (const parts of [['/a', '../b', './c'], ['/a/b', '../../../c'], ['/a', 'b//c']]) assert.equal(path.join(...parts), posix.join(...parts));
+
+  // The same steps on a real disk and on the one in memory.
+  const steps = (disk, dir, join) => {
+    const seen = [];
+    const look = (work) => { try { seen.push(work()); } catch (error) { seen.push(error.code); } };
+    const names = (folder) => disk.readdirSync(folder, { withFileTypes: true }).map((e) => [e.name, e.isDirectory()]);
+    look(() => disk.readFileSync(join(dir, 'none'), 'utf8'));
+    look(() => disk.writeFileSync(join(dir, 'no/folder.txt'), 'x'));
+    disk.mkdirSync(join(dir, 'a/b'), { recursive: true });
+    look(() => disk.mkdirSync(join(dir, 'a')));
+    disk.writeFileSync(join(dir, 'a/b/two.txt'), 'été');
+    disk.writeFileSync(join(dir, 'a/one.txt'), '1');
+    look(() => disk.writeFileSync(join(dir, 'a/one.txt'), '2', { flag: 'wx' }));
+    look(() => names(join(dir, 'a')));
+    look(() => disk.statSync(join(dir, 'a/b/two.txt')).size);
+    look(() => disk.readdirSync(join(dir, 'a/one.txt')));
+    const handle = disk.openSync(join(dir, 'log'), 'a');
+    for (const line of ['one\n', 'deux é\n', 'cut']) disk.writeSync(handle, line);
+    disk.closeSync(handle);
+    look(() => disk.readFileSync(join(dir, 'log'), 'utf8'));
+    disk.truncateSync(join(dir, 'log'), 4);
+    look(() => disk.readFileSync(join(dir, 'log')).toString('utf8'));
+    disk.renameSync(join(dir, 'a'), join(dir, 'c'));
+    look(() => [disk.existsSync(join(dir, 'a')), disk.readFileSync(join(dir, 'c/b/two.txt'), 'utf8')]);
+    look(() => disk.rmSync(join(dir, 'gone')));
+    disk.rmSync(join(dir, 'gone'), { force: true });
+    disk.rmSync(join(dir, 'c'), { recursive: true });
+    look(() => names(dir));
+    return seen;
+  };
+  fs.mkdirSync('/steps');
+  assert.deepEqual(steps(fs, '/steps', path.join), steps(nodeFs, tempDir(t), nodePath.join));
+
+  const stop = new AbortController();
+  const waiting = sleep(10_000, undefined, { signal: stop.signal });
+  stop.abort();
+  await assert.rejects(waiting, { name: 'AbortError' });
+  await sleep(1);
+});
+
+// One storage, as many tabs as wanted.
+function browser(t, options) {
+  const storage = memoryStorage(options);
+  const before = [globalThis.indexedDB, globalThis.IDBKeyRange];
+  Object.assign(globalThis, { indexedDB: storage.indexedDB, IDBKeyRange: storage.IDBKeyRange });
+  cleanup(t, () => { [globalThis.indexedDB, globalThis.IDBKeyRange] = before; });
+  return storage;
+}
+const text = (saved) => Object.fromEntries(saved.map(([name, bytes]) => [name, new TextDecoder().decode(bytes)]));
+const line = (value) => new TextEncoder().encode(value);
+
+test('two tabs never damage the company: the last one opened has it, the other one stops', async (t) => {
+  browser(t);
+  const [one, two] = [await openKeep(), await openKeep()];
+  assert.equal(await one.isEmpty(), true);
+  assert.deepEqual(await one.take(), []);
+  const told = [];
+  const first = saver(one, { lost: () => told.push('lost'), refused: () => told.push('refused') });
+  first.add(['write', 'log', line('a\n')]);
+  first.add(['append', 'log', line('b\n'), 2]);
+  await first.settled();
+  first.add(['append', 'log', line('c\n'), 4]);
+  await first.settled();
+  first.add(['write', 'other', line('x')]);
+  first.add(['delete', 'other']);
+  await first.settled();
+
+  assert.deepEqual(text(await two.take()), { log: 'a\nb\nc\n' });
+  const second = saver(two, { lost: () => told.push('second lost'), refused: () => {} });
+  // Both go on at the same moment, each one believing the company is its own.
+  first.add(['append', 'log', line('from the old tab\n'), 6]);
+  second.add(['append', 'log', line('d\n'), 6]);
+  await Promise.all([first.settled(), second.settled()]);
+  first.add(['write', 'log', line('')]);
+  await first.settled();
+  assert.deepEqual(told, ['lost']);
+  assert.deepEqual(text(await (await openKeep()).take()), { log: 'a\nb\nc\nd\n' });
+  // Asking is enough to know.
+  second.add(['check']);
+  await second.settled();
+  assert.deepEqual(told, ['lost', 'second lost']);
+});
+
+test('a browser that keeps nothing, or that is full, says so once and the game goes on', async (t) => {
+  const storage = browser(t);
+  const keep = await openKeep();
+  await keep.take();
+  const told = [];
+  const writer = saver(keep, { lost: () => told.push('lost'), refused: () => told.push('refused') });
+  writer.add(['write', 'log', line('a\n')]);
+  await writer.settled();
+  storage.full = true;
+  writer.add(['write', 'log', line('b\n')]);
+  await writer.settled();
+  writer.add(['append', 'log', line('c\n'), 2]);
+  await writer.settled();
+  assert.deepEqual(told, ['refused']);
+  storage.full = false;
+  assert.deepEqual(text(await keep.take()), { log: 'a\n' }, 'what was kept before is whole');
+  await keep.erase();
+  assert.equal(await keep.isEmpty(), true);
+
+  globalThis.indexedDB = { open() { throw new Error('SecurityError'); } };
+  assert.equal(await openKeep(), null);
+  delete globalThis.indexedDB;
+  assert.equal(await openKeep(), null);
+});
+
+test('the disk of the page tells every change, and not what it was given to start with', () => {
+  const told = [];
+  onWrite(([kind, name]) => told.push(`${kind} ${name}`));
+  mount('/given', [['deep/file.txt', 'x']]);
+  assert.equal(fs.readFileSync('/given/deep/file.txt', 'utf8'), 'x');
+  fs.renameSync('/given/deep', '/given/moved');
+  onWrite(null);
+  assert.deepEqual(told, ['write /given/moved/file.txt', 'delete /given/deep/file.txt']);
+});
+
+const withoutClock = ({ energy, daily, ...state }) => ({ ...state, employees: state.employees.map(({ activity, ...e }) => e) });
+
+test('a whole visit in the page: nothing sent, no key, found again later, then opened by the local game', async (t) => {
+  const { out } = build(t);
+  const played = spawnSync(process.execPath, [nodePath.join(ROOT, 'scripts/play-in-node.js'), out], { encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(played.status, 0, played.stderr);
+  const { tried, changes, sealed, refused, state, save } = JSON.parse(played.stdout);
+  assert.deepEqual(tried, []);
+  assert.ok(changes > 5);
+  assert.equal(sealed, true);
+  assert.deepEqual(refused, { key: 'invalid', address: 'not_found' });
+  assert.equal(state.company.locale, 'fr');
+  assert.equal(state.packs.length, 1);
+  assert.equal(state.apiKeyPresent, false);
+
+  const dir = tempDir(t);
+  assert.equal(openSave(save, dir), state.company.name);
+  const company = openCompany({ dir });
+  cleanup(t, () => company.close());
+  assert.deepEqual(withoutClock(JSON.parse(JSON.stringify(company.view()))), withoutClock(state));
+  const delivery = company.state.deliveries.find((d) => d.decision === 'approve');
+  const kept = nodeFs.readFileSync(nodePath.join(dir, 'missions', delivery.missionId, delivery.files[0].path));
+  assert.equal(sha256(kept), delivery.files[0].sha256);
+  assert.throws(() => openSave(save, dir), { code: 'save_exists' });
+});
+
+test('the page can be looked at from here', async (t) => {
+  const { out, folder } = build(t);
+  const { server } = await serveWeb(out, 0);
+  cleanup(t, () => new Promise((resolve) => { server.close(resolve); }));
+  const get = (target) => request(server.address().port, { path: target });
+  assert.equal((await get('/')).status, 200);
+  assert.match((await get(`/${folder}/play/start.js`)).headers['content-type'], /javascript/);
+  assert.equal((await get('/../package.json')).status, 404);
+  assert.equal((await get('/%2e%2e/%2e%2e/package.json')).status, 404);
+});

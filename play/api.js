@@ -1,0 +1,94 @@
+// Stands for web/hud/api.js when there is no server: the whole game runs in the page.
+// The commands, the reducer, the team of the demo and the packs are the files of the local game, unchanged.
+import { sha256 } from './node/crypto.js';
+import path from './node/path.js';
+import fs, { mount, onWrite } from './node/fs.js';
+import { saver } from './keep.js';
+import { createKeeping } from './keeping.js';
+import { openCompany } from '../src/core/company.js';
+import { pieceDir } from '../src/core/delivery.js';
+import { GameError, notFound } from '../src/core/errors.js';
+import { createRunner } from '../src/core/runner.js';
+import { prepareDemo } from '../src/demo-setup.js';
+import { findRoute } from '../src/server/routes.js';
+
+export const DATA = '/company';
+
+const line = globalThis.navigator?.connection;
+
+export const edition = {
+  realWork: false,
+  ownPacks: false,
+  light: Boolean(line?.saveData || /2g$/.test(line?.effectiveType ?? '')),
+  keeping: null,
+};
+
+let company = null;
+let onActivity = () => {};
+
+// What crosses the door is a copy, as it is between a page and a server.
+const copy = (value) => (value === undefined ? {} : JSON.parse(JSON.stringify(value)));
+
+// keep: where the company is kept, or null. saved: the files that were there. moved(): another tab has the company now.
+// unsaved(): from now on nothing is kept.
+export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}, unsaved = () => {}, pace = {} }) {
+  mount(DATA, saved);
+  const keeper = keep && saver(keep, {
+    refused: unsaved,
+    lost() {
+      close();
+      moved();
+    },
+  });
+  onWrite(keeper && (([kind, name, ...rest]) => keeper.add([kind, name.slice(DATA.length + 1), ...rest])));
+  company = openCompany({ dir: DATA });
+  const runner = createRunner(company, { ...pace, onActivity: (data) => onActivity(data) });
+  prepareDemo(company, locale);
+  runner.start();
+
+  function close() {
+    runner.stop();
+    company.close();
+  }
+
+  const game = {
+    company,
+    close,
+    settled: () => keeper?.settled(),
+    // Asks whether another tab took the company, without waiting for something to write.
+    check: () => keeper?.add(['check']),
+    // Nothing more is written by this tab.
+    letGo() {
+      keeper?.stop();
+      close();
+    },
+  };
+  edition.keeping = createKeeping({ game, keep, dir: DATA });
+  return game;
+}
+
+export async function api(method, route, body) {
+  try {
+    const found = findRoute(method, route);
+    if (!found) throw notFound('address', route);
+    return copy(found.run(company, copy(body), found.id));
+  } catch (error) {
+    if (error instanceof GameError) throw error;
+    console.error(error);
+    throw Object.assign(new Error('Something went wrong.'), { code: 'internal' });
+  }
+}
+
+export const fingerprint = async (bytes) => sha256(bytes);
+
+export async function readPiece(deliveryId, file) {
+  return new Uint8Array(fs.readFileSync(path.join(pieceDir(company, deliveryId, file), file)));
+}
+
+export function listen({ change, activity }) {
+  company.on(() => {
+    const state = copy(company.view());
+    queueMicrotask(() => change(state));
+  });
+  onActivity = (data) => queueMicrotask(() => activity(data));
+}

@@ -9,6 +9,11 @@ import { getEngine } from '../engines/index.js';
 
 const WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
+const plannedOn = (day, at) => {
+  const [hours, minutes] = at.split(':').map(Number);
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes);
+};
+
 export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000, tickMs = 5000, onActivity = () => {} } = {}) {
   const running = new Map(); // missionId -> AbortController
   const judging = new Map(); // questionId -> AbortController
@@ -147,6 +152,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
     for (const round of company.state.rounds) {
       const ranToday = round.lastRunAt && localDay(new Date(round.lastRunAt)) === localDay(now);
       if (!round.active || ranToday || !round.days.includes(WEEK[now.getDay()]) || clock < round.at) continue;
+      if (plannedOn(now, round.at) <= new Date(round.since)) continue;
       if (!company.state.employees.some((e) => e.id === round.employeeId)) continue;
       const mission = createMission(company, round, 'round');
       company.emit('round.ran', { id: round.id, missionId: mission.id });

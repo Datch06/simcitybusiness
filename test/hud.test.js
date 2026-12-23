@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { currentItem, levelProgress, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { currentItem, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
 import { format } from '../web/hud/i18n.js';
 import { startGame } from '../src/game.js';
@@ -144,4 +144,14 @@ test('every warning of the pack scan has a sentence in both languages', () => {
   ];
   assert.ok(codes.includes('symlink') && codes.includes('sends_data'));
   for (const table of Object.values(tables)) for (const code of codes) assert.ok(table[`finding.${code}`], code);
+});
+
+test('the next run of a task skips a time that had already passed', () => {
+  const monday = new Date(2030, 0, 7, 10, 0);
+  const round = { active: true, days: ['mon', 'thu'], at: '09:00', since: monday.toISOString(), lastRunAt: null };
+  assert.equal(nextRun(round, monday).day, 'thu');
+  assert.equal(nextRun({ ...round, days: ['mon'] }, monday).day, 'mon');
+  assert.equal(nextRun({ ...round, since: new Date(2030, 0, 7, 8, 0).toISOString() }, monday).day, 'mon');
+  assert.equal(nextRun({ ...round, active: false }, monday), null);
+  for (const table of Object.values(tables)) assert.ok(table['rounds.next']);
 });

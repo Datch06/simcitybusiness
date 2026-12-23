@@ -62,11 +62,15 @@ export const worldHandlers = {
     byId(state.rules, id).uses += 1;
   },
 
-  'round.added'(state, { round }) {
-    state.rounds.push({ ...round, lastRunAt: null });
+  // "since": a task never runs for a time that had passed when it was set up or switched back on.
+  'round.added'(state, { round }, event) {
+    state.rounds.push({ ...round, lastRunAt: null, since: event.at });
   },
-  'round.changed'(state, { id, patch }) {
-    Object.assign(byId(state.rounds, id), patch);
+  'round.changed'(state, { id, patch }, event) {
+    const round = byId(state.rounds, id);
+    const rescheduled = (patch.active === true && !round.active) || 'at' in patch || 'days' in patch;
+    Object.assign(round, patch);
+    if (rescheduled) round.since = event.at;
   },
   'round.ran'(state, { id }, event) {
     byId(state.rounds, id).lastRunAt = event.at;

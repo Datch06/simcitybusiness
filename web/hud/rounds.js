@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { locale, t } from './i18n.js';
 import { check, choices, field, refusal, warning } from './forms.js';
-import { WEEK, dayName, schedule } from './model.js';
+import { WEEK, clock, dayName, nextRun, schedule } from './model.js';
 
 export const scheduleText = (days, at) => {
   const { key, params } = schedule(days, at, locale());
@@ -10,6 +10,11 @@ export const scheduleText = (days, at) => {
 };
 
 const blank = () => ({ title: '', brief: '', employeeId: null, days: WEEK.slice(0, 5), at: '09:00' });
+
+const nextText = (round) => {
+  const next = nextRun(round);
+  return next && t('rounds.next', { day: dayName(next.day, locale()), time: clock(next.at, locale()) });
+};
 
 export function createRounds(actions, redraw) {
   let draft = blank();
@@ -32,6 +37,7 @@ export function createRounds(actions, redraw) {
     return h('li', { class: 'box' },
       h('p', {}, h('b', { text: round.title }), !round.active && h('small', { class: 'tag', text: t('rounds.paused') })),
       h('p', { class: 'muted', text: `${scheduleText(round.days, round.at)} · ${who?.name ?? t('rounds.nobody')}` }),
+      round.active && h('p', { class: 'muted', text: nextText(round) }),
       doomed === round.id
         ? h('div', { class: 'row' },
           button('drop', 'sure', t('rounds.sure'), () => send('DELETE', `/api/rounds/${round.id}`, undefined, () => { doomed = null; })),
@@ -81,7 +87,7 @@ export function createRounds(actions, redraw) {
   }
 
   return {
-    key: (state) => [state.company.locale, state.rounds.map(({ lastRunAt, ...r }) => r), state.employees.map((e) => [e.id, e.name])],
+    key: (state) => [state.company.locale, state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
     reset() { error = ''; doomed = null; },
     escape() {
       if (!doomed) return false;

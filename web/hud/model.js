@@ -110,3 +110,18 @@ export function schedule(days, at, locale) {
   const names = new Intl.ListFormat(locale).format(chosen.map((d) => dayName(d, locale)));
   return { key: `schedule.${kind}`, params: { days: names, time: clock(at, locale) } };
 }
+
+// The next time an active task will run, seen from "now". Same rules as the game: a time that had
+// already passed when the task was set up does not count.
+export function nextRun(round, now = new Date()) {
+  if (!round.active) return null;
+  const [hours, minutes] = round.at.split(':').map(Number);
+  const ran = round.lastRunAt && new Date(round.lastRunAt).toDateString();
+  for (let ahead = 0; ahead <= 7; ahead += 1) {
+    const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead, hours, minutes);
+    const day = WEEK[(when.getDay() + 6) % 7];
+    if (!round.days.includes(day) || when.toDateString() === ran || when <= new Date(round.since ?? 0)) continue;
+    return { day, at: round.at };
+  }
+  return null;
+}

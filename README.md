@@ -27,11 +27,11 @@ Press Ctrl+C in the terminal to stop. Add `--lang fr` for French.
 
 ## What you do
 
-1. **Give a mission.** One sentence, in the box at the bottom.
+1. **Give a mission.** Pick an idea, or write one sentence in the box at the bottom.
 2. **Watch who takes it.** Click a person to see what they are doing.
 3. **Answer the questions that reach you.** Employees ask their lead first.
-4. **Judge the finished piece.** It is shown in full. Approve it, ask for a fix, or drop it.
-5. **Grow.** Approved work pays coins and levels. Coins hire people and buy decor. They cannot be bought.
+4. **Judge the finished piece.** It is shown in full, next to what you asked for. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
+5. **Grow.** Approved work pays coins and levels. Coins hire people and buy decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
 
 ![A finished piece of work, with the three choices](docs/images/review.png)
 

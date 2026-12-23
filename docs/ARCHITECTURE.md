@@ -72,7 +72,7 @@ test/                   node --test
     missionId: null|id, activity: 'short sentence, what they are doing now'
   }],
   missions: [{
-    id, title, brief, employeeId, roomId, from: 'boss'|'round', createdAt, startedAt, closedAt,
+    id, title, brief, employeeId, roomId, from: 'boss'|'round'|'start', createdAt, startedAt, closedAt,
     status: 'queued'|'working'|'question'|'review'|'approved'|'dropped'|'failed',
     deliveryId: null|id, questionIds: [], error: null|string
   }],
@@ -85,7 +85,9 @@ test/                   node --test
     id, missionId, employeeId, version: 1, title, summary,
     files: [{ path, kind: 'markdown'|'text'|'html'|'image'|'code'|'other', bytes, sha256 }],
     seal,                                     // sha256 over the sorted list of path + sha256
-    decision: null|'approve'|'fix'|'drop', note, submittedAt, decidedAt
+    decision: null|'approve'|'fix'|'drop', note, submittedAt, decidedAt,
+    reward?: { coins, xp, companyXp },        // once approved
+    flaw?: 'short sentence'                   // a mistake the demo hid in this version, told only after the decision
   }],
   rules: [{ id, text, roomId: null|id, createdAt, uses: 0 }],   // what the boss decided once and for all
   rounds: [{ id, title, brief, employeeId, days: ['mon',…], at: '09:00', active, lastRunAt,
@@ -93,14 +95,15 @@ test/                   node --test
   decor: [{ id, itemId, roomId, x, z, r }],
   packs: [{ id, version, name, kinds: ['roles','rooms','decor','rounds'], source, enabled }],
   achievements: [{ id, at }],
-  quests: [{ id, progress, goal, done, claimed }],
+  quests: [{ id, progress, goal, coins, done, claimed }],       // in the order they are shown, one at a time
+  daily: { day, progress, goal, coins, done, claimed },        // the same small goal, back every day
   journal: [{ at, kind, text, refs }]         // the last 200 lines, human readable
 }
 ```
 
 ## Events
 
-Every change is one line of `events.jsonl`: `{ seq, at, type, data }`. Types:
+Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day` is the player's own calendar day; journals written by 0.1.0 do not have it and use the date of `at`. Types:
 
 `company.created` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
 `mission.created` `mission.started` `mission.spent` `mission.failed` `mission.closed`
@@ -108,7 +111,7 @@ Every change is one line of `events.jsonl`: `{ seq, at, type, data }`. Types:
 `delivery.submitted` `delivery.decided`
 `rule.added` `rule.removed` `rule.used`
 `round.added` `round.changed` `round.ran` `round.removed`
-`decor.bought` `decor.moved` `pack.installed` `pack.removed` `quest.claimed`
+`decor.bought` `decor.moved` `pack.installed` `pack.removed` `quest.claimed` `daily.claimed`
 
 XP, coins, levels, trust and achievements are **computed by the reducer** from these events. They are never sent by a client.
 
@@ -123,6 +126,8 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `GET /api/state` | | state |
 | `GET /api/options` | | models, key command, hiring price, roles, office slots |
 | `GET /api/live` | | SSE: `change` `{seq, event, state}`, `activity` `{employeeId, missionId, text, tool}` |
+| `GET /api/ideas` | | jobs to give in one click, `{ideas: [{id, title, brief, roleId}]}`. Empty when the work is real |
+| `POST /api/quests/:id/claim` | | collect a reward. `daily` is the goal of the day |
 | `POST /api/company` | `{name, locale, template}` | first launch |
 | `POST /api/missions` | `{title, brief, employeeId? , roomId?}` | mission. Without a person, the reception picks the best role |
 | `POST /api/missions/:id/stop` | | |
@@ -154,7 +159,7 @@ export default {
   //   input   : null at first, then { kind:'answer', text } or { kind:'fix', note }
   async run(ctx) {},
   // -> { kind:'question', text, options, suggestion, session }
-  // -> { kind:'delivery', title, summary, session }     files are read from dir by the core, never trusted from the engine
+  // -> { kind:'delivery', title, summary, session, flaw? }     files are read from dir by the core, never trusted from the engine
   // -> { kind:'failed', reason, session }
   // A chief answers a question from the team, or passes it up.
   async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal, dataDir, model, meter } -> { answer } or { escalate: note }
@@ -164,6 +169,9 @@ export default {
 ## Progress
 
 - Approving a delivery: 20 XP to the employee, 10 XP to the company, 15 coins. First try without a fix: XP and coins x1.5.
+- Some demo pieces hide a mistake against the brief (`src/engines/demo/pieces.*.json`). The core keeps it in `private.flaws`: it is on disk, never in the page before the decision. Approved unseen, the piece pays 15 coins and the page says what was missed. Sent back, the next version still pays x1.5: reading must never cost anything.
+- `QUESTS` is an ordered chain, each goal leading to the next. A new one appears in old saves too. The goal of the day (3 approvals) comes back every morning.
+- When the reducer computes something new, raise `SNAPSHOT_FORMAT` in `store.js`: old snapshots are dropped and the log is replayed. `test/fixtures/journal-0.1.0.jsonl` proves that a first save still opens.
 - Asking for a fix costs nothing. Dropping a mission gives nothing and takes nothing.
 - **Trust** (per employee): +6 on an approval at first try, +3 after a fix, -4 on a drop. At 70, their questions may be settled by their chief without a matching house rule. Trust never opens anything listed in rule 5.
 - Company levels open room slots, roles and decor. Level n needs `50 * n * (n + 1) / 2` XP in total.
@@ -175,7 +183,7 @@ export default {
 const scene = await createScene(container, { onPick, locale, quality: 'auto'|'low'|'high' });
 scene.update(state);                 // full state, idempotent
 scene.activity({ employeeId, text }); // screen flickers, bubble over the head
-scene.focus('employee:ID' | 'room:ID' | 'boss' | null);
+scene.focus('employee:ID' | 'room:ID' | 'decor:ID' | 'boss' | null);
 scene.celebrate(employeeId, { coins, xp });
 scene.stats();                       // { fps, drawCalls, triangles }
 scene.dispose();

@@ -28,11 +28,11 @@ Ctrl+C dans le terminal arrête le jeu.
 
 ## Ce qu'on y fait
 
-1. **Donner une mission.** Une phrase, dans la case du bas.
+1. **Donner une mission.** Choisis une idée, ou écris une phrase dans la case du bas.
 2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
 3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
-4. **Juger la pièce finie.** Elle est montrée en entier. Valide, demande une correction, ou abandonne.
-5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Les pièces servent à embaucher et à décorer. Elles ne s'achètent pas.
+4. **Juger la pièce finie.** Elle est montrée en entier, avec ce que tu avais demandé. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
+5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Les pièces servent à embaucher et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
 
 ![Un travail fini, avec les trois choix](docs/images/review.png)
 

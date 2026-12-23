@@ -1,11 +1,14 @@
-// The office book: journal, goals, decor, house rules, settings. Out of the way until asked for.
+// The office book: journal, team, regular tasks, goals, decor, packs, house rules, settings. Out of the way until asked for.
 import { api } from './api.js';
 import { h, swap } from './dom.js';
 import { has, t } from './i18n.js';
 import { createOptions } from './options.js';
+import { createPacks } from './packs.js';
+import { createRounds } from './rounds.js';
 import { createSettings } from './settings.js';
+import { createTeam } from './team.js';
 
-const TABS = ['journal', 'goals', 'decor', 'rules', 'settings'];
+const TABS = ['journal', 'team', 'rounds', 'goals', 'decor', 'packs', 'rules', 'settings'];
 
 export function createDrawer(actions) {
   const el = h('section', { class: 'sheetview drawer' });
@@ -17,7 +20,12 @@ export function createDrawer(actions) {
   const redraw = () => { version += 1; actions.refresh(); };
   const options = createOptions(actions, redraw);
   // Panels with forms redraw only when what they show moves, so typing is not disturbed.
-  const forms = { settings: createSettings(actions, redraw, options) };
+  const forms = {
+    team: createTeam(actions, redraw, options),
+    rounds: createRounds(actions, redraw),
+    packs: createPacks(actions, redraw),
+    settings: createSettings(actions, redraw, options),
+  };
 
   const loadShop = async () => {
     items = (await api('GET', '/api/shop')).items;
@@ -80,7 +88,13 @@ export function createDrawer(actions) {
       options.forget();
       for (const panel of Object.values(forms)) panel.reset();
     },
-    open(name) { tab = name; },
+    open(name, params) {
+      tab = name;
+      forms[name]?.preset?.(params);
+      redraw();
+    },
+    // Escape first closes what is open inside the tab.
+    escape: () => Boolean(forms[tab]?.escape?.()),
     update(ctx) {
       const { state } = ctx;
       const form = forms[tab];

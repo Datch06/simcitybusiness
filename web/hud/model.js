@@ -89,3 +89,24 @@ export function splitMission(value) {
   const cut = line.length <= TITLE_MAX ? line : `${line.slice(0, TITLE_MAX - 1).replace(/\s+\S*$/, '')}…`;
   return { title: cut, brief: whole };
 }
+
+export const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+// 1 January 2024 was a Monday.
+export const dayName = (day, locale, width = 'long') => new Intl.DateTimeFormat(locale, { weekday: width, timeZone: 'UTC' })
+  .format(Date.UTC(2024, 0, 1 + WEEK.indexOf(day)));
+
+export function clock(at, locale) {
+  const [hours, minutes] = at.split(':');
+  if (locale === 'fr') return `${Number(hours)} h${minutes === '00' ? '' : ` ${minutes}`}`;
+  return `${Number(hours)}:${minutes}`;
+}
+
+// The schedule of a regular task, as a person would say it: which sentence, and what goes in it.
+export function schedule(days, at, locale) {
+  const chosen = WEEK.filter((d) => days.includes(d));
+  const is = (list) => chosen.join() === list.join();
+  const kind = !chosen.length ? 'never' : is(WEEK) ? 'every' : is(WEEK.slice(0, 5)) ? 'weekdays' : is(WEEK.slice(5)) ? 'weekend' : 'list';
+  const names = new Intl.ListFormat(locale).format(chosen.map((d) => dayName(d, locale)));
+  return { key: `schedule.${kind}`, params: { days: names, time: clock(at, locale) } };
+}

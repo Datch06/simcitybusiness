@@ -31,8 +31,8 @@ body {
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-h2:focus { outline: none; }
-:focus-visible:not(h2) { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2:focus, h3[tabindex]:focus { outline: none; }
+:focus-visible:not(h2, h3) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .muted { color: var(--muted); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
@@ -49,7 +49,7 @@ button:disabled { cursor: default; opacity: .5; }
 .approve { background: var(--ok); color: var(--on-ok); }
 .fix { background: var(--warn); color: var(--on-warn); }
 .drop { background: transparent; color: var(--bad); border-color: currentColor; }
-input[type="text"], input[type="time"], select, textarea { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; min-height: 42px; min-width: 0; }
+input[type="text"], input[type="time"], input[type="color"], select, textarea { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; min-height: 42px; min-width: 0; }
 ::placeholder { color: var(--muted); opacity: 1; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .coin { width: 15px; height: 15px; border-radius: 50%; background: #f2bd45; border: 2px solid #a86f14; display: inline-block; flex: none; }
@@ -76,6 +76,7 @@ progress::-moz-progress-bar { background: var(--primary); }
 .rooms section { background: var(--paper); border-radius: 16px; padding: 10px; border-top: 7px solid var(--room); box-shadow: var(--shadow); }
 .rooms h2 { font-size: 15px; margin: 0 4px 6px; }
 .rooms li + li, .quiet li + li { margin-top: 4px; }
+.rooms section > p { margin: 4px; }
 button.person { width: 100%; justify-content: flex-start; text-align: left; padding: 6px 8px; }
 button.person span { display: grid; min-width: 0; flex: 1; }
 button.person small { font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -168,8 +169,10 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--lin
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: none; }
 .tabs button { padding-inline: 12px; background: var(--bg); }
 .tabs button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
-.drawer .content { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.drawer .content { padding: 4px; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 .drawer .content > * { flex: none; }
+.drawer .content > .link { align-self: flex-start; }
+.drawer .content:focus-visible { outline-offset: -3px; }
 .journal li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
 .journal time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .goals li > span { display: grid; gap: 4px; }
@@ -197,6 +200,21 @@ input[type="radio"], input[type="checkbox"] { width: 22px; height: 22px; accent-
 .costs li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .past li > span { display: grid; gap: 2px; min-width: 0; }
 button.person.stuck small { color: var(--bad); white-space: normal; }
+
+input[type="color"] { padding: 4px; height: 44px; cursor: pointer; }
+.price { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.days .check { gap: 6px; min-height: 34px; }
+.cards { display: grid; gap: 8px; }
+.cards .tag { margin-left: 8px; }
+.findings { display: grid; gap: 6px; }
+.findings li { border-left: 5px solid var(--warn); padding: 6px 10px; background: var(--card); overflow-wrap: anywhere; }
+.findings li.block { border-left-color: var(--bad); }
+.findings small { display: block; }
+.drawer .content > ul:not([class]) { list-style: disc; padding-left: 20px; }
+summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+details .plain { margin-top: 6px; max-height: 40vh; }
+.roomchip { position: absolute; z-index: 1; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; background: var(--paper); border-radius: 16px; padding: 8px 10px 8px 14px; box-shadow: var(--shadow); }
 
 /* Messages, tour, first launch */
 #toasts { position: fixed; z-index: 40; top: 66px; left: 14px; display: grid; gap: 6px; justify-items: start; pointer-events: none; max-width: min(420px, calc(100vw - 28px)); }

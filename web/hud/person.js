@@ -58,6 +58,7 @@ export function createPerson(actions) {
             brings && h('button', { type: 'button', class: 'primary', 'data-f': 'see', onclick: () => actions.showItem(brings.data.missionId), text: t('person.see') }),
             status.kind === 'stuck' && h('button', { type: 'button', class: 'primary', 'data-f': 'retry', onclick: () => actions.create({ title: m.title, brief: m.brief, employeeId: e.id }), text: t('person.retry') }),
             h('button', { type: 'button', class: 'soft', 'data-f': 'give', onclick: () => actions.giveTo(e.id), text: t('person.give', { name: e.name }) }),
+            room?.kind === 'office' && h('button', { type: 'button', class: 'soft', 'data-f': 'hire', onclick: () => actions.openBook('team', { roomId: room.id }), text: t('person.hire', { room: room.name }) }),
             open && h('button', {
               type: 'button', class: stopAsked === m.id ? 'drop' : 'link', 'data-f': 'stop',
               onclick: () => {

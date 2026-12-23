@@ -10,6 +10,7 @@ import { LOCALES, locale, setLocale, t } from './hud/i18n.js';
 import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
 import { createQueue } from './hud/queue.js';
+import { createRoomChip } from './hud/roomchip.js';
 import { armSound, play, setSound } from './hud/sound.js';
 import { startTour } from './hud/tour.js';
 import { createTopbar } from './hud/topbar.js';
@@ -23,6 +24,7 @@ let later = [];
 let known = null;
 let ui = null;
 let closeTour = () => false;
+let chip = null;
 
 const context = () => {
   const items = waiting(state);
@@ -59,6 +61,7 @@ async function refresh() {
 }
 
 function show(mode, personId = null) {
+  chip?.close();
   view.mode = mode;
   view.personId = personId;
   ui.person.reset();
@@ -122,12 +125,17 @@ const actions = {
     }
   },
   sync: () => refresh().catch(fail),
-  openBook(tab) {
-    ui.drawer.open(tab);
+  openBook(tab, params) {
     show('drawer');
+    ui.drawer.open(tab, params);
+    $('desk').querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
     if (tab === 'settings') actions.sync();
   },
   toast,
+  compose() {
+    show('queue');
+    $('mission').focus();
+  },
   async buy(item, roomId) {
     // A spot somewhere in the room: the office slides it to the nearest free place.
     const spread = (size) => Math.round((Math.random() - 0.5) * size * 10) / 10;
@@ -203,6 +211,7 @@ async function startScene() {
       onPick(hit) {
         if (hit.type === 'employee') actions.openPerson(hit.id);
         else if (hit.type === 'boss') show('queue');
+        else if (hit.type === 'room') chip.show(state.rooms.find((r) => r.id === hit.id));
       },
     });
     scene.update(state);
@@ -274,6 +283,7 @@ async function start() {
     drawer: createDrawer(actions),
     flat: null,
   };
+  chip = createRoomChip($('stage'), (roomId) => actions.openBook('team', { roomId }));
   known = new Set(waiting(state).map((i) => i.key));
   render();
   listen();
@@ -283,6 +293,8 @@ async function start() {
     if (event.key !== 'Escape') return;
     if (closeTour()) return;
     if (ui.queue.closeFull()) return;
+    if (chip.close()) return;
+    if (view.mode === 'drawer' && ui.drawer.escape()) return;
     if (view.mode !== 'queue') show('queue');
   });
   // "Working for N minutes" moves on its own.

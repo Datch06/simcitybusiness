@@ -1,0 +1,104 @@
+// Regular tasks: the jobs that come back on their own.
+import { h } from './dom.js';
+import { locale, t } from './i18n.js';
+import { check, choices, field, refusal, warning } from './forms.js';
+import { WEEK, dayName, schedule } from './model.js';
+
+export const scheduleText = (days, at) => {
+  const { key, params } = schedule(days, at, locale());
+  return t(key, params);
+};
+
+const blank = () => ({ title: '', brief: '', employeeId: null, days: WEEK.slice(0, 5), at: '09:00' });
+
+export function createRounds(actions, redraw) {
+  let draft = blank();
+  let error = '';
+  let doomed = null;
+
+  async function send(method, path, body, done) {
+    error = '';
+    const result = await actions.save(method, path, body);
+    if (result.ok) done?.();
+    else error = result.code === 'invalid' ? t('settings.refused') : refusal(result.code);
+    redraw();
+  }
+
+  const row = (state, round) => {
+    const who = state.employees.find((e) => e.id === round.employeeId);
+    const button = (kind, id, text, onclick) => h('button', {
+      type: 'button', class: kind, 'data-f': `${id}-${round.id}`, 'aria-label': `${text}: ${round.title}`, onclick, text,
+    });
+    return h('li', { class: 'box' },
+      h('p', {}, h('b', { text: round.title }), !round.active && h('small', { class: 'tag', text: t('rounds.paused') })),
+      h('p', { class: 'muted', text: `${scheduleText(round.days, round.at)} · ${who?.name ?? t('rounds.nobody')}` }),
+      doomed === round.id
+        ? h('div', { class: 'row' },
+          button('drop', 'sure', t('rounds.sure'), () => send('DELETE', `/api/rounds/${round.id}`, undefined, () => { doomed = null; })),
+          button('link', 'keep', t('cancel'), () => { doomed = null; redraw(); }))
+        : h('div', { class: 'row' },
+          button('soft', 'toggle', t(round.active ? 'rounds.pause' : 'rounds.resume'), () => send('PATCH', `/api/rounds/${round.id}`, { active: !round.active })),
+          button('link', 'delete', t('rounds.delete'), () => { doomed = round.id; redraw(); })));
+  };
+
+  function form(state) {
+    const people = state.employees.filter((e) => e.roleId !== 'receptionist');
+    if (!people.some((e) => e.id === draft.employeeId)) draft.employeeId = people[0]?.id;
+    const preview = h('p', { class: 'advice', role: 'status' });
+    const say = () => { preview.textContent = t('rounds.preview', { when: scheduleText(draft.days, draft.at) }); };
+    say();
+    const typed = (name, tag, props) => h(tag, {
+      ...props, id: `round-${name}`, 'data-f': `round-${name}`, value: draft[name], oninput: (e) => { draft[name] = e.target.value; },
+    });
+    return h('form', {
+      onsubmit: (e) => {
+        e.preventDefault();
+        const missing = !draft.title.trim() ? 'rounds.needTitle' : !draft.days.length ? 'rounds.needDay' : !draft.at ? 'rounds.needTime' : null;
+        if (missing) { error = t(missing); redraw(); return; }
+        send('POST', '/api/rounds', { ...draft, title: draft.title.trim() }, () => {
+          draft = blank();
+          actions.toast(t('rounds.done'), 'good');
+        });
+      },
+    },
+    field(t('rounds.what'), typed('title', 'input', { type: 'text', maxlength: 140, autocomplete: 'off' })),
+    field(t('rounds.details'), typed('brief', 'textarea', { rows: 2, maxlength: 8000 })),
+    field(t('rounds.who'), h('select', { id: 'round-who', 'data-f': 'round-who', onchange: (e) => { draft.employeeId = e.target.value; } },
+      choices(people.map((p) => [p.id, `${p.name}, ${p.title}`]), draft.employeeId))),
+    h('fieldset', {}, h('legend', { text: t('rounds.days') }),
+      h('div', { class: 'days' }, WEEK.map((day) => check({
+        checked: draft.days.includes(day), 'data-f': `day-${day}`, 'aria-label': dayName(day, locale()),
+        onchange: (e) => {
+          draft.days = WEEK.filter((d) => (d === day ? e.target.checked : draft.days.includes(d)));
+          say();
+        },
+      }, dayName(day, locale(), 'short'))))),
+    field(t('rounds.time'), h('input', { type: 'time', id: 'round-at', 'data-f': 'round-at', value: draft.at, oninput: (e) => { draft.at = e.target.value; if (draft.at) say(); } })),
+    preview,
+    h('p', { class: 'muted', text: t('rounds.note') }),
+    warning(error),
+    h('button', { type: 'submit', class: 'primary', 'data-f': 'addRound', text: t('rounds.add') }));
+  }
+
+  return {
+    key: (state) => [state.company.locale, state.rounds.map(({ lastRunAt, ...r }) => r), state.employees.map((e) => [e.id, e.name])],
+    reset() { error = ''; doomed = null; },
+    escape() {
+      if (!doomed) return false;
+      doomed = null;
+      redraw();
+      return true;
+    },
+    draw({ state }) {
+      return [
+        h('h3', { text: t('rounds.title') }),
+        state.rounds.length
+          ? h('ul', { class: 'cards' }, state.rounds.map((round) => row(state, round)))
+          : h('div', { class: 'box' }, h('p', { text: t('rounds.empty') }),
+            h('button', { type: 'button', class: 'soft', 'data-f': 'first', text: t('rounds.first'), onclick: () => document.getElementById('round-title').focus() })),
+        h('h3', { text: t('rounds.new') }),
+        form(state),
+      ];
+    },
+  };
+}

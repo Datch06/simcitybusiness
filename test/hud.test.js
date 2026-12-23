@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { currentItem, levelProgress, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { currentItem, levelProgress, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
 import { format } from '../web/hud/i18n.js';
 import { startGame } from '../src/game.js';
@@ -118,4 +118,30 @@ test('text colours keep a readable contrast in light and dark', () => {
       assert.ok((a + 0.05) / (b + 0.05) >= 4.5, `${front} on ${back}: ${theme[front]} ${theme[back]}`);
     }
   }
+});
+
+test('a schedule reads like a sentence', () => {
+  const en = JSON.parse(web('i18n/en.json'));
+  const say = (days, at = '09:00', locale = 'en') => {
+    const { key, params } = schedule(days, at, locale);
+    return format(tables[locale][key], params);
+  };
+  assert.ok(en['schedule.every']);
+  assert.equal(say(['fri', 'mon', 'tue', 'wed', 'thu']), 'every weekday at 9:00');
+  assert.equal(say(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], '18:30'), 'every day at 18:30');
+  assert.equal(say(['sat', 'sun']), 'every weekend at 9:00');
+  assert.equal(say(['thu', 'mon']), 'every Monday and Thursday at 9:00');
+  assert.equal(say(['mon'], '09:05', 'fr'), 'chaque lundi à 9 h 05');
+  assert.equal(schedule([], '09:00', 'en').key, 'schedule.never');
+});
+
+test('every warning of the pack scan has a sentence in both languages', () => {
+  const source = (file) => fs.readFileSync(new URL(`../src/packs/${file}`, import.meta.url), 'utf8');
+  const codes = [
+    ...[...source('patterns.js').matchAll(/\['(\w+)', '(?:block|warn)'/g)].map((m) => m[1]),
+    ...[...source('scan.js').matchAll(/add\('(?:block|warn)', '(\w+)'|report\('\.'\)\('block', '(\w+)'/g)].map((m) => m[1] ?? m[2]),
+    'web_access', 'invalid_pack',
+  ];
+  assert.ok(codes.includes('symlink') && codes.includes('sends_data'));
+  for (const table of Object.values(tables)) for (const code of codes) assert.ok(table[`finding.${code}`], code);
 });

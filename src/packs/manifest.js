@@ -1,0 +1,50 @@
+import { GameError } from '../core/errors.js';
+import { ID } from './role.js';
+
+export const KINDS = ['roles', 'rooms', 'decor', 'rounds'];
+const HEAD = ['id', 'version', 'name', 'author', 'license', 'kinds'];
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+const string = (max) => (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+const match = (re) => (v) => typeof v === 'string' && re.test(v);
+const id = match(ID);
+
+const SHAPES = {
+  rooms: { id, name: string(40), kind: (v) => ['office', 'meeting', 'lounge'].includes(v), color: match(/^#[0-9a-fA-F]{6}$/) },
+  decor: { itemId: id, name: string(40), price: (v) => Number.isInteger(v) && v >= 1 && v <= 10000 },
+  rounds: {
+    id, title: string(140), brief: string(2000), roleId: id,
+    days: (v) => Array.isArray(v) && v.length > 0 && v.every((d) => DAYS.includes(d)),
+    at: match(/^([01]\d|2[0-3]):[0-5]\d$/),
+  },
+};
+const rolePath = match(/^(?:[a-z0-9][\w-]*\/)*[a-z0-9][\w.-]*\.md$/i);
+
+const bad = (message) => new GameError('invalid_pack', `pack.json: ${message}`);
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function checkFields(value, shape, where) {
+  if (!isObject(value)) throw bad(`${where} is an object.`);
+  for (const key of Object.keys(value)) if (!Object.hasOwn(shape, key)) throw bad(`unknown key "${key}" in ${where}.`);
+  for (const [key, valid] of Object.entries(shape)) if (!valid(value[key])) throw bad(`"${key}" is missing or wrong in ${where}.`);
+}
+
+export function validateManifest(manifest) {
+  if (!isObject(manifest)) throw bad('the file holds one object.');
+  const unknown = Object.keys(manifest).filter((k) => !HEAD.includes(k) && !KINDS.includes(k));
+  if (unknown.length) throw bad(`unknown key "${unknown[0]}".`);
+  checkFields(Object.fromEntries(HEAD.map((k) => [k, manifest[k]])), {
+    id, version: match(/^\d+\.\d+\.\d+$/), name: string(60), author: string(80), license: string(40),
+    kinds: (v) => Array.isArray(v) && v.length > 0 && v.every((k) => KINDS.includes(k)),
+  }, 'the manifest');
+  for (const kind of KINDS) {
+    const list = manifest[kind];
+    if (manifest.kinds.includes(kind) !== (list !== undefined)) throw bad(`"kinds" and the "${kind}" list do not agree.`);
+    if (list === undefined) continue;
+    if (!Array.isArray(list) || !list.length || list.length > 50) throw bad(`"${kind}" is a list of 1 to 50 entries.`);
+    if (kind === 'roles') {
+      if (!list.every(rolePath)) throw bad('"roles" holds relative paths of .md files inside the pack.');
+    } else list.forEach((entry, i) => checkFields(entry, SHAPES[kind], `${kind}[${i}]`));
+  }
+  return manifest;
+}

@@ -1,53 +1,107 @@
-# BOSS (working name)
+# <!-- name -->BOSS<!-- /name -->
 
-**You run a company. Your employees are AI agents. They work, their chiefs come to your office, and you decide.**
+[Français](README.fr.md)
 
-Most tools show you agents typing. This one is about the other half of the job: reading what they made, saying yes, saying "fix this", or dropping it. It is a management game, and the work in it can be real.
+**A management game where your employees are AI agents: they do the work, and you say yes or no.**
 
-> Status: early build, not released yet. The demo company runs from start to finish. Real work with your own AI key comes next.
+![The office in 3D, with a question from a team lead waiting on your desk](docs/images/home.png)
 
-## Try the demo
+<!-- working -->"BOSS" is a working name: it will change.<!-- /working -->
+Early version. The demo company works from start to finish. Real work with an AI key is written but has never been run with a real key.
 
-You need Node.js 20 or later. There is nothing to install.
+## Start in two minutes
+
+You need [git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or later. There is nothing to install.
+Copy the address of this repository from the green **Code** button, and put it in place of `REPOSITORY_ADDRESS`:
 
 ```
+git clone REPOSITORY_ADDRESS boss
+cd boss
 node bin/cli.js --demo
 ```
 
-Your browser opens on a small company that is already at work. The demo uses no AI, no account and no network. Add `--lang fr` for French.
+Your browser opens on a small company that is already at work. If it does not, open the address printed in the terminal.
+Press Ctrl+C in the terminal to stop. Add `--lang fr` for French.
 
-## How it plays
+**The demo needs no AI, no key, no account and no network.** Its work is sample text, made to show how the game plays.
 
-1. **Give a mission.** One sentence is enough.
-2. **An employee takes it.** You see who works, on what, and since when.
-3. **Questions climb.** The employee asks the chief. The chief answers when a house rule or experience allows it, and walks to your office when it does not.
-4. **You decide.** The finished piece is shown whole, with what your yes will do. Approve it, send it back with a word, or drop it.
-5. **The company learns.** Your answers can become house rules, so nobody asks twice.
+## What you do
 
-Coins, levels and decor come from work you approved. They cannot be bought.
+1. **Give a mission.** One sentence, in the box at the bottom.
+2. **Watch who takes it.** Click a person to see what they are doing.
+3. **Answer the questions that reach you.** Employees ask their lead first.
+4. **Judge the finished piece.** It is shown in full. Approve it, ask for a fix, or drop it.
+5. **Grow.** Approved work pays coins and levels. Coins hire people and buy decor. They cannot be bought.
 
-## What it never does
+![A finished piece of work, with the three choices](docs/images/review.png)
 
-- It never sends, publishes, pays or deletes anything outside the mission folder. No level and no pack can unlock that.
-- It listens on your own computer only, and every order needs a token created for the session.
-- It counts missions and stops at the daily limit you set.
-- It sends us nothing. There is no telemetry.
+![Hiring a new employee](docs/images/hire.png)
 
-## Packs
+![The narrow layout for small screens](docs/images/phone.png)
 
-A pack adds trades, rooms or weekly rounds. It holds text and data, never code. Before installing one, the game reads every file, lists what the pack asks for and refuses anything that looks like a script or a hidden instruction.
+The last picture is the layout for narrow screens. You cannot open the game from your phone yet: it only listens on your own computer.
 
-Two packs come with the game: `packs/small-shop` and `packs/content-studio`. They are also the simplest way to learn the format.
+## Real work with your own key
+
+The game can call the Anthropic API with **your** API key. Anthropic then bills **you**.
+**Nobody has tried this with a real key yet.** It is tested against a fake server only, so check your first bill.
+
+```
+node bin/cli.js key
+node bin/cli.js
+```
+
+The first command asks for the key and does not show it. The second starts your own company, apart from the demo.
+In the game, open **Office book**, then **Settings**, and choose **Real work**.
+
+**What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both.
+These are estimates computed by the game: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
+
+| Model | Input, per million tokens | Output, per million tokens |
+|---|---|---|
+| `claude-opus-5-6` (default) | 4 $ | 20 $ |
+| `claude-sonnet-5-6` | 2 $ | 10 $ |
+| `claude-haiku-5-5` (prompts up to 100,000 tokens) | 0.10 $ | 0.50 $ |
+
+A web search costs 0.01 $. Prices read on 2026-12-23 on the [official page](https://platform.claude.com/docs/en/about-claude/pricing); they can change. Details in [docs/ENGINES.md](docs/ENGINES.md).
+
+## Where your data stays
+
+- Everything is written in `~/.boss`, in your home folder. The demo uses `~/.boss/demo`. Use `--data DIR` to choose another folder.
+- Your key is in the file `key` of that folder, readable by you only. The page never receives it.
+- With the demo, nothing leaves your computer.
+- With real work, what the employee needs (the mission, its files, your house rules) is sent to Anthropic.
+- The game sends nothing to its authors. There is no telemetry.
+- To start over, stop the game and delete the folder.
+
+## What it does not do
+
+- It does not send, publish or pay anything. Employees only write files in their mission folder.
+- They cannot run commands on your computer.
+- It does not work when closed. Regular tasks wait until you open it.
+- No phone access, no accounts, no team play.
+- So far it has only been tried on macOS.
+
+## Write a pack
+
+A pack adds roles, offices, decor or regular tasks. It is a folder of text files, and nothing in it ever runs:
+
+```
+bakery/
+  pack.json
+  roles/baker-notes.md
+```
+
+[docs/PACKS.md](docs/PACKS.md) gives a complete example and the safety check. Two packs come with the game: `packs/small-shop` and `packs/content-studio`.
 
 ## Free and paid
 
-The game on your computer is free and stays free, under the Apache 2.0 license. Later, we plan to sell what costs us something to run or to keep up to date: deciding from your phone, and trade packs that are maintained.
+The game on your computer is free and stays free. Later we plan to sell what costs us something to run or keep up to date: deciding from your phone, and maintained trade packs. Neither exists today.
 
-## Development
+## Help and contribute
 
-```
-node --test
-node scripts/leak-scan.js
-```
+[CONTRIBUTING.md](CONTRIBUTING.md) to change the game, [SECURITY.md](SECURITY.md) to report a security flaw.
 
-The design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). three.js is included under its MIT license, see `web/vendor/three/`.
+## License
+
+[Apache 2.0](LICENSE). The 3D view uses [three.js](web/vendor/three/) r187 under the MIT license, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

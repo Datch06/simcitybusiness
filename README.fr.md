@@ -1,0 +1,108 @@
+# <!-- name -->BOSS<!-- /name -->
+
+[English](README.md)
+
+**Un jeu de gestion où tes employés sont des agents IA : ils font le travail, et tu dis oui ou non.**
+
+![Le bureau en 3D, avec la question d'un chef d'équipe posée sur ton bureau](docs/images/home.png)
+
+<!-- working -->« BOSS » est un nom de travail : il va changer.<!-- /working -->
+Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA est écrit, mais n'a jamais tourné avec une vraie clé.
+Les images viennent de la version anglaise.
+
+## Lancer en deux minutes
+
+Il te faut [git](https://git-scm.com/) et [Node.js](https://nodejs.org/) 20 ou plus. Il n'y a rien à installer.
+Copie l'adresse de ce dépôt avec le bouton vert **Code**, et mets-la à la place de `REPOSITORY_ADDRESS` :
+
+```
+git clone REPOSITORY_ADDRESS boss
+cd boss
+node bin/cli.js --demo --lang fr
+```
+
+Ton navigateur s'ouvre sur une petite entreprise déjà au travail. Sinon, ouvre l'adresse écrite dans le terminal.
+Ctrl+C dans le terminal arrête le jeu.
+
+**La démonstration ne demande ni IA, ni clé, ni compte, ni réseau.** Son travail est un texte d'exemple, fait pour montrer le jeu.
+
+## Ce qu'on y fait
+
+1. **Donner une mission.** Une phrase, dans la case du bas.
+2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
+3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
+4. **Juger la pièce finie.** Elle est montrée en entier. Valide, demande une correction, ou abandonne.
+5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Les pièces servent à embaucher et à décorer. Elles ne s'achètent pas.
+
+![Un travail fini, avec les trois choix](docs/images/review.png)
+
+![Embaucher un employé](docs/images/hire.png)
+
+![La mise en page des petits écrans](docs/images/phone.png)
+
+La dernière image est la mise en page des écrans étroits. On ne peut pas encore ouvrir le jeu depuis un téléphone : il n'écoute que sur ton ordinateur.
+
+## Le travail réel avec ta clé
+
+Le jeu sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'Anthropic facture.
+**Personne ne l'a encore essayé avec une vraie clé.** Ce n'est essayé que contre un faux serveur : surveille ta première facture.
+
+```
+node bin/cli.js key
+node bin/cli.js --lang fr
+```
+
+La première commande demande la clé sans l'afficher. La seconde ouvre ta propre entreprise, à part de la démonstration.
+Dans le jeu, ouvre **Le carnet**, puis **Réglages**, et choisis **Vrai travail**.
+
+**Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent.
+Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
+
+| Modèle | Entrée, par million de jetons | Sortie, par million de jetons |
+|---|---|---|
+| `claude-opus-5-6` (par défaut) | 4 $ | 20 $ |
+| `claude-sonnet-5-6` | 2 $ | 10 $ |
+| `claude-haiku-5-5` (demandes jusqu'à 100 000 jetons) | 0,10 $ | 0,50 $ |
+
+Une recherche sur le web coûte 0,01 $. Prix lus le 23/12/2026 sur la [page officielle](https://platform.claude.com/docs/en/about-claude/pricing) ; ils peuvent changer. Détails (en anglais) : [docs/ENGINES.md](docs/ENGINES.md).
+
+## Où restent les données
+
+- Tout s'écrit dans `~/.boss`, dans ton dossier personnel. La démonstration utilise `~/.boss/demo`. `--data DOSSIER` en choisit un autre.
+- Ta clé est dans le fichier `key` de ce dossier, lisible par toi seul. La page ne la reçoit jamais.
+- Avec la démonstration, rien ne sort de ton ordinateur.
+- Avec le travail réel, ce dont l'employé a besoin (la mission, ses fichiers, tes règles maison) est envoyé à Anthropic.
+- Le jeu n'envoie rien à ses auteurs. Aucune mesure d'usage.
+- Pour repartir de zéro, arrête le jeu et efface le dossier.
+
+## Ce qu'il ne fait pas
+
+- Il n'envoie, ne publie et ne paie rien. Les employés écrivent seulement des fichiers dans le dossier de leur mission.
+- Ils ne peuvent lancer aucune commande sur ton ordinateur.
+- Fermé, il ne travaille pas. Les tâches régulières attendent son ouverture.
+- Pas d'accès depuis le téléphone, pas de compte, pas de jeu à plusieurs.
+- Il n'a été essayé que sur macOS.
+
+## Écrire un pack
+
+Un pack ajoute des métiers, des pièces, des décors ou des tâches régulières. C'est un dossier de fichiers texte, et rien n'y est jamais exécuté :
+
+```
+boulangerie/
+  pack.json
+  roles/notes-du-boulanger.md
+```
+
+[docs/PACKS.md](docs/PACKS.md) (en anglais) donne un exemple complet et le contrôle de sécurité. Deux packs sont fournis : `packs/small-shop` et `packs/content-studio`.
+
+## Gratuit et payant
+
+Le jeu sur ton ordinateur est gratuit et le reste. Plus tard, nous pensons vendre ce qui nous coûte à faire tourner ou à tenir à jour : décider depuis son téléphone, et des packs métiers entretenus. Ni l'un ni l'autre n'existe aujourd'hui.
+
+## Aider
+
+[CONTRIBUTING.md](CONTRIBUTING.md) pour changer le jeu, [SECURITY.md](SECURITY.md) pour signaler un défaut de sécurité.
+
+## Licence
+
+[Apache 2.0](LICENSE). La vue 3D utilise [three.js](web/vendor/three/) r187 sous licence MIT, voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

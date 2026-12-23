@@ -1,4 +1,5 @@
 import { h, s, swap } from './dom.js';
+import { money } from './forms.js';
 import { t, tn } from './i18n.js';
 import { levelProgress } from './model.js';
 
@@ -9,14 +10,16 @@ const speaker = (on) => s('svg', { width: 20, height: 20, viewBox: '0 0 24 24', 
 // Jobs left for today, shown from here down.
 const LOW = 10;
 
-export function createTopbar(box, { onOffice, onSound }) {
+export function createTopbar(box, { onOffice, onSound, onSpent }) {
   let signature = '';
   let coins = null;
   return (ctx) => {
     const { state, view } = ctx;
     const c = state.company;
     const open = view.mode === 'drawer';
-    const next = JSON.stringify([c, state.energy, state.settings.sound, open, ctx.locale]);
+    const real = state.settings.engine === 'api';
+    const { todayUsd } = state.spend;
+    const next = JSON.stringify([c, state.energy, state.settings.sound, open, ctx.locale, real, todayUsd, state.settings.dailyBudgetUsd, Boolean(state.pause)]);
     if (next === signature) return;
     signature = next;
     const percent = Math.round(levelProgress(c) * 100);
@@ -32,6 +35,11 @@ export function createTopbar(box, { onOffice, onSound }) {
       // Only when it starts to matter: a number that never matters is noise.
       left <= LOW && h('div', { class: `stat energy${left ? '' : ' empty'}`, title: t('top.energyHint', { max: state.energy.max }) },
         h('b', { text: tn('top.left', left) })),
+      // Money is only shown when it is real.
+      (real || todayUsd > 0) && h('button', {
+        type: 'button', class: `stat spent${state.pause ? ' empty' : ''}`, 'data-f': 'spent', onclick: onSpent,
+        title: t('top.spentHint', { max: money(state.settings.dailyBudgetUsd) }),
+      }, h('b', { text: t(state.pause ? 'top.paused' : 'top.spent', { amount: money(todayUsd) }) })),
       h('div', { class: 'stat day' }, h('b', { text: t('top.day', { n: c.day }) })),
       h('div', { class: 'tools' },
         h('button', {

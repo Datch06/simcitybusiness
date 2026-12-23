@@ -23,15 +23,25 @@ export function waiting(state) {
       return !d.decision && mission?.status === 'review' && mission.deliveryId === d.id;
     })
     .map((d) => item(state, 'delivery', d, d.submittedAt));
-  return [...questions, ...deliveries].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  // A job that stopped before the end, and that only the boss can put back on its way.
+  const troubles = state.missions.filter((m) => m.status === 'failed' && m.needsYou)
+    .map((m) => item(state, 'trouble', { id: m.id, missionId: m.id, employeeId: m.employeeId }, m.closedAt));
+  return [...questions, ...deliveries, ...troubles].sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
+
+// Real work given earlier, while the demonstration is on or something stops all of it.
+const asleep = (state, m) => m.engine === 'api' && (state.settings?.engine !== 'api' || Boolean(state.pause));
+export const onHold = (state) => state.missions.filter((m) => m.status === 'queued' && asleep(state, m));
 
 // Jobs that have not started, each with the reason: a new job must never seem to vanish.
 export function notStarted(state) {
   const busy = (m, other) => other.id !== m.id && other.employeeId === m.employeeId
-    && (['working', 'question', 'review'].includes(other.status) || (other.status === 'queued' && other.startedAt));
+    && (['working', 'question', 'review'].includes(other.status) || (other.status === 'queued' && other.startedAt && !asleep(state, other)));
   const spent = state.energy.used >= state.energy.max;
-  return state.missions.filter((m) => m.status === 'queued' && !m.startedAt).map((mission) => {
+  // Stopped by something bigger than one job: the notice at the top speaks for all of them.
+  const told = (m) => state.pause && asleep(state, m) && state.settings.engine === 'api';
+  return state.missions.filter((m) => m.status === 'queued' && (!m.startedAt || asleep(state, m)) && !told(m)).map((mission) => {
+    if (asleep(state, mission)) return { mission, employee: byId(state.employees, mission.employeeId), blocker: null, why: 'real' };
     const blocker = state.missions.find((other) => busy(mission, other)) ?? null;
     const why = spent ? 'tomorrow' : !blocker ? 'seat' : ['question', 'review'].includes(blocker.status) ? 'you' : 'other';
     return { mission, employee: byId(state.employees, mission.employeeId), blocker, why };
@@ -71,6 +81,7 @@ export function personStatus(state, employee, now = Date.now()) {
   if (review) return { kind: 'forYou', mission: review };
   const queued = first('queued');
   if (queued) {
+    if (asleep(state, queued)) return { kind: 'onHold', mission: queued };
     const out = state.energy.used >= state.energy.max && !queued.startedAt;
     return { kind: out ? 'noEnergy' : 'waitingTurn', mission: queued };
   }

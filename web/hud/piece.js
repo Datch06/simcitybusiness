@@ -10,21 +10,24 @@ const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).pa
 
 const spans = (value) => inline(value).map((p) => (p.kind === 'text' ? p.text : h(p.kind, { text: p.text })));
 
+const grid = ([head = [], ...rows], cell) => h('table', {},
+  h('thead', {}, h('tr', {}, head.map((c) => h('th', {}, cell(c))))),
+  h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, cell(c)))))));
+
 function markdown(source) {
   return h('div', { class: 'doc' }, parseMarkdown(source).map((b) => {
     if (b.type === 'heading') return h(`h${Math.min(6, b.level + 2)}`, {}, spans(b.text));
     if (b.type === 'ul' || b.type === 'ol') return h(b.type, {}, b.items.map((i) => h('li', {}, spans(i))));
     if (b.type === 'quote') return h('blockquote', {}, spans(b.text));
     if (b.type === 'code') return h('pre', { text: b.text });
+    if (b.type === 'table') return h('div', { class: 'sheet' }, grid(b.rows, spans));
+    if (b.type === 'rule') return h('hr');
     return h('p', {}, spans(b.text));
   }));
 }
 
 function table(source) {
-  const [head = [], ...rows] = parseCsv(source);
-  return h('div', { class: 'sheet', tabindex: 0 }, h('table', {},
-    h('thead', {}, h('tr', {}, head.map((c) => h('th', { text: c })))),
-    h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', { text: c })))))));
+  return h('div', { class: 'sheet', tabindex: 0 }, grid(parseCsv(source), (c) => c));
 }
 
 // A piece that is not a file yet: the example on the card of a pack.

@@ -1,9 +1,10 @@
 // One person, one subject: what they are on right now.
 import { avatar } from './avatar.js';
 import { h, swap } from './dom.js';
-import { failureText, money } from './forms.js';
+import { failureText } from './forms.js';
 import { t, tn } from './i18n.js';
 import { pastMissions, personStatus } from './model.js';
+import { costText } from './trouble.js';
 
 // Failures the player mends in the settings.
 const SETTING_REASONS = ['key_missing', 'key_unsafe', 'key_invalid', 'key_refused', 'no_credit', 'budget', 'model_unavailable', 'engine_unavailable'];
@@ -32,16 +33,16 @@ export function createPerson(actions) {
       const past = pastMissions(state, e.id, m?.id);
       // A lead also brings what their room needs, even when their own work is elsewhere.
       const brings = ctx.items.find((i) => i.chief?.id === e.id || i.employee?.id === e.id);
-      const real = state.settings.engine === 'api';
-      const cost = (mission) => real && mission.costUsd > 0 && t('spend.mission', { amount: money(mission.costUsd) });
+      const cost = costText;
       const next = JSON.stringify([ctx.locale, e.id, status.kind, status.minutes, m?.id, past.map((p) => [p.id, p.status]), e.trust, stopAsked, brings?.key,
-        real, m?.costUsd]);
+        m?.costUsd, m?.needsYou]);
       if (next !== signature) {
         signature = next;
         live = h('p', { class: 'live muted' });
         const open = m && !['failed'].includes(status.kind) && status.kind !== 'free';
         const why = m?.status === 'failed' && failureText(m.error);
-        const fixable = why && SETTING_REASONS.includes(m.error);
+        const fixable = why && !m.needsYou && SETTING_REASONS.includes(m.error);
+        const mine = m?.needsYou ? { data: { missionId: m.id } } : brings;
         swap(el,
           h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
           h('header', { class: 'who' }, avatar(e, room, 64),
@@ -55,8 +56,8 @@ export function createPerson(actions) {
             why && h('p', { class: 'warning', text: why }),
             fixable && h('button', { type: 'button', class: 'soft', 'data-f': 'settings', onclick: () => actions.openBook('settings'), text: t('person.settings') })),
           h('div', { class: 'row' },
-            brings && h('button', { type: 'button', class: 'primary', 'data-f': 'see', onclick: () => actions.showItem(brings.data.missionId), text: t('person.see') }),
-            status.kind === 'stuck' && h('button', { type: 'button', class: 'primary', 'data-f': 'retry', onclick: () => actions.create({ title: m.title, brief: m.brief, employeeId: e.id }), text: t('person.retry') }),
+            mine && h('button', { type: 'button', class: 'primary', 'data-f': 'see', onclick: () => actions.showItem(mine.data.missionId), text: t('person.see') }),
+            status.kind === 'stuck' && !m.needsYou && h('button', { type: 'button', class: 'primary', 'data-f': 'retry', onclick: () => actions.create({ title: m.title, brief: m.brief, employeeId: e.id }), text: t('person.retry') }),
             h('button', { type: 'button', class: 'soft', 'data-f': 'give', onclick: () => actions.giveTo(e.id), text: t('person.give', { name: e.name }) }),
             room?.kind === 'office' && h('button', { type: 'button', class: 'soft', 'data-f': 'hire', onclick: () => actions.openBook('team', { roomId: room.id }), text: t('person.hire', { room: room.name }) }),
             open && h('button', {

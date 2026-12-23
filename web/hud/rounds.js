@@ -1,7 +1,7 @@
 // Regular tasks: the jobs that come back on their own.
 import { h } from './dom.js';
 import { locale, t } from './i18n.js';
-import { check, choices, field, refusal, warning } from './forms.js';
+import { check, choices, field, money, refusal, warning } from './forms.js';
 import { WEEK, clock, dayName, nextRun, schedule } from './model.js';
 
 export const scheduleText = (days, at) => {
@@ -87,12 +87,13 @@ export function createRounds(actions, redraw) {
     field(t('rounds.time'), h('input', { type: 'time', id: 'round-at', 'data-f': 'round-at', value: draft.at, oninput: (e) => { draft.at = e.target.value; if (draft.at) say(); } })),
     preview,
     h('p', { class: 'muted', text: t('rounds.note') }),
+    state.settings.engine === 'api' && h('p', { class: 'advice', text: t('rounds.cost', { usual: money(state.quote.usualUsd), max: money(state.settings.missionBudgetUsd) }) }),
     warning(error),
     h('button', { type: 'submit', class: 'primary', 'data-f': 'addRound', text: t('rounds.add') }));
   }
 
   return {
-    key: (state) => [state.company.locale, state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
+    key: (state) => [state.company.locale, state.settings.engine === 'api' && [state.quote.usualUsd, state.settings.missionBudgetUsd], state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
     reset() { error = ''; doomed = null; refused = null; },
     escape() {
       if (!doomed) return false;

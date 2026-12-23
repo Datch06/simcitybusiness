@@ -1,6 +1,6 @@
 // Settings: who does the work, what it may cost, how the game behaves.
 import { h } from './dom.js';
-import { LOCALES, t } from './i18n.js';
+import { LOCALES, t, tn } from './i18n.js';
 import { check, choices, command, field, money, refusal, warning } from './forms.js';
 
 const ENGINES = ['demo', 'api'];
@@ -9,27 +9,58 @@ const AMOUNTS = ['dailyBudgetUsd', 'missionBudgetUsd'];
 export function createSettings(actions, redraw, options) {
   let errors = {};
   let drafts = {};
+  let asking = false; // real work was chosen, and not confirmed yet
 
   async function save(name, value) {
     errors = {};
+    asking = false;
     const result = await actions.save('PATCH', '/api/settings', { [name]: value });
     delete drafts[name];
     if (!result.ok) errors[name] = result.code === 'invalid' ? t(AMOUNTS.includes(name) ? 'settings.refusedAmount' : 'settings.refused') : refusal(result.code);
     redraw();
   }
 
+  // Going back to the free demonstration is immediate. The other way costs money: said before, not after.
+  function choose(state, id) {
+    if (id === 'demo' && state.settings.engine === 'demo') { asking = false; redraw(); return; }
+    if (id !== 'api') { save('engine', id); return; }
+    asking = true;
+    redraw();
+    document.getElementById('start-real')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function confirmReal(state) {
+    const tasks = state.rounds.filter((r) => r.active).length;
+    const open = state.missions.filter((m) => ['queued', 'working', 'question', 'review'].includes(m.status) && m.engine !== 'api').length;
+    const amounts = { usual: money(state.quote.usualUsd), max: money(state.settings.missionBudgetUsd), day: money(state.settings.dailyBudgetUsd) };
+    return h('div', { class: 'box confirm', id: 'start-real' },
+      h('h3', { text: t('real.title') }),
+      h('ul', {},
+        h('li', { text: t('real.sent') }),
+        h('li', { text: t('real.price', amounts) }),
+        h('li', { text: t('real.cap', amounts) }),
+        h('li', { text: t('real.limits') }),
+        open > 0 && h('li', { text: tn('real.demoJobs', open) }),
+        tasks > 0 && h('li', { text: tn('real.tasks', tasks) })),
+      !state.apiKeyPresent && h('p', { class: 'warning', text: t('real.keyFirst') }),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'primary', disabled: !state.apiKeyPresent, 'data-f': 'startReal', onclick: () => save('engine', 'api'), text: t('real.start') }),
+        h('button', { type: 'button', class: 'soft', 'data-f': 'stayDemo', onclick: () => { asking = false; redraw(); }, text: t('real.stay') })));
+  }
+
   const engineChoice = (state) => h('fieldset', {},
     h('legend', { text: t('settings.work') }),
     ENGINES.map((id) => h('label', { class: 'check' },
-      h('input', { type: 'radio', name: 'engine', value: id, checked: state.settings.engine === id, 'data-f': `engine-${id}`, onchange: () => save('engine', id) }),
+      h('input', { type: 'radio', name: 'engine', value: id, checked: (asking ? 'api' : state.settings.engine) === id, 'data-f': `engine-${id}`, onchange: () => choose(state, id) }),
       h('span', {}, h('b', { text: t(`engine.${id}`) }), h('small', { class: 'always', text: t(`engine.${id}.hint`) })))),
     warning(errors.engine));
 
   const keyBox = (state) => {
-    if (state.apiKeyPresent) return h('p', { class: 'muted', text: t('key.present') });
+    const refused = ['key_refused', 'key_unsafe', 'key_invalid'].includes(state.pause?.reason);
+    if (state.apiKeyPresent && !refused) return h('p', { class: 'muted', text: t('key.present') });
     const line = options.get(state)?.keyCommand;
     return h('div', { class: 'box' },
-      h('p', { class: state.settings.engine === 'api' ? 'warning' : '', text: t(state.settings.engine === 'api' ? 'key.missingActive' : 'key.missingDemo') }),
+      h('p', { class: state.settings.engine === 'api' ? 'warning' : '', text: t(refused ? 'key.replace' : state.settings.engine === 'api' ? 'key.missingActive' : 'key.missingDemo') }),
       line && command(line),
       h('p', { class: 'muted', text: t('key.where') }),
       h('button', { type: 'button', class: 'soft', 'data-f': 'recheck', onclick: actions.sync, text: t('key.check') }));
@@ -63,14 +94,15 @@ export function createSettings(actions, redraw, options) {
     h('select', { id: name, 'data-f': name, onchange: (e) => save(name, parse(e.target.value)) }, choices(list, chosen)),
     { error: errors[name] });
 
-  const toggle = (state, name) => h('div', {},
-    check({ checked: state.settings[name], 'data-f': name, onchange: (e) => save(name, e.target.checked) }, t(`settings.${name}`)),
+  const toggle = (state, name, hint) => h('div', {},
+    check({ checked: state.settings[name], 'data-f': name, onchange: (e) => save(name, e.target.checked) }, t(`settings.${name}`), hint),
     warning(errors[name]));
 
   return {
-    key: (state) => [state.settings, state.company.locale, state.apiKeyPresent, state.spend,
+    key: (state) => [state.settings, state.company.locale, state.apiKeyPresent, state.spend, state.pause?.reason, state.quote.usualUsd,
+      state.rounds.filter((r) => r.active).length,
       state.missions.filter((m) => m.costUsd > 0).map((m) => [m.id, m.costUsd]), options.version],
-    reset() { errors = {}; drafts = {}; },
+    reset() { errors = {}; drafts = {}; asking = false; },
     draw({ state }) {
       const models = options.get(state)?.models ?? [state.settings.model];
       const real = state.settings.engine === 'api';
@@ -78,7 +110,8 @@ export function createSettings(actions, redraw, options) {
         h('p', { class: 'advice', role: 'status' }, h('b', { text: t('settings.active', { engine: t(`engine.${state.settings.engine}`) }) })),
         engineChoice(state),
         keyBox(state),
-        real && spent(state),
+        asking && !real && confirmReal(state),
+        (real || state.missions.some((m) => m.costUsd > 0)) && spent(state),
         h('h3', { text: t('settings.money') }),
         !real && h('p', { class: 'muted', text: t('settings.moneyDemo') }),
         select('model', models.map((m) => [m, m]), state.settings.model),
@@ -86,6 +119,7 @@ export function createSettings(actions, redraw, options) {
         h('h3', { text: t('settings.game') }),
         select('concurrency', [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]), String(state.settings.concurrency), Number),
         toggle(state, 'chiefAnswers'),
+        toggle(state, 'chiefReviews', t('settings.chiefReviewsHint')),
         toggle(state, 'sound'),
         field(t('language'), h('select', { id: 'locale', 'data-f': 'locale', onchange: (e) => save('locale', e.target.value) },
           choices(LOCALES.map((l) => [l, t(`language.${l}`)]), state.company.locale)), { error: errors.locale }),

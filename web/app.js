@@ -139,6 +139,12 @@ const actions = {
     return true;
   },
   stop: (id) => write('POST', `/api/missions/${id}/stop`),
+  retry: (id, moreUsd) => write('POST', `/api/missions/${id}/retry`, moreUsd ? { moreUsd } : {}),
+  resume: () => write('POST', '/api/work/resume', {}),
+  // The words go back to the box. The job that stopped leaves once the new one is given.
+  reword(mission) {
+    ui.composer.write(mission.brief || mission.title, { employeeId: mission.employeeId, replaces: mission.id });
+  },
   async claim(id) {
     if (await write('POST', `/api/quests/${id}/claim`)) play('coins');
   },
@@ -228,8 +234,11 @@ function announce(before, after) {
   for (const mission of after.missions) {
     const old = before.missions.find((m) => m.id === mission.id);
     if (mission.status !== 'failed' || old?.status === 'failed') continue;
-    toast(t('toast.failed', { title: mission.title, reason: failureText(mission.error) }), 'bad', 8000);
+    if (!mission.needsYou) toast(t('toast.failed', { title: mission.title, reason: failureText(mission.error) }), 'bad', 8000);
+    // The card says the rest.
+    else if (view.mode !== 'queue') toast(t('toast.stuck', { title: mission.title }), 'bad', 6000);
   }
+  if (after.pause && !before.pause && view.mode !== 'queue') toast(t('pause.title'), 'bad', 6000);
   const { level } = after.company;
   if (level > before.company.level) {
     ui.queue.levelUp(level);
@@ -365,6 +374,7 @@ async function start() {
   ui = {
     topbar: createTopbar($('top'), {
       onOffice: () => show(view.mode === 'drawer' ? 'queue' : 'drawer'),
+      onSpent: () => actions.openBook('settings'),
       onSound: () => write('PATCH', '/api/settings', { sound: !state.settings.sound }),
     }),
     composer: createComposer($('composer'), actions),

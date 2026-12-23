@@ -1,10 +1,11 @@
 // Giving a mission: write it, send it. The service is optional.
 import { h, swap } from './dom.js';
+import { priceNote } from './forms.js';
 import { t } from './i18n.js';
 import { splitMission } from './model.js';
 
 export function createComposer(box, actions) {
-  const input = h('input', { type: 'text', id: 'mission', autocomplete: 'off', maxlength: 4000, 'data-f': 'mission' });
+  const input = h('textarea', { id: 'mission', rows: 1, autocomplete: 'off', maxlength: 4000, 'data-f': 'mission' });
   const select = h('select', { id: 'service', 'data-f': 'service' });
   const send = h('button', { type: 'submit', class: 'primary', 'data-f': 'send' });
   const chip = h('button', { type: 'button', class: 'chip', hidden: true, onclick: () => giveTo(null) });
@@ -12,11 +13,22 @@ export function createComposer(box, actions) {
   const label = h('label', { for: 'mission', class: 'sr' });
   const serviceLabel = h('label', { for: 'service', class: 'sr' });
   let person = null;
+  let replaces = null; // the stopped job these words come from
   let signature = '';
   let ctx = null;
   let busy = false;
 
-  input.addEventListener('input', () => { send.disabled = !input.value.trim(); });
+  // One line until more is written: a job worth paying for deserves a few details.
+  const fit = () => {
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+  };
+  input.addEventListener('input', () => { send.disabled = !input.value.trim(); fit(); });
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    input.form.requestSubmit();
+  });
   send.disabled = true;
 
   async function submit(event) {
@@ -27,7 +39,9 @@ export function createComposer(box, actions) {
     if (person) mission.employeeId = person;
     else if (select.value) mission.roomId = select.value;
     if (await actions.create(mission)) {
+      if (replaces) await actions.stop(replaces);
       input.value = '';
+      fit();
       send.disabled = true;
       giveTo(null);
     }
@@ -36,15 +50,19 @@ export function createComposer(box, actions) {
 
   function giveTo(id) {
     person = id;
+    if (!id) replaces = null;
     signature = '';
     if (ctx) update(ctx);
     if (id) input.focus();
   }
 
   // Puts a sentence in the box, ready to be changed and sent.
-  function write(text) {
+  function write(text, { employeeId, replaces: old = null } = {}) {
+    if (employeeId) giveTo(employeeId);
+    replaces = old;
     input.value = text;
     send.disabled = false;
+    fit();
     input.focus();
   }
 
@@ -54,7 +72,8 @@ export function createComposer(box, actions) {
     const someone = state.employees.find((e) => e.id === person);
     const out = state.energy.used >= state.energy.max;
     const rooms = state.rooms.filter((r) => r.kind === 'office' && state.employees.some((e) => e.roomId === r.id));
-    const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out]);
+    const price = state.settings.engine === 'api' ? priceNote(state) : '';
+    const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out, price]);
     if (key === signature) return;
     signature = key;
     const chosen = select.value;
@@ -69,8 +88,9 @@ export function createComposer(box, actions) {
     serviceLabel.textContent = t('compose.service');
     input.placeholder = t('compose.placeholder');
     send.textContent = t('compose.send');
-    note.hidden = !out;
-    note.textContent = out ? t('compose.noEnergy') : '';
+    note.hidden = !out && !price;
+    note.classList.toggle('price', !out);
+    note.textContent = out ? t('compose.noEnergy') : price;
   }
 
   swap(box, note, h('form', { onsubmit: submit }, label, input, serviceLabel, select, chip, send));

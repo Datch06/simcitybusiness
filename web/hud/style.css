@@ -88,7 +88,9 @@ button.person em { font-style: normal; font-size: 12px; color: var(--muted); }
 /* Give a mission */
 #composer { grid-area: stage; align-self: end; justify-self: center; width: min(640px, calc(100% - 28px)); margin-bottom: 14px; position: relative; z-index: 2; }
 #composer form { display: flex; gap: 8px; padding: 9px; border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
-#composer input { flex: 1; }
+#composer textarea { flex: 1; resize: none; max-height: min(34vh, 220px); overflow-y: auto; line-height: 1.35; }
+#composer form { align-items: flex-end; }
+.note.price { font-weight: 600; font-size: 13px; }
 #composer select { max-width: 9.5em; }
 .chip { background: var(--note); white-space: nowrap; }
 .note { background: var(--note); border-radius: 10px; padding: 6px 12px; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
@@ -101,6 +103,18 @@ button.person em { font-style: normal; font-size: 12px; color: var(--muted); }
 .count .more { font-size: 13px; background: var(--note); border-radius: 20px; padding: 2px 10px; font-weight: 700; }
 .count .link { font-size: 14px; }
 .count .bigger { margin-left: auto; }
+/* Real work stopped, a job stopped: what to know and what to do */
+.pause { flex: none; display: grid; gap: 7px; border-radius: 16px; padding: 12px 14px; background: var(--card); border: 3px solid var(--bad); animation: arrive .35s ease-out; }
+.pause h2 { font-size: 17px; }
+.pause p { font-size: 14px; }
+.card.trouble { border-color: var(--bad); }
+.checks { border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; display: grid; gap: 4px; font-size: 14px; background: var(--paper); overflow-wrap: anywhere; }
+.checks ul, .confirm ul { list-style: disc; padding-left: 18px; display: grid; gap: 4px; }
+.confirm { border-color: var(--primary); }
+.drawer .confirm h3 { margin: 0; }
+.queue.full .pause { display: none; }
+button.stat { border: 0; min-height: 0; padding: 5px 11px; font-weight: 400; background: var(--bg); }
+button.stat.empty { background: var(--note); }
 .held { background: var(--note); border-radius: 14px; padding: 8px 12px; font-size: 13px; }
 .held h3 { margin: 0 0 2px; font-size: 13px; }
 .held ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -168,7 +182,7 @@ button.person em { font-style: normal; font-size: 12px; color: var(--muted); }
 .goal.collect .soon .muted { color: inherit; }
 .star { font-style: normal; color: var(--primary); }
 .goal.collect .star { color: inherit; }
-body[data-card="delivery"] .soon, body[data-card="question"] .soon { display: none; }
+body:is([data-card="delivery"], [data-card="question"], [data-card="trouble"]) .soon { display: none; }
 
 /* A level reached */
 .levelup { flex: none; display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; padding: 14px; background: var(--card); border: 3px solid var(--warn); animation: arrive .35s ease-out; }
@@ -224,6 +238,8 @@ body[data-card="delivery"] .soon, body[data-card="question"] .soon { display: no
 .doc h3, .doc h4, .doc h5, .doc h6 { line-height: 1.25; }
 .doc h3 { font-size: 20px; } .doc h4 { font-size: 16px; }
 .doc ul { list-style: disc; padding-left: 20px; } .doc ol { list-style: decimal; padding-left: 20px; }
+.doc hr { width: 100%; border: 0; border-top: 2px solid var(--line); }
+.doc .sheet { border-radius: 8px; }
 .doc blockquote { margin: 0; padding: 6px 12px; border-left: 4px solid var(--line); color: var(--muted); }
 pre { margin: 0; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .plain, .code { background: var(--paper); padding: 12px; overflow: auto; }
@@ -353,7 +369,7 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   .goal button { min-height: 38px; padding: 5px 10px; font-size: 14px; }
   .goal .pay { display: flex; align-items: center; }
   /* A card needs the room, except while the visit points at the goal. */
-  body:is([data-card="delivery"], [data-card="question"]) .goal:not(.collect, .spot) { display: none; }
+  body:is([data-card="delivery"], [data-card="question"], [data-card="trouble"]) .goal:not(.collect, .spot) { display: none; }
   /* A level reached has the small screen for itself, until the player goes on. */
   .levelup:not([hidden]) ~ * { display: none !important; }
   .levelup { padding: 11px; gap: 11px; }

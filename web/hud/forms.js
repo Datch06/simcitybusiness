@@ -8,6 +8,14 @@ export const money = (usd) => new Intl.NumberFormat(locale(), {
   style: 'currency', currency: 'USD', maximumFractionDigits: usd > 0 && usd < 0.01 ? 4 : 2,
 }).format(usd);
 
+// What a real job costs and what it can never pass, before it is given.
+export function priceNote({ quote, settings, apiKeyPresent }) {
+  if (!apiKeyPresent) return t('price.noKey');
+  const params = { usual: money(quote.usualUsd), max: money(settings.missionBudgetUsd), left: money(quote.leftTodayUsd) };
+  if (quote.leftTodayUsd < quote.usualUsd) return t('price.day', params);
+  return t(quote.usualUsd > settings.missionBudgetUsd ? 'price.cap' : 'price.usual', params);
+}
+
 export const refusal = (code) => (has(`error.${code}`) ? t(`error.${code}`) : t('error.other'));
 
 export const warning = (text) => text && h('p', { class: 'warning', role: 'alert', text });

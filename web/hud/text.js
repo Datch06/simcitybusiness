@@ -1,3 +1,7 @@
+// "| a | b |" -> ['a', 'b']
+const tableRow = (line) => (/^\s*\|.*\|\s*$/.test(line)
+  ? line.trim().slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim().replaceAll('\\|', '|')) : null);
+
 // Turns the text of a delivery into plain blocks. Nothing here ever produces HTML.
 export function parseMarkdown(source) {
   const blocks = [];
@@ -18,8 +22,16 @@ export function parseMarkdown(source) {
     const heading = /^(#{1,4})\s+(.*)$/.exec(line);
     const bullet = /^\s*(?:([-*+])|\d+[.)])\s+(.*)$/.exec(line);
     const quote = /^>\s?(.*)$/.exec(line);
+    const rule = /^\s*([-*_])(\s*\1){2,}\s*$/.test(line);
+    const cells = tableRow(line);
     if (!line.trim()) open = null;
-    else if (heading) {
+    else if (cells && open?.type === 'table') {
+      if (!cells.every((c) => /^:?-+:?$/.test(c))) open.rows.push(cells);
+    } else if (cells) blocks.push(open = { type: 'table', rows: [cells] });
+    else if (rule) {
+      blocks.push({ type: 'rule' });
+      open = null;
+    } else if (heading) {
       blocks.push({ type: 'heading', level: heading[1].length, text: heading[2] });
       open = null;
     } else if (bullet) {
@@ -35,8 +47,10 @@ export function parseMarkdown(source) {
   return blocks;
 }
 
-// Bold and code inside a line: [{ kind: 'text'|'b'|'code', text }]
-export const inline = (value) => value.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((part) => {
+// Bold and code inside a line: [{ kind: 'text'|'b'|'code', text }]. A link shows its address: the reader
+// sees where it leads, and nothing here can be clicked by mistake.
+export const inline = (value) => value.replace(/(?<!`)\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, text, link) => (text === link ? link : `${text} (${link})`))
+  .split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((part) => {
   if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return { kind: 'b', text: part.slice(2, -2) };
   if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return { kind: 'code', text: part.slice(1, -1) };
   return { kind: 'text', text: part };

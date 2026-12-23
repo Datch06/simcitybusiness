@@ -1,0 +1,42 @@
+// Real work stopped for a reason that is not one job's: one notice for all, with what to do about it.
+import { command, money } from './forms.js';
+import { h, swap } from './dom.js';
+import { locale, t, tn } from './i18n.js';
+import { onHold } from './model.js';
+import { createOptions } from './options.js';
+
+const KEY = ['key_missing', 'key_unsafe', 'key_invalid', 'key_refused'];
+const SETTINGS = ['budget_day', 'model_unavailable'];
+
+const hour = (at) => new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(new Date(at));
+
+export function createPause(actions) {
+  const options = createOptions(actions, () => actions.refresh());
+  const el = h('section', { class: 'pause', role: 'alert', hidden: true });
+  let shown = '';
+  return {
+    el,
+    update({ state, locale: language }) {
+      const why = state.settings.engine === 'api' ? state.pause : null;
+      const line = why && KEY.includes(why.reason) ? options.get(state)?.keyCommand : null;
+      const waits = onHold(state).length;
+      const key = why ? JSON.stringify([language, why, waits, line, state.settings.dailyBudgetUsd, state.settings.model]) : '';
+      if (key === shown) return;
+      shown = key;
+      el.hidden = !why;
+      if (!why) return;
+      swap(el,
+        h('h2', { tabindex: -1, text: t('pause.title') }),
+        h('p', {}, h('span', { text: t(`pause.why.${why.reason}`, {
+          model: why.model ?? '', amount: money(state.settings.dailyBudgetUsd), need: money(why.needUsd ?? 0),
+        }) }), ' ', h('b', { text: tn('pause.safe', waits) })),
+        line && command(line),
+        why.retryAt && h('p', { class: 'muted', text: t('pause.auto', { time: hour(why.retryAt) }) }),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'primary', 'data-f': 'resume', onclick: actions.resume, text: t(why.retryAt ? 'pause.now' : 'pause.resume') }),
+          (SETTINGS.includes(why.reason) || KEY.includes(why.reason)) && h('button', {
+            type: 'button', class: 'soft', 'data-f': 'pauseSettings', onclick: () => actions.openBook('settings'), text: t('person.settings'),
+          })));
+    },
+  };
+}

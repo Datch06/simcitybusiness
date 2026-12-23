@@ -1,0 +1,13 @@
+{
+  "id": "small-shop",
+  "version": "0.1.0",
+  "name": "Small shop",
+  "author": "The game team",
+  "license": "Apache-2.0",
+  "kinds": ["roles", "rooms", "rounds"],
+  "roles": ["roles/customer-replies.md", "roles/product-pages.md", "roles/shop-numbers.md"],
+  "rooms": [{ "id": "shop", "name": "Shop", "kind": "office", "color": "#3f8f7a" }],
+  "rounds": [
+    { "id": "monday-numbers", "title": "What the week says", "brief": "Read the sales file in the mission folder. One page: what went up, what went down, the one thing to do this week.", "roleId": "shop-numbers", "days": ["mon"], "at": "09:00" }
+  ]
+}

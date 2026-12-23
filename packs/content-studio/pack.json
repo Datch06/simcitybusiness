@@ -1,0 +1,10 @@
+{
+  "id": "content-studio",
+  "version": "0.1.0",
+  "name": "Content studio",
+  "author": "The game team",
+  "license": "Apache-2.0",
+  "kinds": ["roles", "rooms"],
+  "roles": ["roles/article-writer.md", "roles/short-video-scripts.md", "roles/proofreader.md"],
+  "rooms": [{ "id": "studio-two", "name": "Content studio", "kind": "office", "color": "#d4667a" }]
+}

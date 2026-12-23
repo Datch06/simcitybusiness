@@ -1,0 +1,57 @@
+// A local stand-in for the Messages API, and a game wired to it. For the tests only.
+import http from 'node:http';
+import { createMission } from '../src/core/commands-missions.js';
+import { changeSettings, foundCompany } from '../src/core/commands-world.js';
+import { createApiEngine } from '../src/engines/api/index.js';
+import { writeKey } from '../src/engines/api/key.js';
+import { cleanup, setup, tempDir, until } from './testing.js';
+
+export const FAKE_KEY = 'fake-key-for-tests-only-000000';
+
+export const reply = (content, stop = 'tool_use', usage = { input_tokens: 1000, output_tokens: 200 }) =>
+  ({ body: { type: 'message', role: 'assistant', content, stop_reason: stop, usage } });
+export const call = (id, name, input = {}) => ({ type: 'tool_use', id, name, input });
+export const write = (id, file = 'result.md', content = '# Done\n') => call(id, 'write_file', { path: file, content });
+export const deliver = (id) => call(id, 'deliver', { title: 'Result', summary: 'All written.' });
+export const delivered = () => reply([write('w1'), deliver('d1')]);
+export const failure = (status, type, message = 'no', headers = {}, details) =>
+  ({ status, headers, body: { type: 'error', error: { type, message, details } } });
+
+// `script` is a list consumed one answer per request. 'hang' never answers.
+export async function fakeApi(t, script = []) {
+  const requests = [];
+  const api = { requests, script, closed: 0 };
+  const server = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      requests.push({ url: req.url, headers: req.headers, body: JSON.parse(Buffer.concat(chunks)) });
+      const next = script.shift() ?? failure(400, 'invalid_request_error', 'script is over');
+      if (next === 'hang') return res.on('close', () => { api.closed += 1; });
+      res.writeHead(next.status ?? 200, { 'content-type': 'application/json', ...next.headers });
+      return res.end(JSON.stringify(next.body));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  cleanup(t, () => { server.closeAllConnections(); server.close(); });
+  api.url = `http://127.0.0.1:${server.address().port}`;
+  return api;
+}
+
+export async function apiGame(t, script, { settings = {}, key = FAKE_KEY, env = {} } = {}) {
+  const api = await fakeApi(t, script);
+  const waits = [];
+  const dir = tempDir(t);
+  if (key) writeKey(dir, key);
+  const engine = createApiEngine({ baseUrl: api.url, env, sleep: async (ms) => { waits.push(ms); } });
+  const game = setup(t, { engine, dir });
+  foundCompany(game.company, { name: 'Test' });
+  changeSettings(game.company, { engine: 'api', chiefAnswers: false, ...settings });
+  game.runner.start();
+  const mission = () => game.company.state.missions.at(-1);
+  return {
+    ...game, api, waits, mission,
+    start: (title = 'Write a note', employeeId = 'e3') => createMission(game.company, { title, employeeId }),
+    settled: (status) => until(() => mission().status === status, { label: status }),
+  };
+}

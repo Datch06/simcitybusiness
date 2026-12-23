@@ -1,7 +1,7 @@
 // Packs: what is installed, what ships with the game, and a look inside before installing.
 import { api } from './api.js';
 import { h } from './dom.js';
-import { has, t } from './i18n.js';
+import { has, packName, t } from './i18n.js';
 import { check, field, refusal, warning } from './forms.js';
 import { packContents } from './packview.js';
 
@@ -50,7 +50,7 @@ export function createPacks(actions, redraw) {
   const install = () => send('POST', '/api/packs/install', { path: preview.path, ...wanted }, (pack) => {
     preview = null;
     path = '';
-    actions.toast(t('packs.done', { name: pack.name }), 'good');
+    actions.toast(t('packs.done', { name: packName(pack) }), 'good');
   });
 
   const tick = (key, label, hint, disabled = false) => check({
@@ -71,10 +71,10 @@ export function createPacks(actions, redraw) {
 
   const installedRow = (pack) => {
     const button = (kind, id, text, onclick) => h('button', {
-      type: 'button', class: kind, 'data-f': `${id}-${pack.id}`, 'aria-label': `${text}: ${pack.name}`, onclick, text,
+      type: 'button', class: kind, 'data-f': `${id}-${pack.id}`, 'aria-label': `${text}: ${packName(pack)}`, onclick, text,
     });
     return h('li', { class: 'box' },
-      h('p', {}, h('b', { text: pack.name }), ' ', h('small', { class: 'muted', text: pack.version })),
+      h('p', {}, h('b', { text: packName(pack) }), ' ', h('small', { class: 'muted', text: pack.version })),
       doomed === pack.id && h('p', { class: 'muted', text: t('packs.removeNote') }),
       h('div', { class: 'row' }, doomed === pack.id
         ? [button('drop', 'sure', t('packs.sure'), () => send('DELETE', `/api/packs/${pack.id}`, undefined, () => { doomed = null; })),
@@ -85,9 +85,9 @@ export function createPacks(actions, redraw) {
   const shippedRow = (state, pack) => {
     const have = state.packs.some((p) => p.id === pack.id && p.version === pack.version);
     return h('li', { class: 'box' },
-      h('p', {}, h('b', { text: pack.name }), ' ', h('small', { class: 'muted', text: pack.version }),
+      h('p', {}, h('b', { text: packName(pack) }), ' ', h('small', { class: 'muted', text: pack.version }),
         have && h('small', { class: 'tag', text: t('packs.have') })),
-      h('button', { type: 'button', class: 'soft', 'data-f': `look-${pack.id}`, 'aria-label': `${t('packs.look')}: ${pack.name}`, onclick: () => look(pack.path), text: t('packs.look') }));
+      h('button', { type: 'button', class: 'soft', 'data-f': `look-${pack.id}`, 'aria-label': `${t('packs.look')}: ${packName(pack)}`, onclick: () => look(pack.path), text: t('packs.look') }));
   };
 
   return {

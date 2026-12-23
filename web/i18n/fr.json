@@ -286,6 +286,7 @@
   "packs.roles": "Métiers",
   "packs.tools": "Peut : {tools}",
   "packs.instructions": "Lire ses consignes",
+  "packs.otherLanguage": "Les mêmes consignes dans l’autre langue :",
   "packs.decor": "Décor",
   "packs.decorLine": "{name}, {price} pièces",
   "packs.rooms": "Bureaux proposés",

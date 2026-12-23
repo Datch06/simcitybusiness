@@ -4,6 +4,7 @@ import { officeSlots } from './progress.js';
 import { requireCompany } from './commands-missions.js';
 import { addPackRound, openRoom, orphanReason } from './commands-world.js';
 import { checkPack, installPack, readPack, removePack } from '../packs/install.js';
+import { packRooms, packRounds } from '../packs/locale.js';
 import { roles } from '../templates/index.js';
 
 const sourceOf = (input) => text(input.path, 'path', { max: 1000 });
@@ -13,9 +14,13 @@ const ticked = (value, name) => {
 };
 
 // What is already there is not added twice when a pack is installed again.
-const newRooms = (state, manifest) => (manifest.rooms ?? []).filter((r) => !state.rooms.some((have) => have.name === r.name));
-const newRounds = (state, manifest) => (manifest.rounds ?? [])
-  .filter((r) => !state.rounds.some((have) => have.roleId === r.roleId && have.title === r.title));
+// It may have been added in the other language, so both names are compared.
+const fresh = (read, manifest, locale, isThere) => read(manifest, locale)
+  .filter((entry, i) => !['en', 'fr'].some((other) => isThere(read(manifest, other)[i])));
+const newRooms = (state, manifest) => fresh(packRooms, manifest, state.company.locale,
+  (r) => state.rooms.some((have) => have.name === r.name));
+const newRounds = (state, manifest) => fresh(packRounds, manifest, state.company.locale,
+  (r) => state.rounds.some((have) => have.roleId === r.roleId && have.title === r.title));
 
 export function inspectPack(company, input) {
   const report = checkPack(sourceOf(input));

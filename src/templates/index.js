@@ -9,13 +9,14 @@ const SHOP = load('shop');
 export const SPARE_NAMES = STARTER.spareNames;
 
 export function roles(dataDir, state) {
-  const fromPacks = packContent(dataDir, state.packs).flatMap((pack) => pack.roles);
-  return [...ROLES.map((r) => ({ ...r, title: r.title[state.company?.locale ?? 'en'], keywords: r.keywords })), ...fromPacks];
+  const locale = state.company?.locale ?? 'en';
+  const fromPacks = packContent(dataDir, state.packs, locale).flatMap((pack) => pack.roles);
+  return [...ROLES.map((r) => ({ ...r, title: r.title[locale], keywords: r.keywords })), ...fromPacks];
 }
 
 export function catalogue(dataDir, state) {
   const locale = state.company?.locale ?? 'en';
-  const fromPacks = packContent(dataDir, state.packs).flatMap((pack) => pack.decor);
+  const fromPacks = packContent(dataDir, state.packs, locale).flatMap((pack) => pack.decor);
   return [...SHOP.map((item) => ({ ...item, name: item.name[locale] })), ...fromPacks];
 }
 

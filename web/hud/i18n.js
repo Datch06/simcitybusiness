@@ -19,6 +19,9 @@ export async function setLocale(locale) {
 
 export const locale = () => current;
 
+// A pack's own name: its translation when it has one, else English.
+export const packName = (pack) => pack[current]?.name ?? pack.name;
+
 export const has = (key) => Boolean(tables[current]?.[key] ?? tables.en?.[key]);
 
 export const t = (key, params) => format(tables[current]?.[key] ?? tables.en?.[key] ?? key, params);

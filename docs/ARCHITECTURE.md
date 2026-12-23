@@ -37,7 +37,7 @@ src/engines/demo.js     simulated company, deterministic with a seed
 src/engines/api/        real work through the player's own API key (see ENGINES.md)
 src/core/budget.js      money left today and per mission
 src/key-command.js      `node bin/cli.js key [--forget]`
-src/packs/*.js          manifest validation, safety scan, install, remove
+src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
 src/server/http.js      static files, REST, Server-Sent Events
 web/index.html          one page
 web/app.js              wires state, scene and HUD together

@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GameError } from '../core/errors.js';
 import { LIMITS, scanPack } from './scan.js';
-import { validateManifest } from './manifest.js';
-import { ID, parseRole } from './role.js';
+import { TRANSLATIONS, validateManifest } from './manifest.js';
+import { packDecor, packRole } from './locale.js';
+import { ID, parseRole, parseTranslation } from './role.js';
 
 const packDir = (dataDir, id) => path.join(dataDir, 'packs', id);
 
@@ -28,7 +29,14 @@ function load(root) {
     throw new GameError('invalid_pack', 'pack.json is not valid JSON.');
   }
   validateManifest(manifest);
-  const roles = (manifest.roles ?? []).map((file) => parseRole(read(root, file), file));
+  const roles = (manifest.roles ?? []).map((file) => {
+    const role = parseRole(read(root, file), file);
+    for (const locale of TRANSLATIONS) {
+      const translated = file.replace(/\.md$/i, `.${locale}.md`);
+      if (fs.existsSync(path.join(root, translated))) role[locale] = parseTranslation(read(root, translated), translated);
+    }
+    return role;
+  });
   checkContent(manifest, roles);
   return { manifest, roles };
 }
@@ -87,10 +95,10 @@ export function installPack(source, dataDir) {
     }
     const copy = checkPack(staging);
     if (!copy.ok) throw refuse(copy.findings);
-    const { id, version, name, kinds } = copy.manifest;
+    const { id, version, name, kinds, fr } = copy.manifest;
     fs.rmSync(packDir(dataDir, id), { recursive: true, force: true });
     fs.renameSync(staging, packDir(dataDir, id));
-    return { id, version, name, kinds, source: path.basename(path.resolve(source)), enabled: true };
+    return { id, version, name, ...(fr?.name && { fr: { name: fr.name } }), kinds, source: path.basename(path.resolve(source)), enabled: true };
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }
@@ -102,13 +110,13 @@ export function removePack(dataDir, id) {
 }
 
 // What installed packs add to the game. A pack damaged on disk is simply ignored.
-export function packContent(dataDir, packs) {
+export function packContent(dataDir, packs, locale = 'en') {
   return packs.filter((p) => p.enabled).flatMap((pack) => {
     try {
       const { manifest, roles } = load(packDir(dataDir, pack.id));
       return [{
-        roles: roles.map((r) => ({ ...r, minLevel: 0, output: 'document', keywords: [], packId: pack.id })),
-        decor: (manifest.decor ?? []).map((d) => ({ ...d, itemId: `${pack.id}:${d.itemId}`, minLevel: 0 })),
+        roles: roles.map((r) => ({ ...packRole(r, locale), minLevel: 0, output: 'document', keywords: [], packId: pack.id })),
+        decor: packDecor(manifest, locale).map((d) => ({ ...d, itemId: `${pack.id}:${d.itemId}`, minLevel: 0 })),
       }];
     } catch {
       return [];

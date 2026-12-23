@@ -6,5 +6,6 @@
   "license": "Apache-2.0",
   "kinds": ["roles", "rooms"],
   "roles": ["roles/article-writer.md", "roles/short-video-scripts.md", "roles/proofreader.md"],
-  "rooms": [{ "id": "studio-two", "name": "Content studio", "kind": "office", "color": "#d4667a" }]
+  "rooms": [{ "id": "studio-two", "name": "Content studio", "kind": "office", "color": "#d4667a" }],
+  "fr": { "name": "Studio de contenu", "rooms": { "studio-two": "Studio de contenu" } }
 }

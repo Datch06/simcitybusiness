@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addPack, dropPack, inspectPack } from '../src/core/commands-packs.js';
 import { changeRound, foundCompany, hire } from '../src/core/commands-world.js';
-import { checkPack } from '../src/packs/install.js';
+import { checkPack, packContent } from '../src/packs/install.js';
+import { roles } from '../src/templates/index.js';
 import { replay } from '../src/core/reducer.js';
 import { setup, tempDir } from '../scripts/testing.js';
 
@@ -73,4 +74,33 @@ test('rooms and tasks of a manifest are checked strictly', (t) => {
     fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify({ ...good, ...change }));
     assert.equal(checkPack(dir).ok, false, JSON.stringify(change));
   }
+});
+
+test('a French company gets the French words of a pack, and English where there are none', (t) => {
+  const { company } = setup(t);
+  foundCompany(company, { name: 'Test', locale: 'fr' });
+  rich(company);
+  addPack(company, { path: shop, addRounds: true });
+  assert.equal(company.state.rounds[0].title, 'Ce que dit la semaine');
+  assert.equal(company.state.rounds[0].roleTitle, 'Chiffres de la boutique');
+  assert.equal(company.state.packs[0].fr.name, 'Petite boutique');
+  const role = roles(company.dir, company.state).find((r) => r.id === 'shop-numbers');
+  assert.match(role.instructions, /^Tu lis/);
+  const english = packContent(company.dir, company.state.packs, 'en')[0].roles.find((r) => r.id === 'shop-numbers');
+  assert.equal(english.title, 'Shop numbers');
+});
+
+test('the example of docs/PACKS.md is accepted, and a translation of nothing is refused', (t) => {
+  const doc = fs.readFileSync(new URL('../docs/PACKS.md', import.meta.url), 'utf8');
+  const [manifest, role, french] = [...doc.matchAll(/```(?:json)?\n((?:\{|---)[\s\S]*?)```/g)].map((m) => m[1]);
+  const dir = tempDir(t);
+  fs.mkdirSync(path.join(dir, 'roles'));
+  fs.writeFileSync(path.join(dir, 'pack.json'), manifest);
+  fs.writeFileSync(path.join(dir, 'roles/baker-notes.md'), role);
+  fs.writeFileSync(path.join(dir, 'roles/baker-notes.fr.md'), french);
+  assert.deepEqual(checkPack(dir).findings, []);
+  const broken = JSON.parse(manifest);
+  broken.fr.rooms = { attic: 'Grenier' };
+  fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify(broken));
+  assert.equal(checkPack(dir).ok, false);
 });

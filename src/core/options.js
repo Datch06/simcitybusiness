@@ -39,7 +39,7 @@ export function shippedPacks(root = SHIPPED) {
     const folder = path.join(root, entry.name);
     const { manifest, ok } = checkPack(folder);
     if (!ok) return [];
-    const { id, version, name, author, license, kinds } = manifest;
-    return [{ id, version, name, author, license, kinds, path: folder }];
+    const { id, version, name, author, license, kinds, fr } = manifest;
+    return [{ id, version, name, ...(fr?.name && { fr: { name: fr.name } }), author, license, kinds, path: folder }];
   });
 }

@@ -286,6 +286,7 @@
   "packs.roles": "Roles",
   "packs.tools": "May: {tools}",
   "packs.instructions": "Read its instructions",
+  "packs.otherLanguage": "The same instructions in the other language:",
   "packs.decor": "Decor",
   "packs.decorLine": "{name}, {price} coins",
   "packs.rooms": "Offices suggested",

@@ -2,6 +2,7 @@ import { GameError } from '../core/errors.js';
 import { ID } from './role.js';
 
 export const KINDS = ['roles', 'rooms', 'decor', 'rounds'];
+export const TRANSLATIONS = ['fr'];
 const HEAD = ['id', 'version', 'name', 'author', 'license', 'kinds'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -31,7 +32,7 @@ function checkFields(value, shape, where) {
 
 export function validateManifest(manifest) {
   if (!isObject(manifest)) throw bad('the file holds one object.');
-  const unknown = Object.keys(manifest).filter((k) => !HEAD.includes(k) && !KINDS.includes(k));
+  const unknown = Object.keys(manifest).filter((k) => !HEAD.includes(k) && !KINDS.includes(k) && !TRANSLATIONS.includes(k));
   if (unknown.length) throw bad(`unknown key "${unknown[0]}".`);
   checkFields(Object.fromEntries(HEAD.map((k) => [k, manifest[k]])), {
     id, version: match(/^\d+\.\d+\.\d+$/), name: string(60), author: string(80), license: string(40),
@@ -46,5 +47,26 @@ export function validateManifest(manifest) {
       if (!list.every(rolePath)) throw bad('"roles" holds relative paths of .md files inside the pack.');
     } else list.forEach((entry, i) => checkFields(entry, SHAPES[kind], `${kind}[${i}]`));
   }
+  for (const locale of TRANSLATIONS) if (manifest[locale] !== undefined) checkTranslation(manifest, locale);
   return manifest;
+}
+
+// A translation only renames what the manifest already holds. Whatever it leaves out stays in English.
+function checkTranslation(manifest, locale) {
+  const block = manifest[locale];
+  if (!isObject(block)) throw bad(`"${locale}" is an object.`);
+  for (const [key, value] of Object.entries(block)) {
+    if (key === 'name') {
+      if (!string(60)(value)) throw bad(`"${locale}.name" is missing or wrong.`);
+      continue;
+    }
+    if (!['rooms', 'decor', 'rounds'].includes(key) || !isObject(value)) throw bad(`unknown key "${key}" in "${locale}".`);
+    const known = new Set((manifest[key] ?? []).map((entry) => entry.id ?? entry.itemId));
+    for (const [entry, words] of Object.entries(value)) {
+      const where = `${locale}.${key}.${entry}`;
+      if (!known.has(entry)) throw bad(`"${where}" translates nothing.`);
+      if (key === 'rounds') checkFields(words, { title: SHAPES.rounds.title, brief: SHAPES.rounds.brief }, where);
+      else if (!SHAPES[key].name(words)) throw bad(`"${where}" is missing or wrong.`);
+    }
+  }
 }

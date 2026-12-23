@@ -3,7 +3,7 @@ import { avatar } from './avatar.js';
 import { h, swap } from './dom.js';
 import { t, tn } from './i18n.js';
 import { failureText, money } from './forms.js';
-import { personStatus, previousNote } from './model.js';
+import { notStarted, personStatus, previousNote } from './model.js';
 import { createPiece } from './piece.js';
 
 function header(entry) {
@@ -103,6 +103,17 @@ function deliveryCard(state, entry, actions, piece) {
   ];
 }
 
+// The newest jobs that have not started yet, and what each one is waiting for.
+function held(state) {
+  const all = notStarted(state);
+  if (!all.length) return [];
+  const line = ({ mission, employee, blocker, why }) => h('li', {},
+    h('b', { text: mission.title }),
+    h('small', { text: t(`held.${why}`, { name: employee?.name ?? '', other: blocker?.title ?? '', n: state.settings.concurrency }) }));
+  return [h('h3', { text: t('held.title') }), h('ul', {}, all.slice(-2).reverse().map(line)),
+    all.length > 2 && h('p', { class: 'muted', text: t('held.more', { n: all.length - 2 }) })];
+}
+
 // Shown when nothing waits: who is busy, in a few words.
 function quiet(state, actions) {
   const busy = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
@@ -124,7 +135,9 @@ function quiet(state, actions) {
 export function createQueue(actions) {
   const count = h('p', { class: 'count' });
   const slot = h('div', { class: 'slot' });
-  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, count, slot);
+  const waitingJobs = h('div', { class: 'held', role: 'status', hidden: true });
+  let heldShown = '';
+  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, count, waitingJobs, slot);
   let shown = null;
   let piece = null;
   let full = false;
@@ -145,6 +158,13 @@ export function createQueue(actions) {
     update(ctx) {
       const { state, items, entry } = ctx;
       el.setAttribute('aria-label', t('queue.title'));
+      const heldKey = JSON.stringify([ctx.locale, notStarted(state).map((j) => [j.mission.id, j.why, j.blocker?.id])]);
+      if (heldKey !== heldShown) {
+        heldShown = heldKey;
+        const lines = held(state);
+        waitingJobs.hidden = !lines.length;
+        swap(waitingJobs, lines);
+      }
       count.replaceChildren(h('b', { text: t('queue.title') }),
         items.length > 1 ? h('span', { class: 'more', text: tn('queue.more', items.length - 1) }) : '',
         items.length > 1 ? h('button', { type: 'button', class: 'link', 'data-f': 'later', onclick: actions.later, text: t('queue.later') }) : '',

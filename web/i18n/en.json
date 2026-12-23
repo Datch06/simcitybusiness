@@ -323,5 +323,11 @@
   "error.invalid_pack": "This is not a usable pack.",
   "error.unsafe_pack": "The safety check refused this pack.",
   "error.role_gone": "Install its pack again first.",
-  "error.no_one": "Hire someone for this role first."
+  "error.no_one": "Hire someone for this role first.",
+  "held.title": "Not started yet",
+  "held.you": "{name} starts it once you have dealt with “{other}”.",
+  "held.other": "{name} starts it after “{other}”.",
+  "held.seat": "{name} starts it as soon as someone finishes: {n} people work at once.",
+  "held.tomorrow": "{name} starts it tomorrow: no missions left today.",
+  "held.more": "And {n} more."
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { currentItem, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { currentItem, notStarted, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
 import { format } from '../web/hud/i18n.js';
 import { startGame } from '../src/game.js';
@@ -155,3 +155,21 @@ test('the next run of a task skips a time that had already passed', () => {
   assert.equal(nextRun({ ...round, active: false }, monday), null);
   for (const table of Object.values(tables)) assert.ok(table['rounds.next']);
 });
+
+test('a job that has not started says what it is waiting for', () => {
+  const mission = (id, employeeId, status, extra) => ({ id, employeeId, status, ...extra });
+  const state = {
+    energy: { used: 1, max: 20 }, settings: { concurrency: 2 },
+    employees: [{ id: 'a', name: 'Ann' }, { id: 'b', name: 'Bob' }, { id: 'c', name: 'Cy' }],
+    missions: [mission('m1', 'a', 'review'), mission('m2', 'a', 'queued'), mission('m3', 'b', 'working'),
+      mission('m4', 'b', 'queued'), mission('m5', 'c', 'queued'), mission('m6', 'c', 'queued', { startedAt: 'x' })],
+  };
+  const reasons = () => Object.fromEntries(notStarted(state).map((j) => [j.mission.id, j.why]));
+  // m6 has started already: it is only paused, and it goes before m5.
+  assert.deepEqual(reasons(), { m2: 'you', m4: 'other', m5: 'other' });
+  state.missions.pop();
+  assert.equal(reasons().m5, 'seat');
+  state.energy.used = 20;
+  assert.equal(reasons().m2, 'tomorrow');
+});
+

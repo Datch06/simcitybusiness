@@ -26,6 +26,18 @@ export function waiting(state) {
   return [...questions, ...deliveries].sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 
+// Jobs that have not started, each with the reason: a new job must never seem to vanish.
+export function notStarted(state) {
+  const busy = (m, other) => other.id !== m.id && other.employeeId === m.employeeId
+    && (['working', 'question', 'review'].includes(other.status) || (other.status === 'queued' && other.startedAt));
+  const spent = state.energy.used >= state.energy.max;
+  return state.missions.filter((m) => m.status === 'queued' && !m.startedAt).map((mission) => {
+    const blocker = state.missions.find((other) => busy(mission, other)) ?? null;
+    const why = spent ? 'tomorrow' : !blocker ? 'seat' : ['question', 'review'].includes(blocker.status) ? 'you' : 'other';
+    return { mission, employee: byId(state.employees, mission.employeeId), blocker, why };
+  });
+}
+
 // The card in front of the boss stays there while it is pending. "Later" sends one to the back.
 export function currentItem(items, key, later = []) {
   const kept = items.find((i) => i.key === key);

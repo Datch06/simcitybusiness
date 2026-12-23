@@ -14,6 +14,10 @@ async function play(t, locale) {
   const { company, runner, dir } = setup(t, { engine: demoAt(3000) });
   prepareDemo(company, locale);
   createMission(company, { title: '<script>x</script> =1+1 */ end', brief: 'Odd title', employeeId: 'e7' });
+  // A text and a script, so that every kind of file is produced.
+  for (const [title, roleId] of [['Write a welcome email', 'writer'], ['Write a script', 'developer']]) {
+    createMission(company, { title, employeeId: company.state.employees.find((e) => e.roleId === roleId).id });
+  }
   runner.start();
   await until(() => {
     for (const q of company.state.questions) if (!q.answer && q.level === 'boss') answerQuestion(company, q.id, { text: 'Go' });
@@ -45,6 +49,16 @@ for (const [locale, sample] of [['en', /Sample produced by the demo engine/], ['
     assert.ok(state.quests.find((q) => q.id === 'approve-3').done);
   });
 }
+
+test('the first job a newcomer gives to the demo starts at once', async (t) => {
+  for (const [locale, title] of [['en', 'Write a welcome message for new customers'], ['fr', 'Écris un message de bienvenue']]) {
+    const { company, runner } = setup(t, { engine: demoAt(0.001) });
+    prepareDemo(company, locale);
+    runner.start();
+    const mission = createMission(company, { title });
+    await until(() => company.state.missions.find((m) => m.id === mission.id).status === 'working', { label: locale });
+  }
+});
 
 async function outcome(engine, index, dir) {
   const ctx = {

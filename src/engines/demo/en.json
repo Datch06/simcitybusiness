@@ -241,20 +241,12 @@
   "company": "Sample & Co",
   "missions": [
    {
-    "title": "Write a welcome email",
-    "brief": "A short text for new customers."
-   },
-   {
     "title": "Design a landing page",
     "brief": "One page that presents an imaginary product."
    },
    {
     "title": "Compare three options in a table",
     "brief": "An example comparison, with a CSV."
-   },
-   {
-    "title": "Write a script that builds a checklist",
-    "brief": "A small piece of code."
    }
   ]
  }

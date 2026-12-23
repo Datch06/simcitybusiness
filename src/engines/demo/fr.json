@@ -241,20 +241,12 @@
   "company": "Exemple & Cie",
   "missions": [
    {
-    "title": "Écrire un email de bienvenue",
-    "brief": "Un texte court pour les nouveaux clients."
-   },
-   {
     "title": "Faire une page web de présentation",
     "brief": "Une page qui présente un produit imaginaire."
    },
    {
     "title": "Comparer trois options dans un tableau",
     "brief": "Une comparaison d’exemple, avec un CSV."
-   },
-   {
-    "title": "Écrire un script de liste à cocher",
-    "brief": "Un petit bout de code."
    }
   ]
  }

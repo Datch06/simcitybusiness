@@ -157,6 +157,8 @@ export function createQueue(actions) {
     closeFull: () => (full ? (setFull(false), true) : false),
     update(ctx) {
       const { state, items, entry } = ctx;
+      // Read before anything is redrawn: a redraw can take the focused control away.
+      const hadFocus = Boolean(shown) && el.contains(document.activeElement);
       el.setAttribute('aria-label', t('queue.title'));
       const heldKey = JSON.stringify([ctx.locale, notStarted(state).map((j) => [j.mission.id, j.why, j.blocker?.id])]);
       if (heldKey !== heldShown) {
@@ -175,17 +177,21 @@ export function createQueue(actions) {
       const key = entry ? `${entry.key}:${ctx.locale}` : `quiet:${ctx.locale}:${JSON.stringify([
         state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length])}`;
       if (key === shown) return;
-      const hadFocus = el.contains(document.activeElement) && shown && !shown.startsWith('quiet');
       shown = key;
       piece?.dispose();
       piece = null;
       if (!entry || entry.type !== 'delivery') setFull(false);
-      if (!entry) return swap(slot, quiet(state, actions));
+      if (!entry) {
+        swap(slot, quiet(state, actions));
+        // The card that held the keyboard is gone: stay in this column.
+        if (hadFocus && !el.contains(document.activeElement)) slot.querySelector('h2').focus({ preventScroll: true });
+        return undefined;
+      }
       if (entry.type === 'delivery') piece = createPiece(entry.data);
       const card = h('article', { class: `card ${entry.type}` }, header(entry),
         entry.type === 'question' ? questionCard(entry, actions) : deliveryCard(state, entry, actions, piece));
       slot.replaceChildren(card);
-      if (hadFocus) card.querySelector('h2').focus({ preventScroll: true });
+      if (hadFocus && !el.contains(document.activeElement)) card.querySelector('h2').focus({ preventScroll: true });
       return undefined;
     },
   };

@@ -17,6 +17,8 @@ export function startTour(box) {
     remember();
     target?.classList.remove('spot');
     box.replaceChildren();
+    // The keyboard lands where the first job is written, not at the top of the page.
+    document.getElementById('mission')?.focus({ preventScroll: true });
     return true;
   };
   const show = () => {

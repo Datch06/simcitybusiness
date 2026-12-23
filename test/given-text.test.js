@@ -79,6 +79,8 @@ test('every trade of the game knows the form of its work', (t) => {
     const text = missionMessage({ mission: { title: 'A' }, employee: { name: 'B' }, role });
     assert.ok(text.endsWith(formOf(role)), role.id);
   }
+  const all = roles(tempDir(t), { company: { locale: 'en' }, packs: [] });
+  assert.deepEqual(all.filter((r) => r.tools?.includes('web')).map((r) => r.id), ['research-lead', 'analyst', 'event-planner'], 'only who must look things up');
   // A role of a removed pack leaves an employee without a role: the work can still be done.
   assert.match(missionMessage({ mission: { title: 'A' }, employee: { name: 'B', title: 'C' }, role: null }), /Markdown/);
 });

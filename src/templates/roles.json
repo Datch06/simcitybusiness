@@ -19,10 +19,10 @@
   { "id": "web-designer", "minLevel": 0, "output": "page", "dept": "workshop",
     "title": { "en": "Web designer", "fr": "Webdesigner" },
     "keywords": ["page", "site", "web", "landing", "html", "design", "form", "formulaire"] },
-  { "id": "research-lead", "minLevel": 0, "output": "report", "dept": "lab",
+  { "id": "research-lead", "minLevel": 0, "tools": ["read", "write", "web"], "output": "report", "dept": "lab",
     "title": { "en": "Research lead", "fr": "Responsable recherche" },
     "keywords": ["research", "recherche", "study", "etude", "market", "marche", "competitor", "concurrent"] },
-  { "id": "analyst", "minLevel": 0, "output": "sheet", "dept": "lab",
+  { "id": "analyst", "minLevel": 0, "tools": ["read", "write", "web"], "output": "sheet", "dept": "lab",
     "title": { "en": "Analyst", "fr": "Analyste" },
     "keywords": ["data", "donnees", "analyse", "analysis", "compare", "comparer", "table", "tableau", "csv", "numbers", "chiffres"] },
   { "id": "editor", "minLevel": 2, "output": "document", "dept": "studio",
@@ -34,7 +34,7 @@
   { "id": "translator", "minLevel": 4, "output": "document", "dept": "studio",
     "title": { "en": "Translator", "fr": "Traducteur" },
     "keywords": ["translate", "translation", "traduire", "traduis", "traduction"] },
-  { "id": "event-planner", "minLevel": 5, "output": "sheet", "dept": "studio",
+  { "id": "event-planner", "minLevel": 5, "tools": ["read", "write", "web"], "output": "sheet", "dept": "studio",
     "title": { "en": "Event planner", "fr": "Organisateur de fêtes" },
     "keywords": ["event", "evenement", "fete", "party", "birthday", "anniversaire"] }
 ]

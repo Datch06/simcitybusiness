@@ -40,6 +40,7 @@ export function createSettings(actions, redraw, options) {
         h('li', { text: t('real.price', amounts) }),
         h('li', { text: t('real.cap', amounts) }),
         h('li', { text: t('real.limits') }),
+        h('li', { text: t('real.web') }),
         open > 0 && h('li', { text: tn('real.demoJobs', open) }),
         tasks > 0 && h('li', { text: tn('real.tasks', tasks) })),
       !state.apiKeyPresent && h('p', { class: 'warning', text: t('real.keyFirst') }),

@@ -468,6 +468,7 @@
   "real.sent": "Your request, your house rules and the files of the job are sent to Anthropic, which does the work and bills you for it.",
   "real.price": "A job usually costs about {usual}. This is an estimate.",
   "real.cap": "The game stops before {max} for one job and {day} for one day. You can change both below.",
+  "real.web": "People who do research can search the web: three times a job at most, within the same limits.",
   "real.limits": "Nothing is sent, published or bought for you: the team only prepares files, and you approve them.",
   "real.demoJobs.one": "{n} job of the demonstration stays simulated.",
   "real.demoJobs.other": "{n} jobs of the demonstration stay simulated.",

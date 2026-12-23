@@ -468,6 +468,7 @@
   "real.sent": "Ta demande, tes règles maison et les fichiers de la mission sont envoyés à Anthropic, qui fait le travail et te le facture.",
   "real.price": "Une mission coûte souvent environ {usual}. C’est une estimation.",
   "real.cap": "Le jeu s’arrête avant {max} pour une mission et {day} pour une journée. Tu peux changer les deux plus bas.",
+  "real.web": "Ceux qui font des recherches peuvent chercher sur le web : trois fois par mission au plus, dans les mêmes limites.",
   "real.limits": "Rien n’est envoyé, publié ni acheté à ta place : l’équipe prépare des fichiers, et c’est toi qui valides.",
   "real.demoJobs.one": "{n} mission de la démonstration reste simulée.",
   "real.demoJobs.other": "{n} missions de la démonstration restent simulées.",

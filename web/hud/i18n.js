@@ -1,0 +1,30 @@
+// Strings come from web/i18n/*.json. English fills any hole.
+const tables = {};
+let current = 'en';
+
+export const LOCALES = ['en', 'fr'];
+
+export function format(template, params = {}) {
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''));
+}
+
+export async function setLocale(locale) {
+  const wanted = LOCALES.includes(locale) ? locale : 'en';
+  for (const name of new Set(['en', wanted])) {
+    tables[name] ??= await fetch(`./i18n/${name}.json`).then((r) => r.json());
+  }
+  current = wanted;
+  document.documentElement.lang = wanted;
+}
+
+export const locale = () => current;
+
+export const has = (key) => Boolean(tables[current]?.[key] ?? tables.en?.[key]);
+
+export const t = (key, params) => format(tables[current]?.[key] ?? tables.en?.[key] ?? key, params);
+
+// Plural forms are two keys: "name.one" and "name.other". French counts 0 as one.
+export const tn = (key, n, params) => {
+  const one = current === 'fr' ? n < 2 : n === 1;
+  return t(`${key}.${one ? 'one' : 'other'}`, { n, ...params });
+};

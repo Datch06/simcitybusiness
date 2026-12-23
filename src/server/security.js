@@ -1,0 +1,56 @@
+import crypto from 'node:crypto';
+import { GameError } from '../core/errors.js';
+import { TOKEN_HEADER } from '../config.js';
+
+export const BODY_LIMIT = 256 * 1024;
+
+export const newToken = () => crypto.randomBytes(32).toString('hex');
+
+const allowedHosts = (port) => [`127.0.0.1:${port}`, `localhost:${port}`];
+
+// A page of another site can point its own name at 127.0.0.1: the Host header gives it away.
+export function checkHost(req, port) {
+  const host = req.headers.host?.toLowerCase();
+  if (!allowedHosts(port).includes(host)) throw new GameError('bad_host', 'This server only answers to 127.0.0.1 and localhost.', 403);
+}
+
+export function checkWrite(req, token) {
+  if (req.headers.origin?.toLowerCase() !== `http://${req.headers.host.toLowerCase()}`) {
+    throw new GameError('bad_origin', 'Writes are only accepted from the game page.', 403);
+  }
+  const given = Buffer.from(String(req.headers[TOKEN_HEADER] ?? ''));
+  const wanted = Buffer.from(token);
+  if (given.length !== wanted.length || !crypto.timingSafeEqual(given, wanted)) {
+    throw new GameError('bad_token', 'Missing or wrong token. Reload the page.', 403);
+  }
+}
+
+export function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const tooBig = () => new GameError('too_large', 'The request body is limited to 256 KB.', 413);
+    if (Number(req.headers['content-length']) > BODY_LIMIT) return reject(tooBig());
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size <= BODY_LIMIT) chunks.push(chunk);
+      else reject(tooBig());
+    });
+    req.on('error', reject);
+    req.on('end', () => {
+      if (!size) return resolve({});
+      if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
+        return reject(new GameError('bad_type', 'Send JSON (content-type: application/json).', 415));
+      }
+      try {
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Error('not an object');
+        resolve(body);
+      } catch {
+        reject(new GameError('bad_json', 'The body must be a JSON object.'));
+      }
+      return undefined;
+    });
+    return undefined;
+  });
+}

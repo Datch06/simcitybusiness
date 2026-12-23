@@ -179,8 +179,7 @@ async function startScene() {
       t,
       onPick(hit) {
         if (hit.type === 'employee') actions.openPerson(hit.id);
-        else if (hit.type === 'boss') { show('queue'); scene.focus('boss'); }
-        else if (hit.type === 'room') scene.focus(`room:${hit.id}`);
+        else if (hit.type === 'boss') show('queue');
       },
     });
     scene.update(state);

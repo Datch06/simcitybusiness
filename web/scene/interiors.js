@@ -99,11 +99,13 @@ function reception(B, out, room, color, people, rand) {
   const { x, z } = room;
   [[2.0, 2.6], [2.0, 5.3], [4.3, 2.6], [4.3, 5.3]].slice(0, Math.max(1, Math.min(4, people.length))).forEach(([lx, lz], i) => workstation(B, out, room, color, i, lx, lz, rand));
   const p = placer(B.solid, x + 7.2, z + 3.6, -Math.PI / 2);
-  for (const [px, pz, ry] of [[-0.92, -0.14, 0.32], [0, 0, 0], [0.92, -0.14, -0.32]]) {
-    p.box(0.98, 0.56, 0.34, px, 0.28, pz, color, { ry, r: 0.08, seg: 2 });
-    p.box(1.04, 0.06, 0.46, px, 0.59, pz, P.woodLight, { ry, r: 0.028 });
-    p.box(0.8, 0.07, 0.02, px, 0.38, pz + 0.175, P.paper, { ry });
-  }
+  // One straight counter, with the receptionist's chair and screen behind it.
+  p.box(2.8, 0.56, 0.34, 0, 0.28, 0, color, { r: 0.08, seg: 2 });
+  p.box(2.92, 0.06, 0.46, 0, 0.59, 0, P.woodLight, { r: 0.028 });
+  p.box(2.5, 0.07, 0.02, 0, 0.38, 0.175, P.paper);
+  B.chair(x + 7.85, z + 3.6, -Math.PI / 2, mix(color, '#f7eeda', 0.12));
+  B.obstacle(x + 7.85, z + 3.6, 0.22, 0.22, 0);
+  laptop(B, x + 7.2, z + 3.6, 0.62, -Math.PI / 2, mix(color, P.white, 0.5));
   p.cyl(0.07, 0.08, 0.05, 0.4, 0.645, 0.02, P.gold); p.ball(0.022, 0.4, 0.685, 0.02, P.gold);
   p.cyl(0.07, 0.05, 0.14, -0.7, 0.69, -0.1, P.pot[0]); p.ball(0.1, -0.7, 0.84, -0.1, P.coral);
   B.obstacle(x + 7.2, z + 3.6, 1.45, 0.3, -Math.PI / 2);
@@ -135,7 +137,7 @@ function reception(B, out, room, color, people, rand) {
     table(B, x + 4.3, z + 4.12, 0.9, 0.55, 0.24);
     magazines(B, x + 4.3, z + 4.12, 0.27, color);
   }
-  mug(B, x + 6.95, z + 2.75, 0.62, color); papers(B, x + 7.05, z + 4.4, 0.62);
+  mug(B, x + 7.2, z + 2.75, 0.62, color); papers(B, x + 7.2, z + 4.45, 0.62);
 }
 
 function lounge(B, out, room, color, people, rand) {

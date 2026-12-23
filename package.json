@@ -4,7 +4,7 @@
   "private": true,
   "description": "An open source company game where the employees are real AI agents.",
   "type": "module",
-  "license": "UNDECIDED",
+  "license": "Apache-2.0",
   "engines": { "node": ">=20" },
   "bin": { "boss": "bin/cli.js" },
   "scripts": {

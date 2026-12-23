@@ -1,0 +1,168 @@
+// "Waiting for you": one card at a time. This is where the game is played.
+import { avatar } from './avatar.js';
+import { h, swap } from './dom.js';
+import { t, tn } from './i18n.js';
+import { previousNote } from './model.js';
+import { createPiece } from './piece.js';
+
+function header(entry) {
+  const { chief, employee, room, mission } = entry;
+  const forSomeone = employee && chief && employee.id !== chief.id;
+  return h('header', { class: 'who' },
+    avatar(chief, room, 52),
+    h('div', {},
+      h('p', { class: 'name' }, h('b', { text: chief?.name ?? '' }), ' ', h('span', { text: [chief?.title, room?.name].filter(Boolean).join(' · ') })),
+      h('h2', { tabindex: -1, text: mission?.title ?? '' }),
+      forSomeone && h('p', { class: 'muted', text: t('card.workOf', { name: employee.name }) })));
+}
+
+function questionCard(entry, actions) {
+  const q = entry.data;
+  let busy = false;
+  const remember = h('input', { type: 'checkbox', id: 'remember', 'data-f': 'remember' });
+  const free = h('textarea', { rows: 2, maxlength: 2000, id: 'free', 'data-f': 'free', placeholder: t('question.freeHint') });
+  const send = async (text) => {
+    if (busy || !text.trim()) return;
+    busy = true;
+    await actions.answer(q.id, text.trim(), remember.checked);
+    busy = false;
+  };
+  const chiefSpeaks = q.chiefNote && entry.chief?.id !== entry.employee?.id;
+  return [
+    h('div', { class: 'body' },
+      h('p', { class: 'ask', text: q.text }),
+      chiefSpeaks && h('p', { class: 'advice' }, h('b', { text: t('question.advice', { name: entry.chief.name }) }), ' ', h('span', { text: q.chiefNote })),
+      h('div', { class: 'answers' }, q.options.map((option, i) => h('button', {
+        type: 'button', class: 'answer', 'data-f': `option${i}`, onclick: () => send(option),
+      }, h('span', { text: option }), option === q.suggestion && h('em', { text: t('question.suggested') })))),
+      h('form', { class: 'free', onsubmit: (e) => { e.preventDefault(); send(free.value); } },
+        h('label', { for: 'free', text: t('question.free') }), free,
+        h('button', { type: 'submit', class: 'soft', 'data-f': 'freeSend', text: t('question.send') }))),
+    h('footer', {},
+      h('label', { class: 'check' }, remember, h('span', {}, h('b', { text: t('question.remember') }), h('small', { text: t('question.rememberHint') })))),
+  ];
+}
+
+function deliveryCard(state, entry, actions, piece) {
+  const d = entry.data;
+  const note = previousNote(state, d);
+  const foot = h('footer', {});
+  let busy = false;
+  let readable = false;
+
+  const decide = async (decision, word = '') => {
+    if (busy) return;
+    busy = true;
+    await actions.decide(d, decision, word);
+    busy = false;
+  };
+
+  const show = (mode) => {
+    if (mode === 'fix') {
+      const word = h('textarea', { rows: 3, maxlength: 2000, id: 'word', 'data-f': 'word', placeholder: t('fix.hint') });
+      const back = h('button', { type: 'submit', class: 'fix', disabled: true, 'data-f': 'sendBack', text: t('fix.send') });
+      word.addEventListener('input', () => { back.disabled = !word.value.trim(); });
+      swap(foot, h('form', { class: 'fixform', onsubmit: (e) => { e.preventDefault(); if (word.value.trim()) decide('fix', word.value.trim()); } },
+        h('label', { for: 'word', text: t('fix.label') }), word,
+        h('div', { class: 'row' }, back, h('button', { type: 'button', class: 'link', onclick: () => show('main'), text: t('cancel') }))));
+      word.focus();
+      return;
+    }
+    if (mode === 'drop') {
+      const sure = h('button', { type: 'button', class: 'drop', 'data-f': 'sure', onclick: () => decide('drop'), text: t('drop.confirm') });
+      swap(foot, h('p', { class: 'stakes', text: t('drop.warning') }),
+        h('div', { class: 'row' }, sure, h('button', { type: 'button', class: 'link', onclick: () => show('main'), text: t('cancel') })));
+      sure.focus();
+      return;
+    }
+    swap(foot,
+      h('p', { class: 'stakes' }, h('b', { text: t('delivery.stakesTitle') }), ' ', h('span', { text: t('delivery.stakes') })),
+      h('div', { class: 'decide' },
+        h('button', { type: 'button', class: 'approve', disabled: !readable, 'data-f': 'approve', onclick: () => decide('approve'), text: t('delivery.approve') }),
+        h('button', { type: 'button', class: 'fix', 'data-f': 'fix', onclick: () => show('fix'), text: t('delivery.fix') }),
+        h('button', { type: 'button', class: 'drop', 'data-f': 'drop', onclick: () => show('drop'), text: t('delivery.drop') })));
+  };
+  show('main');
+  // No approval before the piece is on screen.
+  piece.ready.then((ok) => {
+    readable = ok;
+    const button = foot.querySelector('[data-f="approve"]');
+    if (button) button.disabled = !ok;
+  });
+
+  return [
+    h('div', { class: 'body', tabindex: 0 },
+      d.version > 1 && h('p', { class: 'advice' }, h('b', { text: t('delivery.version', { n: d.version }) }), ' ',
+        h('span', { text: note ? t('delivery.youAsked', { note }) : '' })),
+      h('p', { class: 'muted', text: d.summary }),
+      piece.el),
+    foot,
+  ];
+}
+
+// Shown when nothing waits: who is busy, in a few words.
+function quiet(state, actions) {
+  const busy = state.employees.filter((e) => e.status === 'working' || e.status === 'waiting');
+  const withChief = state.questions.filter((q) => !q.answer && q.level === 'chief').length;
+  return h('div', { class: 'quiet' },
+    h('h2', { tabindex: -1, text: t('quiet.title') }),
+    h('p', { class: 'muted', text: busy.length ? tn('quiet.busy', busy.length) : t('quiet.idle') }),
+    withChief > 0 && h('p', { class: 'muted', text: tn('quiet.withChief', withChief) }),
+    h('ul', {}, busy.slice(0, 5).map((e) => {
+      const room = state.rooms.find((r) => r.id === e.roomId);
+      const mission = state.missions.find((m) => m.id === e.missionId);
+      return h('li', {}, h('button', { type: 'button', class: 'person', 'data-f': `p${e.id}`, onclick: () => actions.openPerson(e.id) },
+        avatar(e, room, 36), h('span', {}, h('b', { text: e.name }), h('small', { text: mission?.title ?? '' }))));
+    })));
+}
+
+export function createQueue(actions) {
+  const count = h('p', { class: 'count' });
+  const slot = h('div', { class: 'slot' });
+  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, count, slot);
+  let shown = null;
+  let piece = null;
+  let full = false;
+
+  const setFull = (value) => {
+    full = value;
+    el.classList.toggle('full', value);
+    const button = el.querySelector('[data-f="full"]');
+    if (button) {
+      button.textContent = t(value ? 'piece.smaller' : 'piece.bigger');
+      button.setAttribute('aria-pressed', String(value));
+    }
+  };
+
+  return {
+    el,
+    closeFull: () => (full ? (setFull(false), true) : false),
+    update(ctx) {
+      const { state, items, entry } = ctx;
+      el.setAttribute('aria-label', t('queue.title'));
+      count.replaceChildren(h('b', { text: t('queue.title') }),
+        items.length > 1 ? h('span', { class: 'more', text: tn('queue.more', items.length - 1) }) : '',
+        items.length > 1 ? h('button', { type: 'button', class: 'link', 'data-f': 'later', onclick: actions.later, text: t('queue.later') }) : '',
+        entry?.type === 'delivery' ? h('button', {
+          type: 'button', class: 'link bigger', 'data-f': 'full', 'aria-pressed': String(full), onclick: () => setFull(!full),
+          text: t(full ? 'piece.smaller' : 'piece.bigger'),
+        }) : '');
+      const key = entry ? `${entry.key}:${ctx.locale}` : `quiet:${ctx.locale}:${JSON.stringify([
+        state.employees.map((e) => [e.status, e.missionId]), state.questions.filter((q) => !q.answer).length])}`;
+      if (key === shown) return;
+      const hadFocus = el.contains(document.activeElement) && shown && !shown.startsWith('quiet');
+      shown = key;
+      piece?.dispose();
+      piece = null;
+      if (!entry || entry.type !== 'delivery') setFull(false);
+      if (!entry) return swap(slot, quiet(state, actions));
+      if (entry.type === 'delivery') piece = createPiece(entry.data);
+      const card = h('article', { class: `card ${entry.type}` }, header(entry),
+        entry.type === 'question' ? questionCard(entry, actions) : deliveryCard(state, entry, actions, piece));
+      slot.replaceChildren(card);
+      if (hadFocus) card.querySelector('h2').focus({ preventScroll: true });
+      return undefined;
+    },
+  };
+}
+

@@ -25,7 +25,8 @@ const missing = () => new GameError('not_found', 'No such file.', 404);
 // Refuses anything that could leave the folder, then checks where links really lead.
 export function resolveInside(root, relative) {
   const parts = relative.split('/');
-  if (/[\\\0:]/.test(relative) || parts.some((p) => !p || p.startsWith('.'))) throw missing();
+  // Windows drops a dot or a space at the end: "key." would be the file "key".
+  if (/[\\\0:]/.test(relative) || parts.some((p) => !p || p.startsWith('.') || /[ .]$/.test(p))) throw missing();
   try {
     const base = fs.realpathSync(root);
     const file = fs.realpathSync(path.resolve(base, ...parts));
@@ -80,7 +81,8 @@ export function serveStatic(req, res, { webRoot, pathname, token }) {
   const file = resolveInside(webRoot, pathname === '/' ? 'index.html' : pathname.slice(1));
   let body = fs.readFileSync(file);
   const headers = { 'referrer-policy': 'no-referrer' };
-  if (file.endsWith('.html')) {
+  // Whatever the case of the letters: Windows finds "index.html" under "INDEX.HTML" too.
+  if (/\.html?$/i.test(file)) {
     const html = fillPage(body.toString('utf8').replace(/\r\n/g, '\n'), token);
     headers['content-security-policy'] = pagePolicy(html);
     body = Buffer.from(html);

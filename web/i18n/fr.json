@@ -332,7 +332,7 @@
   "keep.openWhy": "« {file} » va prendre la place de {name}. Une copie de {name} est d’abord mise de côté, dans le dossier « backups » de tes données.",
   "keep.replace": "Ouvrir ce fichier",
   "keep.opened": "{name} est ouverte. L’entreprise que tu avais avant est gardée dans {copy}",
-  "keep.inside": "Le fichier contient ton équipe et son travail, jamais ta clé d’API. Le modèle et les budgets n’y sont pas : une entreprise ouverte repart avec ceux d’origine, en démonstration.",
+  "keep.inside": "Le fichier contient ton équipe et son travail, jamais ta clé d’API. Le modèle et les budgets n’y sont pas : une entreprise ouverte repart en démonstration, avec ceux de l’ordinateur qui l’ouvre, et ce qui a été dépensé aujourd’hui reste compté.",
   "keep.noFile": "Cette entreprise a fait du vrai travail. Un fichier ne transporte qu’une démonstration, pour qu’aucun fichier ne puisse dépenser ton argent. Pour en garder une copie, ferme le jeu et copie ce dossier : {folder}",
   "keep.notSaved": "Aucun fichier n’a été fait, car il n’aurait pas pu être rouvert. {why}",
   "keep.notOpened": "Rien n’a été changé. {why}",

@@ -332,7 +332,7 @@
   "keep.openWhy": "“{file}” will take the place of {name}. A copy of {name} is put aside first, in the “backups” folder of your data.",
   "keep.replace": "Open this file",
   "keep.opened": "{name} is open. The company you had before is kept in {copy}",
-  "keep.inside": "The file holds your team and its work, never your API key. Model and budgets are not in it: an opened company starts with the usual ones, in the demonstration.",
+  "keep.inside": "The file holds your team and its work, never your API key. Model and budgets are not in it: an opened company starts in the demonstration, with those of the computer that opens it, and what was spent today stays counted.",
   "keep.noFile": "This company has done real work. A file only carries a demonstration, so that no file can ever spend your money. To keep a copy, close the game and copy this folder: {folder}",
   "keep.notSaved": "No file was made, as it could not have been opened again. {why}",
   "keep.notOpened": "Nothing was changed. {why}",

@@ -9,6 +9,7 @@ import { createMission } from '../src/core/commands-missions.js';
 import { addRule, changeSettings, foundCompany } from '../src/core/commands-world.js';
 import { openCompany } from '../src/core/company.js';
 import { collectFiles, missionDir } from '../src/core/delivery.js';
+import { localDay } from '../src/core/state.js';
 import demo from '../src/engines/demo.js';
 import { writeKey } from '../src/engines/api/key.js';
 import { startGame } from '../src/game.js';
@@ -190,4 +191,27 @@ test('a file given with a job stays apart from the work once saved and opened, e
   const folder = missionDir(other.dir, id);
   assert.match(fs.readFileSync(path.join(folder, 'attached/keys.txt'), 'utf8'), /API key removed/);
   assert.deepEqual(collectFiles(folder, attached).map((f) => f.path).filter((f) => f.startsWith('attached/')), []);
+});
+
+test("opening a file keeps what this computer allows to spend, and what it has spent today", async (t) => {
+  const file = await aSave(t);
+  const { game, open, save } = await playing(t, "Mine");
+  const mine = { model: "claude-haiku-5-5", dailyBudgetUsd: 0.2, missionBudgetUsd: 0.1 };
+  changeSettings(game.company, mine);
+  changeSettings(game.company, { engine: "api" });
+  game.company.emit("mission.spent", { id: null, day: localDay(new Date()), usd: 0.15 });
+
+  assert.equal((await open(file)).status, 200);
+  const { settings, spend } = game.company.view();
+  assert.deepEqual([settings.model, settings.dailyBudgetUsd, settings.missionBudgetUsd], Object.values(mine));
+  assert.equal(spend.todayUsd, 0.15);
+  assert.equal(settings.engine, "demo", "real work is chosen again, never brought by a file");
+
+  // None of it goes into the next file, which opens all the same.
+  const next = await save();
+  assert.equal(next.status, 200);
+  const other = await playing(t, "Other");
+  assert.equal((await other.open(next.body.text)).status, 200);
+  assert.equal(other.game.company.view().spend.todayUsd, 0);
+  assert.equal(other.game.company.state.settings.dailyBudgetUsd, 2);
 });

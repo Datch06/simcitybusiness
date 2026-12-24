@@ -1,6 +1,7 @@
 // Saving and opening from the settings of the installed game. The page of play/ has its own way, without a company to protect.
 import fs from 'node:fs';
 import path from 'node:path';
+import { openCompany } from './core/company.js';
 import { sha256 } from './core/delivery.js';
 import { isReal } from './core/state.js';
 import { PRIVATE_DIR } from './core/store.js';
@@ -12,7 +13,8 @@ const MONEY = ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'];
 const BACKUPS = 'backups';
 
 function withoutMoney(log) {
-  return log.split('\n').map((line) => {
+  const spent = (line) => line.includes('"mission.spent"') && JSON.parse(line).type === 'mission.spent';
+  return log.split('\n').filter((line) => !spent(line)).map((line) => {
     if (!line.includes('"settings.changed"')) return line;
     const event = JSON.parse(line);
     if (event.type !== 'settings.changed') return line;
@@ -79,9 +81,23 @@ function put(from, to) {
   }
 }
 
+// What the work may cost, and what was already spent of it, belong to this computer: the company that comes takes
+// them over. Not the engine: real work is chosen again by the player.
+function keepMoney(aside, { settings, private: { spentByDay } }, now) {
+  const company = openCompany({ dir: aside, now: () => now });
+  try {
+    const patch = Object.fromEntries(MONEY.filter((key) => key !== 'engine').map((key) => [key, settings[key]]));
+    company.emit('settings.changed', { patch });
+    for (const [day, usd] of Object.entries(spentByDay)) company.emit('mission.spent', { id: null, day, usd });
+  } finally {
+    company.close();
+  }
+}
+
 // The company that is there is copied whole before it gives way to the one staged in `aside`. Both must be closed.
 // -> the folder of the copy, a data folder like any other
-export function replaceCompany(dir, aside, now = new Date()) {
+export function replaceCompany(dir, aside, state, now = new Date()) {
+  keepMoney(aside, state, now);
   const copy = path.join(dir, BACKUPS, now.toISOString().replace(/\D/g, ''));
   const partial = `${copy}.partial`;
   try {

@@ -32,7 +32,7 @@ export async function startGame({ dir, port, webRoot, runner: runnerOptions, pre
         company.close();
         let copy;
         try {
-          copy = replaceCompany(dir, aside, company.now());
+          copy = replaceCompany(dir, aside, company.state, company.now());
         } finally {
           company = openCompany({ dir });
           runner = newRunner();

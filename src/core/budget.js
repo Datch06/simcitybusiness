@@ -55,7 +55,7 @@ export function createBudget(company) {
                 if (actual > 0) spend({ id: missionId, usd: actual, estimated, hold });
                 else company.emit('spend.released', { hold });
               } catch (error) {
-                // The disk refuses: the hold stays and goes on counting, at the most this request can have cost.
+                // The disk refuses: the hold stays, and goes on counting for what was set aside.
                 if (!diskReason(error)) throw error;
               }
             },

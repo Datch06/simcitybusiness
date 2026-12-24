@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createBudget } from '../src/core/budget.js';
 import { openCompany } from '../src/core/company.js';
 import { foundCompany } from '../src/core/commands-world.js';
 import { createMission } from '../src/core/commands-missions.js';
@@ -124,6 +125,22 @@ test('a paid request whose answer could not be written is still counted', async 
   const { spend } = game.company.view();
   assert.ok(spend.todayUsd > 0);
   assert.deepEqual(game.company.state.private.holds, {});
+});
+
+test('a cost the disk refuses to write leaves its hold in place, without breaking the answer', (t) => {
+  const { company } = founded(t);
+  const budget = createBudget(company);
+  const { id } = createMission(company, { title: 'Paid' });
+  const before = budget.dayLeft();
+  const [spent, freed] = [0.1, 0.2].map((usd) => budget.forMission(id).reserve(usd));
+  const makeRoom = fill(t);
+  assert.doesNotThrow(() => spent.settle(0.05));
+  assert.doesNotThrow(() => freed.settle(0));
+  assert.ok(Math.abs(before - budget.dayLeft() - 0.3) < 1e-9, 'both still count, at what was set aside');
+  makeRoom();
+  budget.recover();
+  assert.ok(Math.abs(before - budget.dayLeft() - 0.3) < 1e-9);
+  assert.deepEqual(Object.keys(company.state.private.holds), []);
 });
 
 test('the page gets a plain refusal, and the notice', async (t) => {

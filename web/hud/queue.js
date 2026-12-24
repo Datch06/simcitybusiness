@@ -7,7 +7,7 @@ import { failureText, money } from './forms.js';
 import { createGoal } from './goals.js';
 import { createIdeas } from './ideas.js';
 import { createLevelUp } from './levels.js';
-import { lastVisit, notStarted, onHold, personStatus, previousNote } from './model.js';
+import { beyondTitle, lastVisit, notStarted, onHold, personStatus, previousNote } from './model.js';
 import { createPause } from './pause.js';
 import { createPiece } from './piece.js';
 import { createResult } from './result.js';
@@ -54,18 +54,27 @@ function questionCard(entry, actions) {
   ];
 }
 
-// What the chief said after reading it, and what the employee could not settle alone.
+// What the chief said after reading it, and what the employee could not settle alone. Both come after the
+// piece: one line before it says how many points there are, and leads to them.
 function reading(state, { mission, data: d }) {
   if (mission?.engine !== 'api') {
-    return [state.settings.engine === 'api' && h('p', { class: 'advice', text: t('delivery.simulated') })];
+    return { before: state.settings.engine === 'api' && h('p', { class: 'advice', text: t('delivery.simulated') }) };
   }
   const told = d.review && h('p', { class: 'advice' }, h('b', { text: t(`review.${d.review.verdict}`, { name: d.review.by }) }), ' ', h('span', { text: d.review.note }));
-  return [told, h('div', { class: 'checks' }, h('b', { text: t('checks.title') }),
+  const list = h('div', { class: 'checks', tabindex: -1 }, h('b', { text: t('checks.title') }),
     d.checks?.length > 0 && h('ul', {}, d.checks.map((c) => h('li', { text: c }))),
-    h('p', { class: 'muted', text: t(d.checks?.length ? 'checks.always' : 'checks.none') }))];
+    h('p', { class: 'muted', text: t(d.checks?.length ? 'checks.always' : 'checks.none') }));
+  const go = () => {
+    list.scrollIntoView({ block: 'nearest' });
+    list.focus({ preventScroll: true });
+  };
+  return {
+    before: d.checks?.length > 0 && h('button', { type: 'button', class: 'link tochecks', 'data-f': 'toChecks', onclick: go, text: tn('checks.jump', d.checks.length) }),
+    after: [told, list],
+  };
 }
 
-function deliveryCard(state, entry, actions, piece, stamp) {
+export function deliveryCard(state, entry, actions, piece, stamp) {
   const d = entry.data;
   const note = previousNote(state, d);
   const foot = h('footer', {});
@@ -113,14 +122,17 @@ function deliveryCard(state, entry, actions, piece, stamp) {
     if (button) button.disabled = !ok;
   });
 
+  const mission = { brief: beyondTitle(entry.mission) };
+  const { before, after } = reading(state, entry);
   return [
     h('div', { class: 'body', tabindex: 0 },
       d.version > 1 && h('p', { class: 'advice' }, h('b', { text: t('delivery.version', { n: d.version }) }), ' ',
         h('span', { text: note ? t('delivery.youAsked', { note }) : '' })),
-      entry.mission?.brief && h('p', { class: 'asked' }, h('b', { text: t('delivery.asked') }), ' ', h('span', { text: entry.mission.brief })),
+      mission.brief && h('p', { class: 'asked' }, h('b', { text: t('delivery.asked') }), ' ', h('span', { text: mission.brief })),
       h('p', { class: 'muted', text: d.summary }),
-      reading(state, entry),
+      before,
       piece.el,
+      after,
       costText(entry.mission) && h('p', { class: 'muted', text: costText(entry.mission) })),
     foot,
   ];

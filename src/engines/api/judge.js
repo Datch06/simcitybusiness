@@ -1,4 +1,5 @@
 // A chief answers a question of the team, or passes it up. One short request, no file access.
+import { HELD } from '../../core/budget.js';
 import { paidRequest } from './request.js';
 import { earlierAnswers, houseRules, languageOf, rulesFor, toTheBoss } from './prompt.js';
 
@@ -36,6 +37,7 @@ export async function judgeQuestion({ send, key, meter, signal, model, mission, 
     send, key, meter, signal, cap: 3000, floor: 500,
     body: { model, system, tools: TOOLS, messages: [{ role: 'user', content: asked }], output_config: { effort: 'low' } },
   });
+  if (reply.short === HELD) return { escalate: null, stopped: HELD };
   if (reply.short || reply.message.stop_reason !== 'tool_use') return { escalate: null };
   const call = reply.message.content.find((b) => b.type === 'tool_use');
   const value = (name) => (typeof call?.input?.[name] === 'string' ? call.input[name].trim().slice(0, 2000) : '');

@@ -1,5 +1,6 @@
 // The tool loop of one step. The conversation is only ever appended to.
 import { ApiError } from './client.js';
+import { ToolError } from './files.js';
 import { ALMOST_SPENT, CUT, NUDGE } from './prompt.js';
 import { MAX_TOKENS, paidRequest, usedTokens, worstCase } from './request.js';
 import { webSearch } from './search.js';
@@ -11,12 +12,24 @@ const failed = (reason, more = {}) => ({ kind: 'failed', reason, ...more });
 
 // `save` writes the conversation, `review` has the chief read a delivery.
 // -> { kind: 'question' | 'delivery', ... } (session.pending then waits for the reply) or { kind: 'failed' }
+// `halt: { reason, waitMs }` with a question or a delivery: a request made on the way met a wall.
 export async function converse({ session, send, key, meter, dir, attached, signal, onStep, onWait, save, review }) {
   let nudged = false;
   let cut = false;
-  const search = session.tools.some((t) => t.name === 'web_search')
-    ? (query) => webSearch({ send, key, meter, signal, onWait, model: session.model, session }, query)
-    : null;
+  // A search that meets a wall does not throw away the answer that asked for it, already paid: the step stops after it.
+  let stopped = null;
+  const searchOnce = async (query) => {
+    const missed = new ToolError('The search was not made. Search again if you still need it.');
+    if (stopped) throw missed;
+    try {
+      return await webSearch({ send, key, meter, signal, onWait, model: session.model, session }, query);
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.code === 'aborted') throw error;
+      stopped = { reason: error.code, waitMs: error.waitMs };
+      throw missed;
+    }
+  };
+  const search = session.tools.some((t) => t.name === 'web_search') ? searchOnce : null;
   const say = (content) => {
     session.messages.push({ role: 'user', content });
     save();
@@ -30,7 +43,7 @@ export async function converse({ session, send, key, meter, dir, attached, signa
         session.ready = { id, results, outcome };
         save();
       }
-      read = await review(outcome, session);
+      read = await review(outcome, stopped);
       session.ready = null;
       if (read?.verdict === 'back') {
         session.sentBack = read.told;
@@ -41,7 +54,8 @@ export async function converse({ session, send, key, meter, dir, attached, signa
       }
     } else session.asked += 1;
     session.pending = { id, results };
-    return read ? { ...outcome, review: read } : outcome;
+    const { halt = stopped, ...seen } = read ?? {};
+    return { ...outcome, ...(read && { review: seen }), ...(halt && { halt }) };
   }
 
   for (let count = 0; count < MAX_REQUESTS; count += 1) {
@@ -96,6 +110,7 @@ export async function converse({ session, send, key, meter, dir, attached, signa
       const last = !session.warned && meter.left() < 2 * next;
       session.warned ||= last;
       say(last ? [...results, { type: 'text', text: ALMOST_SPENT }] : results);
+      if (stopped) return failed(stopped.reason, { waitMs: stopped.waitMs });
       continue;
     }
     if (nudged) {

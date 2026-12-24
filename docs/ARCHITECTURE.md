@@ -206,7 +206,8 @@ export default {
   // Runs one step of a mission until it delivers, asks, or fails.
   // ctx: { mission, employee, role, room, rules, packs, dir, locale, session, input, signal, onActivity(text, tool),
   //        chief, dataDir, model, meter }     chief: who reads the piece first, or null
-  //   meter   : { left(), shortOf(usd) -> 'budget_mission'|'budget_day', reserve(usd) -> { settle(usd, { estimated }) } | null }
+  //   meter   : { left(), shortOf(usd) -> 'budget_mission'|'budget_day', reserve(usd) -> { settle(usd, { estimated }) } | null, halted() }
+  //             halted(): all real work is paused, send nothing more and fail the step with 'held' (it goes back to the queue)
   //   dir     : the mission folder, the only place it may write
   //   session : opaque value returned by the previous step, to continue the same conversation
   //   input   : null at first, then { kind:'answer', text } or { kind:'fix', note }
@@ -214,8 +215,9 @@ export default {
   // -> { kind:'question', text, options, suggestion, session }
   // -> { kind:'delivery', title, summary, session, checks?, review?, flaw? }     files are read from dir by the core, never trusted from the engine
   // -> { kind:'failed', reason, session, needUsd?, waitMs? }    a reason of PAUSES in runner.js pauses real work instead of failing the mission
+  // A question or a delivery may carry halt: { reason, waitMs? }: it is handed over, then the reason pauses real work.
   // A chief answers a question from the team, or passes it up. ctx also has the mission.
-  async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal, dataDir, model, meter } -> { answer } or { escalate: note }
+  async judge(ctx) {}                      // ctx: { question, chief, rules, locale, signal, dataDir, model, meter } -> { answer } or { escalate: note }, with stopped: code when its request met a wall
 }
 ```
 

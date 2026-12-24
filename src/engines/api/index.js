@@ -98,9 +98,11 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
         const save = () => checkpoint(dataDir, mission.id, session);
 
         // One reading per version: the second time, the piece goes to the boss as it is.
-        const review = async (outcome) => {
+        const review = async (outcome, stopped) => {
           if (!chief) return null;
           if (session.sentBack) return { by: chief.name, verdict: 'fixed', note: session.sentBack };
+          // A search of this step just met a wall: the chief does not send one more request into it.
+          if (stopped) return { by: chief.name, verdict: 'skipped', note: '' };
           ctx.onActivity(t(locale, 'api.review', { name: chief.name }), 'review');
           return reviewPiece({
             send, key, meter, signal, onWait, model: session.model, chief, mission, room, rules, locale, dir, outcome, seen: session.seen,
@@ -127,8 +129,8 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
       try {
         const key = readKey(ctx.dataDir, env);
         return await judgeQuestion({ ...ctx, send, key, model: ctx.model ?? DEFAULT_MODEL });
-      } catch {
-        return { escalate: null };
+      } catch (error) {
+        return { escalate: null, stopped: error.code, waitMs: error.waitMs };
       }
     },
   };

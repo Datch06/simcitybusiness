@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { createBudget } from './budget.js';
+import { createBudget, HELD } from './budget.js';
 import { collectFiles, missionDir } from './delivery.js';
 import { chiefOf, consultChief, firstLevel } from './chain.js';
 import { createMission, submitDelivery } from './commands-missions.js';
@@ -177,6 +177,10 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   function settle(mission, employee, result) {
     if (result.kind === 'failed' && stalled({ code: result.reason })) return undefined;
     if (result.kind === 'failed' && PAUSES.includes(result.reason)) return pause(mission, result);
+    if (result.kind === 'failed' && result.reason === HELD) {
+      company.emit('mission.requeued', { id: mission.id });
+      return undefined;
+    }
     tries = 0;
     if (result.kind === 'question') {
       company.emit('question.asked', {
@@ -189,6 +193,8 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       if (!files.length) fail(mission.id, 'empty_delivery');
       else submitDelivery(company, mission, result, files);
     } else fail(mission.id, String(result.reason ?? 'failed'), result.needUsd && { needUsd: result.needUsd });
+    // What was done is handed over, and the wall it met on the way still stops the others.
+    if (result.halt && PAUSES.includes(result.halt.reason)) pause(mission, result.halt);
     return undefined;
   }
 
@@ -213,6 +219,12 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       verdict = { escalate: null };
     }
     if (!pending()) return;
+    // The chief met a wall: the question stays with them, and is asked again once work goes on.
+    if (verdict.stopped === HELD) return;
+    if (PAUSES.includes(verdict.stopped)) {
+      pause(mission, { reason: verdict.stopped, waitMs: verdict.waitMs });
+      return;
+    }
     if (verdict.answer === undefined) company.emit('question.escalated', { id: questionId, chiefNote: verdict.escalate });
     else {
       if (verdict.ruleId) company.emit('rule.used', { id: verdict.ruleId });
@@ -284,6 +296,8 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   return {
     start() {
       safely(pickUp);
+      // Starting the game again is not the boss saying that the account has credit again.
+      if (company.state.pause?.reason === 'no_credit') keySeen = keyStamp(company.dir);
       unsubscribe = company.on(schedule);
       timer = setInterval(() => { ticked = true; schedule(); }, tickMs);
       // A timer of a web page has nothing to let go of.

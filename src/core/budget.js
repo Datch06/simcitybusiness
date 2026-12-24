@@ -7,6 +7,9 @@ const round = (usd) => Math.round(usd * 1e6) / 1e6;
 // Sums of fractions of a cent: allow for rounding.
 const GRAIN = 1e-9;
 
+// A step that found all real work paused by someone else: nothing was sent, and it goes back to the queue.
+export const HELD = 'held';
+
 export const heldUsd = (state, missionId) => Object.values(state.private.holds)
   .reduce((sum, hold) => sum + (!missionId || hold.missionId === missionId ? hold.usd : 0), 0);
 
@@ -38,6 +41,7 @@ export function createBudget(company) {
       const left = () => Math.min(today(), missionLeft());
       return {
         left,
+        halted: () => Boolean(company.state.pause),
         // Which of the two budgets is in the way of this amount. The mission's own comes first: tomorrow changes nothing to it.
         shortOf: (usd) => (missionLeft() + GRAIN < usd ? 'budget_mission' : 'budget_day'),
         reserve(usd) {

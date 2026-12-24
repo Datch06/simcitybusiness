@@ -2,6 +2,8 @@
 // conversation cannot change: running the search apart makes the limit per mission real, and keeps
 // what comes from the web inside a tool result.
 // https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool (read 2026-12-23)
+import { HELD } from '../../core/budget.js';
+import { ApiError } from './client.js';
 import { promptTokens } from './pricing.js';
 import { paidRequest } from './request.js';
 import { ToolError } from './files.js';
@@ -24,6 +26,7 @@ export async function webSearch({ send, key, meter, signal, onWait, model, sessi
       messages: [{ role: 'user', content: query.trim().slice(0, 300) }],
     },
   });
+  if (reply.short === HELD) throw new ApiError(HELD);
   if (reply.short) throw new ToolError('No budget left for a search. Go on without it, and say so in "to_check".');
   session.searches += 1;
   session.searchTokens = Math.max(session.searchTokens ?? 0, promptTokens(reply.message.usage));

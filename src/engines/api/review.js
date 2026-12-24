@@ -56,7 +56,8 @@ function pieces(dir, files, inAll) {
   });
 }
 
-// -> { by, verdict: 'ok' | 'back' | 'skipped', note }, and with 'back' what the boss is `told`
+// -> { by, verdict: 'ok' | 'back' | 'skipped', note }, with 'back' what the boss is `told`, and with 'skipped'
+// the `halt` that the request met, if any: the piece goes on, the next request may have to wait.
 export async function reviewPiece({ send, key, meter, signal, onWait, model, chief, mission, room, rules, locale, dir, outcome, seen }) {
   const skipped = { by: chief.name, verdict: 'skipped', note: '' };
   const known = rulesFor(rules, room?.id);
@@ -85,8 +86,9 @@ export async function reviewPiece({ send, key, meter, signal, onWait, model, chi
       },
     });
   } catch (error) {
-    if (error instanceof ApiError && error.code === 'aborted') throw error;
-    return skipped;
+    if (!(error instanceof ApiError)) return skipped;
+    if (error.code === 'aborted') throw error;
+    return { ...skipped, halt: { reason: error.code, waitMs: error.waitMs } };
   }
   if (answer.short || answer.message.stop_reason !== 'tool_use') return skipped;
   const call = answer.message.content.find((b) => b.type === 'tool_use');

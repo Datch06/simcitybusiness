@@ -4,6 +4,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import { setTimeout as delay } from 'node:timers/promises';
+import { HELD } from '../../core/budget.js';
 
 export const API_URL = 'https://api.anthropic.com';
 export const API_VERSION = '2026-10-21';
@@ -86,7 +87,7 @@ export function createClient({ baseUrl = API_URL, sleep, retryBaseMs = 1000 } = 
   const wait = sleep ?? ((ms, signal) => delay(ms, undefined, { signal }));
   const url = new URL('/v1/messages', baseUrl);
 
-  return async function send({ key, body, signal, onWait = () => {} }) {
+  return async function send({ key, body, signal, onWait = () => {}, halted = () => false }) {
     const request = {
       headers: { 'x-api-key': key, 'anthropic-version': API_VERSION, 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -117,6 +118,8 @@ export function createClient({ baseUrl = API_URL, sleep, retryBaseMs = 1000 } = 
       } catch {
         throw new ApiError('aborted');
       }
+      // Another job paused all real work meanwhile: this one does not try again.
+      if (halted()) throw new ApiError(HELD);
     }
   };
 }

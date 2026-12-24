@@ -74,5 +74,9 @@ A reason is a short code. The page has one sentence for each, in both languages,
 | The model declines | `refused` | the job stops. The player changes the request |
 
 - A pause keeps every job, and the first notice is enough: jobs that wait do not each fail in turn.
+- Once work is paused, no request leaves, whichever job it is for. A request already on its way ends and is counted, then its job waits with its conversation.
+- A wall met by the chief or by a web search pauses work too. The piece still reaches the boss, a question stays with the chief, and the answer that asked for the search is kept.
+- Without credit, starting the game again is not enough: the player says when to go on.
+- A key given by `ANTHROPIC_API_KEY` comes before the saved one: the page says so under the notice.
 - Going back to the demonstration stops real work at once. Real jobs wait, simulated jobs stay simulated.
 - Addresses that redirect are not followed, so the key cannot be sent elsewhere.

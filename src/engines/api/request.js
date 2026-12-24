@@ -1,4 +1,5 @@
 // One paid request: check that its worst case still fits the budgets, send it, count what it cost.
+import { HELD } from '../../core/budget.js';
 import { costOf, outputPrice, promptTokens, worstInput } from './pricing.js';
 
 // Room for the reasoning and one whole file. An answer that hits this is lost and paid for, so it is generous:
@@ -22,8 +23,10 @@ export function worstCase(body, { tokens = null, searches = 0, searchTokens = 0,
   return worstInput(body.model, input, searches, searchTokens) + output * outputPrice(body.model, input);
 }
 
-// -> { message, capped } , or { short: 'budget_mission' | 'budget_day', needUsd } when nothing was sent
+// -> { message, capped } , or when nothing was sent { short: 'budget_mission' | 'budget_day', needUsd },
+// or { short: HELD } once all real work is paused: what is on its way ends, nothing more leaves.
 export async function paidRequest({ send, key, meter, signal, body, onWait, tokens = null, searches = 0, searchTokens = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
+  if (meter.halted?.()) return { short: HELD };
   const fixed = worstCase(body, { tokens, searches, searchTokens, output: 0 });
   const price = outputPrice(body.model, inputBound(body, tokens));
   const maxTokens = Math.min(cap, Math.floor((meter.left() - fixed) / price));
@@ -37,7 +40,7 @@ export async function paidRequest({ send, key, meter, signal, body, onWait, toke
   const stopped = () => hold.settle(worst, { estimated: true });
   signal.addEventListener('abort', stopped, { once: true });
   try {
-    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait });
+    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait, halted: meter.halted });
     hold.settle(costOf(body.model, message.usage));
     return { message, capped: maxTokens < cap };
   } catch (error) {

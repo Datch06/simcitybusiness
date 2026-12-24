@@ -79,8 +79,10 @@ export const missionHandlers = {
   },
 
   // Something stops all real work: the mission goes back to the queue, and the others wait with it.
+  // A piece or a question that was already handed over stays where it is.
   'work.paused'(state, { id, ...why }, event) {
-    byId(state.missions, id).status = 'queued';
+    const mission = byId(state.missions, id);
+    if (mission.status === 'working') mission.status = 'queued';
     // A second employee stopped by the same cause is not news.
     const known = state.pause?.reason === why.reason;
     state.pause = known ? { ...state.pause, ...why } : { missionId: id, at: event.at, ...why };

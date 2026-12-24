@@ -46,7 +46,7 @@ export function firstLevel(state, employee) {
   return state.settings.chiefAnswers && chief && chief.id !== employee.id ? 'chief' : 'boss';
 }
 
-// -> { answer, ruleId } or { escalate: note }
+// -> { answer, ruleId } or { escalate: note }, with `stopped` (a code) when the chief's request met a wall
 export async function consultChief({ state, question, engine, signal, ...extra }) {
   const employee = state.employees.find((e) => e.id === question.employeeId);
   const chief = chiefOf(state, employee);
@@ -56,6 +56,7 @@ export async function consultChief({ state, question, engine, signal, ...extra }
     question, chief, rules: state.rules, locale: state.company.locale, signal,
     model: state.settings.model, ...extra,
   });
+  if (verdict.stopped) return verdict;
   // Without a matching rule, the chief only decides for someone who has earned it.
   if (typeof verdict.answer === 'string') {
     return employee.trust >= CHIEF_TRUST ? { answer: verdict.answer, ruleId: null } : { escalate: verdict.answer };

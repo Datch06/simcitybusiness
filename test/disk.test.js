@@ -12,7 +12,7 @@ import { openSave } from '../src/save-file.js';
 import { startGame } from '../src/game.js';
 import { TOKEN_HEADER } from '../src/config.js';
 import { apiGame, delivered } from '../scripts/fake-api.js';
-import { cleanup, request, scriptedEngine, setup, tempDir, until } from '../scripts/testing.js';
+import { cleanup, realSync, request, scriptedEngine, setup, tempDir, until } from '../scripts/testing.js';
 
 const logOf = (dir) => path.join(dir, 'events.jsonl');
 const lines = (dir) => fs.readFileSync(logOf(dir), 'utf8').split('\n').slice(0, -1);
@@ -43,6 +43,20 @@ function founded(t, dir = tempDir(t)) {
   foundCompany(company, { name: 'Test' });
   return { company, dir };
 }
+
+test('each line of the journal is held by the disk before the command returns', (t) => {
+  const { company, dir } = founded(t);
+  const held = [];
+  t.mock.method(fs, 'fsyncSync', (handle) => {
+    realSync(handle);
+    held.push(fs.fstatSync(handle).size);
+  });
+  for (const text of ['one', 'two']) {
+    addRule(company, { text });
+    assert.equal(held.at(-1), fs.statSync(logOf(dir)).size, text);
+  }
+  assert.equal(held.length, 2);
+});
 
 test('a full disk refuses the event whole: the journal stays readable, and what follows is kept', (t) => {
   const { company, dir } = founded(t);

@@ -7,6 +7,12 @@ import { openCompany } from '../src/core/company.js';
 import { createRunner } from '../src/core/runner.js';
 import { createDemoEngine } from '../src/engines/demo.js';
 
+// The tests play whole working days in seconds, in folders thrown away at the end. Waiting for the disk to hold each
+// line of a journal protects nothing there, and on a slow disk that wait alone outlasts the time limits.
+// test/disk.test.js sees to it that the game still asks for it, with the real call.
+export const realSync = fs.fsyncSync;
+fs.fsyncSync = () => {};
+
 // Cleanups run last in, first out: a game is closed before its folder is removed.
 const stacks = new WeakMap();
 export function cleanup(t, task) {

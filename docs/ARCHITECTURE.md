@@ -30,6 +30,8 @@ src/config.js           name, slug, version, defaults
 src/core/store.js       append-only event log (events.jsonl) + snapshot, crash safe
 src/core/company.js     commands -> events, and the pure reducer apply(state, event)
 src/core/disk.js        what happens when the disk refuses to write
+src/core/held.js        renaming and deleting what another program holds for a moment (Windows)
+src/core/names.js       file names every system can keep
 src/core/chain.js       the decision chain: employee -> chief -> boss, house rules
 src/core/attach.js      the text files given with a mission: names, sizes, where they go
 src/core/progress.js    XP, levels, coins, trust, achievements, quests (pure functions)
@@ -40,6 +42,7 @@ src/engines/api/        real work through the player's own API key (see ENGINES.
 src/core/budget.js      money left today and per mission, and what is put aside for requests on their way
 src/core/quote.js       what the next job will probably cost
 src/key-command.js      `node bin/cli.js key [--forget]`
+src/open-browser.js     the command that opens the browser, on each system
 src/save-file.js        a demo company in one file: `node bin/cli.js open FILE`
 src/save-keeping.js     the same from the settings of the installed game, with a safety copy
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)

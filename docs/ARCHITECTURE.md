@@ -40,6 +40,7 @@ src/core/budget.js      money left today and per mission, and what is put aside 
 src/core/quote.js       what the next job will probably cost
 src/key-command.js      `node bin/cli.js key [--forget]`
 src/save-file.js        a demo company in one file: `node bin/cli.js open FILE`
+src/save-keeping.js     the same from the settings of the installed game, with a safety copy
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
 src/server/http.js      static files, REST, Server-Sent Events
 src/server/routes.js    the table of commands, without a word about HTTP: the web page uses it too
@@ -74,6 +75,7 @@ test/                   node --test
 - **Nothing leaves.** The page has a strict content security policy: scripts and data from its own address only, no form, no frame to elsewhere.
 - **Publishing.** All addresses are relative. Everything but `index.html`, `fr.html` and the two pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
 - **The save file.** The journal, the files of the missions and the packs, as text. `src/save-file.js` replays it aside before accepting it, and refuses anything that touches real work or its budgets.
+- **Saving and opening in the installed game** (`src/save-keeping.js`). The file is read back before it is given. The engine, the model and the budgets are left out, and anything that looks like an API key is taken out. Opening checks the file first, waits for the work under way to stop, copies the company to `backups/<date>/` (a data folder like any other, for `--data`), then puts the new one in its place. A company that did real work is not saved to a file.
 
 ## State
 
@@ -163,7 +165,9 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 |---|---|---|
 | `GET /api/state` | | state |
 | `GET /api/options` | | models, key command, hiring price, roles, office slots, rooms to buy |
-| `GET /api/live` | | SSE: `change` `{seq, event, state}`, `activity` `{employeeId, missionId, text, tool}` |
+| `GET /api/live` | | SSE: `change` `{seq, event, state}`, `activity` `{employeeId, missionId, text, tool}`, `reload` `{name, copy}` when another company was opened |
+| `GET /api/save` | | the company as a file, `{name, text}`. 400 `{error:'bad_save', reason}` when it could not be opened again |
+| `POST /api/save` | the file itself, 100 MB at most | opens it in place of the company, `{name, copy}` |
 | `GET /api/ideas` | | jobs to give in one click, `{ideas: [{id, title, brief, roleId}]}`, with the examples of the installed packs. Empty when the work is real |
 | `POST /api/quests/:id/claim` | | collect a reward. `daily` is the goal of the day |
 | `POST /api/company` | `{name, locale, template}` | first launch |

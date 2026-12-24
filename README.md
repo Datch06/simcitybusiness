@@ -107,7 +107,9 @@ In the settings of that page, "Save to a file" gives a file that the installed g
 node bin/cli.js open FILE
 ```
 
-A company you already have is never replaced: add `--data DIR` to open the other one next to it.
+This command never replaces a company you already have: add `--data DIR` to open the other one next to it.
+
+The installed game has both in its settings: "Save to a file" and "Open a saved game". Opening there copies your company to the `backups` folder of your data first. Only a demonstration goes into a file: after real work, close the game and copy its folder instead.
 
 ## What it does not do
 

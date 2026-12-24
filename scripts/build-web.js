@@ -12,6 +12,7 @@ import zlib from 'node:zlib';
 import { APP_NAME, REPOSITORY, SITE } from '../src/config.js';
 import { contentType, resolveInside, send } from '../src/server/static.js';
 import { glued } from '../web/hud/i18n.js';
+import { CODES, TRANSLATIONS, language } from '../web/languages.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -28,14 +29,27 @@ export const STAND_INS = {
 };
 const GAME = ['play/start.js', 'play/api.js', 'web/app.js'];
 const OFFICE = 'web/scene/index.js';
-const EXTRAS = ['web/hud/style.css', 'web/i18n/en.json', 'web/i18n/fr.json', 'play/style.css', 'play/cover.en.webp', 'play/cover.fr.webp', 'web/vendor/three/LICENSE', 'web/vendor/three/LICENSE-earcut', 'LICENSE'];
-const PAGES = { en: 'index.html', fr: 'fr.html' };
-const PICTURES = { en: 'share.en.jpg', fr: 'share.fr.jpg' };
-const README = { en: '#start-in-two-minutes', fr: '/blob/main/README.fr.md#lancer-en-deux-minutes' };
+const there = (file) => fs.existsSync(path.join(ROOT, file));
+// A language without its own picture or README shows the English one.
+const own = (file, code) => (there(file(code)) ? file(code) : file('en'));
+const cover = (code) => own((c) => `play/cover.${c}.webp`, code);
+const EXTRAS = [...new Set(['web/hud/style.css', ...CODES.map((c) => own((l) => `web/i18n/${l}.json`, c)), 'play/style.css', ...CODES.map(cover),
+  'web/vendor/three/LICENSE', 'web/vendor/three/LICENSE-earcut', 'LICENSE'])];
+const PAGES = Object.fromEntries(CODES.map((c) => [c, c === 'en' ? 'index.html' : `${c}.html`]));
+const PICTURES = Object.fromEntries(CODES.map((c) => [c, path.posix.basename(own((l) => `play/share.${l}.jpg`, c))]));
+// The language of a file that only that language reads, or null.
+export const onlyFor = (name) => TRANSLATIONS.find((c) => name.endsWith(`/${c}.json`) || new RegExp(`\\.${c}\\.(json|md|webp)$`).test(name)) ?? null;
 
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
 const sha = (text, form = 'base64') => crypto.createHash('sha256').update(text).digest(form);
 const escape = (value) => value.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// The first section of a README says how to start: the page leads there.
+function installLink(code) {
+  const file = path.posix.basename(own((l) => (l === 'en' ? 'README.md' : `README.${l}.md`), code));
+  const anchor = /^## +(.+)$/m.exec(read(file))[1].trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-');
+  return file === 'README.md' ? `#${anchor}` : `/blob/main/${file}#${anchor}`;
+}
 
 const STATIC = /^(?:import|export)\s+(?:[^'"]*?\sfrom\s+)?['"]([^'"]+)['"]/gm;
 const DYNAMIC = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -75,6 +89,7 @@ export function lighter(source) {
 }
 
 // The texts, the pieces of work and the packs: what the local game reads from its own folder.
+// -> one file with what everybody reads, English included, and one more for each other language.
 function gameFiles() {
   const list = (dir, keep) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const name = `${dir}/${entry.name}`;
@@ -82,7 +97,8 @@ function gameFiles() {
     return entry.isDirectory() ? list(name, keep) : keep.test(name) ? [name] : [];
   });
   const names = [...list('src', /\.json$/), ...list('packs', /\.(json|md|txt)$/)].sort();
-  return JSON.stringify(Object.fromEntries(names.map((name) => [name, read(name)])));
+  const bundle = (code) => Buffer.from(JSON.stringify(Object.fromEntries(names.filter((name) => onlyFor(name) === code).map((name) => [name, read(name)]))));
+  return [['game-files.json', bundle(null)], ...TRANSLATIONS.map((code) => [`game-files.${code}.json`, bundle(code)])];
 }
 
 // Scripts and data come from this page only, and nothing is sent anywhere else.
@@ -93,10 +109,14 @@ export const policy = (inline) => [
 ].join('; ');
 
 function drawPage({ lang, folder, game, office, repo, site }) {
-  const tables = { en: JSON.parse(read('web/i18n/en.json')), fr: glued(JSON.parse(read('web/i18n/fr.json'))) };
+  const tables = Object.fromEntries(CODES.map((code) => {
+    const table = JSON.parse(read(own((l) => `web/i18n/${l}.json`, code)));
+    return [code, language(code).spaced ? glued(table) : table];
+  }));
   const say = (locale, key) => {
-    if (!tables[locale][key]) throw new Error(`No text "${key}" in ${locale}.`);
-    return escape(tables[locale][key].replaceAll('{app}', APP_NAME));
+    const text = tables[locale][key] ?? tables.en[key];
+    if (!text) throw new Error(`No text "${key}" in ${locale}.`);
+    return escape(text.replaceAll('{app}', APP_NAME));
   };
   const both = (key) => `<span class="both">${Object.keys(tables).map((l) => `<span lang="${l}">${say(l, key)}</span>`).join('')}</span>`;
   const local = read('web/index.html');
@@ -107,25 +127,30 @@ function drawPage({ lang, folder, game, office, repo, site }) {
     ].map(([name, file]) => [name.includes('/') && !name.startsWith('node:') ? `./${folder}/${name}` : name, `./${folder}/${file}`])),
   });
   const address = site && new URL(site.endsWith('/') ? site : `${site}/`).href;
-  const own = address + (lang === 'en' ? '' : PAGES[lang]);
+  const here = address + (lang === 'en' ? '' : PAGES[lang]);
   const blanks = {
     lang, folder, first, imports, name: escape(APP_NAME),
-    auto: lang === 'en' ? ' data-lang="auto"' : '',
+    auto: lang === 'en' ? ` data-lang="auto" data-langs="${CODES.join(' ')}"` : '',
+    // Every language is written in the page before any code: one is shown.
+    shown: CODES.map((c) => `html[lang="${c}"] :is(.both, #strip) > [lang]:not([lang="${c}"]) { display: none; }`).join(' '),
+    covers: CODES.map((c) => `      <img lang="${c}" src="./${folder}/${cover(c)}" width="1200" height="675" loading="lazy" alt="">`).join('\n'),
+    choices: CODES.map((c) => `<option value="${c}" lang="${c}">${escape(language(c).name)}</option>`).join(''),
+    label: both('language'),
     policy: policy([first, imports]),
     icon: /^\s*<link rel="icon".*$/m.exec(local)[0],
     // The shell of the local page, without its own scripts.
     shell: /<body>\n([\s\S]*?)\s*<\/body>/.exec(local)[1].replace(/\n\s*<noscript>.*<\/noscript>/, ''),
     addresses: address ? [
-      `<link rel="canonical" href="${escape(own)}">`,
+      `<link rel="canonical" href="${escape(here)}">`,
       ...Object.keys(PAGES).map((l) => `<link rel="alternate" hreflang="${l === 'en' ? 'x-default' : l}" href="${escape(address + (l === 'en' ? '' : PAGES[l]))}">`),
-      `<meta property="og:url" content="${escape(own)}">`,
+      `<meta property="og:url" content="${escape(here)}">`,
       `<meta property="og:image" content="${escape(address)}${PICTURES[lang]}">`,
       '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
     ].map((line) => `  ${line}`).join('\n') : '',
     links: [...game.map((file) => ['modulepreload', file]), ...office.map((file) => ['office', file])]
       .map(([rel, file]) => `  <link rel="${rel}" href="./${folder}/${file}">`).join('\n'),
-    install: repo ? Object.keys(tables).map((l) =>
-      `    <a class="install" lang="${l}" href="${escape(repo + README[l])}" target="_blank" rel="noopener noreferrer">${say(l, 'play.install')}</a>`).join('\n') : '',
+    install: repo ? CODES.map((l) =>
+      `    <a class="install" lang="${l}" href="${escape(repo + installLink(l))}" target="_blank" rel="noopener noreferrer">${say(l, 'play.install')}</a>`).join('\n') : '',
   };
   return read('play/index.html').replace(/\{\{(=?)([\w.]+)\}\}/g, (all, plain, name) => {
     if (name.startsWith('play.')) return plain ? say(lang, name) : both(name);
@@ -141,7 +166,8 @@ export function buildWeb({ out = path.join(ROOT, 'dist-web'), repo = REPOSITORY,
   for (const given of [address, site]) if (given && new URL(given).protocol !== 'https:') throw new Error(`Not an https address: ${given}`);
   const game = reach(GAME, [OFFICE]);
   const office = reach([OFFICE], game);
-  const files = new Map([['game-files.json', Buffer.from(gameFiles())]]);
+  const bundles = gameFiles();
+  const files = new Map(bundles);
   for (const file of [...game, ...office, ...EXTRAS]) {
     files.set(file, file.includes('/three/three.') ? Buffer.from(lighter(read(file))) : fs.readFileSync(path.join(ROOT, file)));
   }
@@ -158,11 +184,12 @@ export function buildWeb({ out = path.join(ROOT, 'dist-web'), repo = REPOSITORY,
     fs.writeFileSync(target, body);
   };
   for (const [name, body] of files) write(`${folder}/${name}`, body);
-  for (const name of Object.values(PICTURES)) write(name, fs.readFileSync(path.join(ROOT, 'play', name)));
+  for (const name of new Set(Object.values(PICTURES))) write(name, fs.readFileSync(path.join(ROOT, 'play', name)));
   // The page itself comes last.
   for (const [name, body] of Object.entries(pages)) write(name, body);
 
-  const first = [Buffer.from(pages[PAGES.en]), ...[...game, 'game-files.json', ...EXTRAS.filter((f) => !/LICENSE|\.fr\.webp|fr\.json/.test(f))].map((f) => files.get(f))];
+  // What an English reader downloads: another language adds its own files of texts to it.
+  const first = [Buffer.from(pages[PAGES.en]), ...[...game, 'game-files.json', ...EXTRAS.filter((f) => !/LICENSE/.test(f) && !onlyFor(f))].map((f) => files.get(f))];
   return { out, folder, game, office, first: { files: first.length, bytes: weigh(first) }, later: { files: office.length, bytes: weigh(office.map((f) => files.get(f))) } };
 }
 

@@ -1,5 +1,5 @@
 // Run by test/play.test.js: plays the page made by build-web.js without a browser, with the very import map of the page.
-// node scripts/play-in-node.js FOLDER -> one line of JSON.
+// node scripts/play-in-node.js FOLDER [LANGUAGE] -> one line of JSON.
 import fs from 'node:fs';
 import { register } from 'node:module';
 import path from 'node:path';
@@ -31,7 +31,8 @@ Object.assign(globalThis, { indexedDB: storage.indexedDB, IDBKeyRange: storage.I
 const folder = new URL(/href="(\.\/v-\w+\/)game-files\.json"/.exec(page)[1], base);
 const load = (file) => import(new URL(file, folder).href);
 const { mount } = await load('play/node/fs.js');
-mount('/game', Object.entries(JSON.parse(fs.readFileSync(new URL('game-files.json', folder), 'utf8'))));
+const mountFile = (name) => mount('/game', Object.entries(JSON.parse(fs.readFileSync(new URL(name, folder), 'utf8'))));
+mountFile('game-files.json');
 const { openKeep } = await load('play/keep.js');
 const { begin, api, listen, readPiece, fingerprint } = await load('play/api.js');
 const { packSave } = await load('src/save-file.js');
@@ -49,8 +50,18 @@ const until = async (label, check) => {
 };
 const refusal = async (...call) => api(...call).then(() => null, (error) => error.code);
 
+// The files of one more language come when a player takes it, as in start.js.
+const spoken = [];
+const speak = async (code) => {
+  if (code === 'en' || spoken.includes(code)) return;
+  spoken.push(code);
+  mountFile(`game-files.${code}.json`);
+};
+
 const keep = await openKeep();
-const first = begin({ keep, saved: await keep.take(), locale: 'fr', pace });
+const [, , , language = 'fr'] = process.argv;
+await speak(language);
+const first = begin({ keep, saved: await keep.take(), locale: language, speak, pace });
 let changes = 0;
 listen({ change: () => { changes += 1; }, activity() {} });
 
@@ -62,6 +73,10 @@ const seen = await fingerprint(await readPiece(review.id, file.path));
 await api('POST', `/api/deliveries/${review.id}/decide`, { decision: 'approve', version: review.version, seal: review.seal });
 await until('nobody at work', (s) => s.missions.every((m) => !['queued', 'working'].includes(m.status)) && s.deliveries.filter((d) => !d.decision).length);
 const refused = { key: await refusal('PATCH', '/api/settings', { engine: 'api' }), address: await refusal('GET', '/api/nothing') };
+// The language of the company is changed in the settings, then changed back.
+await api('PATCH', '/api/settings', { locale: language === 'es' ? 'fr' : 'es' });
+const switched = [...spoken];
+await api('PATCH', '/api/settings', { locale: language });
 const [shipped] = (await api('GET', '/api/packs/shipped')).packs;
 await api('POST', '/api/packs/install', { path: shipped.path, addRounds: true });
 // A job with a file, given to someone who has nothing on their desk.
@@ -79,10 +94,11 @@ first.letGo();
 
 // Coming back later: everything is read again from the storage of the browser.
 const again = await openKeep();
-const second = begin({ keep: again, saved: await again.take(), locale: 'en', pace });
+const second = begin({ keep: again, saved: await again.take(), locale: 'en', speak, pace });
+await second.ready;
 const back = await state();
 const save = packSave('/company');
 second.letGo();
 
 // Leaves once all of it is written: a long answer goes out in several pieces.
-process.stdout.write(JSON.stringify({ tried, changes, sealed: seen === file.sha256, refused, state: back, save }), () => process.exit(0));
+process.stdout.write(JSON.stringify({ tried, changes, sealed: seen === file.sha256, refused, switched, spoken, state: back, save }), () => process.exit(0));

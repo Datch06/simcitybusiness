@@ -2,6 +2,7 @@
 import './node/process.js';
 import { mount } from './node/fs.js';
 import { openKeep } from './keep.js';
+import { TRANSLATIONS } from '../web/languages.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -18,11 +19,31 @@ function show(next) {
 }
 
 // The texts, the pieces of work and the packs the local game reads from its folder, in one file.
-const parts = fetch(new URL('../game-files.json', import.meta.url)).then((answer) => {
-  if (!answer.ok) throw new Error('game-files.json');
+const load = (name) => fetch(new URL(`../${name}`, import.meta.url)).then((answer) => {
+  if (!answer.ok) throw new Error(name);
   return answer.json();
 });
+const parts = load('game-files.json');
 parts.catch(() => {});
+
+// The files of one more language, fetched when a player takes it. English is already there.
+const spoken = new Map();
+function speak(code) {
+  if (!TRANSLATIONS.includes(code)) return Promise.resolve();
+  if (!spoken.has(code)) {
+    spoken.set(code, load(`game-files.${code}.json`).then((files) => mount('/game', Object.entries(files))).catch((error) => {
+      // Without them the game speaks English, and asks again next time.
+      console.warn(error);
+      spoken.delete(code);
+    }));
+  }
+  return spoken.get(code);
+}
+
+// The language of the start screen, and of a new company.
+const choice = $('language');
+choice.value = root.lang;
+choice.addEventListener('change', () => { root.lang = choice.value; });
 const kept = openKeep();
 
 // Open again without going through the start screen, once.
@@ -55,16 +76,20 @@ async function play() {
   if (!keep) unsaved();
   try {
     mount('/game', Object.entries(await parts));
+    const locale = root.lang;
+    await speak(locale);
     const { begin, edition } = await import('./api.js');
     let game;
     try {
-      game = begin({ keep, saved, moved, unsaved, locale: root.lang });
+      game = begin({ keep, saved, moved, unsaved, speak, locale });
     } catch (error) {
       if (!saved.length) throw error;
       console.error(error);
       return show('damaged');
     }
     tellOtherTabs(game);
+    // A company kept from before may speak another language than this browser.
+    await game.ready;
     const { ready } = await import('../web/app.js');
     await ready;
     door.remove();

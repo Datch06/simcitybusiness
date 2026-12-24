@@ -19,6 +19,7 @@
   <script type="importmap">{{imports}}</script>
   <link rel="stylesheet" href="./{{folder}}/web/hud/style.css">
   <link rel="stylesheet" href="./{{folder}}/play/style.css">
+  <style>{{shown}}</style>
   <link rel="preload" as="fetch" crossorigin href="./{{folder}}/game-files.json">
 {{links}}
   <script type="module" src="./{{folder}}/play/start.js"></script>
@@ -33,8 +34,7 @@
   <main id="door">
     <h1>{{name}}</h1>
     <span class="both">
-      <img lang="en" src="./{{folder}}/play/cover.en.webp" width="1200" height="675" loading="lazy" alt="">
-      <img lang="fr" src="./{{folder}}/play/cover.fr.webp" width="1200" height="675" loading="lazy" alt="">
+{{covers}}
     </span>
     <span class="sr">{{play.picture}}</span>
     <p class="promise">{{play.promise}}</p>
@@ -49,6 +49,7 @@
     </button>
     <p class="muted" id="door-free">{{play.free}}</p>
     <p class="muted" id="door-no-keep" hidden>{{play.noKeep}}</p>
+    <label data-when="start"><span class="sr">{{label}}</span><select id="language">{{choices}}</select></label>
   </main>
   <div id="moved" role="alertdialog" aria-labelledby="moved-title" aria-describedby="moved-why" hidden>
     <div class="box">

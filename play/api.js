@@ -6,6 +6,7 @@ import fs, { mount, onWrite } from './node/fs.js';
 import { saver } from './keep.js';
 import { createKeeping } from './keeping.js';
 import { openCompany } from '../src/core/company.js';
+import { CODES } from '../web/languages.js';
 import { pieceDir } from '../src/core/delivery.js';
 import { GameError, notFound } from '../src/core/errors.js';
 import { createRunner } from '../src/core/runner.js';
@@ -25,13 +26,15 @@ export const edition = {
 
 let company = null;
 let onActivity = () => {};
+let speak = async () => {};
 
 // What crosses the door is a copy, as it is between a page and a server.
 const copy = (value) => (value === undefined ? {} : JSON.parse(JSON.stringify(value)));
 
 // keep: where the company is kept, or null. saved: the files that were there. moved(): another tab has the company now.
-// unsaved(): from now on nothing is kept.
-export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}, unsaved = () => {}, pace = {} }) {
+// unsaved(): from now on nothing is kept. speak(code): brings the files of a language, before they are read.
+export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}, unsaved = () => {}, pace = {}, ...page }) {
+  speak = page.speak ?? (async () => {});
   mount(DATA, saved);
   const keeper = keep && saver(keep, {
     refused: unsaved,
@@ -44,9 +47,12 @@ export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}
   company = openCompany({ dir: DATA });
   const runner = createRunner(company, { ...pace, onActivity: (data) => onActivity(data) });
   prepareDemo(company, locale);
-  runner.start();
+  let closed = false;
+  // The team starts once its language is there.
+  const ready = speak(company.state.company.locale).then(() => { if (!closed) runner.start(); });
 
   function close() {
+    closed = true;
     runner.stop();
     company.close();
   }
@@ -54,6 +60,7 @@ export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}
   const game = {
     company,
     close,
+    ready,
     settled: () => keeper?.settled(),
     // Asks whether another tab took the company, without waiting for something to write.
     check: () => keeper?.add(['check']),
@@ -71,6 +78,9 @@ export async function api(method, route, body) {
   try {
     const found = findRoute(method, route);
     if (!found) throw notFound('address', route);
+    if (route === '/api/settings' && body?.locale) await speak(body.locale);
+    // A pack is copied with all it holds, whichever language the company speaks today.
+    if (method === 'POST' && route.startsWith('/api/packs/')) await Promise.all(CODES.map(speak));
     return copy(found.run(company, copy(body), found.id));
   } catch (error) {
     if (error instanceof GameError) throw error;

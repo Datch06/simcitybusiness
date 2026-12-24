@@ -1,7 +1,5 @@
 /* The version that plays in the page: a thin strip above the game, and the door in front of it. */
 :root { --strip: 30px; }
-/* Texts that are in the page before any code: both languages are there, one is shown. */
-html:not([lang="fr"]) :is(.both, #strip) > [lang="fr"], html[lang="fr"] :is(.both, #strip) > [lang="en"] { display: none; }
 
 body { margin-top: var(--strip); height: calc(100vh - var(--strip)); height: calc(100dvh - var(--strip)); }
 #strip {
@@ -25,6 +23,7 @@ html:not([data-unsaved]) #strip-unsaved { display: none; }
 #play:disabled { opacity: .8; }
 #door .muted, #door .trouble { max-width: 34em; font-size: 14px; }
 #door .trouble { color: var(--bad); font-weight: 700; font-size: 16px; }
+#door label[hidden] { display: none; }
 
 #moved { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 #moved .box { max-width: 420px; padding: 24px; box-shadow: var(--shadow); }

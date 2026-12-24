@@ -106,6 +106,7 @@ function replayed(dir) {
     throw bad('This saved company is damaged.');
   }
   try {
+    if (company.repaired) throw bad('This saved company is damaged.');
     checkState(company.state);
     return company.state.company.name;
   } catch (error) {

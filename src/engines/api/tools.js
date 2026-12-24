@@ -1,5 +1,6 @@
 // What the model may call. https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
 import { collectFiles } from '../../core/delivery.js';
+import { diskReason } from '../../core/disk.js';
 import { ApiError } from './client.js';
 import { listFiles, readText, ToolError, writeText } from './files.js';
 
@@ -82,7 +83,7 @@ export async function runTools(dir, calls, onCall, { search = null, asked = 0 } 
       else end = { id: call.id, outcome: ending(dir, { name: call.name, input }, asked) };
     } catch (error) {
       // An error of the API or a stop ends the step, it is not something to tell the model.
-      if (error instanceof ApiError) throw error;
+      if (error instanceof ApiError || diskReason(error)) throw error;
       reply(error instanceof ToolError ? error.message : 'The tool failed.', true);
     }
   }

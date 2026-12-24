@@ -1,5 +1,6 @@
 // "Waiting for you": one card at a time. This is where the game is played.
 import { avatar } from './avatar.js';
+import { createDiskNotice } from './disk.js';
 import { h, swap } from './dom.js';
 import { t, tn } from './i18n.js';
 import { failureText, money } from './forms.js';
@@ -172,10 +173,11 @@ export function createQueue(actions) {
   const goal = createGoal(actions);
   const ideas = createIdeas(actions);
   const wishes = createWishes(actions);
+  const disk = createDiskNotice();
   const pause = createPause(actions);
   const levelUp = createLevelUp(actions);
   const result = createResult(actions);
-  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, levelUp.el, pause.el, goal.el, result.el, count, waitingJobs, slot);
+  const el = h('section', { class: 'queue', 'aria-label': t('queue.title') }, levelUp.el, disk.el, pause.el, goal.el, result.el, count, waitingJobs, slot);
   let shown = null;
   let piece = null;
   let full = false;
@@ -208,6 +210,7 @@ export function createQueue(actions) {
       const { state, items, entry } = ctx;
       if (performance.now() < stampedUntil) return undefined;
       goal.update(ctx);
+      disk.update(ctx);
       pause.update(ctx);
       // Read before anything is redrawn: a redraw can take the focused control away.
       const hadFocus = Boolean(shown) && el.contains(document.activeElement);

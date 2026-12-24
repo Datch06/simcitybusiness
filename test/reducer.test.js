@@ -66,10 +66,11 @@ test('a truncated last line is cut off and the game keeps writing', (t) => {
   assert.equal(fs.readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse).length, 2);
 });
 
-test('a damaged line in the middle stops with a helpful error', (t) => {
+test('a journal with nothing left to read stops with a helpful error, and is not touched', (t) => {
   const dir = tempDir(t);
   fs.writeFileSync(path.join(dir, 'events.jsonl'), 'nonsense\n{"seq":2}\n');
-  assert.throws(() => openCompany({ dir }), /line 1 is not valid JSON/);
+  assert.throws(() => openCompany({ dir }), /cannot be read\. Restore a backup/);
+  assert.deepEqual([fs.readdirSync(dir), fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8')], [['events.jsonl'], 'nonsense\n{"seq":2}\n']);
 });
 
 test('levels and rewards follow the contract', () => {

@@ -1,5 +1,6 @@
+import { GameError } from './errors.js';
 import { openStore } from './store.js';
-import { replay, apply } from './reducer.js';
+import { replay, replayWhatHolds, apply } from './reducer.js';
 import { localDay, publicState } from './state.js';
 import { hasKey } from '../engines/api/key.js';
 
@@ -12,8 +13,18 @@ export { apply, replay };
 export function openCompany({ dir, now = () => new Date() }) {
   const store = openStore(dir);
   let state;
+  // Told to the player: a journal put right at this start { lost, copy }, and a disk that refuses to write.
+  let repaired = null;
+  let disk = null;
   try {
-    state = replay(store.events, store.loadSnapshot() ?? undefined);
+    if (store.damaged) {
+      const all = store.events.length;
+      const { state: holds, kept } = replayWhatHolds(store.events);
+      // Without its first line there is no company left to go on with: nothing is touched.
+      if (!holds.company) throw new GameError('corrupt_log', `${dir}: the journal events.jsonl cannot be read. Restore a backup of this file.`, 500);
+      state = holds;
+      repaired = { lost: store.damaged + all - kept.length, copy: store.repair(kept) };
+    } else state = replay(store.events, store.loadSnapshot() ?? undefined);
   } catch (error) {
     store.close();
     throw error;
@@ -21,6 +32,7 @@ export function openCompany({ dir, now = () => new Date() }) {
   const listeners = new Set();
   const activities = new Map();
   let closed = false;
+  const tell = (event) => { for (const listener of listeners) listener(event); };
 
   const company = {
     dir,
@@ -29,8 +41,14 @@ export function openCompany({ dir, now = () => new Date() }) {
     get state() {
       return state;
     },
+    get repaired() {
+      return repaired;
+    },
+    get disk() {
+      return disk;
+    },
     // Whether a key exists is all the page ever learns about it.
-    view: () => ({ ...publicState(state, now(), activities), apiKeyPresent: hasKey(dir) }),
+    view: () => ({ ...publicState(state, now(), activities), apiKeyPresent: hasKey(dir), disk, repaired }),
     // The event number only grows, so an id is never given twice.
     newId: (prefix) => `${prefix}${ID_BASE + state.seq + 1}`,
     emit(type, data) {
@@ -38,11 +56,29 @@ export function openCompany({ dir, now = () => new Date() }) {
       const time = now();
       const event = { seq: state.seq + 1, at: time.toISOString(), day: localDay(time), type, data };
       const next = apply(state, event);
-      store.append(event);
+      try {
+        store.append(event);
+      } catch (error) {
+        company.stall(error.code);
+        throw error;
+      }
       state = next;
       store.snapshot(state);
-      for (const listener of listeners) listener(event);
+      tell(event);
       return event;
+    },
+    // The disk refuses to write. Listeners get null: something to show, and no event.
+    stall(reason) {
+      if (closed || disk === reason) return;
+      disk = reason;
+      tell(null);
+    },
+    // -> true when it writes again
+    recheckDisk() {
+      if (!disk || !store.hasRoom()) return !disk;
+      disk = null;
+      tell(null);
+      return true;
     },
     on(listener) {
       listeners.add(listener);

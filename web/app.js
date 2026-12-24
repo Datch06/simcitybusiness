@@ -268,6 +268,7 @@ function receive(next) {
     known = new Set(keys);
     render();
   }).catch((error) => console.error(error));
+  if (next.disk && before?.company && !before.disk && view.mode !== 'queue') language.then(() => toast(t(`error.${next.disk}`), 'bad', 8000));
   if (before?.company && next.seq > before.seq) language.then(() => announce(before, next));
   return language;
 }

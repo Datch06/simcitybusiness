@@ -14,9 +14,10 @@ const json = (req, res, status, value) =>
 export function createServer(company, { webRoot = WEB_ROOT, token = newToken(), log = console.error } = {}) {
   const live = createLive();
   const unsubscribe = company.on((event) => {
+    if (!event) return live.send('change', { seq: company.state.seq, event, state: company.view() });
     // Neither the engine's own notes nor a mistake it knows about leave the server.
     const { session, flaw, ...data } = event.data;
-    live.send('change', { seq: event.seq, event: { ...event, data }, state: company.view() });
+    return live.send('change', { seq: event.seq, event: { ...event, data }, state: company.view() });
   });
 
   async function handle(req, res) {

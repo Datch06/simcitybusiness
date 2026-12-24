@@ -3,6 +3,7 @@ import { createBudget } from './budget.js';
 import { collectFiles, missionDir } from './delivery.js';
 import { chiefOf, consultChief, firstLevel } from './chain.js';
 import { createMission, submitDelivery } from './commands-missions.js';
+import { diskReason } from './disk.js';
 import { orphanReason } from './commands-world.js';
 import { asleep, isReal, localDay, nextMidnight } from './state.js';
 import { roles } from '../templates/index.js';
@@ -29,12 +30,37 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   let timer = null;
   let unsubscribe = null;
   let scheduled = false;
+  let ticked = false;
   const budget = createBudget(company);
   let tries = 0;
   let keySeen = null; // the key that was there when the work stopped, as a date: never the key itself
 
   const engineOf = (mission) => engines(mission.engine);
   const missionOf = (id) => company.state.missions.find((m) => m.id === id);
+
+  // The disk refuses to write: the team stops where it is, and goes on from there once there is room.
+  function stalled(error) {
+    const reason = diskReason(error);
+    if (reason) company.stall(reason);
+    return Boolean(reason);
+  }
+
+  function safely(work) {
+    try {
+      work();
+    } catch (error) {
+      if (!stalled(error)) throw error;
+    }
+  }
+
+  // Whatever was working when the game or the disk stopped goes back to the queue, session kept.
+  function pickUp() {
+    const busy = new Set([...running.keys(), ...[...judging.values()].map((j) => j.mission.id)]);
+    budget.recover(busy);
+    for (const { id } of company.state.missions.filter((m) => m.status === 'working' && !running.has(m.id))) {
+      company.emit('mission.requeued', { id });
+    }
+  }
 
   function isBusy(mission) {
     return company.state.missions.some((other) => other.id !== mission.id && other.employeeId === mission.employeeId
@@ -60,12 +86,12 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
 
   function start(mission) {
     const controller = new AbortController();
-    running.set(mission.id, controller);
     const now = company.now();
     company.emit('mission.started', {
       id: mission.id, day: localDay(now), resetsAt: nextMidnight(now), first: !mission.startedAt,
       ...(isReal(mission) && { model: company.state.settings.model }),
     });
+    running.set(mission.id, controller);
     step(mission.id, controller).finally(() => {
       if (running.get(mission.id) === controller) running.delete(mission.id);
       schedule();
@@ -104,7 +130,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       });
       if (!stale()) settle(mission, employee, result);
     } catch (error) {
-      if (!stale()) fail(id, String(error.code ?? error.message).slice(0, 300));
+      if (!stalled(error) && !stale()) safely(() => fail(id, String(error.code ?? error.message).slice(0, 300)));
     } finally {
       company.activities.delete(employee.id);
     }
@@ -142,6 +168,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   }
 
   function settle(mission, employee, result) {
+    if (result.kind === 'failed' && stalled({ code: result.reason })) return undefined;
     if (result.kind === 'failed' && PAUSES.includes(result.reason)) return pause(mission, result);
     tries = 0;
     if (result.kind === 'question') {
@@ -193,7 +220,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       if (asleep(company.state, mission)) continue;
       const controller = new AbortController();
       judging.set(question.id, { mission, controller });
-      judge(question.id, controller).finally(() => judging.delete(question.id));
+      judge(question.id, controller).catch((error) => { if (!stalled(error)) throw error; }).finally(() => judging.delete(question.id));
     }
   }
 
@@ -219,6 +246,13 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   function pass() {
     scheduled = false;
     if (!unsubscribe || !company.state.company) return;
+    // Asked at each tick only: a disk that takes a small file and refuses the journal must not be asked without end.
+    const mayAsk = ticked;
+    ticked = false;
+    if (company.disk) {
+      if (!mayAsk || !company.recheckDisk()) return;
+      pickUp();
+    }
     for (const [id, controller] of running) {
       const mission = missionOf(id);
       // Back to the demonstration: from this moment on, nothing more is paid for.
@@ -237,18 +271,14 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
   function schedule() {
     if (scheduled || !unsubscribe) return;
     scheduled = true;
-    queueMicrotask(pass);
+    queueMicrotask(() => safely(pass));
   }
 
   return {
     start() {
-      budget.recover();
-      // Whatever was working when the game stopped goes back to the queue, session kept.
-      for (const mission of company.state.missions.filter((m) => m.status === 'working')) {
-        company.emit('mission.requeued', { id: mission.id });
-      }
+      safely(pickUp);
       unsubscribe = company.on(schedule);
-      timer = setInterval(schedule, tickMs);
+      timer = setInterval(() => { ticked = true; schedule(); }, tickMs);
       // A timer of a web page has nothing to let go of.
       timer.unref?.();
       schedule();

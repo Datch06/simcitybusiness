@@ -1,5 +1,6 @@
 // Real work through the player's own API key. Interface: docs/ARCHITECTURE.md, contract: docs/ENGINES.md.
 import fs from 'node:fs';
+import { diskReason } from '../../core/disk.js';
 import { t } from '../../i18n/index.js';
 import { API_URL, createClient } from './client.js';
 import { judgeQuestion } from './judge.js';
@@ -103,6 +104,8 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
         }
         return { ...result, session: saveSession(dataDir, mission.id, session) };
       } catch (error) {
+        const disk = diskReason(error);
+        if (disk) return { kind: 'failed', reason: disk };
         // Only a code goes further: an error message could quote what was sent.
         return { kind: 'failed', reason: /^[a-z_]{2,40}$/.test(error.code ?? '') ? error.code : 'engine_error', waitMs: error.waitMs };
       }

@@ -40,6 +40,21 @@ function step(state, event) {
   }
 }
 
+// For a journal that lost lines: what speaks of something that is gone is left out as well.
+export function replayWhatHolds(events) {
+  let state = initialState();
+  const kept = events.filter((event) => {
+    if (!HANDLERS[event.type]) return false;
+    try {
+      state = apply(state, event);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  return { state, kept };
+}
+
 export function apply(state, event) {
   const next = structuredClone(state);
   step(next, event);

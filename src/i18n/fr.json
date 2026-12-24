@@ -1,5 +1,8 @@
 {
   "cli.ready": "{app} tourne sur {url}",
+  "cli.repaired": "Le journal de l’entreprise était abîmé et a été réparé. Lignes laissées de côté : {n}. L’ancien journal est gardé : {file}",
+  "cli.disk_full": "Le disque est plein. Libère de la place, puis relance le jeu. Rien de ce qui est enregistré n’est perdu.",
+  "cli.disk_error": "Le disque refuse d’écrire. Rien de ce qui est enregistré n’est perdu.",
   "cli.stopped": "{app} est arrêté.",
   "cli.open.done": "{name} est ouverte. Elle reprend là où tu l’as laissée.",
   "cli.open.missing": "Ce fichier est introuvable : {file}",

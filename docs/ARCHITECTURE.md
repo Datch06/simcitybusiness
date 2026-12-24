@@ -29,6 +29,7 @@ bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [
 src/config.js           name, slug, version, defaults
 src/core/store.js       append-only event log (events.jsonl) + snapshot, crash safe
 src/core/company.js     commands -> events, and the pure reducer apply(state, event)
+src/core/disk.js        what happens when the disk refuses to write
 src/core/chain.js       the decision chain: employee -> chief -> boss, house rules
 src/core/progress.js    XP, levels, coins, trust, achievements, quests (pure functions)
 src/core/runner.js      gives missions to the engine, respects energy and concurrency
@@ -89,6 +90,8 @@ test/                   node --test
   spend: { todayUsd: 0 },                     // estimate; each mission also carries costUsd
   quote: { usualUsd, from: 'guess'|'jobs', leftTodayUsd },     // what the next real job will probably cost
   pause: null | { reason, at, missionId, retryAt?, needUsd?, model? },   // real work stopped, for all jobs at once
+  disk: null | 'disk_full' | 'disk_error',    // the disk refuses to write: the team waits, and goes on by itself
+  repaired: null | { lost, copy },            // the journal was damaged and put right at this start; the old file is kept under that name
   apiKeyPresent: false,                       // all the page ever learns about the key
   energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the game; money is bounded by the budgets
   rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1, theme? }],
@@ -145,6 +148,8 @@ Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day
 `rule.added` `rule.removed` `rule.used`
 `round.added` `round.changed` `round.ran` `round.removed`
 `decor.bought` `decor.moved` `pack.installed` `pack.removed` `quest.claimed` `daily.claimed`
+
+A line is written whole or not at all. When the disk refuses, the command fails with `disk_full` or `disk_error` (507), nothing new starts, and the runner asks the disk again at each tick. A journal found damaged is repaired at the start: the lines that can be read stay, what depended on a lost line goes with it, sequence numbers are kept (there may be holes), and the old file stays next to it as `events.damaged-<date>.jsonl`.
 
 XP, coins, levels, trust and achievements are **computed by the reducer** from these events. They are never sent by a client.
 

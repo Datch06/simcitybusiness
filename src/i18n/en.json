@@ -1,5 +1,8 @@
 {
   "cli.ready": "{app} is running at {url}",
+  "cli.repaired": "The journal of the company was damaged and has been repaired. Lines left out: {n}. The old journal is kept: {file}",
+  "cli.disk_full": "The disk is full. Free some space, then start the game again. Nothing recorded is lost.",
+  "cli.disk_error": "The disk refuses to write. Nothing recorded is lost.",
   "cli.stopped": "{app} stopped.",
   "cli.open.done": "{name} is open. It goes on from where you left it.",
   "cli.open.missing": "No such file: {file}",

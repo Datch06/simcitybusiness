@@ -21,9 +21,10 @@ export function createBudget(company) {
     dayLeft: () => dayLeft(company.state, company.now()),
 
     // Nobody knows what a request cut by a crash cost: its worst case is counted.
-    recover() {
+    // `running`: the missions whose request is still on its way and will be counted by itself.
+    recover(running = new Set()) {
       for (const [hold, { missionId, usd, day }] of Object.entries(company.state.private.holds)) {
-        spend({ id: missionId, day, usd, estimated: true, hold });
+        if (!running.has(missionId)) spend({ id: missionId, day, usd, estimated: true, hold });
       }
     },
 

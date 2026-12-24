@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { APP_NAME, DEFAULT_PORT, dataDir } from '../src/config.js';
+import { diskReason } from '../src/core/disk.js';
 import { startGame } from '../src/game.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
@@ -68,6 +69,8 @@ async function main() {
     prepare: values.demo ? (company) => prepareDemo(company, locale) : undefined,
   });
   console.log(t(locale, 'cli.ready', { app: APP_NAME, url: game.url }));
+  const { repaired } = game.company;
+  if (repaired) console.log(t(locale, 'cli.repaired', { n: repaired.lost, file: path.join(dir, repaired.copy) }));
   if (!values['no-open']) openBrowser(game.url);
 
   let closing = false;
@@ -83,6 +86,7 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(`${APP_NAME}: ${error.message}`);
+  const disk = diskReason(error);
+  console.error(`${APP_NAME}: ${disk ? t(locale, `cli.${disk}`) : error.message}`);
   process.exit(1);
 });

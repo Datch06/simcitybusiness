@@ -32,7 +32,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - The form of the piece depends on the `output` of the role (`src/engines/api/trades.js`): one Markdown file, one table, one page, a small program or a report.
 
 **The chief reads first**
-- With `chiefReviews` (on by default), the chief of the room reads the piece against the job before the boss: `pass_on` with a note, or `send_back` with the problems. A piece is sent back once at most, then it goes to the boss with the note.
+- With `chiefReviews` (on by default), the chief of the room reads the piece against the job before the boss: `pass_on` with a note, or `send_back` with the problems for the employee and one sentence for the boss. A piece is sent back once at most, then it goes to the boss with that sentence.
 - This is a short request at low effort. It is counted in the budget of the job. No money or no network for it: the piece goes on without it, and the page does not pretend that somebody read it.
 - Links that appear in the piece and that nobody gave (not in the job, the rules, the answers or a search) are pointed out to the boss.
 

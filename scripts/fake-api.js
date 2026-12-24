@@ -14,7 +14,7 @@ export const call = (id, name, input = {}) => ({ type: 'tool_use', id, name, inp
 export const write = (id, file = 'result.md', content = '# Done\n') => call(id, 'write_file', { path: file, content });
 export const deliver = (id, checks = []) => call(id, 'deliver', { title: 'Result', summary: 'All written.', to_check: checks });
 export const passOn = (note = 'Clear and complete.') => reply([call('c1', 'pass_on', { note })]);
-export const sendBack = (problems) => reply([call('c1', 'send_back', { problems })]);
+export const sendBack = (problems, told) => reply([call('c1', 'send_back', { problems, ...(told && { for_boss: told }) })]);
 export const delivered = () => reply([write('w1'), deliver('d1')]);
 export const failure = (status, type, message = 'no', headers = {}, details) =>
   ({ status, headers, body: { type: 'error', error: { type, message, details } } });

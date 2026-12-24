@@ -48,6 +48,13 @@ test('an address without its "https:" is told to the player like the others', (t
   assert.deepEqual(unseenLinks(dir, 'https://known.test/page').sort(), ['//css.test/x', '//out/?m=1', '//pix.test/a.png']);
 });
 
+test('in a table, an address ends with its cell', (t) => {
+  const dir = tempDir(t);
+  fs.writeFileSync(path.join(dir, 'prices.csv'), 'name,source,kind\nA,https://known.test/a,Site\nB,"https://known.test/b,2",Site\nC,https://made.test/up;Site\n');
+  fs.writeFileSync(path.join(dir, 'notes.md'), '|A|https://known.test/a|\n|---|---|\n\nSee **https://known.test/a**, please.');
+  assert.deepEqual(unseenLinks(dir, 'https://known.test/a\nhttps://known.test/b,2'), ['https://made.test/up']);
+});
+
 test('a finished page opened by its address is shown as text, and the live stream only answers to the game', async (t) => {
   const game = await startGame({ dir: tempDir(t), port: 0, runner: { tickMs: 20, engines: () => scriptedEngine({
     run(ctx) {

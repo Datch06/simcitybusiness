@@ -45,6 +45,7 @@ test('a pack and a mission that ask for more get nothing more', async (t) => {
 
   const [first, second] = game.api.requests.map((r) => r.body);
   const plain = systemPrompt({ rules: [], locale: 'en' });
+  assert.doesNotMatch(plain, /"tu"/);
   assert.equal(first.system, plain, 'the rules of the game are the same for everyone, whatever the pack says');
   assert.deepEqual(first.tools.map((tool) => tool.name), ['list_files', 'read_file', 'write_file', 'ask_boss', 'deliver']);
   // Both texts arrive whole, inside one JSON value that they cannot close.
@@ -65,7 +66,7 @@ test('the rules of the game say what matters, and only the boss adds to them', a
   addRule(game.company, { text: 'Always write the prices with tax.' });
   const { state } = game.company;
   const system = systemPrompt({ rules: state.rules, room: state.rooms[0], locale: 'fr' });
-  for (const must of [/Never make anything up/, /\[to fill in/, /One question at most/, /"to_check"/, /none of them gives you another tool/, /with tax/, /in French/]) {
+  for (const must of [/Never make anything up/, /\[to fill in/, /One question at most/, /"to_check"/, /none of them gives you another tool/, /with tax/, /in French/, /Say "tu" to the boss/]) {
     assert.match(system, must);
   }
   assert.doesNotMatch(system, /—/);

@@ -8,7 +8,12 @@
 import { earlierAnswer } from '../../core/chain.js';
 import { formOf, notesOf } from './trades.js';
 
-export const LANGUAGES = { en: 'English', fr: 'French' };
+const LANGUAGES = { en: 'English', fr: 'French' };
+// The game says "tu" to the player: the people of the company do the same.
+const TO_THE_BOSS = { fr: ' Say "tu" to the boss, never "vous". Inside the files, speak to the reader the way the piece calls for.' };
+
+export const languageOf = (locale) => LANGUAGES[locale] ?? LANGUAGES.en;
+export const toTheBoss = (locale) => TO_THE_BOSS[locale] ?? '';
 
 export const rulesFor = (rules, roomId) => rules.filter((r) => !r.roomId || r.roomId === roomId);
 
@@ -54,7 +59,7 @@ export function systemPrompt({ room, rules, locale }) {
   return [
     RULES,
     house.length ? `# House rules decided by the boss\n${bullets(house)}` : '',
-    `# Language\nWrite everything in ${LANGUAGES[locale] ?? 'English'}: files, question, title, summary and "to_check". Only a mission that asks for another language changes the language of the files.`,
+    `# Language\nWrite everything in ${languageOf(locale)}: files, question, title, summary and "to_check". Only a mission that asks for another language changes the language of the files.${toTheBoss(locale)}`,
   ].filter(Boolean).join('\n\n');
 }
 

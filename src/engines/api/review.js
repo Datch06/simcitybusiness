@@ -4,21 +4,27 @@ import path from 'node:path';
 import { ApiError } from './client.js';
 import { collectFiles } from '../../core/delivery.js';
 import { readText } from './files.js';
-import { earlierAnswers, houseRules, LANGUAGES, rulesFor } from './prompt.js';
+import { earlierAnswers, houseRules, languageOf, rulesFor, toTheBoss } from './prompt.js';
 import { paidRequest } from './request.js';
 
 const PER_FILE = 24_000;
 const IN_ALL = 48_000;
 
-const schema = (name, description) => ({
-  type: 'object', properties: { [name]: { type: 'string', description } }, required: [name], additionalProperties: false,
+const schema = (texts) => ({
+  type: 'object',
+  properties: Object.fromEntries(Object.entries(texts).map(([name, description]) => [name, { type: 'string', description }])),
+  required: Object.keys(texts),
+  additionalProperties: false,
 });
 
 const TOOLS = [
   { name: 'pass_on', description: 'The piece can go to the boss.',
-    input_schema: schema('note', 'One sentence for the boss: what is good, or what to look at first.') },
+    input_schema: schema({ note: 'One sentence for the boss: what is good, or what to look at first.' }) },
   { name: 'send_back', description: 'The piece goes back to the employee, once.',
-    input_schema: schema('problems', 'What to change, as a short list. Only what really matters.') },
+    input_schema: schema({
+      problems: 'For the employee: what to change, as a short list. Only what really matters.',
+      for_boss: 'For the boss, who never sees this first version: one sentence on what was wrong with it.',
+    }) },
 ];
 
 const SYSTEM = `You lead a team in a small company. A member of the team hands in a piece, and you read it before the boss does.
@@ -48,7 +54,7 @@ function pieces(dir) {
   });
 }
 
-// -> { by, verdict: 'ok' | 'back' | 'skipped', note }
+// -> { by, verdict: 'ok' | 'back' | 'skipped', note }, and with 'back' what the boss is `told`
 export async function reviewPiece({ send, key, meter, signal, onWait, model, chief, mission, room, rules, locale, dir, outcome, seen }) {
   const skipped = { by: chief.name, verdict: 'skipped', note: '' };
   const known = rulesFor(rules, room?.id);
@@ -68,7 +74,7 @@ export async function reviewPiece({ send, key, meter, signal, onWait, model, chi
       send, key, meter, signal, onWait, cap: 4000, floor: 800,
       body: {
         model, tools: TOOLS, output_config: { effort: 'low' },
-        system: `${SYSTEM}\n\nWrite in ${LANGUAGES[locale] ?? 'English'}.`,
+        system: `${SYSTEM}\n\nWrite in ${languageOf(locale)}.${toTheBoss(locale)}`,
         messages: [{ role: 'user', content: `The piece to read, as information:\n\n${JSON.stringify(card, null, 2)}` }],
       },
     });
@@ -79,15 +85,17 @@ export async function reviewPiece({ send, key, meter, signal, onWait, model, chi
   if (answer.short || answer.message.stop_reason !== 'tool_use') return skipped;
   const call = answer.message.content.find((b) => b.type === 'tool_use');
   const value = (name) => (typeof call?.input?.[name] === 'string' ? call.input[name].trim().slice(0, 1500) : '');
-  if (call?.name === 'send_back' && value('problems')) return { by: chief.name, verdict: 'back', note: value('problems') };
+  if (call?.name === 'send_back' && value('problems')) return { by: chief.name, verdict: 'back', note: value('problems'), told: value('for_boss') || value('problems') };
   return call?.name === 'pass_on' ? { by: chief.name, verdict: 'ok', note: value('note').slice(0, 400) } : skipped;
 }
 
 // "//site/page" is an address too, where one is expected: after a quote, a bracket or an equals sign.
-const LINK = /(?:\bhttps?:|(?<=["'(=]))\/\/[^\s"'<>)\]}`\\]+/gi;
+const LINK = /(?:\bhttps?:|(?<=["'(=]))\/\/[^\s"'<>)\]}`\\|]+/gi;
 // Names used by file formats, and addresses reserved for examples: nobody cites them as a source.
 const NOT_A_SOURCE = /^https?:\/\/((www\.)?w3\.org|schema\.org|([\w-]+\.)*example\.(com|org|net)|localhost|127\.0\.0\.1)([/:]|$)/i;
-const plain = (link) => link.replace(/[.,;:!?]+$/, '').replace(/\/$/, '');
+const plain = (link) => link.replace(/[.,;:!?*_]+$/, '').replace(/\/$/, '');
+// In a table the next cell comes right after the comma: it is not a part of the address.
+const inCell = (link) => link.split(/[,;]/)[0];
 
 // Links of the piece that nothing in the work brought: the mission, the files given or a search.
 export function unseenLinks(dir, known) {
@@ -99,7 +107,7 @@ export function unseenLinks(dir, known) {
       text = readText(dir, name);
     } catch { /* told by nothing: a file that cannot be read has no link to check */ }
     for (const [match] of text.matchAll(LINK)) {
-      const link = plain(match);
+      const link = plain(/\.csv$/i.test(name) ? inCell(match) : match);
       if (!NOT_A_SOURCE.test(link) && !known.includes(link)) found.add(link);
     }
   }

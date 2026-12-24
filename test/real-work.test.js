@@ -215,6 +215,13 @@ test('the chief reads the piece first, sends it back once at most, and never blo
   assert.match(JSON.stringify(bodies(back)[2].messages.at(-1)), /The total is wrong/);
   assert.ok(appendOnly([bodies(back)[0], bodies(back)[2]]));
 
+  const told = await apiGame(t, [delivered(), sendBack('- You made up the size.', 'The size was made up.'), delivered()], { settings });
+  told.start();
+  await told.settled('review');
+  assert.equal(told.company.state.deliveries[0].review.note, 'The size was made up.', 'the boss reads what is written for the boss');
+  const remarks = JSON.stringify(bodies(told)[2].messages.at(-1));
+  assert.ok(remarks.includes('You made up the size') && remarks.includes('never saw this first version'));
+
   // A new version asked for by the boss is read again.
   back.api.script.push(reply([write('w3'), deliver('d3')]), passOn());
   decideDelivery(back.company, delivery.id, { version: 1, seal: delivery.seal, decision: 'fix', note: 'shorter' });

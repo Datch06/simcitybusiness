@@ -33,9 +33,10 @@ export async function converse({ session, send, key, meter, dir, signal, onStep,
       read = await review(outcome, session);
       session.ready = null;
       if (read?.verdict === 'back') {
-        session.sentBack = read.note;
+        session.sentBack = read.told;
         say([...results, { type: 'tool_result', tool_use_id: id, content:
-          `Your chief read it before the boss and asks for changes:\n${read.note}\nChange the files, then call "deliver" again.` }]);
+          `Your chief read it before the boss and asks for changes:\n${read.note}\nChange the files, then call "deliver" again. `
+          + 'The boss never saw this first version: the summary and "to_check" speak of the final one only, not of what was changed.' }]);
         return null;
       }
     } else session.asked += 1;

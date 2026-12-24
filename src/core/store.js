@@ -157,8 +157,9 @@ export function openStore(dir) {
   let sinceSnapshot = 0;
   let spoiled = false; // half a line is at the end of the file, and could not be taken off yet
 
+  // By its name: Windows refuses to shorten a file through a handle that may only add to it.
   const cut = () => {
-    fs.ftruncateSync(handle, size);
+    fs.truncateSync(logFile, size);
     spoiled = false;
   };
 

@@ -80,7 +80,8 @@ export async function reviewPiece({ send, key, meter, signal, onWait, model, chi
   return call?.name === 'pass_on' ? { by: chief.name, verdict: 'ok', note: value('note').slice(0, 400) } : skipped;
 }
 
-const LINK = /\bhttps?:\/\/[^\s"'<>)\]}`\\]+/gi;
+// "//site/page" is an address too, where one is expected: after a quote, a bracket or an equals sign.
+const LINK = /(?:\bhttps?:|(?<=["'(=]))\/\/[^\s"'<>)\]}`\\]+/gi;
 // Names used by file formats, and addresses reserved for examples: nobody cites them as a source.
 const NOT_A_SOURCE = /^https?:\/\/((www\.)?w3\.org|schema\.org|([\w-]+\.)*example\.(com|org|net)|localhost|127\.0\.0\.1)([/:]|$)/i;
 const plain = (link) => link.replace(/[.,;:!?]+$/, '').replace(/\/$/, '');

@@ -2,10 +2,11 @@
 // what the boss reads is what the boss approves.
 import { fingerprint, readPiece } from './api.js';
 import { h } from './dom.js';
+import { enclosedDrawing, enclosedPage } from './enclose.js';
 import { t } from './i18n.js';
 import { inline, parseCsv, parseMarkdown } from './text.js';
 
-const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
 
 const spans = (value) => inline(value).map((p) => (p.kind === 'text' ? p.text : h(p.kind, { text: p.text })));
 
@@ -32,8 +33,16 @@ function table(source) {
 // A piece that is not a file yet: the example on the card of a pack.
 export const fileView = (name, source) => (name.endsWith('.csv') ? table(source) : markdown(source));
 
+// Empty sandbox: no script, no form, no access to this page.
+function shutIn(name, page) {
+  const frame = h('iframe', { class: 'webpage', sandbox: '', referrerpolicy: 'no-referrer', title: name });
+  frame.srcdoc = page;
+  return frame;
+}
+
 function view(file, bytes, urls) {
   const extension = file.path.split('.').pop().toLowerCase();
+  if (extension === 'svg') return shutIn(file.path, enclosedDrawing(new Uint8Array(bytes)));
   if (file.kind === 'image') {
     const url = URL.createObjectURL(new Blob([bytes], { type: IMAGE_TYPES[extension] ?? 'application/octet-stream' }));
     urls.push(url);
@@ -41,12 +50,7 @@ function view(file, bytes, urls) {
   }
   if (file.kind === 'other') return h('p', { class: 'muted', text: t('piece.unreadable') });
   const source = new TextDecoder().decode(bytes);
-  if (file.kind === 'html') {
-    // Empty sandbox: no script, no form, no access to this page.
-    const frame = h('iframe', { class: 'webpage', sandbox: '', referrerpolicy: 'no-referrer', title: file.path });
-    frame.srcdoc = source;
-    return frame;
-  }
+  if (file.kind === 'html') return shutIn(file.path, enclosedPage(source));
   if (file.kind === 'markdown') return markdown(source);
   if (extension === 'csv') return table(source);
   if (file.kind === 'code') return h('pre', { class: 'code', tabindex: 0, text: source });

@@ -59,6 +59,9 @@ function readSave(text) {
 function checkState({ company, settings, missions, packs }) {
   if (!company) throw bad('There is no company in this file.');
   if (missions.some((m) => !/^m\d+$/.test(m.id)) || packs.some((p) => !ID.test(p.id))) throw bad('This saved company is damaged.');
+  // The names of the files given with a job are shown, and compared with what is in its folder.
+  const given = (file) => typeof file?.path === 'string' && /^attached\/[\p{L}\p{N}][\p{L}\p{N} _.-]*$/u.test(file.path);
+  if (missions.some((m) => m.attached !== undefined && !(Array.isArray(m.attached) && m.attached.every(given)))) throw bad('This saved company is damaged.');
   if (missions.some(isReal) || ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'].some((key) => settings[key] !== DEFAULT_SETTINGS[key])) {
     throw bad('Only a demonstration can be opened from a file.');
   }

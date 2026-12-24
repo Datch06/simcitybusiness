@@ -4,6 +4,7 @@ import { earlierAnswer } from '../../core/chain.js';
 import { diskReason } from '../../core/disk.js';
 import { t } from '../../i18n/index.js';
 import { API_URL, createClient } from './client.js';
+import { readText } from './files.js';
 import { judgeQuestion } from './judge.js';
 import { hasKey, readKey } from './key.js';
 import { converse } from './loop.js';
@@ -17,6 +18,15 @@ const ACTIVITIES = ['thinking', 'list_files', 'read_file', 'write_file', 'ask_bo
 const EFFORT = 'medium';
 // Two models may cut the same text into a different number of tokens.
 const OTHER_MODEL = 1.5;
+
+// The addresses written in a file that was given were given too.
+const textsOf = (dir, attached = []) => attached.map((file) => {
+  try {
+    return readText(dir, file.path);
+  } catch {
+    return '';
+  }
+}).join('\n');
 
 // `baseUrl`, `env` and `sleep` exist for the tests only: no setting, pack or variable reaches them.
 export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, retryBaseMs } = {}) {
@@ -50,6 +60,7 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
         tools: toolsFor(ctx.role),
         ruleIds: rulesFor(ctx.rules, ctx.room?.id).map((r) => r.id),
         said: ctx.input?.text ?? ctx.input?.note ?? '',
+        gave: textsOf(ctx.dir, ctx.mission.attached),
         messages: [{ role: 'user', content: missionMessage(ctx) }],
       });
     }
@@ -96,11 +107,11 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
           });
         };
 
-        const result = await converse({ session, send, key, meter, dir, signal, onStep, onWait, save, review });
+        const result = await converse({ session, send, key, meter, dir, attached: mission.attached, signal, onStep, onWait, save, review });
         if (result.kind === 'failed') return result;
         if (result.kind === 'delivery') {
-          const known = [mission.title, mission.brief, ...rules.map((r) => earlierAnswer(r.text)?.answer ?? r.text), session.said, session.seen].join('\n');
-          const links = unseenLinks(dir, known).slice(0, 5);
+          const known = [mission.title, mission.brief, ...rules.map((r) => earlierAnswer(r.text)?.answer ?? r.text), session.said, session.seen, session.gave].join('\n');
+          const links = unseenLinks(dir, known, mission.attached).slice(0, 5);
           if (links.length) result.checks = [...result.checks, t(locale, 'api.unseen_links', { links: links.join(', ') })];
         }
         return { ...result, session: saveSession(dataDir, mission.id, session) };

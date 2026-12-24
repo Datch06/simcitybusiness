@@ -17,6 +17,7 @@ export const newSession = (mission, fields) => ({
   asked: 0, sentBack: null, searches: 0,
   seen: '', // what the web searches brought
   said: '', // what the boss replied
+  gave: '', // what the files given with the mission said, as they were
   warned: false, tokens: null, ...fields,
 });
 

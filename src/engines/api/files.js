@@ -1,9 +1,11 @@
 // The only file access an employee has: its mission folder. No link, no hidden file, no way out.
 import fs from 'node:fs';
 import path from 'node:path';
+import { ATTACH, GIVEN_DIR } from '../../core/attach.js';
 import { resolveInside } from '../../server/static.js';
 
-export const LIMITS = { read: 100 * 1024, write: 200 * 1024, files: 30, depth: 5 };
+// given: a file that came with the mission is read whole, up to the size the game accepts.
+export const LIMITS = { read: 100 * 1024, given: ATTACH.bytes, write: 200 * 1024, files: 30, depth: 5 };
 
 export class ToolError extends Error {}
 
@@ -57,7 +59,8 @@ export function listFiles(root) {
 export function readText(root, relative) {
   const { stat } = walk(root, relative);
   if (!stat?.isFile() || stat.nlink > 1) throw new ToolError('No such file.');
-  if (stat.size > LIMITS.read) throw new ToolError(`This file is larger than ${LIMITS.read} bytes.`);
+  const max = relative.startsWith(`${GIVEN_DIR}/`) ? LIMITS.given : LIMITS.read;
+  if (stat.size > max) throw new ToolError(`This file is larger than ${max} bytes.`);
   const data = fs.readFileSync(resolveInside(root, relative));
   if (data.includes(0)) throw new ToolError('This is not a text file.');
   return data.toString('utf8');

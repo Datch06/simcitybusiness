@@ -42,7 +42,7 @@ const RUN = {
 };
 
 // Turns ask_boss or deliver into the result of the step, or explains why it cannot.
-function ending(dir, { name, input }, asked) {
+function ending(dir, { name, input }, asked, attached) {
   if (name === 'ask_boss') {
     if (asked) throw new ToolError('You have already asked your one question. Decide yourself, and say in "to_check" what you assumed.');
     const text = clip(input.text, 2000);
@@ -54,17 +54,17 @@ function ending(dir, { name, input }, asked) {
   if (!title) throw new ToolError('"title" is required.');
   let files;
   try {
-    files = collectFiles(dir);
+    files = collectFiles(dir, attached);
   } catch {
     throw new ToolError('The folder is too big to deliver: at most 50 files of 5 MB each.');
   }
-  if (!files.length) throw new ToolError('Your folder is empty: write your work to a file first.');
+  if (!files.length) throw new ToolError('There is no work of yours to hand in: write it to a file first.');
   const checks = (Array.isArray(input.to_check) ? input.to_check : []).map((c) => clip(c, 300)).filter(Boolean).slice(0, 8);
   return { kind: 'delivery', title, summary: clip(input.summary, 2000), checks };
 }
 
 // Runs every call of one answer. -> { results, end: null | { id, outcome } }
-export async function runTools(dir, calls, onCall, { search = null, asked = 0 } = {}) {
+export async function runTools(dir, calls, onCall, { search = null, asked = 0, attached } = {}) {
   const results = [];
   let end = null;
   // Files first, so that a delivery made in the same answer sees them.
@@ -80,7 +80,7 @@ export async function runTools(dir, calls, onCall, { search = null, asked = 0 } 
       else if (call.name === 'web_search' && search) reply(await search(input.query));
       else if (!['ask_boss', 'deliver'].includes(call.name)) reply('There is no such tool.', true);
       else if (end) reply('Ignored: one question or one delivery at a time.', true);
-      else end = { id: call.id, outcome: ending(dir, { name: call.name, input }, asked) };
+      else end = { id: call.id, outcome: ending(dir, { name: call.name, input }, asked, attached) };
     } catch (error) {
       // An error of the API or a stop ends the step, it is not something to tell the model.
       if (error instanceof ApiError || diskReason(error)) throw error;

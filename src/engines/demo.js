@@ -69,10 +69,13 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
       const write = (files) => {
         for (const [name, body] of Object.entries(files)) fs.writeFileSync(path.join(ctx.dir, name), body);
       };
+      // Sample work is made without reading them: it only says that they are there.
+      const names = (mission.attached ?? []).map((f) => path.basename(f.path)).join(', ');
+      const told = (summary) => (names ? `${summary} ${content.received.replace('{files}', () => names)}` : summary);
       if (piece) {
         write(buildPiece(piece, { answer: session.decision, fix: session.fix, author: ctx.employee.name }));
         const flaw = session.fix ? undefined : piece.flaw;
-        return { kind: 'delivery', title: mission.title, summary: piece.summary, session, flaw };
+        return { kind: 'delivery', title: mission.title, summary: told(piece.summary), session, flaw };
       }
       const values = {
         title: mission.title,
@@ -83,7 +86,7 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
         fix: session.fix ?? content.noFix,
       };
       write(buildFiles(ctx.role?.output, content, values));
-      return { kind: 'delivery', title: mission.title, summary: content.summary, session };
+      return { kind: 'delivery', title: mission.title, summary: told(content.summary), session };
     },
 
     async judge({ question, locale }) {

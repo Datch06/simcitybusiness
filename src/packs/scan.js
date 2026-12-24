@@ -27,13 +27,25 @@ const MESSAGES = {
   encoded_blob: 'Contains a long encoded block.',
 };
 
+// A long line is read piece by piece, each one overlapping the next by more than any rule can span.
+const PIECE = 2000;
+const OVERLAP = 400;
+
+function piecesOf(line) {
+  if (line.length <= PIECE) return [line];
+  const tight = line.replace(/\s{2,}/g, ' ');
+  const pieces = [];
+  for (let at = 0; at === 0 || at + OVERLAP < tight.length; at += PIECE - OVERLAP) pieces.push(tight.slice(at, at + PIECE));
+  return pieces;
+}
+
 function scanText(body, add) {
   body.split(/\r?\n/).forEach((raw, index) => {
     const line = index === 0 ? raw.replace(/^\ufeff/, '') : raw;
     if (INVISIBLE.test(line)) add('block', 'invisible_text', index + 1);
     // Compatibility forms (full width letters and the like) must not slip past the rules.
-    const plain = line.normalize('NFKC');
-    for (const [code, level, pattern] of TEXT_RULES) if (pattern.test(plain)) add(level, code, index + 1);
+    const pieces = piecesOf(line.normalize('NFKC'));
+    for (const [code, level, pattern] of TEXT_RULES) if (pieces.some((piece) => pattern.test(piece))) add(level, code, index + 1);
   });
 }
 

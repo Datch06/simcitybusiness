@@ -1,5 +1,8 @@
 import { DAILY, rewards, trustAfter } from './progress.js';
 
+// How many days of spending are remembered, the last ones written.
+const SPENT_DAYS = 31;
+
 const byId = (list, id) => list.find((item) => item.id === id);
 const nameOf = (state, employeeId) => byId(state.employees, employeeId)?.name ?? '';
 
@@ -69,11 +72,10 @@ export const missionHandlers = {
     const mission = byId(state.missions, id);
     if (mission) mission.costUsd = add(mission.costUsd);
     if (mission && estimated) mission.unsureUsd = add(mission.unsureUsd);
-    // Found again after a crash, a request of yesterday does not count for today.
-    if (state.private.spendDay && day < state.private.spendDay) return;
-    if (state.private.spendDay !== day) state.spend.todayUsd = 0;
-    state.private.spendDay = day;
-    state.spend.todayUsd = add(state.spend.todayUsd);
+    // Each day keeps its own total: the date of a computer can go back, and yesterday's request can be found again after a crash.
+    const { [day]: before, ...others } = state.private.spentByDay;
+    state.private.spentByDay = Object.fromEntries([...Object.entries(others).slice(1 - SPENT_DAYS), [day, add(before)]]);
+    state.spend.todayUsd = state.private.spentByDay[state.private.lastDate] ?? 0;
   },
 
   // Something stops all real work: the mission goes back to the queue, and the others wait with it.

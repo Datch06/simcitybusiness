@@ -24,7 +24,7 @@ export function initialState() {
     journal: [],
     // Everything the reducer needs to remember but clients never see.
     private: {
-      energyDay: null, spendDay: null, lastDate: null, sessions: {}, inputs: {}, fixed: {}, roomApprovals: {},
+      energyDay: null, spentByDay: {}, lastDate: null, sessions: {}, inputs: {}, fixed: {}, roomApprovals: {},
       flaws: {}, spotted: {},
       // Requests on their way: { [hold]: { missionId, usd, day } }
       holds: {},
@@ -42,6 +42,8 @@ export const asleep = (state, mission) => isReal(mission) && (state.settings.eng
 export const localDay = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
+export const spentToday = (state, now) => state.private.spentByDay[localDay(now)] ?? 0;
+
 export const nextMidnight = (date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).toISOString();
 
@@ -50,7 +52,7 @@ export function publicState(state, now, activities = new Map()) {
   if (hidden.energyDay !== localDay(now)) {
     view.energy = { ...view.energy, used: 0, resetsAt: nextMidnight(now) };
   }
-  if (hidden.spendDay !== localDay(now)) view.spend = { todayUsd: 0 };
+  view.spend = { todayUsd: spentToday(state, now) };
   view.quote = quote(state, now);
   // Nothing has happened yet today: it is a new day all the same.
   if (view.company && hidden.lastDate !== localDay(now)) {

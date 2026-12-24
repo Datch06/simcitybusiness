@@ -1,6 +1,6 @@
 // Money: what is left today and for one mission, with a hold on every request that is still running.
 // The holds are in the journal: a game killed in the middle of a request finds them again.
-import { localDay } from './state.js';
+import { localDay, spentToday } from './state.js';
 
 const round = (usd) => Math.round(usd * 1e6) / 1e6;
 // Sums of fractions of a cent: allow for rounding.
@@ -8,8 +8,6 @@ const GRAIN = 1e-9;
 
 export const heldUsd = (state, missionId) => Object.values(state.private.holds)
   .reduce((sum, hold) => sum + (!missionId || hold.missionId === missionId ? hold.usd : 0), 0);
-
-export const spentToday = (state, now) => (state.private.spendDay === localDay(now) ? state.spend.todayUsd : 0);
 
 export const dayLeft = (state, now) => state.settings.dailyBudgetUsd - spentToday(state, now) - heldUsd(state);
 

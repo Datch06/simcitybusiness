@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dataDir } from '../config.js';
+import { keyStamp } from '../engines/api/key.js';
 import { MODELS } from '../engines/api/pricing.js';
 import { ideas } from '../engines/demo/pieces.js';
 import { checkPack, packContent } from '../packs/install.js';
@@ -22,9 +23,13 @@ export function keyCommandLine(dir) {
   return path.resolve(dir) === usual ? 'node bin/cli.js key' : `node bin/cli.js key --data ${quote(dir)}`;
 }
 
-export function gameOptions(company) {
+export function gameOptions(company, env) {
   const { state } = company;
-  const base = { models: MODELS, keyCommand: keyCommandLine(company.dir), hireCost: hireCost(state) };
+  const base = {
+    models: MODELS, keyCommand: keyCommandLine(company.dir), hireCost: hireCost(state),
+    // A key from the environment comes before the file: the command alone would change nothing.
+    keyFromEnv: keyStamp(company.dir, env) === 'env',
+  };
   if (!state.company) return { ...base, roles: [], slots: null };
   return {
     ...base,

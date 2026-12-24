@@ -21,9 +21,11 @@ export function createPause(actions) {
     el,
     update({ state, locale: language }) {
       const why = state.settings.engine === 'api' ? state.pause : null;
-      const line = why && KEY.includes(why.reason) ? options.get(state)?.keyCommand : null;
+      const known = why && KEY.includes(why.reason) ? options.get(state) : null;
+      const line = known?.keyCommand;
+      const fromEnv = known?.keyFromEnv;
       const waits = onHold(state).length;
-      const key = why ? JSON.stringify([language, why, waits, line, state.settings.dailyBudgetUsd, state.settings.model]) : '';
+      const key = why ? JSON.stringify([language, why, waits, line, fromEnv, state.settings.dailyBudgetUsd, state.settings.model]) : '';
       if (key === shown) return;
       shown = key;
       el.hidden = !why;
@@ -32,8 +34,9 @@ export function createPause(actions) {
         h('h2', { tabindex: -1, text: t('pause.title') }),
         h('p', {}, h('span', { text: t(`pause.why.${why.reason}`, {
           model: why.model ?? '', amount: money(state.settings.dailyBudgetUsd), need: money(why.needUsd ?? 0),
-        }) }), ' ', h('b', { text: tn('pause.safe', waits) })),
+        }) }), waits > 0 && ' ', waits > 0 && h('b', { text: tn('pause.safe', waits) })),
         line && command(line),
+        fromEnv && h('p', { text: t('pause.env') }),
         why.retryAt && h('p', { class: 'muted', text: t('pause.auto', { time: hour(why.retryAt) }) }),
         h('div', { class: 'row' },
           SETTINGS.includes(why.reason) && settings('primary'),

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TOKEN_HEADER } from '../src/config.js';
 import { resumeWork } from '../src/core/commands-missions.js';
+import { gameOptions } from '../src/core/options.js';
 import { createApiEngine } from '../src/engines/api/index.js';
 import { writeKey } from '../src/engines/api/key.js';
 import { startGame } from '../src/game.js';
@@ -246,4 +247,12 @@ test('without credit, starting the game again sends nothing: the boss says when 
   api.script.push(delivered());
   resumeWork(after.company);
   await until(() => after.company.state.missions[0].status === 'review', { label: 'done' });
+});
+
+test('the page learns that the key comes from the environment, and nothing of the key', async (t) => {
+  const game = await apiGame(t, []);
+  const options = gameOptions(game.company, { ANTHROPIC_API_KEY: FAKE_KEY });
+  assert.equal(options.keyFromEnv, true);
+  assert.ok(!JSON.stringify(options).includes(FAKE_KEY));
+  assert.equal(gameOptions(game.company, {}).keyFromEnv, false);
 });

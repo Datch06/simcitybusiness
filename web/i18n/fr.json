@@ -564,6 +564,7 @@
   "pause.safe.one": "{n} mission attend. Rien n’est perdu.",
   "pause.safe.other": "{n} missions attendent. Rien n’est perdu.",
   "pause.auto": "L’équipe réessaie toute seule à {time}.",
+  "pause.env": "Ta clé vient de la variable ANTHROPIC_API_KEY, qui passe avant celle enregistrée : change-la ou retire-la, puis relance le jeu.",
   "pause.now": "Réessayer maintenant",
   "pause.resume": "Reprendre",
   "pause.why.key_missing": "Aucune clé API trouvée sur cet ordinateur. Ouvre un terminal dans le dossier du jeu et lance cette commande : l’équipe reprend toute seule.",
@@ -574,8 +575,8 @@
   "pause.why.model_unavailable": "Ta clé ne peut pas utiliser le modèle {model}. Choisis-en un autre dans les réglages : l’équipe reprend toute seule.",
   "pause.why.budget_day": "La limite du jour, {amount}, est atteinte : la prochaine étape pourrait coûter jusqu’à {need}. Le travail reprend demain, ou tout de suite si tu montes la limite dans les réglages.",
   "pause.why.network": "Impossible de joindre le service d’IA. Vérifie ta connexion internet.",
-  "pause.why.overloaded": "Le service d’IA a trop à faire en ce moment. Tu n’y es pour rien.",
-  "pause.why.rate_limited": "Le service d’IA demande de ralentir : ton compte a envoyé trop de demandes à la fois.",
+  "pause.why.overloaded": "Le service d’IA a trop à faire en ce moment. Tu n’y es pour rien : patiente.",
+  "pause.why.rate_limited": "Le service d’IA demande de ralentir : ton compte a envoyé trop de demandes à la fois. Tu n’as qu’à attendre.",
   "trouble.goOn": "Continuer",
   "trouble.more": "Ajouter {amount} et continuer",
   "trouble.reword": "Changer la demande",
@@ -597,7 +598,7 @@
   "status.onHold": "En pause",
   "rounds.cost": "Chaque passage est payant : environ {usual}, et ta limite est de {max}.",
   "rounds.why.real_work": "Mise en pause quand tu as lancé le vrai travail. Chaque passage coûte maintenant de l’argent : relance-la si tu le veux.",
-  "fail.budget_mission": "Cette mission a atteint sa limite avant d’être finie.",
+  "fail.budget_mission": "Cette mission a atteint sa limite avant d’être finie. Ajoute de l’argent pour la continuer, ou abandonne-la.",
   "fail.budget_day": "La limite du jour est atteinte. La mission attend demain, ou une limite plus haute.",
-  "fail.no_answer": "La connexion a été coupée avant la réponse. Cette réponse peut quand même être facturée."
+  "fail.no_answer": "La connexion a été coupée avant la fin de la réponse. Elle peut quand même être facturée. Tu peux continuer la mission : la demande repartira."
 }

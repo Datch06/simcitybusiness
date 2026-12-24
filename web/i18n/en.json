@@ -564,6 +564,7 @@
   "pause.safe.one": "{n} job waits. Nothing is lost.",
   "pause.safe.other": "{n} jobs wait. Nothing is lost.",
   "pause.auto": "The team tries again by itself at {time}.",
+  "pause.env": "Your key comes from the ANTHROPIC_API_KEY variable, which comes before the saved one: change or remove it, then start the game again.",
   "pause.now": "Try now",
   "pause.resume": "Go on",
   "pause.why.key_missing": "No API key was found on this computer. Open a terminal in the folder of the game and run this command: the team goes on by itself.",
@@ -574,8 +575,8 @@
   "pause.why.model_unavailable": "Your key cannot use the model {model}. Choose another one in the settings: the team goes on by itself.",
   "pause.why.budget_day": "Today’s limit of {amount} is reached: the next step could cost up to {need}. Work goes on tomorrow, or now if you raise the limit in the settings.",
   "pause.why.network": "The AI service cannot be reached. Check your internet connection.",
-  "pause.why.overloaded": "The AI service has too much to do right now. This is not your fault.",
-  "pause.why.rate_limited": "The AI service asks to slow down: your account sent too many requests at once.",
+  "pause.why.overloaded": "The AI service has too much to do right now. This is not your fault: just wait.",
+  "pause.why.rate_limited": "The AI service asks to slow down: your account sent too many requests at once. You have nothing to do but wait.",
   "trouble.goOn": "Go on",
   "trouble.more": "Add {amount} and go on",
   "trouble.reword": "Change the request",
@@ -597,7 +598,7 @@
   "status.onHold": "On hold",
   "rounds.cost": "Each run is paid: about {usual}, and your limit is {max}.",
   "rounds.why.real_work": "Paused when you started real work. Each run now costs money: resume it if you want that.",
-  "fail.budget_mission": "This job reached its limit before it was finished.",
+  "fail.budget_mission": "This job reached its limit before it was finished. Add money to it and go on, or drop it.",
   "fail.budget_day": "Today’s limit is reached. The job waits for tomorrow, or for a higher limit.",
-  "fail.no_answer": "The connection was cut before the answer came. That answer may still be billed."
+  "fail.no_answer": "The connection was cut before the whole answer came. It may still be billed. You can go on with the job: it will be asked again."
 }

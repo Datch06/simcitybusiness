@@ -3,7 +3,11 @@
 const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content ?? '';
 
 // What this edition can do. `light`: the 3D office waits to be asked for. `keeping`: how the company is kept, drawn in the settings.
-export const edition = { realWork: true, ownPacks: true, light: false, keeping: null };
+// `saves`: the company goes into a file and another one takes its place. -> { name, text } and { name, copy }
+export const edition = {
+  realWork: true, ownPacks: true, light: false, keeping: null,
+  saves: { write: () => api('GET', '/api/save'), open: (text) => api('POST', '/api/save', text) },
+};
 
 export async function api(method, path, body) {
   const headers = {};
@@ -11,12 +15,13 @@ export async function api(method, path, body) {
   if (body) headers['content-type'] = 'application/json';
   let response;
   try {
-    response = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    // A text is already what is to be sent: a saved company.
+    response = await fetch(path, { method, headers, body: !body || typeof body === 'string' ? body : JSON.stringify(body) });
   } catch {
     throw Object.assign(new Error('offline'), { code: 'offline' });
   }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(data.message ?? 'failed'), { code: data.error ?? 'internal' });
+  if (!response.ok) throw Object.assign(new Error(data.message ?? 'failed'), data, { code: data.error ?? 'internal' });
   return data;
 }
 
@@ -33,12 +38,14 @@ export async function readPiece(deliveryId, file) {
   return response.arrayBuffer();
 }
 
-// change(state), activity({ employeeId, missionId, text, tool }), lost(), back()
-export function listen({ change, activity, lost, back }) {
+// change(state), activity({ employeeId, missionId, text, tool }), lost(), back(), reload({ name, copy })
+export function listen({ change, activity, lost, back, reload }) {
   const live = new EventSource('/api/live');
   let away = false;
   live.addEventListener('change', (event) => change(JSON.parse(event.data).state));
   live.addEventListener('activity', (event) => activity(JSON.parse(event.data)));
+  // Another company was opened, from this page or from another one.
+  live.addEventListener('reload', (event) => reload(JSON.parse(event.data)));
   live.addEventListener('open', () => { if (away) back(); away = false; });
   live.addEventListener('error', () => { if (!away) lost(); away = true; });
 }

@@ -1,19 +1,9 @@
 // "Your company", in the settings: where it is kept, a file to take it away, a button to erase it.
 import { h } from '../web/hud/dom.js';
+import { download } from '../web/hud/download.js';
 import { t } from '../web/hud/i18n.js';
 import { forgetTour } from '../web/hud/tour.js';
 import { packSave } from '../src/save-file.js';
-
-const plain = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = h('a', { href: url, download: name, hidden: true });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
 
 export function createKeeping({ game, keep, dir }) {
   let sure = false;
@@ -28,7 +18,7 @@ export function createKeeping({ game, keep, dir }) {
   return (actions, redraw) => {
     const save = () => {
       const now = new Date();
-      download(`${plain(game.company.state.company.name) || 'company'}-${now.toISOString().slice(0, 10)}.json`, packSave(dir, now));
+      download(game.company.state.company.name, packSave(dir, now), now);
       actions.toast(t('keep.saved'), 'good');
     };
     const ask = (value) => { sure = value; redraw(); };

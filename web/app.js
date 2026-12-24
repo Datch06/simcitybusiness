@@ -11,6 +11,7 @@ import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
 import { createQueue } from './hud/queue.js';
 import { createRoomChip } from './hud/roomchip.js';
+import { justOpened, reopened } from './hud/saving.js';
 import { armSound, play, setSound } from './hud/sound.js';
 import { startTour } from './hud/tour.js';
 import { createTopbar } from './hud/topbar.js';
@@ -400,7 +401,10 @@ async function start() {
     activity: busyWith,
     lost: () => toast(t('error.offline'), 'bad'),
     back: () => refresh().catch(fail),
+    reload: reopened,
   });
+  const opened = justOpened();
+  if (opened) toast(t('keep.opened', opened), 'good', 15_000);
   openOffice();
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;

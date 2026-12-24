@@ -3,6 +3,7 @@ import { edition } from './api.js';
 import { h } from './dom.js';
 import { LOCALES, t, tn } from './i18n.js';
 import { check, choices, command, field, money, refusal, warning } from './forms.js';
+import { createSaving } from './saving.js';
 
 const ENGINES = ['demo', 'api'];
 const AMOUNTS = ['dailyBudgetUsd', 'missionBudgetUsd'];
@@ -11,6 +12,7 @@ export function createSettings(actions, redraw, options) {
   let errors = {};
   let drafts = {};
   let asking = false; // real work was chosen, and not confirmed yet
+  const saving = edition.saves && createSaving(edition.saves, redraw);
 
   async function save(name, value) {
     errors = {};
@@ -105,7 +107,7 @@ export function createSettings(actions, redraw, options) {
     key: (state) => [state.settings, state.company.locale, state.apiKeyPresent, state.spend, state.pause?.reason, state.quote.usualUsd,
       state.rounds.filter((r) => r.active).length,
       state.missions.filter((m) => m.costUsd > 0).map((m) => [m.id, m.costUsd]), options.version],
-    reset() { errors = {}; drafts = {}; asking = false; },
+    reset() { errors = {}; drafts = {}; asking = false; saving?.reset(); },
     draw({ state }) {
       const models = options.get(state)?.models ?? [state.settings.model];
       const real = state.settings.engine === 'api';
@@ -122,7 +124,7 @@ export function createSettings(actions, redraw, options) {
       ];
       return [
         work,
-        edition.keeping?.(actions, redraw),
+        saving ? saving.draw(actions, state) : edition.keeping?.(actions, redraw),
         h('h3', { text: t('settings.game') }),
         select('concurrency', [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]), String(state.settings.concurrency), Number),
         toggle(state, 'chiefAnswers'),

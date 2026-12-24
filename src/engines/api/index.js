@@ -1,5 +1,6 @@
 // Real work through the player's own API key. Interface: docs/ARCHITECTURE.md, contract: docs/ENGINES.md.
 import fs from 'node:fs';
+import { earlierAnswer } from '../../core/chain.js';
 import { diskReason } from '../../core/disk.js';
 import { t } from '../../i18n/index.js';
 import { API_URL, createClient } from './client.js';
@@ -98,7 +99,7 @@ export function createApiEngine({ baseUrl = API_URL, env = process.env, sleep, r
         const result = await converse({ session, send, key, meter, dir, signal, onStep, onWait, save, review });
         if (result.kind === 'failed') return result;
         if (result.kind === 'delivery') {
-          const known = [mission.title, mission.brief, ...rules.map((r) => r.text), session.said, session.seen].join('\n');
+          const known = [mission.title, mission.brief, ...rules.map((r) => earlierAnswer(r.text)?.answer ?? r.text), session.said, session.seen].join('\n');
           const links = unseenLinks(dir, known).slice(0, 5);
           if (links.length) result.checks = [...result.checks, t(locale, 'api.unseen_links', { links: links.join(', ') })];
         }

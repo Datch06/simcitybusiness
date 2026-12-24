@@ -4,7 +4,7 @@ import path from 'node:path';
 import { ApiError } from './client.js';
 import { collectFiles } from '../../core/delivery.js';
 import { readText } from './files.js';
-import { LANGUAGES, rulesFor } from './prompt.js';
+import { earlierAnswers, houseRules, LANGUAGES, rulesFor } from './prompt.js';
 import { paidRequest } from './request.js';
 
 const PER_FILE = 24_000;
@@ -51,10 +51,13 @@ function pieces(dir) {
 // -> { by, verdict: 'ok' | 'back' | 'skipped', note }
 export async function reviewPiece({ send, key, meter, signal, onWait, model, chief, mission, room, rules, locale, dir, outcome, seen }) {
   const skipped = { by: chief.name, verdict: 'skipped', note: '' };
-  const house = rulesFor(rules, room?.id).map((r) => r.text);
+  const known = rulesFor(rules, room?.id);
+  const house = houseRules(known);
+  const answers = earlierAnswers(known);
   const card = {
     mission: { title: mission.title, details: mission.brief || '' },
     ...(house.length && { house_rules: house }),
+    ...(answers.length && { earlier_answers_of_the_boss: answers }),
     sources_seen: seen || 'none: no web search was made',
     handed_in: { title: outcome.title, summary: outcome.summary, to_check: outcome.checks },
     files: pieces(dir),

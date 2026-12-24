@@ -171,7 +171,7 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/missions/:id/stop` | | |
 | `POST /api/missions/:id/retry` | `{moreUsd?}` | a job that stopped goes on from where it was, with more money if given |
 | `POST /api/work/resume` | | ends a pause of real work. It comes back if nothing changed |
-| `POST /api/questions/:id/answer` | `{text, remember: bool}` | `remember` turns the answer into a house rule |
+| `POST /api/questions/:id/answer` | `{text, remember: bool}` | `remember` keeps "question → answer" with the house rules: the question on one line, 300 characters at most |
 | `POST /api/deliveries/:id/decide` | `{version, seal, decision, note}` | 409 `{error:'changed'}` if the seal no longer matches the files on disk |
 | `GET /api/deliveries/:id/file?path=` | | raw file, inside the mission folder only, `Content-Security-Policy: sandbox` |
 | `POST /api/employees` | `{roleId, roomId, name?}` | hire (costs coins above the starting team) |

@@ -60,7 +60,7 @@ test('a question, then the same conversation goes on; a fix does too', async (t)
   const results = lastMessage(game.api.requests[1]).content;
   assert.deepEqual(results.map((r) => [r.type, r.tool_use_id]), [['tool_result', 'w1'], ['tool_result', 'q1']]);
   assert.match(results[1].content, /warm/);
-  assert.match(results[1].content, /New house rules/);
+  assert.match(results[1].content, /"an_employee_asked":"Which tone\?","the_boss_answered":"warm"/);
 
   const [d] = game.company.state.deliveries;
   decideDelivery(game.company, d.id, { version: 1, seal: d.seal, decision: 'fix', note: 'make it shorter' });

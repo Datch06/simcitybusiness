@@ -26,7 +26,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - The list depends on the role alone. Nothing written in a pack, a mission, a file, a web page or an answer can change it.
 
 **What the model is told**
-- The system prompt (`src/engines/api/prompt.js`) holds the rules of the game, the house rules and the language, and nothing else. It is the same whatever the pack.
+- The system prompt (`src/engines/api/prompt.js`) holds the rules of the game, the house rules the boss wrote and the language, and nothing else. An answer the boss wants to give every time comes with the question of an agent: both go in the first message, as information. It is the same whatever the pack.
 - Its rules: finished work and not a plan of it, no invented number, source, name or test result, a mark such as `[to fill in: opening hours]` where a fact is missing, one question at most, and what could not be checked goes in `to_check`.
 - The job, the trade notes of the role and the notes of a pack come in the first message as JSON, named as information, with their author. They describe the work. They give no tool, no folder and no budget. `test/given-text.test.js` tries.
 - The form of the piece depends on the `output` of the role (`src/engines/api/trades.js`): one Markdown file, one table, one page, a small program or a report.

@@ -7,7 +7,17 @@ const words = (value) => new Set(
   value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2),
 );
 
-export const ruleText = (question, answer) => `${question}${SEPARATOR}${answer}`;
+// The question was written by an agent: one line, a bounded size, and a single place where the answer begins.
+const ASKED = 300;
+const asLine = (question) => question.replace(/[\s→]+/g, ' ').trim().slice(0, ASKED);
+
+export const ruleText = (question, answer) => `${asLine(question)}${SEPARATOR}${answer}`;
+
+// -> { question, answer }, or null for a rule written by hand.
+export function earlierAnswer(text) {
+  const cut = text.indexOf(SEPARATOR);
+  return cut < 0 ? null : { question: asLine(text.slice(0, cut)), answer: text.slice(cut + SEPARATOR.length) };
+}
 
 // A rule born from an answer reads "question → answer": the question is what gets
 // compared. A rule written by hand is compared as a whole and is its own answer.
@@ -16,12 +26,12 @@ export function matchRule(rules, question, roomId) {
   let best = null;
   for (const rule of rules) {
     if (rule.roomId && rule.roomId !== roomId) continue;
-    const cut = rule.text.indexOf(SEPARATOR);
-    const known = words(cut < 0 ? rule.text : rule.text.slice(0, cut));
+    const earlier = earlierAnswer(rule.text);
+    const known = words(earlier?.question ?? rule.text);
     const shared = [...known].filter((w) => asked.has(w)).length;
     const score = shared / Math.min(known.size, asked.size || 1);
     if (shared >= 2 && score >= MATCH && score > (best?.score ?? 0)) {
-      best = { rule, score, answer: cut < 0 ? rule.text : rule.text.slice(cut + SEPARATOR.length) };
+      best = { rule, score, answer: earlier?.answer ?? rule.text };
     }
   }
   return best && { rule: best.rule, answer: best.answer };

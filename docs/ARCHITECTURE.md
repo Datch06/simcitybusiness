@@ -31,6 +31,7 @@ src/core/store.js       append-only event log (events.jsonl) + snapshot, crash s
 src/core/company.js     commands -> events, and the pure reducer apply(state, event)
 src/core/disk.js        what happens when the disk refuses to write
 src/core/chain.js       the decision chain: employee -> chief -> boss, house rules
+src/core/attach.js      the text files given with a mission: names, sizes, where they go
 src/core/progress.js    XP, levels, coins, trust, achievements, quests (pure functions)
 src/core/runner.js      gives missions to the engine, respects energy and concurrency
 src/engines/index.js    engine interface and registry
@@ -110,7 +111,8 @@ test/                   node --test
     deliveryId: null|id, questionIds: [], error: null|string,
     engine: 'demo'|'api',                     // chosen when the mission is created, never changed: simulated work is never paid
     web: false,                               // its trade searches the web: priced apart
-    needsYou, costUsd, unsureUsd, extraUsd, needUsd   // failed but can go on; spent; of which only an upper bound; money added; missing
+    needsYou, costUsd, unsureUsd, extraUsd, needUsd,  // failed but can go on; spent; of which only an upper bound; money added; missing
+    attached?: [{ path: 'attached/notes.txt', bytes, sha256 }]   // files given with the job, in its folder
   }],
   questions: [{
     id, missionId, employeeId, text, options: [string], suggestion: string|null,
@@ -160,7 +162,7 @@ Fine-grained activity (one line per tool used by an agent) is not stored in the 
 
 ## HTTP
 
-Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry the token header (`x-<id>-token`, from `src/config.js`) (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most.
+Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry the token header (`x-<id>-token`, from `src/config.js`) (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most, except a mission with its files.
 
 | Method and path | Body | Answer |
 |---|---|---|
@@ -170,7 +172,7 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `GET /api/ideas` | | jobs to give in one click, `{ideas: [{id, title, brief, roleId}]}`, with the examples of the installed packs. Empty when the work is real |
 | `POST /api/quests/:id/claim` | | collect a reward. `daily` is the goal of the day |
 | `POST /api/company` | `{name, locale, template}` | first launch |
-| `POST /api/missions` | `{title, brief, employeeId? , roomId?}` | mission. Without a person, the reception picks the best role |
+| `POST /api/missions` | `{title, brief, employeeId? , roomId?, files?: [{name, text}]}` | mission. Without a person, the reception picks the best role. Files: see ENGINES.md. Refused with `file_count`, `file_name`, `file_type`, `file_size` or `file_text`, and nothing is created |
 | `POST /api/missions/:id/stop` | | |
 | `POST /api/missions/:id/retry` | `{moreUsd?}` | a job that stopped goes on from where it was, with more money if given |
 | `POST /api/work/resume` | | ends a pause of real work. It comes back if nothing changed |

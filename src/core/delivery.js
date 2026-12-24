@@ -29,8 +29,8 @@ export function pieceDir(company, deliveryId, file) {
 export const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
 // What the engine says it wrote is never trusted: the folder itself is read.
-// Links and hidden files are not part of a delivery.
-export function collectFiles(root) {
+// Links and hidden files are not part of a delivery, nor is a file that was given with the mission and has not changed.
+export function collectFiles(root, given = []) {
   const files = [];
   const walk = (relative) => {
     const entries = fs.readdirSync(path.join(root, relative), { withFileTypes: true });
@@ -40,11 +40,13 @@ export function collectFiles(root) {
       if (entry.isDirectory()) walk(rel);
       else if (entry.isFile()) {
         const full = path.join(root, rel);
-        if (files.length >= MAX_FILES || fs.statSync(full).size > MAX_BYTES) {
-          throw new GameError('delivery_too_big', `A delivery holds at most ${MAX_FILES} files of 5 MB each.`);
-        }
+        const tooBig = () => new GameError('delivery_too_big', `A delivery holds at most ${MAX_FILES} files of 5 MB each.`);
+        if (fs.statSync(full).size > MAX_BYTES) throw tooBig();
         const data = fs.readFileSync(full);
-        files.push({ path: rel, kind: kindOf(rel), bytes: data.length, sha256: sha256(data) });
+        const hash = sha256(data);
+        if (given.some((f) => f.path === rel && f.sha256 === hash)) continue;
+        if (files.length >= MAX_FILES) throw tooBig();
+        files.push({ path: rel, kind: kindOf(rel), bytes: data.length, sha256: hash });
       }
     }
   };

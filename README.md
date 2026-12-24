@@ -48,7 +48,7 @@ Your browser opens on a small company that is already at work. If it does not, o
 
 ## What you do
 
-1. **Give a mission.** Pick an idea, or write one sentence in the box at the bottom.
+1. **Give a mission.** Pick an idea, or write one sentence in the box at the bottom. You can attach up to five text files to it (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each): use the paper clip, or drop them on the box. Real work reads them; the demonstration only says it received them.
 2. **Watch who takes it.** Click a person to see what they are doing.
 3. **Answer the questions that reach you.** Employees ask their lead first.
 4. **Judge the finished piece.** It is shown in full, next to what you asked for. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
@@ -93,6 +93,7 @@ In the game, open **Office book**, then **Settings**, and choose **Real work**. 
 
 **What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job. One thing can go past these limits: a web search, because nobody knows beforehand how much it brings back. It is counted, then the game stops.
 These are estimates computed by the game: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
+Attached files cost money to read, and a large one can stop a job: with the default model, sending a 200 KB file to the AI needs more set aside than the default limit of a job, so the job stops and asks you for more.
 
 | Model | Input, per million tokens | Output, per million tokens |
 |---|---|---|
@@ -107,7 +108,8 @@ A web search costs 0.01 $. Prices read on 2026-12-24 on the [official page](http
 - Everything is written in `~/.simcityoffice`, in your home folder. The demo uses `~/.simcityoffice/demo`. Use `--data DIR` to choose another folder.
 - Your key is in the file `key` of that folder, readable by you only. The page never receives it.
 - With the demo, nothing leaves your computer.
-- With real work, what the employee needs (the mission, its files, your house rules) is sent to Anthropic.
+- With real work, what the employee needs (the mission, its files, those you attached, your house rules) is sent to Anthropic.
+- The files you attach are copied into the folder of the mission, under `attached`. They are not part of the finished work unless the employee changed them.
 - The game sends nothing to its authors. There is no telemetry.
 - To start over, stop the game and delete the folder.
 

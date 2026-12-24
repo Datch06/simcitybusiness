@@ -152,6 +152,28 @@ export function levelProgress({ xp, xpFrom, xpNext }) {
   return span > 0 ? Math.min(1, Math.max(0, (xp - xpFrom) / span)) : 0;
 }
 
+// The files that may go with a job. The game checks them again: src/core/attach.js.
+export const ATTACH = { files: 5, bytes: 200 * 1024, types: ['.txt', '.md', '.csv', '.json', '.html'] };
+
+// Why a file cannot join the ones already there, known before it is read: an error code, or null.
+export function attachRefusal({ name, size }, already) {
+  if (already >= ATTACH.files) return 'file_count';
+  if (name.startsWith('.')) return 'file_name';
+  if (!ATTACH.types.some((type) => name.toLowerCase().endsWith(type))) return 'file_type';
+  return size > ATTACH.bytes ? 'file_size' : null;
+}
+
+// Spreadsheets often save in the older Windows alphabet. -> the text, or null when it is not one.
+export function decodeText(bytes) {
+  let text;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    text = new TextDecoder('windows-1252').decode(bytes);
+  }
+  return text.includes('\0') ? null : text;
+}
+
 // Work that is right the first time pays 15 points. Rounded up: a promise the game can keep.
 export const approvalsLeft = ({ xp, xpNext }) => Math.max(1, Math.ceil((xpNext - xp) / 15));
 

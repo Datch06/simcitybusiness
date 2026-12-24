@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { GameError } from '../core/errors.js';
-import { checkHost, checkWrite, newToken, readBody } from './security.js';
+import { checkHost, checkWrite, MISSION_BODY_LIMIT, newToken, readBody } from './security.js';
 import { FILE_ROUTE, serveDeliveryFile } from './piece.js';
 import { findRoute } from './routes.js';
 import { send, serveStatic } from './static.js';
@@ -37,7 +37,7 @@ export function createServer(company, { webRoot = WEB_ROOT, token = newToken(), 
       if (file) return serveDeliveryFile(req, res, company, file[1], url.searchParams.get('path') ?? '');
       const route = findRoute(read ? 'GET' : req.method, url.pathname);
       if (!route) throw new GameError('not_found', 'No such address.', 404);
-      const body = read ? {} : await readBody(req);
+      const body = read ? {} : await readBody(req, url.pathname === '/api/missions' ? MISSION_BODY_LIMIT : undefined);
       return json(req, res, 200, route.run(company, body, route.id));
     }
     if (!read) throw new GameError('method', 'Method not allowed.', 405);

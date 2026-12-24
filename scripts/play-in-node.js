@@ -64,6 +64,16 @@ await until('nobody at work', (s) => s.missions.every((m) => !['queued', 'workin
 const refused = { key: await refusal('PATCH', '/api/settings', { engine: 'api' }), address: await refusal('GET', '/api/nothing') };
 const [shipped] = (await api('GET', '/api/packs/shipped')).packs;
 await api('POST', '/api/packs/install', { path: shipped.path, addRounds: true });
+// A job with a file, given to someone who has nothing on their desk.
+const busy = (await state()).missions.filter((m) => !['approved', 'dropped', 'failed'].includes(m.status)).map((m) => m.employeeId);
+const free = (await state()).employees.find((e) => e.roleId !== 'receptionist' && !busy.includes(e.id));
+const given = await api('POST', '/api/missions', { title: 'Read my notes', employeeId: free.id, files: [{ name: 'notes.txt', text: 'Été: written in the page.' }] });
+await until('the job with a file', (s) => {
+  const asked = s.questions.find((q) => q.missionId === given.id && !q.answer && q.level === 'boss');
+  if (asked) api('POST', `/api/questions/${asked.id}/answer`, { text: 'Yes' });
+  return s.deliveries.find((d) => d.missionId === given.id);
+});
+await until('nobody at work again', (s) => s.missions.every((m) => !['queued', 'working'].includes(m.status)) && s.deliveries.length);
 await first.settled();
 first.letGo();
 

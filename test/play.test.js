@@ -261,6 +261,10 @@ test('a whole visit in the page: nothing sent, no key, found again later, then o
   assert.equal(state.company.locale, 'fr');
   assert.equal(state.packs.length, 1);
   assert.equal(state.apiKeyPresent, false);
+  // The file given in the page is kept with the company, and the demonstration says it received it.
+  const given = state.missions.find((m) => m.attached);
+  assert.equal(JSON.parse(save).files[`missions/${given.id}/attached/notes.txt`], 'Été: written in the page.');
+  assert.match(state.deliveries.find((d) => d.missionId === given.id).summary, /notes\.txt/);
 
   const dir = tempDir(t);
   assert.equal(openSave(save, dir), state.company.name);

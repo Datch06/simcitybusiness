@@ -3,6 +3,7 @@
  "sample": "Sample produced by the demo engine: no AI was used and nothing here was researched or verified.",
  "summary": "Sample files built from the mission title and brief by the demo engine.",
  "noBrief": "No brief was given.",
+ "received": "Files received: {files}. The demonstration does not read them.",
  "noDecision": "No question was needed.",
  "noFix": "First version.",
  "noNote": "A new version, without further detail.",

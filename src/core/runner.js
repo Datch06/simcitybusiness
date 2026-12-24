@@ -179,7 +179,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
         level: firstLevel(company.state, employee), session: result.session ?? null,
       });
     } else if (result.kind === 'delivery') {
-      const files = collectFiles(missionDir(company.dir, mission.id));
+      const files = collectFiles(missionDir(company.dir, mission.id), mission.attached);
       if (!files.length) fail(mission.id, 'empty_delivery');
       else submitDelivery(company, mission, result, files);
     } else fail(mission.id, String(result.reason ?? 'failed'), result.needUsd && { needUsd: result.needUsd });

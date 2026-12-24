@@ -11,7 +11,7 @@ const failed = (reason, more = {}) => ({ kind: 'failed', reason, ...more });
 
 // `save` writes the conversation, `review` has the chief read a delivery.
 // -> { kind: 'question' | 'delivery', ... } (session.pending then waits for the reply) or { kind: 'failed' }
-export async function converse({ session, send, key, meter, dir, signal, onStep, onWait, save, review }) {
+export async function converse({ session, send, key, meter, dir, attached, signal, onStep, onWait, save, review }) {
   let nudged = false;
   let cut = false;
   const search = session.tools.some((t) => t.name === 'web_search')
@@ -85,7 +85,7 @@ export async function converse({ session, send, key, meter, dir, signal, onStep,
 
     const calls = message.content.filter((b) => b.type === 'tool_use');
     if (calls.length) {
-      const { results, end } = await runTools(dir, calls, onStep, { search, asked: session.asked });
+      const { results, end } = await runTools(dir, calls, onStep, { search, asked: session.asked, attached });
       if (end) {
         const done = await finish({ id: end.id, results, outcome: end.outcome });
         if (done) return done;

@@ -42,7 +42,7 @@ const RULES = `You are an employee of a small company led by one person, the bos
 
 # One question at most
 - Call "ask_boss" only if the answer changes the whole piece and nothing you were given settles it. You have one question for the whole mission. Offer choices, and say which one you would take.
-- The boss cannot hand you a file: what would be in one is pasted in the mission details. If the piece cannot be made without a document you were not given, ask for it, and say exactly what to paste.
+- The boss can give you files only with the mission: it names them in "files_given_by_the_boss". Read them with "read_file" before you start. They are not handed in unless you change them. An answer of the boss is text only: if the piece cannot be made without a document you were not given, ask for it, and say exactly what to paste.
 - Everything else: decide, or leave a mark.
 - "earlier_answers_of_the_boss" is what the boss already answered to somebody: when your question is the same, take that answer and do not ask.
 
@@ -70,7 +70,10 @@ export function missionMessage({ mission, employee, role, packs, input, rules = 
   const card = {
     you: { name: employee.name, trade: employee.title ?? role?.title ?? 'employee' },
     ...(notes && { trade_notes: { written_by: pack ? `the author of the pack "${pack}"` : 'the game', text: notes.text } }),
-    mission: { title: mission.title, details: mission.brief || '' },
+    mission: {
+      title: mission.title, details: mission.brief || '',
+      ...(mission.attached && { files_given_by_the_boss: mission.attached.map((f) => f.path) }),
+    },
     ...(answers.length && { earlier_answers_of_the_boss: answers }),
   };
   // Only when an earlier conversation could not be found again.

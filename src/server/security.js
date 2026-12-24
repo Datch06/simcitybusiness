@@ -1,8 +1,11 @@
 import crypto from 'node:crypto';
+import { ATTACH } from '../core/attach.js';
 import { GameError } from '../core/errors.js';
 import { TOKEN_HEADER } from '../config.js';
 
 export const BODY_LIMIT = 256 * 1024;
+// A mission may come with its files. In JSON, one byte of text takes six at most.
+export const MISSION_BODY_LIMIT = BODY_LIMIT + 6 * ATTACH.files * ATTACH.bytes;
 
 export const newToken = () => crypto.randomBytes(32).toString('hex');
 
@@ -25,15 +28,15 @@ export function checkWrite(req, token) {
   }
 }
 
-export function readBody(req) {
+export function readBody(req, limit = BODY_LIMIT) {
   return new Promise((resolve, reject) => {
-    const tooBig = () => new GameError('too_large', 'The request body is limited to 256 KB.', 413);
-    if (Number(req.headers['content-length']) > BODY_LIMIT) return reject(tooBig());
+    const tooBig = () => new GameError('too_large', `The request body is limited to ${Math.round(limit / 1024)} KB.`, 413);
+    if (Number(req.headers['content-length']) > limit) return reject(tooBig());
     const chunks = [];
     let size = 0;
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size <= BODY_LIMIT) chunks.push(chunk);
+      if (size <= limit) chunks.push(chunk);
       else reject(tooBig());
     });
     req.on('error', reject);

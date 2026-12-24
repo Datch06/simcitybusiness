@@ -1,8 +1,10 @@
-// Giving a mission: write it, send it. The service is optional.
-import { h, swap } from './dom.js';
+// Giving a mission: write it, send it. The service is optional, and so are the files that go with it.
+import { h, s, swap } from './dom.js';
 import { priceNote } from './forms.js';
 import { t } from './i18n.js';
-import { splitMission, takers } from './model.js';
+import { ATTACH, attachRefusal, decodeText, splitMission, takers } from './model.js';
+
+const CLIP = 'M20 11.5 12 19.4a5 5 0 0 1-7-7l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8';
 
 export function createComposer(box, actions) {
   const input = h('textarea', { id: 'mission', rows: 1, autocomplete: 'off', maxlength: 4000, 'data-f': 'mission' });
@@ -17,6 +19,57 @@ export function createComposer(box, actions) {
   let signature = '';
   let ctx = null;
   let busy = false;
+  let files = []; // { name, text }, read as soon as they are chosen
+  let reading = Promise.resolve();
+
+  const list = h('ul', { class: 'attached', hidden: true });
+  const picker = h('input', { type: 'file', multiple: true, accept: ATTACH.types.join(), hidden: true });
+  const attach = h('button', { type: 'button', class: 'soft attach', 'data-f': 'attach', onclick: () => picker.click() },
+    s('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
+      s('path', { d: CLIP })));
+
+  const redraw = () => {
+    signature = '';
+    if (ctx) update(ctx);
+  };
+
+  // One batch after the other: the count stays right, and sending waits for what is still being read.
+  function add(chosen) {
+    reading = reading.then(async () => {
+      for (const file of chosen) {
+        let code = attachRefusal(file, files.length);
+        const text = code ? null : await file.arrayBuffer().then(decodeText, () => null);
+        if (!code && text === null) code = 'file_text';
+        if (code) actions.toast(t('attach.refused', { name: file.name, why: t(`error.${code}`) }), 'bad', 6000);
+        else files.push({ name: file.name, text });
+      }
+      redraw();
+    });
+    return reading;
+  }
+
+  picker.addEventListener('change', () => {
+    add([...picker.files]);
+    // The same file can be chosen again after it was taken off.
+    picker.value = '';
+  });
+  const carriesFiles = (event) => [...(event.dataTransfer?.types ?? [])].includes('Files');
+  box.addEventListener('dragover', (event) => {
+    if (!carriesFiles(event)) return;
+    event.preventDefault();
+    box.classList.add('dropping');
+  });
+  box.addEventListener('dragleave', (event) => {
+    if (!box.contains(event.relatedTarget)) box.classList.remove('dropping');
+  });
+  box.addEventListener('drop', (event) => {
+    if (!carriesFiles(event)) return;
+    // Otherwise the browser leaves the game to show the file.
+    event.preventDefault();
+    box.classList.remove('dropping');
+    add([...event.dataTransfer.files]);
+    input.focus();
+  });
 
   // One line until more is written: a job worth paying for deserves a few details.
   const grow = () => {
@@ -47,11 +100,16 @@ export function createComposer(box, actions) {
     event.preventDefault();
     if (busy || !input.value.trim()) return;
     busy = true;
+    await reading;
     const mission = splitMission(input.value);
     if (person) mission.employeeId = person;
     else if (select.value) mission.roomId = select.value;
+    const sent = [...files];
+    if (sent.length) mission.files = sent;
     if (await actions.create(mission)) {
       if (replaces) await actions.stop(replaces);
+      // What was added while this one was leaving stays for the next.
+      files = files.filter((file) => !sent.includes(file));
       input.value = '';
       fit();
       send.disabled = true;
@@ -85,8 +143,9 @@ export function createComposer(box, actions) {
     const out = state.energy.used >= state.energy.max;
     const rooms = state.rooms.filter((r) => r.kind === 'office' && state.employees.some((e) => e.roomId === r.id));
     const roomId = rooms.some((r) => r.id === select.value) ? select.value : '';
-    const price = state.settings.engine === 'api' ? priceNote(state, takers(state, { employeeId: someone?.id, roomId })) : '';
-    const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out, price]);
+    const usual = state.settings.engine === 'api' ? priceNote(state, takers(state, { employeeId: someone?.id, roomId })) : '';
+    const price = usual && files.length ? `${usual} ${t('attach.cost')}` : usual;
+    const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out, price, files.map((f) => f.name)]);
     if (key === signature) return;
     signature = key;
     const chosen = select.value;
@@ -101,11 +160,18 @@ export function createComposer(box, actions) {
     serviceLabel.textContent = t('compose.service');
     input.placeholder = t('compose.placeholder');
     send.textContent = t('compose.send');
+    attach.setAttribute('aria-label', t('attach.button'));
+    attach.setAttribute('title', t('attach.button'));
+    list.hidden = !files.length;
+    list.replaceChildren(...files.map((file, i) => h('li', {}, h('button', {
+      type: 'button', class: 'chip', 'data-f': `file${i}`, 'aria-label': t('attach.remove', { name: file.name }),
+      onclick: () => { files = files.filter((other) => other !== file); redraw(); input.focus(); },
+    }, file.name, h('span', { 'aria-hidden': 'true', text: ' ×' })))));
     note.hidden = !out && !price;
     note.classList.toggle('price', !out);
     note.textContent = out ? t('compose.noEnergy') : price;
   }
 
-  swap(box, note, h('form', { onsubmit: submit }, label, input, serviceLabel, select, chip, send));
+  swap(box, note, list, h('form', { onsubmit: submit }, label, input, attach, serviceLabel, select, chip, send), picker);
   return { update, giveTo, write };
 }

@@ -1,4 +1,5 @@
 import { GameError, notFound, text } from './errors.js';
+import { checkFiles, dropFiles, writeFiles } from './attach.js';
 import { collectFiles, missionDir, sealOf } from './delivery.js';
 import { ruleText } from './chain.js';
 import { roleFor, roles, searchesWeb } from '../templates/index.js';
@@ -40,13 +41,22 @@ export function createMission(company, input, from = 'boss') {
   const employee = input.employeeId
     ? find(state.employees, input.employeeId, 'employee')
     : pickEmployee(company, title, brief, input.roomId);
+  const files = checkFiles(input.files);
   const mission = {
     id: company.newId('m'), title, brief, employeeId: employee.id, roomId: employee.roomId, from,
     engine: state.settings.engine,
     // Kept on the job: its price stays of its kind, even once the person has left.
     web: searchesWeb(roleFor(roles(company.dir, state), employee)),
+    // The journal keeps their names and seals, not what they say.
+    ...(files.length && { attached: files.map(({ data, ...file }) => file) }),
   };
-  company.emit('mission.created', { mission });
+  if (files.length) writeFiles(company.dir, mission.id, files);
+  try {
+    company.emit('mission.created', { mission });
+  } catch (error) {
+    if (files.length) dropFiles(company.dir, mission.id);
+    throw error;
+  }
   return company.state.missions.find((m) => m.id === mission.id);
 }
 
@@ -112,7 +122,7 @@ export function decideDelivery(company, id, { version, seal, decision, note }) {
   }
   // Only an approval depends on the files: turning a piece down or asking for a fix is always possible.
   if (decision === 'approve') {
-    const files = collectFiles(missionDir(company.dir, mission.id));
+    const files = collectFiles(missionDir(company.dir, mission.id), mission.attached);
     if (sealOf(files) !== delivery.seal) {
       if (files.length) {
         const session = state.private.sessions[mission.id];

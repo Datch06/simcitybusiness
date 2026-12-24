@@ -92,6 +92,12 @@ button.person em { font-style: normal; font-size: 12px; color: var(--muted); }
 #composer form { align-items: flex-end; }
 .note.price { font-weight: 600; font-size: 13px; }
 #composer select { max-width: 9.5em; }
+.attach { flex: none; padding-inline: 10px; }
+.attach svg { display: block; }
+.attached { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+.attached li { max-width: 100%; margin: 0; }
+.attached .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#composer.dropping { outline: 3px dashed var(--primary); outline-offset: 4px; border-radius: 18px; }
 .chip { background: var(--note); white-space: nowrap; }
 .note { background: var(--note); border-radius: 10px; padding: 6px 12px; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
 
@@ -405,6 +411,7 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   #composer select { max-width: 6.8em; padding-inline: 6px; }
   #composer button { padding-inline: 10px; }
   .note { margin: 0; border-radius: 0; }
+  .attached { margin: 0; padding: 6px 8px; background: var(--paper); }
   #composer form.long { flex-wrap: wrap; justify-content: flex-end; }
   #composer form.long textarea { flex: 1 0 100%; }
   /* While something is being read, the price waits for the next job to be written. */

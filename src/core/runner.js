@@ -5,6 +5,7 @@ import { chiefOf, consultChief, firstLevel } from './chain.js';
 import { createMission, submitDelivery } from './commands-missions.js';
 import { diskReason } from './disk.js';
 import { orphanReason } from './commands-world.js';
+import { PRIVATE_DIR } from './store.js';
 import { asleep, isReal, localDay, nextMidnight } from './state.js';
 import { roleFor, roles } from '../templates/index.js';
 import { getEngine } from '../engines/index.js';
@@ -105,7 +106,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
     const stale = () => controller.signal.aborted || missionOf(id).status !== 'working';
     try {
       const dir = missionDir(company.dir, id);
-      fs.mkdirSync(dir, { recursive: true });
+      fs.mkdirSync(dir, { recursive: true, mode: PRIVATE_DIR });
       const chief = chiefOf(state, employee);
       const result = await engineOf(mission).run({
         mission, employee, dir,

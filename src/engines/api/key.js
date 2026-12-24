@@ -51,7 +51,7 @@ export function keyStamp(dataDir, env = process.env) {
 export function writeKey(dataDir, value) {
   const key = String(value).trim();
   if (!isKey(key)) throw fail('key_invalid');
-  fs.mkdirSync(dataDir, { recursive: true });
+  fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const temporary = `${keyFile(dataDir)}.tmp`;
   fs.rmSync(temporary, { force: true });
   fs.writeFileSync(temporary, `${key}\n`, { mode: 0o600, flag: 'wx' });

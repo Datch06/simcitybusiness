@@ -132,6 +132,7 @@ const fs = {
     found.mtimeMs = Date.now();
     return data.length;
   },
+  chmodSync() {},
   fsyncSync() {},
   closeSync() {},
 };

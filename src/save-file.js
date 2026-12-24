@@ -75,7 +75,7 @@ export function openSave(text, dir) {
   fs.rmSync(aside, { recursive: true, force: true });
   try {
     for (const [name, body] of [...others, [LOG, log]]) {
-      fs.mkdirSync(path.dirname(path.join(aside, name)), { recursive: true });
+      fs.mkdirSync(path.dirname(path.join(aside, name)), { recursive: true, mode: 0o700 });
       fs.writeFileSync(path.join(aside, name), body);
     }
     const packs = path.join(aside, 'packs');

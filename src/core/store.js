@@ -8,20 +8,86 @@ const SNAPSHOT_EVERY = 100;
 const SNAPSHOT_FORMAT = 7;
 const ROOM = 10 * 1024 * 1024;
 
+// What the company says and makes is for its owner only, whoever else has an account on the computer.
+export const PRIVATE_DIR = 0o700;
+const PRIVATE_FILE = 0o600;
+
+const LEFT_BEHIND_MS = 10_000;
+const opened = new Set(); // the locks this very program holds
+
+const inUse = (dir, pid) => new GameError('locked', `Another game${pid ? ` (process ${pid})` : ''} is using ${dir}. `
+  + 'Close it or use --data. If no game is open, delete the file "lock" in that folder.', 409);
+
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {
   const file = path.join(dir, 'lock');
+  const mine = `${process.pid} ${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  const take = () => fs.writeFileSync(file, mine, { flag: 'wx' });
   try {
-    fs.writeFileSync(file, String(process.pid), { flag: 'wx' });
+    take();
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    const pid = Number(fs.readFileSync(file, 'utf8'));
-    if (pid && pid !== process.pid && isAlive(pid)) {
-      throw new GameError('locked', `Another game (process ${pid}) is using ${dir}. Close it or use --data.`, 409);
-    }
-    fs.writeFileSync(file, String(process.pid));
+    replace(dir, file, take);
   }
-  return () => fs.rmSync(file, { force: true });
+  opened.add(mine);
+  return () => {
+    opened.delete(mine);
+    if (holder(file) === mine) fs.rmSync(file, { force: true });
+  };
+}
+
+const holder = (file) => {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+};
+
+// null when it is not there: that is not the same as very old.
+const ageOf = (file) => {
+  try {
+    return Date.now() - fs.statSync(file).mtimeMs;
+  } catch {
+    return null;
+  }
+};
+
+// The lock of a game that crashed. Of all the games started at that moment, a single one may look at it and
+// change it: the others would otherwise take away the new lock, thinking it is the old one.
+function replace(dir, file, take) {
+  const turn = `${file}.turn`;
+  const age = ageOf(turn);
+  if (age !== null && age > LEFT_BEHIND_MS) fs.rmSync(turn, { force: true });
+  try {
+    fs.writeFileSync(turn, '', { flag: 'wx' });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw inUse(dir);
+  }
+  try {
+    const found = holder(file);
+    // Made, and not written yet: its game is starting right now.
+    const made = ageOf(file);
+    if (!found && made !== null && made < LEFT_BEHIND_MS) throw inUse(dir);
+    const pid = Number(found.split(' ')[0]);
+    if (opened.has(found) || (pid && pid !== process.pid && isAlive(pid))) throw inUse(dir, pid);
+    fs.rmSync(file, { force: true });
+    take();
+  } catch (error) {
+    throw error.code === 'EEXIST' ? inUse(dir) : error;
+  } finally {
+    fs.rmSync(turn, { force: true });
+  }
+}
+
+// Files made by an earlier version were readable by everybody.
+function close(dir) {
+  for (const [name, mode] of [['events.jsonl', PRIVATE_FILE], ['snapshot.json', PRIVATE_FILE], ['missions', PRIVATE_DIR]]) {
+    try {
+      fs.chmodSync(path.join(dir, name), mode);
+    } catch { /* not there yet, or a disk that knows no rights */ }
+  }
 }
 
 function isAlive(pid) {
@@ -71,8 +137,9 @@ function readLog(file) {
 }
 
 export function openStore(dir) {
-  fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(dir, { recursive: true, mode: PRIVATE_DIR });
   const unlock = lock(dir);
+  close(dir);
   const logFile = path.join(dir, 'events.jsonl');
   const snapshotFile = path.join(dir, 'snapshot.json');
   let events;
@@ -81,7 +148,7 @@ export function openStore(dir) {
   let size;
   try {
     ({ events, damaged } = readLog(logFile));
-    handle = fs.openSync(logFile, 'a');
+    handle = fs.openSync(logFile, 'a', PRIVATE_FILE);
     size = fs.statSync(logFile).size;
   } catch (error) {
     unlock();
@@ -133,7 +200,7 @@ export function openStore(dir) {
       sinceSnapshot = 0;
       const body = { format: SNAPSHOT_FORMAT, at: events.at(-1).at, state };
       try {
-        fs.writeFileSync(`${snapshotFile}.tmp`, JSON.stringify(body));
+        fs.writeFileSync(`${snapshotFile}.tmp`, JSON.stringify(body), { mode: PRIVATE_FILE });
         fs.renameSync(`${snapshotFile}.tmp`, snapshotFile);
       } catch {
         fs.rmSync(`${snapshotFile}.tmp`, { force: true });
@@ -143,15 +210,15 @@ export function openStore(dir) {
     repair(kept) {
       const copy = `events.damaged-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}.jsonl`;
       try {
-        fs.writeFileSync(path.join(dir, copy), fs.readFileSync(logFile));
-        fs.writeFileSync(`${logFile}.tmp`, kept.map((event) => `${JSON.stringify(event)}\n`).join(''));
+        fs.writeFileSync(path.join(dir, copy), fs.readFileSync(logFile), { mode: PRIVATE_FILE });
+        fs.writeFileSync(`${logFile}.tmp`, kept.map((event) => `${JSON.stringify(event)}\n`).join(''), { mode: PRIVATE_FILE });
       } catch (error) {
         throw diskError(error);
       }
       fs.closeSync(handle);
       fs.renameSync(`${logFile}.tmp`, logFile);
       fs.rmSync(snapshotFile, { force: true });
-      handle = fs.openSync(logFile, 'a');
+      handle = fs.openSync(logFile, 'a', PRIVATE_FILE);
       size = fs.statSync(logFile).size;
       events = kept;
       return copy;

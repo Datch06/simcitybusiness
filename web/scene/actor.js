@@ -54,6 +54,10 @@ export function createActor(employee, ctx) {
   a.setGoal = (goal) => {
     const previous = a.goal;
     a.goal = goal;
+    if (ctx.still) {
+      if (goal.gone || a.mode === 'gone' || !sameSpot(a.spot, goal.spot)) a.teleport(goal);
+      return;
+    }
     if (a.mode === 'gone') {
       if (goal.gone) return;
       const door = ctx.entrance();

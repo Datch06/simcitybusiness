@@ -39,9 +39,10 @@ export async function createScene(container, options = {}) {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.info.autoReset = false;
   const canvas = renderer.domElement;
-  canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;cursor:grab';
   canvas.tabIndex = 0;
-  if (t) canvas.setAttribute('aria-label', t('scene.label'));
+  // The arrows are for the office, also with a screen reader.
+  canvas.setAttribute('role', 'application');
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
@@ -69,6 +70,8 @@ export async function createScene(container, options = {}) {
   const context = {
     nav: () => nav, chairs: () => built.chairs, touchChairs: () => world.touchChairs(),
     entrance: () => plan.entrance,
+    // With reduced motion, nobody walks across the office: they are where they are.
+    still: reducedMotion,
   };
   const currentHour = () => {
     const h = typeof hour === 'function' ? hour() : hour;
@@ -135,6 +138,8 @@ export async function createScene(container, options = {}) {
     if (disposed || !next) return;
     const first = !state;
     state = next;
+    // The language may have changed since the office was built.
+    if (t) canvas.setAttribute('aria-label', t('scene.label'));
     const sig = layoutSignature(next);
     const moved = sig !== signature;
     let people;
@@ -209,7 +214,7 @@ export async function createScene(container, options = {}) {
   function celebrate(employeeId, { coins, xp } = {}) {
     const a = actors.get(employeeId);
     if (!a || a.mode === 'gone') return;
-    a.party = 3.2;
+    if (!reducedMotion) a.party = 3.2;
     touch();
     fx.burst(a.x, a.z);
     const parts = [];
@@ -240,8 +245,8 @@ export async function createScene(container, options = {}) {
         else if (a.leaving) actors.delete(id);
       }
       crowd.end();
-      animals.update(dt);
-      landmarks.update(dt);
+      animals.update(reducedMotion ? 0 : dt);
+      landmarks.update(reducedMotion ? 0 : dt);
       world.update();
       screens.tick(dt, reducedMotion);
       fx.update(dt);

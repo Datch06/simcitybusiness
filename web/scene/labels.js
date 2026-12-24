@@ -1,5 +1,6 @@
 // Name tags and bubbles in HTML over the canvas. They never overlap: priority wins, others move, shrink or hide.
 import * as THREE from '../vendor/three/three.module.js';
+import { under } from './contrast.js';
 import { CSS } from './label-style.js';
 
 const el = (tag, className, parent) => {
@@ -14,7 +15,8 @@ const PLACES = ['room', 'lot', 'soon'];
 
 function render(node, item) {
   node.textContent = '';
-  if (item.color) node.style.setProperty('--c', item.color);
+  // The name of a room is written on its colour, which must be deep enough to be read.
+  if (item.color) node.style.setProperty('--c', item.kind === 'room' ? under(item.color) : item.color);
   if (item.kind === 'name') {
     node.className = 'bs-tag bs-name';
     el('i', '', node);
@@ -45,6 +47,8 @@ export function createLabels(container, { onClick }) {
   const style = el('style', '', container);
   style.textContent = CSS;
   const layer = el('div', 'bs-layer', container);
+  // Drawn for the eye: the same people are buttons in the page (see hud/flat.js).
+  layer.setAttribute('aria-hidden', 'true');
   const nodes = new Map();
   const v = new THREE.Vector3();
   let frame = 0;

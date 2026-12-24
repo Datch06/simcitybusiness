@@ -137,7 +137,8 @@ export function createCamera(element, { reducedMotion }) {
       Digit0: showAll, Home: showAll, Escape: showAll,
     };
     const action = actions[e.code];
-    if (!action || e.metaKey || e.altKey) return;
+    // With Ctrl, the key belongs to the browser: reload, find, zoom.
+    if (!action || e.metaKey || e.altKey || e.ctrlKey) return;
     e.preventDefault();
     if (action !== showAll) manual();
     action();

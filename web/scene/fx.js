@@ -15,8 +15,9 @@ export function createFx(scene, { reducedMotion }) {
   let next = 0, alive = 0;
 
   function burst(x, z) {
-    const n = reducedMotion ? 20 : 90;
-    for (let i = 0; i < n; i++) {
+    // Confetti is nothing but movement.
+    if (reducedMotion) return;
+    for (let i = 0; i < 90; i++) {
       const a = Math.random() * Math.PI * 2, v = 0.3 + Math.random() * 1.1;
       bits[next] = { life: 1.8 + Math.random(), x, y: 1.6, z, vx: Math.cos(a) * v, vy: 1.6 + Math.random() * 2, vz: Math.sin(a) * v, r: Math.random() * 6 };
       next = (next + 1) % COUNT;

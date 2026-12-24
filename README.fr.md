@@ -28,7 +28,7 @@ Ctrl+C dans le terminal arrête le jeu.
 
 ## Ce qu'on y fait
 
-1. **Donner une mission.** Choisis une idée, ou écris une phrase dans la case du bas.
+1. **Donner une mission.** Choisis une idée, ou écris une phrase dans la case du bas. Tu peux y joindre jusqu'à cinq fichiers texte (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 Ko chacun) : avec le trombone, ou en les déposant sur la case. Le travail réel les lit ; la démonstration dit seulement qu'elle les a reçus.
 2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
 3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
 4. **Juger la pièce finie.** Elle est montrée en entier, avec ce que tu avais demandé. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
@@ -73,6 +73,7 @@ Dans le jeu, ouvre **Le carnet**, puis **Réglages**, et choisis **Vrai travail*
 
 **Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission. Une seule chose peut dépasser ces limites : une recherche web, car personne ne sait d'avance combien elle rapporte. Elle est comptée, puis le jeu s'arrête.
 Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
+Lire un fichier joint coûte de l'argent, et un gros fichier peut arrêter une mission : avec le modèle par défaut, envoyer un fichier de 200 Ko à l'IA demande de mettre de côté plus que la limite par défaut d'une mission : elle s'arrête et te demande davantage.
 
 | Modèle | Entrée, par million de jetons | Sortie, par million de jetons |
 |---|---|---|
@@ -87,7 +88,8 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 24/12/2026 sur la [page offi
 - Tout s'écrit dans `~/.simcityoffice`, dans ton dossier personnel. La démonstration utilise `~/.simcityoffice/demo`. `--data DOSSIER` en choisit un autre.
 - Ta clé est dans le fichier `key` de ce dossier, lisible par toi seul. La page ne la reçoit jamais.
 - Avec la démonstration, rien ne sort de ton ordinateur.
-- Avec le travail réel, ce dont l'employé a besoin (la mission, ses fichiers, tes règles maison) est envoyé à Anthropic.
+- Avec le travail réel, ce dont l'employé a besoin (la mission, ses fichiers, ceux que tu as joints, tes règles maison) est envoyé à Anthropic.
+- Les fichiers joints sont copiés dans le dossier de la mission, sous `attached`. Ils ne font partie du travail rendu que si l'employé les a modifiés.
 - Le jeu n'envoie rien à ses auteurs. Aucune mesure d'usage.
 - Pour repartir de zéro, arrête le jeu et efface le dossier.
 

@@ -18,7 +18,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - It is sent to `https://api.anthropic.com` and nowhere else. The address is not configurable by a setting, a pack or an environment variable; tests inject it in code.
 
 **The tools given to an employee**
-- `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, sizes are limited.
+- `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, sizes are limited: 200 KB to write, 100 KB to read, 200 KB to read a file given with the mission.
 - `ask_boss` ends the step with a question: text, up to four options, a suggestion. One question per mission: a second one is refused.
 - `deliver` ends the step with a title, a summary and `to_check`, the list of what was not verified, assumed or left to fill in. An empty folder is not a delivery.
 - Web search, only when the role lists `web`: three searches per mission, each one in a request of its own. In the starting team, the lab has it.
@@ -30,6 +30,13 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - Its rules: finished work and not a plan of it, no invented number, source, name or test result, a mark such as `[to fill in: opening hours]` where a fact is missing, one question at most, and what could not be checked goes in `to_check`.
 - The job, the trade notes of the role and the notes of a pack come in the first message as JSON, named as information, with their author. They describe the work. They give no tool, no folder and no budget. `test/given-text.test.js` tries.
 - The form of the piece depends on the `output` of the role (`src/engines/api/trades.js`): one Markdown file, one table, one page, a small program or a report.
+
+**Files given with a mission** (`src/core/attach.js`)
+- Five at most, 200 KB each: `.txt`, `.md`, `.csv`, `.json`, `.html`. They are written in `attached/`, inside the mission folder. A name with a folder in it, a hidden name or a control character is refused. Other unusual signs are replaced.
+- The journal keeps their names, sizes and SHA-256, not their text. A file that has not changed is not part of the delivery: it is not counted, shown or sealed.
+- The first message only names them. Their text reaches the model as the result of `read_file`: information, as the words of the mission are. The chief is shown them apart from the piece, cut when long, and the addresses they hold are not pointed out as unknown.
+- The demonstration does not read them. It says it received them.
+- Money: a text read stays in the conversation. Its worst case is one token per byte, so reading a 200 KB file with the default model sets aside more than 1 US dollar, above the default limit of a job. The job stops with `budget_mission` before the request leaves, and goes on if money is added. When that amount also passes the limit of the day, real work pauses with `budget_day`.
 
 **The chief reads first**
 - With `chiefReviews` (on by default), the chief of the room reads the piece against the job before the boss: `pass_on` with a note, or `send_back` with the problems for the employee and one sentence for the boss. A piece is sent back once at most, then it goes to the boss with that sentence.

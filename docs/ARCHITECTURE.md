@@ -88,7 +88,9 @@ test/                   node --test
               model: 'claude-opus-5-6'|'claude-sonnet-5-6'|'claude-haiku-5-5',
               dailyBudgetUsd: 2, missionBudgetUsd: 0.5 },
   spend: { todayUsd: 0 },                     // estimate; each mission also carries costUsd
-  quote: { usualUsd, from: 'guess'|'jobs', leftTodayUsd },     // what the next real job will probably cost
+  quote: { usualUsd, from: 'guess'|'jobs',    // what the next real job will probably cost,
+           web: { usualUsd, from },           // and what it will if its trade searches the web
+           searchers: [employeeId], leftTodayUsd },
   pause: null | { reason, at, missionId, retryAt?, needUsd?, model? },   // real work stopped, for all jobs at once
   disk: null | 'disk_full' | 'disk_error',    // the disk refuses to write: the team waits, and goes on by itself
   repaired: null | { lost, copy },            // the journal was damaged and put right at this start; the old file is kept under that name
@@ -107,6 +109,7 @@ test/                   node --test
     status: 'queued'|'working'|'question'|'review'|'approved'|'dropped'|'failed',
     deliveryId: null|id, questionIds: [], error: null|string,
     engine: 'demo'|'api',                     // chosen when the mission is created, never changed: simulated work is never paid
+    web: false,                               // its trade searches the web: priced apart
     needsYou, costUsd, unsureUsd, extraUsd, needUsd   // failed but can go on; spent; of which only an upper bound; money added; missing
   }],
   questions: [{

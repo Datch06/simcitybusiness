@@ -48,7 +48,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - After the answer, the real usage replaces what was put aside, cache reads and writes included. A request that was cut after it left is counted at its worst case, because the API does not say what it billed: the page then shows "up to".
 - One part cannot be bounded beforehand: the size of the pages a web search brings back. The game puts aside 15,000 tokens for it, then counts what was really used. So one search can go past a limit; the next one of the same job sets aside what the biggest one brought. The page and the README say it.
 - Prices live in `src/engines/api/pricing.js` with the address of the official price page and the date they were read. The amount shown is an estimate and says so.
-- Before a job, the player reads what one usually costs: our own guess at first, then the middle value of their last ten jobs with this model.
+- Before a job, the player reads what one usually costs. Trades that search the web are priced apart from the others. For each of the two: our own guess at first, then, from three jobs on, the middle value of the last ten of that kind with this model. The first guess for a searching trade rests on a single measured job. When the game does not know yet which trade will take the job, it says a range.
 
 **When it goes wrong**
 

@@ -8,6 +8,7 @@ import { addRound, changeSettings } from '../src/core/commands-world.js';
 import { heldUsd } from '../src/core/budget.js';
 import { quote } from '../src/core/quote.js';
 import { writeKey } from '../src/engines/api/key.js';
+import { guessCost, SEARCH_USD } from '../src/engines/api/pricing.js';
 import { apiGame, call, deliver, delivered, failure, FAKE_KEY, passOn, reply, sendBack, write } from '../scripts/fake-api.js';
 import { tempDir, until } from '../scripts/testing.js';
 
@@ -297,5 +298,38 @@ test('the price said beforehand is a guess, then what the last jobs cost', async
   assert.ok(before.usualUsd > 0.05 && before.usualUsd < 0.5);
   for (const who of ['e3', 'e4', 'e6']) game.start('Job', who);
   await until(() => game.company.state.missions.every((m) => m.status === 'review'), { label: 'three jobs' });
-  assert.deepEqual(quote(game.company.state, new Date()), { usualUsd: 0.008, from: 'jobs', leftTodayUsd: 1.976 });
+  assert.deepEqual(quote(game.company.state, new Date()), {
+    usualUsd: 0.008, from: 'jobs', web: { usualUsd: 0.39, from: 'guess' }, searchers: [], leftTodayUsd: 1.976,
+  });
+});
+
+test('a trade that searches the web has a price of its own, first a guess, then its own jobs', async (t) => {
+  const searched = () => reply([write('w1'), deliver('d1')], 'tool_use', { input_tokens: 10_000, output_tokens: 2000 });
+  const game = await apiGame(t, [searched(), searched(), searched()]);
+  const before = game.company.view().quote;
+  assert.deepEqual([before.web, before.searchers], [{ usualUsd: 0.39, from: 'guess' }, ['e8', 'e9']]);
+  assert.ok(before.usualUsd < before.web.usualUsd);
+  const reviewed = () => until(() => game.company.state.missions.every((m) => m.status !== 'queued' && m.status !== 'working'), { label: 'searching jobs' });
+  for (const who of ['e8', 'e9']) assert.equal(game.start('Look it up', who).web, true);
+  await reviewed();
+  // Somebody waiting for a decision takes nothing else: approve one to give a third job.
+  const { id, version, seal } = game.company.state.deliveries.find((d) => d.employeeId === 'e9');
+  decideDelivery(game.company, id, { version, seal, decision: 'approve' });
+  game.start('Look it up again', 'e9');
+  await reviewed();
+  const after = game.company.view().quote;
+  assert.deepEqual(after.web, { usualUsd: 0.08, from: 'jobs' });
+  assert.deepEqual([after.usualUsd, after.from], [before.usualUsd, 'guess'], 'they say nothing of the other trades');
+
+  // The job keeps its kind once its person has left; a job written down before that goes by who did it.
+  const state = structuredClone(game.company.state);
+  assert.equal(quote(state, new Date()).web.from, 'jobs');
+  for (const mission of state.missions) delete mission.web;
+  assert.deepEqual(quote(state, new Date(), new Set(['e8', 'e9'])).web, after.web);
+  assert.equal(quote(state, new Date()).from, 'jobs');
+
+  // Another model has its own first figure, never under the fees of its searches.
+  changeSettings(game.company, { model: 'claude-sonnet-5-6' });
+  assert.deepEqual(game.company.view().quote.web, { usualUsd: 0.21, from: 'guess' });
+  assert.ok(guessCost('claude-haiku-5-5', true) > 3 * SEARCH_USD);
 });

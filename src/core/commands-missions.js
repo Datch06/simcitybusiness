@@ -1,7 +1,7 @@
 import { GameError, notFound, text } from './errors.js';
 import { collectFiles, missionDir, sealOf } from './delivery.js';
 import { ruleText } from './chain.js';
-import { roleFor, roles } from '../templates/index.js';
+import { roleFor, roles, searchesWeb } from '../templates/index.js';
 
 const find = (list, id, what) => {
   const item = list.find((x) => x.id === id);
@@ -43,6 +43,8 @@ export function createMission(company, input, from = 'boss') {
   const mission = {
     id: company.newId('m'), title, brief, employeeId: employee.id, roomId: employee.roomId, from,
     engine: state.settings.engine,
+    // Kept on the job: its price stays of its kind, even once the person has left.
+    web: searchesWeb(roleFor(roles(company.dir, state), employee)),
   };
   company.emit('mission.created', { mission });
   return company.state.missions.find((m) => m.id === mission.id);

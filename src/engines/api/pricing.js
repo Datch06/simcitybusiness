@@ -44,7 +44,19 @@ export function costOf(model, usage = {}) {
 // One ordinary job, from the first request to the reading by the chief. Our own guess, made without a
 // single real job: it only serves until the player has a few of their own to go by.
 const ORDINARY = { input_tokens: 8000, output_tokens: 5000 };
-export const guessCost = (model) => costOf(model, ORDINARY);
+
+// A job of a trade that searches the web: one with three searches cost 0.39 $ on the default model. It was
+// measured only once (2026-12-24, listed in the README), so it is a first figure and nothing more.
+const SEARCHING_USD = 0.39;
+
+// For another model, our own assumption: the search fees stay, the rest follows the price of its tokens.
+export function guessCost(model, web = false) {
+  const ordinary = costOf(model, ORDINARY);
+  if (!web) return ordinary;
+  const fees = 3 * SEARCH_USD;
+  const usd = fees + (SEARCHING_USD - fees) * (ordinary / costOf(DEFAULT_MODEL, ORDINARY));
+  return Math.round(usd * 1e6) / 1e6;
+}
 
 // The most a request can cost: the whole prompt written to the cache, the whole answer used.
 export function worstInput(model, inputTokens, searches = 0, each = 0) {

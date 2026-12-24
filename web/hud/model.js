@@ -191,6 +191,12 @@ export function beyondTitle({ title, brief = '' } = {}) {
   return first.trim() === title ? rest.join('\n').trim() : brief;
 }
 
+// Who may take the next job: the person named, or anyone the reception may choose.
+export const takers = ({ employees }, { employeeId, roomId } = {}) => employees.filter((e) => {
+  if (employeeId) return e.id === employeeId;
+  return roomId ? e.roomId === roomId : e.roleId !== 'receptionist';
+});
+
 export const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 // 1 January 2024 was a Monday.

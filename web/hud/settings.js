@@ -2,7 +2,8 @@
 import { edition } from './api.js';
 import { h } from './dom.js';
 import { LOCALES, t, tn } from './i18n.js';
-import { check, choices, command, field, money, refusal, warning } from './forms.js';
+import { check, choices, command, field, money, refusal, usualPrice, warning } from './forms.js';
+import { takers } from './model.js';
 
 const ENGINES = ['demo', 'api'];
 const AMOUNTS = ['dailyBudgetUsd', 'missionBudgetUsd'];
@@ -33,7 +34,7 @@ export function createSettings(actions, redraw, options) {
   function confirmReal(state) {
     const tasks = state.rounds.filter((r) => r.active).length;
     const open = state.missions.filter((m) => ['queued', 'working', 'question', 'review'].includes(m.status) && m.engine !== 'api').length;
-    const amounts = { usual: money(state.quote.usualUsd), max: money(state.settings.missionBudgetUsd), day: money(state.settings.dailyBudgetUsd) };
+    const amounts = { usual: usualPrice(state.quote, takers(state)), max: money(state.settings.missionBudgetUsd), day: money(state.settings.dailyBudgetUsd) };
     return h('div', { class: 'box confirm', id: 'start-real' },
       h('h3', { text: t('real.title') }),
       h('ul', {},
@@ -102,7 +103,7 @@ export function createSettings(actions, redraw, options) {
     warning(errors[name]));
 
   return {
-    key: (state) => [state.settings, state.company.locale, state.apiKeyPresent, state.spend, state.pause?.reason, state.quote.usualUsd,
+    key: (state) => [state.settings, state.company.locale, state.apiKeyPresent, state.spend, state.pause?.reason, usualPrice(state.quote, takers(state)),
       state.rounds.filter((r) => r.active).length,
       state.missions.filter((m) => m.costUsd > 0).map((m) => [m.id, m.costUsd]), options.version],
     reset() { errors = {}; drafts = {}; asking = false; },

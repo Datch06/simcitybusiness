@@ -1,8 +1,8 @@
 // Regular tasks: the jobs that come back on their own.
 import { h } from './dom.js';
 import { locale, t } from './i18n.js';
-import { check, choices, field, money, refusal, warning } from './forms.js';
-import { WEEK, clock, dayName, nextRun, schedule } from './model.js';
+import { check, choices, field, money, refusal, usualPrice, warning } from './forms.js';
+import { WEEK, clock, dayName, nextRun, schedule, takers } from './model.js';
 
 export const scheduleText = (days, at) => {
   const { key, params } = schedule(days, at, locale());
@@ -58,6 +58,13 @@ export function createRounds(actions, redraw) {
     const preview = h('p', { class: 'advice', role: 'status' });
     const say = () => { preview.textContent = t('rounds.preview', { when: scheduleText(draft.days, draft.at) }); };
     say();
+    const cost = state.settings.engine === 'api' && h('p', { class: 'advice' });
+    const price = () => {
+      if (!cost) return;
+      const usual = usualPrice(state.quote, takers(state, { employeeId: draft.employeeId }));
+      cost.textContent = t('rounds.cost', { usual, max: money(state.settings.missionBudgetUsd) });
+    };
+    price();
     const typed = (name, tag, props) => h(tag, {
       ...props, id: `round-${name}`, 'data-f': `round-${name}`, value: draft[name], oninput: (e) => { draft[name] = e.target.value; },
     });
@@ -74,7 +81,7 @@ export function createRounds(actions, redraw) {
     },
     field(t('rounds.what'), typed('title', 'input', { type: 'text', maxlength: 140, autocomplete: 'off' })),
     field(t('rounds.details'), typed('brief', 'textarea', { rows: 2, maxlength: 8000 })),
-    field(t('rounds.who'), h('select', { id: 'round-who', 'data-f': 'round-who', onchange: (e) => { draft.employeeId = e.target.value; } },
+    field(t('rounds.who'), h('select', { id: 'round-who', 'data-f': 'round-who', onchange: (e) => { draft.employeeId = e.target.value; price(); } },
       choices(people.map((p) => [p.id, `${p.name}, ${p.title}`]), draft.employeeId))),
     h('fieldset', {}, h('legend', { text: t('rounds.days') }),
       h('div', { class: 'days' }, WEEK.map((day) => check({
@@ -87,13 +94,13 @@ export function createRounds(actions, redraw) {
     field(t('rounds.time'), h('input', { type: 'time', id: 'round-at', 'data-f': 'round-at', value: draft.at, oninput: (e) => { draft.at = e.target.value; if (draft.at) say(); } })),
     preview,
     h('p', { class: 'muted', text: t('rounds.note') }),
-    state.settings.engine === 'api' && h('p', { class: 'advice', text: t('rounds.cost', { usual: money(state.quote.usualUsd), max: money(state.settings.missionBudgetUsd) }) }),
+    cost,
     warning(error),
     h('button', { type: 'submit', class: 'primary', 'data-f': 'addRound', text: t('rounds.add') }));
   }
 
   return {
-    key: (state) => [state.company.locale, state.settings.engine === 'api' && [state.quote.usualUsd, state.settings.missionBudgetUsd], state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
+    key: (state) => [state.company.locale, state.settings.engine === 'api' && [state.quote.usualUsd, state.quote.web.usualUsd, state.quote.searchers, state.settings.missionBudgetUsd],state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
     reset() { error = ''; doomed = null; refused = null; },
     escape() {
       if (!doomed) return false;

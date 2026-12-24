@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createMission } from '../src/core/commands-missions.js';
 import { addPack, dropPack, inspectPack } from '../src/core/commands-packs.js';
 import { changeRound, foundCompany, hire } from '../src/core/commands-world.js';
 import { replay } from '../src/core/reducer.js';
@@ -36,6 +37,17 @@ test('a pack that takes the id of a role in place is refused, before and at the 
   }
   assert.equal(JSON.stringify(company.state), before, 'nothing was written');
   assert.ok(!fs.existsSync(path.join(company.dir, 'packs/other')));
+});
+
+test('a trade of a pack that searches the web is priced as one', (t) => {
+  const { company } = setup(t);
+  foundCompany(company, { name: 'Test' });
+  company.emit('quest.claimed', { id: 'first-try-5' });
+  company.emit('quest.claimed', { id: 'first-try-5' });
+  addPack(company, { path: other(t) });
+  const who = hire(company, { roleId: 'quote-writer', roomId: 'studio' });
+  assert.ok(company.view().quote.searchers.includes(who.id));
+  assert.equal(createMission(company, { title: 'A quote', employeeId: who.id }).web, true);
 });
 
 test('the same pack again is an update, and it is said', (t) => {

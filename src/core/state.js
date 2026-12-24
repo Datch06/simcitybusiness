@@ -47,13 +47,13 @@ export const spentToday = (state, now) => state.private.spentByDay[localDay(now)
 export const nextMidnight = (date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).toISOString();
 
-export function publicState(state, now, activities = new Map()) {
+export function publicState(state, now, activities = new Map(), searchers = new Set()) {
   const { private: hidden, ...view } = structuredClone(state);
   if (hidden.energyDay !== localDay(now)) {
     view.energy = { ...view.energy, used: 0, resetsAt: nextMidnight(now) };
   }
   view.spend = { todayUsd: spentToday(state, now) };
-  view.quote = quote(state, now);
+  view.quote = quote(state, now, searchers);
   // Nothing has happened yet today: it is a new day all the same.
   if (view.company && hidden.lastDate !== localDay(now)) {
     view.company.day += 1;

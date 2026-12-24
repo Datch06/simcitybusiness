@@ -3,6 +3,7 @@ import { openStore } from './store.js';
 import { replay, replayWhatHolds, apply } from './reducer.js';
 import { localDay, publicState } from './state.js';
 import { hasKey } from '../engines/api/key.js';
+import { roleFor, roles, searchesWeb } from '../templates/index.js';
 
 // Above any fixed id of the starting team (e1 to e9) and any id made by earlier versions.
 const ID_BASE = 1000;
@@ -34,6 +35,12 @@ export function openCompany({ dir, now = () => new Date() }) {
   let closed = false;
   const tell = (event) => { for (const listener of listeners) listener(event); };
 
+  // Who in the team searches the web: the price of a job depends on it.
+  const searchers = () => {
+    const all = roles(dir, state);
+    return new Set(state.employees.filter((e) => searchesWeb(roleFor(all, e))).map((e) => e.id));
+  };
+
   const company = {
     dir,
     now,
@@ -48,7 +55,7 @@ export function openCompany({ dir, now = () => new Date() }) {
       return disk;
     },
     // Whether a key exists is all the page ever learns about it.
-    view: () => ({ ...publicState(state, now(), activities), apiKeyPresent: hasKey(dir), disk, repaired }),
+    view: () => ({ ...publicState(state, now(), activities, searchers()), apiKeyPresent: hasKey(dir), disk, repaired }),
     // The event number only grows, so an id is never given twice.
     newId: (prefix) => `${prefix}${ID_BASE + state.seq + 1}`,
     emit(type, data) {

@@ -18,11 +18,23 @@ const opened = new Set(); // the locks this very program holds
 const inUse = (dir, pid) => new GameError('locked', `Another game${pid ? ` (process ${pid})` : ''} is using ${dir}. `
   + 'Close it or use --data. If no game is open, delete the file "lock" in that folder.', 409);
 
+// Windows answers EPERM, for a moment, about a file another program is deleting. A real refusal stays one.
+function patiently(action) {
+  for (let left = 50; ; left -= 1) {
+    try {
+      return action();
+    } catch (error) {
+      if (error.code !== 'EPERM' || left === 0) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+    }
+  }
+}
+
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {
   const file = path.join(dir, 'lock');
   const mine = `${process.pid} ${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
-  const take = () => fs.writeFileSync(file, mine, { flag: 'wx' });
+  const take = () => patiently(() => fs.writeFileSync(file, mine, { flag: 'wx' }));
   try {
     take();
   } catch (error) {
@@ -32,7 +44,7 @@ function lock(dir) {
   opened.add(mine);
   return () => {
     opened.delete(mine);
-    if (holder(file) === mine) fs.rmSync(file, { force: true });
+    if (holder(file) === mine) patiently(() => fs.rmSync(file, { force: true }));
   };
 }
 
@@ -58,9 +70,9 @@ const ageOf = (file) => {
 function replace(dir, file, take) {
   const turn = `${file}.turn`;
   const age = ageOf(turn);
-  if (age !== null && age > LEFT_BEHIND_MS) fs.rmSync(turn, { force: true });
+  if (age !== null && age > LEFT_BEHIND_MS) patiently(() => fs.rmSync(turn, { force: true }));
   try {
-    fs.writeFileSync(turn, '', { flag: 'wx' });
+    patiently(() => fs.writeFileSync(turn, '', { flag: 'wx' }));
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
     throw inUse(dir);
@@ -72,12 +84,12 @@ function replace(dir, file, take) {
     if (!found && made !== null && made < LEFT_BEHIND_MS) throw inUse(dir);
     const pid = Number(found.split(' ')[0]);
     if (opened.has(found) || (pid && pid !== process.pid && isAlive(pid))) throw inUse(dir, pid);
-    fs.rmSync(file, { force: true });
+    patiently(() => fs.rmSync(file, { force: true }));
     take();
   } catch (error) {
     throw error.code === 'EEXIST' ? inUse(dir) : error;
   } finally {
-    fs.rmSync(turn, { force: true });
+    patiently(() => fs.rmSync(turn, { force: true }));
   }
 }
 

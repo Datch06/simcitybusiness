@@ -50,6 +50,23 @@ test('several games started at once after a crash: only one opens the folder', a
   }
 });
 
+test('a file Windows is still deleting is tried again, a real refusal is not hidden', (t) => {
+  const dir = tempDir(t);
+  const { writeFileSync } = fs;
+  let refusals = 3;
+  t.mock.method(fs, 'writeFileSync', (file, ...more) => {
+    if (String(file).endsWith('lock') && refusals > 0) {
+      refusals -= 1;
+      throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+    }
+    return writeFileSync(file, ...more);
+  });
+  openStore(dir).close();
+  assert.equal(refusals, 0);
+  refusals = Infinity;
+  assert.throws(() => openStore(dir), { code: 'EPERM' });
+});
+
 test('the turn another game has just taken is left alone', (t) => {
   const dir = tempDir(t);
   const turn = path.join(dir, 'lock.turn');

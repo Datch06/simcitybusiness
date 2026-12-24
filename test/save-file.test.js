@@ -126,3 +126,12 @@ test("a file that carries spending, or money set aside, is refused: it would mov
     assert.deepEqual(fs.readdirSync(dir), [], label);
   }
 });
+
+test("the size of a file in a saved company is counted in bytes, not in letters", async (t) => {
+  const { company, save } = await savedCompany(t);
+  const name = "missions/" + company.state.missions[0].id + "/heavy.md";
+  const dir = tempDir(t);
+  const heavy = changed(save, (s) => { s.files[name] = "é".repeat(3 * 1024 * 1024); });
+  assert.throws(() => openSave(heavy, dir), { code: "bad_save" });
+  assert.deepEqual(fs.readdirSync(dir), []);
+});

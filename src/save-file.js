@@ -56,9 +56,9 @@ function readSave(text) {
   if (save.version !== VERSION) throw bad('newer', 'This company was saved by a newer version of the game.');
   const { [LOG]: log, ...rest } = save.files;
   const others = Object.entries(rest);
-  if (others.length > LIMITS.files || log.length > LIMITS.logBytes) throw tooBig();
+  if (others.length > LIMITS.files || Buffer.byteLength(log) > LIMITS.logBytes) throw tooBig();
   for (const [name, body] of others) {
-    if (!PLAIN.test(name) || name.includes('..') || typeof body !== 'string' || body.length > LIMITS.fileBytes) {
+    if (!PLAIN.test(name) || name.includes('..') || typeof body !== 'string' || Buffer.byteLength(body) > LIMITS.fileBytes) {
       const short = name.slice(0, 80);
       throw bad('not_allowed', `This saved company holds a file that is not allowed: ${short}`, short);
     }

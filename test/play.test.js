@@ -337,6 +337,36 @@ test('a visit in Brazilian Portuguese: a code with a region finds its texts and 
   assert.ok(state.journal.some((line) => line.text.startsWith('Nova missão: ')));
 });
 
+test('a company in Spanish opened again on a computer in German is still told in Spanish', (t) => {
+  const { out } = build(t);
+  const visit = (...args) => {
+    const run = spawnSync(process.execPath, [nodePath.join(ROOT, 'scripts/play-in-node.js'), out, ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+    assert.equal(run.status, 0, run.stderr);
+    return JSON.parse(run.stdout);
+  };
+  const first = visit('es');
+  const save = JSON.parse(first.save);
+  const comeBack = (log) => {
+    const file = nodePath.join(tempDir(t), 'save.json');
+    nodeFs.writeFileSync(file, JSON.stringify({ ...save, files: { ...save.files, 'events.jsonl': log } }));
+    return visit('de', file);
+  };
+  const told = (state) => state.journal.map((line) => line.text);
+  const log = save.files['events.jsonl'];
+
+  const back = comeBack(log);
+  assert.equal(back.state.company.locale, 'es');
+  assert.deepEqual(told(back.state), told(first.state));
+  assert.deepEqual(back.tried, []);
+
+  // What was said before the language was changed stays in the language of that time.
+  const last = JSON.parse(log.trimEnd().split('\n').at(-1));
+  const changed = { ...last, seq: last.seq + 1, type: 'settings.changed', data: { patch: { locale: 'it' } } };
+  const later = comeBack(`${log}${JSON.stringify(changed)}\n`);
+  assert.equal(later.state.company.locale, 'it');
+  assert.deepEqual(told(later.state), told(first.state));
+});
+
 test('each language has its own file of texts in the page, and English is in the one everybody fetches', (t) => {
   const { read, folder } = build(t);
   const names = (file) => Object.keys(JSON.parse(read(`${folder}/${file}`)));

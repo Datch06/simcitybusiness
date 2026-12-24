@@ -31,11 +31,27 @@ let speak = async () => {};
 // What crosses the door is a copy, as it is between a page and a server.
 const copy = (value) => (value === undefined ? {} : JSON.parse(JSON.stringify(value)));
 
+// The journal is told again as it is read, and a job under way is known by its title: every language the company
+// has spoken is needed before that, not only the one of this browser.
+function spokenBefore(dir) {
+  const log = path.join(dir, 'events.jsonl');
+  if (!fs.existsSync(log)) return [];
+  return fs.readFileSync(log, 'utf8').split('\n').filter((line) => line.includes('"locale"')).flatMap((line) => {
+    try {
+      const { data } = JSON.parse(line);
+      return [data.locale, data.patch?.locale].filter(Boolean);
+    } catch {
+      return [];
+    }
+  });
+}
+
 // keep: where the company is kept, or null. saved: the files that were there. moved(): another tab has the company now.
 // unsaved(): from now on nothing is kept. speak(code): brings the files of a language, before they are read.
-export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}, unsaved = () => {}, pace = {}, ...page }) {
+export async function begin({ keep = null, saved = [], locale = 'en', moved = () => {}, unsaved = () => {}, pace = {}, ...page }) {
   speak = page.speak ?? (async () => {});
   mount(DATA, saved);
+  await Promise.all(spokenBefore(DATA).map(speak));
   const keeper = keep && saver(keep, {
     refused: unsaved,
     lost() {
@@ -47,12 +63,9 @@ export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}
   company = openCompany({ dir: DATA });
   const runner = createRunner(company, { ...pace, onActivity: (data) => onActivity(data) });
   prepareDemo(company, locale);
-  let closed = false;
-  // The team starts once its language is there.
-  const ready = speak(company.state.company.locale).then(() => { if (!closed) runner.start(); });
+  runner.start();
 
   function close() {
-    closed = true;
     runner.stop();
     company.close();
   }
@@ -60,7 +73,6 @@ export function begin({ keep = null, saved = [], locale = 'en', moved = () => {}
   const game = {
     company,
     close,
-    ready,
     settled: () => keeper?.settled(),
     // Asks whether another tab took the company, without waiting for something to write.
     check: () => keeper?.add(['check']),

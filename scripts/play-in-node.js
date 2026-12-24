@@ -1,5 +1,5 @@
 // Run by test/play.test.js: plays the page made by build-web.js without a browser, with the very import map of the page.
-// node scripts/play-in-node.js FOLDER [LANGUAGE] -> one line of JSON.
+// node scripts/play-in-node.js FOLDER [LANGUAGE [SAVED_FILE]] -> one line of JSON.
 import fs from 'node:fs';
 import { register } from 'node:module';
 import path from 'node:path';
@@ -59,9 +59,19 @@ const speak = async (code) => {
 };
 
 const keep = await openKeep();
-const [, , , language = 'fr'] = process.argv;
+const [, , , language = 'fr', kept] = process.argv;
 await speak(language);
-const first = begin({ keep, saved: await keep.take(), locale: language, speak, pace });
+
+// With a saved file: somebody comes back to the company it holds, on a computer in this language. Nothing is played.
+if (kept) {
+  const { files } = JSON.parse(fs.readFileSync(kept, 'utf8'));
+  const game = await begin({ saved: Object.entries(files), locale: language, speak, pace });
+  const found = await state();
+  game.letGo();
+  await new Promise(() => { process.stdout.write(JSON.stringify({ tried, spoken, state: found }), () => process.exit(0)); });
+}
+
+const first = await begin({ keep, saved: await keep.take(), locale: language, speak, pace });
 let changes = 0;
 listen({ change: () => { changes += 1; }, activity() {} });
 
@@ -94,8 +104,7 @@ first.letGo();
 
 // Coming back later: everything is read again from the storage of the browser.
 const again = await openKeep();
-const second = begin({ keep: again, saved: await again.take(), locale: 'en', speak, pace });
-await second.ready;
+const second = await begin({ keep: again, saved: await again.take(), locale: 'en', speak, pace });
 const back = await state();
 const save = packSave('/company');
 second.letGo();

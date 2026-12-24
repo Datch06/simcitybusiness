@@ -81,15 +81,13 @@ async function play() {
     const { begin, edition } = await import('./api.js');
     let game;
     try {
-      game = begin({ keep, saved, moved, unsaved, speak, locale });
+      game = await begin({ keep, saved, moved, unsaved, speak, locale });
     } catch (error) {
       if (!saved.length) throw error;
       console.error(error);
       return show('damaged');
     }
     tellOtherTabs(game);
-    // A company kept from before may speak another language than this browser.
-    await game.ready;
     const { ready } = await import('../web/app.js');
     await ready;
     door.remove();

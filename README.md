@@ -19,7 +19,7 @@ You need [Node.js](https://nodejs.org/) 20 or later. The game itself has nothing
 2. Unzip the file. On Windows, right-click it and choose **Extract All**: the game does not start from inside the ZIP.
 3. In the folder, double-click `Start on Mac.command` or `Start on Windows.bat`. On Linux, right-click `start.sh` and choose **Run as a program** if your file manager offers it, or type `sh start.sh` in a terminal opened in that folder.
 
-A text window opens, then your browser. Closing the text window stops the game. If Node.js is missing or too old, the window says where to get it: nothing is downloaded or installed for you.
+A text window opens, then your browser, on the demonstration. Closing the text window stops the game. If Node.js is missing or too old, the window says where to get it: nothing is downloaded or installed for you.
 
 Your computer may warn you, because these files come from the internet and are not signed. **This double-click path has not been tried on a real computer yet**, and the words may differ on yours:
 
@@ -38,7 +38,9 @@ cd simcityoffice
 node bin/cli.js --demo
 ```
 
-Press Ctrl+C in the terminal to stop. Add `--lang fr` for French.
+Press Ctrl+C in the terminal to stop. Add `--lang fr` to start a new demo company in French. The language of a company is changed in its settings.
+
+`node bin/cli.js --help` lists the options. The game uses port 4870, or the next free one; `--port` chooses another, `--no-open` leaves the browser closed, and `--speed 2` makes the demo team work twice as fast.
 
 ### Then
 
@@ -51,9 +53,14 @@ Your browser opens on a small company that is already at work. If it does not, o
 1. **Give a mission.** Pick an idea, or write one sentence in the box at the bottom. You can attach up to five text files to it (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each): use the paper clip, or drop them on the box. Real work reads them; the demonstration only says it received them.
 2. **Watch who takes it.** Click a person to see what they are doing.
 3. **Answer the questions that reach you.** Employees ask their lead first.
-4. **Judge the finished piece.** It is shown in full, next to what you asked for. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
-5. **Grow.** Approved work pays coins and levels. Each level adds something you can see: a sign, land to build on, a food truck, a pond. Coins hire people and buy rooms and decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
+4. **Judge the finished piece.** It is shown next to what you asked for; a very long file is cut on screen and can be saved whole. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
+5. **Grow.** Approved work pays coins and levels. Each of the first ten levels adds something you can see: a sign, land to build on, a food truck, a pond. Coins hire people and buy rooms and decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
 6. **Bring in a team.** A pack is a ready-made team with its office. You see who comes and a piece of their work before you say yes.
+7. **Settle things once.** Tick "Always answer this" to keep an answer as a house rule. A regular task comes back on the days and at the time you choose.
+
+In your own company, two people work at once (1 to 8, in the settings) and 20 new jobs can start each day. The demo company has three at once and 100 jobs.
+
+The game can be played with the keyboard and names its controls for screen readers; it has not been checked with a real screen reader. If your system asks for less motion, nobody walks in the office and there is no confetti.
 
 ![A finished piece of work, with the three choices](docs/images/review.png)
 
@@ -84,12 +91,12 @@ node bin/cli.js key
 node bin/cli.js
 ```
 
-The first command asks for the key and does not show it. The second starts your own company, apart from the demo.
+The first command asks for the key and does not show it. The second starts your own company, apart from the demo. Its page takes the language of your browser.
 In the game, open **Office book**, then **Settings**, and choose **Real work**. The game says what is sent, what a job usually costs and where it stops, then waits for your yes.
 
-**What you get.** A finished file, read by the lead before you, with the list of what the employee could not check. Facts nobody gave are marked `[to fill in]`, not invented. It is still an AI: check figures and facts.
+**What you get.** A finished file, with the list of what the employee could not check. When the room has a lead, they read the work of their team before you (you can turn this off), and the page says so when they could not. The employee is told to mark a fact nobody gave as `[to fill in]`, not to invent it. It is still an AI: check figures and facts.
 
-**When something stops** (no network, key refused, limit reached), nothing is lost. The game says why in one sentence, and the work goes on from where it was.
+**When something stops** (no network, key refused, limit reached), nothing is lost. The game says why in one sentence, and the work goes on from where it was. If the line is cut after a request has left, it may still be billed: the job stops and you decide whether to go on.
 
 **What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job. One thing can go past these limits: a web search, because nobody knows beforehand how much it brings back. It is counted, then the game stops.
 These are estimates computed by the game: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
@@ -105,8 +112,9 @@ A web search costs 0.01 $. Prices read on 2026-12-24 on the [official page](http
 
 ## Where your data stays
 
-- Everything is written in `~/.simcityoffice`, in your home folder. The demo uses `~/.simcityoffice/demo`. Use `--data DIR` to choose another folder.
-- Your key is in the file `key` of that folder, readable by you only. The page never receives it.
+- Everything is written in `~/.simcityoffice`, in your home folder. The demo uses `~/.simcityoffice/demo`. Use `--data DIR`, or the `SIMCITYOFFICE_DATA` variable, to choose another folder: the demo is then in `demo` inside it.
+- Your key is in the file `key` of that folder. On Mac and Linux it is readable by you only; on Windows the game does not set or check who can read it. The page never receives it.
+- When the `ANTHROPIC_API_KEY` variable is set, it is used instead of that file. `node bin/cli.js key --forget` removes the file.
 - With the demo, nothing leaves your computer.
 - With real work, what the employee needs (the mission, its files, those you attached, your house rules) is sent to Anthropic.
 - The files you attach are copied into the folder of the mission, under `attached`. They are not part of the finished work unless the employee changed them.
@@ -138,7 +146,7 @@ The installed game has both in its settings: "Save to a file" and "Open a saved 
 
 - It does not send, publish or pay anything. Employees only write files in their mission folder.
 - They cannot run commands on your computer.
-- It does not work when closed. Regular tasks wait until you open it.
+- It does not work when closed. A regular task whose time passed runs if you open the game later the same day; missed days are not made up.
 - No phone access, no accounts, no team play.
 - So far it has only been tried on macOS.
 

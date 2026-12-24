@@ -20,7 +20,7 @@ Il te faut [Node.js](https://nodejs.org/) 20 ou plus. Le jeu lui-même n'a rien 
 2. Décompresse le fichier. Sous Windows, fais un clic droit dessus et choisis **Extraire tout** : le jeu ne démarre pas depuis l'intérieur du ZIP.
 3. Dans le dossier, double-clique sur `Start on Mac.command` ou `Start on Windows.bat`. Sous Linux, fais un clic droit sur `start.sh` et choisis **Exécuter comme un programme** si ton gestionnaire de fichiers le propose, ou tape `sh start.sh` dans un terminal ouvert dans ce dossier.
 
-Une fenêtre de texte s'ouvre, puis ton navigateur. Fermer la fenêtre de texte arrête le jeu. Si Node.js manque ou est trop ancien, la fenêtre dit où le prendre : rien n'est téléchargé ni installé à ta place.
+Une fenêtre de texte s'ouvre, puis ton navigateur, sur la démonstration. Fermer la fenêtre de texte arrête le jeu. Si Node.js manque ou est trop ancien, la fenêtre dit où le prendre : rien n'est téléchargé ni installé à ta place.
 
 Ton ordinateur peut t'avertir, parce que ces fichiers viennent d'internet et ne sont pas signés. **Ce chemin par double-clic n'a pas encore été essayé sur un vrai ordinateur**, et les mots peuvent être différents chez toi :
 
@@ -39,7 +39,9 @@ cd simcityoffice
 node bin/cli.js --demo --lang fr
 ```
 
-Ctrl+C dans le terminal arrête le jeu.
+Ctrl+C dans le terminal arrête le jeu. `--lang fr` crée une nouvelle entreprise de démonstration en français. La langue d'une entreprise se change dans ses réglages.
+
+`node bin/cli.js --help` liste les options. Le jeu prend le port 4870, ou le suivant qui est libre ; `--port` en choisit un autre, `--no-open` laisse le navigateur fermé, et `--speed 2` fait travailler l'équipe de démonstration deux fois plus vite.
 
 ### Ensuite
 
@@ -52,9 +54,14 @@ Ton navigateur s'ouvre sur une petite entreprise déjà au travail. Sinon, ouvre
 1. **Donner une mission.** Choisis une idée, ou écris une phrase dans la case du bas. Tu peux y joindre jusqu'à cinq fichiers texte (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 Ko chacun) : avec le trombone, ou en les déposant sur la case. Le travail réel les lit ; la démonstration dit seulement qu'elle les a reçus.
 2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
 3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
-4. **Juger la pièce finie.** Elle est montrée en entier, avec ce que tu avais demandé. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
-5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Chaque niveau ajoute quelque chose qui se voit : une enseigne, un terrain à bâtir, un food truck, un étang. Les pièces servent à embaucher, à construire et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
+4. **Juger la pièce finie.** Elle est montrée avec ce que tu avais demandé ; un fichier très long est coupé à l'écran et peut s'enregistrer en entier. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
+5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Chacun des dix premiers niveaux ajoute quelque chose qui se voit : une enseigne, un terrain à bâtir, un food truck, un étang. Les pièces servent à embaucher, à construire et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
 6. **Faire venir une équipe.** Un pack, c'est une équipe toute prête avec son bureau. Tu vois qui arrive et un travail fini avant de dire oui.
+7. **Régler les choses une fois.** Coche « Toujours répondre ça » pour garder une réponse comme règle maison. Une tâche régulière revient les jours et à l'heure que tu choisis.
+
+Dans ta propre entreprise, deux personnes travaillent en même temps (de 1 à 8, dans les réglages) et 20 nouvelles missions peuvent démarrer chaque jour. L'entreprise de démonstration en a trois à la fois et 100 missions.
+
+Le jeu se joue au clavier et nomme ses boutons pour les lecteurs d'écran ; il n'a pas été vérifié avec un vrai lecteur d'écran. Si ton système demande moins d'animations, personne ne marche dans le bureau et il n'y a pas de confettis.
 
 ![Un travail fini, avec les trois choix](docs/images/review.png)
 
@@ -82,15 +89,15 @@ Ces montants n'ont pas été comparés à la facture d'Anthropic, et aucune miss
 
 ```
 node bin/cli.js key
-node bin/cli.js --lang fr
+node bin/cli.js
 ```
 
-La première commande demande la clé sans l'afficher. La seconde ouvre ta propre entreprise, à part de la démonstration.
+La première commande demande la clé sans l'afficher. La seconde ouvre ta propre entreprise, à part de la démonstration. Sa page prend la langue de ton navigateur.
 Dans le jeu, ouvre **Le carnet**, puis **Réglages**, et choisis **Vrai travail**. Le jeu dit ce qui est envoyé, ce que coûte souvent une mission et où il s'arrête, puis il attend ton oui.
 
-**Ce que tu reçois.** Un fichier fini, relu par le chef avant toi, avec la liste de ce que l'employé n'a pas pu vérifier. Un fait que personne n'a donné est marqué `[à compléter]`, pas inventé. Cela reste une IA : vérifie les chiffres et les faits.
+**Ce que tu reçois.** Un fichier fini, avec la liste de ce que l'employé n'a pas pu vérifier. Quand le service a un chef, il relit le travail de son équipe avant toi (tu peux l'enlever), et la page le dit quand il n'a pas pu. L'employé a pour consigne de marquer `[à compléter]` un fait que personne n'a donné, pas de l'inventer. Cela reste une IA : vérifie les chiffres et les faits.
 
-**Quand ça s'arrête** (pas de réseau, clé refusée, limite atteinte), rien n'est perdu. Le jeu dit pourquoi en une phrase, et le travail reprend là où il en était.
+**Quand ça s'arrête** (pas de réseau, clé refusée, limite atteinte), rien n'est perdu. Le jeu dit pourquoi en une phrase, et le travail reprend là où il en était. Si la ligne est coupée après le départ d'une demande, elle peut quand même être facturée : la mission s'arrête et c'est toi qui décides de continuer.
 
 **Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission. Une seule chose peut dépasser ces limites : une recherche web, car personne ne sait d'avance combien elle rapporte. Elle est comptée, puis le jeu s'arrête.
 Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
@@ -106,8 +113,9 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 24/12/2026 sur la [page offi
 
 ## Où restent les données
 
-- Tout s'écrit dans `~/.simcityoffice`, dans ton dossier personnel. La démonstration utilise `~/.simcityoffice/demo`. `--data DOSSIER` en choisit un autre.
-- Ta clé est dans le fichier `key` de ce dossier, lisible par toi seul. La page ne la reçoit jamais.
+- Tout s'écrit dans `~/.simcityoffice`, dans ton dossier personnel. La démonstration utilise `~/.simcityoffice/demo`. `--data DOSSIER`, ou la variable `SIMCITYOFFICE_DATA`, en choisit un autre : la démonstration est alors dans son sous-dossier `demo`.
+- Ta clé est dans le fichier `key` de ce dossier. Sur Mac et Linux, il n'est lisible que par toi ; sous Windows, le jeu ne règle ni ne vérifie qui peut le lire. La page ne reçoit jamais la clé.
+- Quand la variable `ANTHROPIC_API_KEY` est définie, elle sert à la place de ce fichier. `node bin/cli.js key --forget` efface le fichier.
 - Avec la démonstration, rien ne sort de ton ordinateur.
 - Avec le travail réel, ce dont l'employé a besoin (la mission, ses fichiers, ceux que tu as joints, tes règles maison) est envoyé à Anthropic.
 - Les fichiers joints sont copiés dans le dossier de la mission, sous `attached`. Ils ne font partie du travail rendu que si l'employé les a modifiés.
@@ -139,7 +147,7 @@ Le jeu installé a les deux dans ses réglages : « Enregistrer dans un fichier 
 
 - Il n'envoie, ne publie et ne paie rien. Les employés écrivent seulement des fichiers dans le dossier de leur mission.
 - Ils ne peuvent lancer aucune commande sur ton ordinateur.
-- Fermé, il ne travaille pas. Les tâches régulières attendent son ouverture.
+- Fermé, il ne travaille pas. Une tâche régulière dont l'heure est passée part si tu ouvres le jeu plus tard le même jour ; les jours manqués ne sont pas rattrapés.
 - Pas d'accès depuis le téléphone, pas de compte, pas de jeu à plusieurs.
 - Il n'a été essayé que sur macOS.
 
@@ -167,4 +175,4 @@ Ce jeu est un projet indépendant. Il n’est ni fait, ni parrainé, ni approuv�
 
 ## Licence
 
-[Apache 2.0](LICENSE). La vue 3D utilise [three.js](web/vendor/three/) r187 sous licence MIT, voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[Apache 2.0](LICENSE). La vue 3D utilise [three.js](web/vendor/three/) r187 sous licence MIT, avec earcut sous licence ISC, voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

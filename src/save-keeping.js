@@ -1,6 +1,7 @@
 // Saving and opening from the settings of the installed game. The page of play/ has its own way, without a company to protect.
 import fs from 'node:fs';
 import path from 'node:path';
+import { sha256 } from './core/delivery.js';
 import { isReal } from './core/state.js';
 import { PRIVATE_DIR } from './core/store.js';
 import { readKey } from './engines/api/key.js';
@@ -30,12 +31,32 @@ function withoutKey(text, dir) {
   return clean.replace(/sk-ant-[A-Za-z0-9_-]{8,}/g, '[API key removed]');
 }
 
+// A file given with a job is known by its seal. Where the key is taken out of one, its seal follows:
+// otherwise the file would pass for work of the employee.
+function sealGiven(files, dir) {
+  files[LOG] = files[LOG].split('\n').map((line) => {
+    if (!line.includes('"attached"')) return line;
+    const event = JSON.parse(line);
+    if (event.type !== 'mission.created') return line;
+    const { id, attached = [] } = event.data.mission;
+    for (const file of attached) {
+      const text = files[`missions/${id}/${file.path}`];
+      // One that had already changed keeps the seal of what was given.
+      if (text === undefined || sha256(text) !== file.sha256) continue;
+      const clean = withoutKey(text, dir);
+      Object.assign(file, { bytes: Buffer.byteLength(clean), sha256: sha256(clean) });
+    }
+    return JSON.stringify(event);
+  }).join('\n');
+}
+
 // -> { name, text }. The file is read back before it is given: never one that could not be opened.
 export function writeSave(company) {
   const { dir, state } = company;
   const save = JSON.parse(packSave(dir, company.now()));
   // After real work the file is refused as a whole, further down: nothing to take out of it.
   if (!state.missions.some(isReal)) save.files[LOG] = withoutMoney(save.files[LOG]);
+  sealGiven(save.files, dir);
   const text = withoutKey(JSON.stringify(save), dir);
   const aside = path.join(dir, '.checking');
   try {

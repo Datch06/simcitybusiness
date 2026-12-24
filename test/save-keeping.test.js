@@ -8,6 +8,7 @@ import { TOKEN_HEADER } from '../src/config.js';
 import { createMission } from '../src/core/commands-missions.js';
 import { addRule, changeSettings, foundCompany } from '../src/core/commands-world.js';
 import { openCompany } from '../src/core/company.js';
+import { collectFiles, missionDir } from '../src/core/delivery.js';
 import demo from '../src/engines/demo.js';
 import { writeKey } from '../src/engines/api/key.js';
 import { startGame } from '../src/game.js';
@@ -169,4 +170,24 @@ test('every reason a file is refused for has a sentence in both languages', () =
     const table = JSON.parse(fs.readFileSync(new URL(`../web/i18n/${locale}.json`, import.meta.url), 'utf8'));
     for (const reason of reasons) assert.ok(table[`keep.bad.${reason}`], `${locale} ${reason}`);
   }
+});
+
+test('a file given with a job stays apart from the work once saved and opened, even one the key was taken out of', async (t) => {
+  const before = process.env.ANTHROPIC_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
+  cleanup(t, () => { if (before !== undefined) process.env.ANTHROPIC_API_KEY = before; });
+  const { game, dir, save } = await playing(t, 'Lemon & Co');
+  writeKey(dir, FAKE_KEY);
+  const files = [{ name: 'plain.txt', text: 'Été: three lemons.' }, { name: 'keys.txt', text: `Été: my key is ${FAKE_KEY}` }];
+  createMission(game.company, { title: 'Read my notes', files });
+  const { body } = await save();
+  assert.ok(!body.text.includes(FAKE_KEY));
+
+  const other = await playing(t, 'Other');
+  assert.equal((await other.open(body.text)).status, 200);
+  const [{ id, attached }] = other.game.company.state.missions;
+  assert.equal(attached.length, 2);
+  const folder = missionDir(other.dir, id);
+  assert.match(fs.readFileSync(path.join(folder, 'attached/keys.txt'), 'utf8'), /API key removed/);
+  assert.deepEqual(collectFiles(folder, attached).map((f) => f.path).filter((f) => f.startsWith('attached/')), []);
 });

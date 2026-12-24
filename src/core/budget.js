@@ -1,5 +1,6 @@
 // Money: what is left today and for one mission, with a hold on every request that is still running.
 // The holds are in the journal: a game killed in the middle of a request finds them again.
+import { diskReason } from './disk.js';
 import { localDay, spentToday } from './state.js';
 
 const round = (usd) => Math.round(usd * 1e6) / 1e6;
@@ -50,8 +51,13 @@ export function createBudget(company) {
             settle(actual, { estimated = false } = {}) {
               if (!open) return;
               open = false;
-              if (actual > 0) spend({ id: missionId, usd: actual, estimated, hold });
-              else company.emit('spend.released', { hold });
+              try {
+                if (actual > 0) spend({ id: missionId, usd: actual, estimated, hold });
+                else company.emit('spend.released', { hold });
+              } catch (error) {
+                // The disk refuses: the hold stays and goes on counting, at the most this request can have cost.
+                if (!diskReason(error)) throw error;
+              }
             },
           };
         },

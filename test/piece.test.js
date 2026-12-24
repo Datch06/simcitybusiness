@@ -169,3 +169,17 @@ test('on the card the piece comes before the lists, and one line leads to the po
   // That a piece is simulated is still said before it is read.
   assert.deepEqual(names(card({ engine: 'demo', brief: '' })), ['muted', 'advice', 'piece']);
 });
+
+test('a chief who could not read the piece says so before it, any other word of theirs comes after', async (t) => {
+  fakePage(t, {});
+  const { deliveryCard } = await import('../web/hud/queue.js');
+  const piece = { el: document.createElement('div'), ready: Promise.resolve(true) };
+  const names = (verdict, checks) => deliveryCard({ settings: { engine: 'api' }, deliveries: [] }, {
+    mission: { title: 'A poster', brief: '', engine: 'api' },
+    data: { id: 'd1', missionId: 'm1', version: 1, summary: 'Done.', checks, review: { by: 'Ann', verdict, note: '' } },
+  }, {}, piece, () => {})[0].children.filter(Boolean).map((n) => (n === piece.el ? 'piece' : n.attributes.class));
+
+  for (const verdict of ['ok', 'fixed']) assert.deepEqual(names(verdict, ['the date']), ['muted', 'link tochecks', 'piece', 'advice', 'checks'], verdict);
+  assert.deepEqual(names('skipped', ['the date']), ['muted', 'advice', 'link tochecks', 'piece', 'checks']);
+  assert.deepEqual(names('skipped'), ['muted', 'advice', 'piece', 'checks']);
+});

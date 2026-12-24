@@ -56,7 +56,8 @@ function questionCard(entry, actions) {
 }
 
 // What the chief said after reading it, and what the employee could not settle alone. Both come after the
-// piece: one line before it says how many points there are, and leads to them.
+// piece: one line before it says how many points there are, and leads to them. A chief who could not read
+// it warns the player, who has to know that before reading.
 function reading(state, { mission, data: d }) {
   if (mission?.engine !== 'api') {
     return { before: state.settings.engine === 'api' && h('p', { class: 'advice', text: t('delivery.simulated') }) };
@@ -69,9 +70,10 @@ function reading(state, { mission, data: d }) {
     list.scrollIntoView({ block: 'nearest' });
     list.focus({ preventScroll: true });
   };
+  const unread = d.review?.verdict === 'skipped';
   return {
-    before: d.checks?.length > 0 && h('button', { type: 'button', class: 'link tochecks', 'data-f': 'toChecks', onclick: go, text: tn('checks.jump', d.checks.length) }),
-    after: [told, list],
+    before: [unread && told, d.checks?.length > 0 && h('button', { type: 'button', class: 'link tochecks', 'data-f': 'toChecks', onclick: go, text: tn('checks.jump', d.checks.length) })],
+    after: [!unread && told, list],
   };
 }
 

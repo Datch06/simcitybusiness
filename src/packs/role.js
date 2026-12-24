@@ -9,6 +9,12 @@ const ROOMS = ['office', 'reception', 'meeting', 'lounge'];
 
 const bad = (file, message) => new GameError('invalid_pack', `${file}: ${message}`);
 
+// The team is sent to the page at every event: what describes a role stays short.
+const SIZES = { title: 60, description: 300, person: 40 };
+function checkSizes(meta, file) {
+  for (const [key, max] of Object.entries(SIZES)) if (meta[key]?.length > max) throw bad(file, `"${key}" is ${max} characters at most.`);
+}
+
 // Front matter between two "---" lines, one "key: value" per line, then the instructions.
 export function parseFront(source, file, fields) {
   const match = /^\ufeff?---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
@@ -26,6 +32,7 @@ export function parseFront(source, file, fields) {
 // roles/<id>.fr.md: the title, the description and the instructions in another language.
 export function parseTranslation(source, file) {
   const { meta, body } = parseFront(source, file, ['title', 'description']);
+  checkSizes(meta, file);
   return Object.fromEntries(Object.entries({ ...meta, instructions: body }).filter(([, value]) => value));
 }
 
@@ -36,7 +43,7 @@ export function parseRole(source, file) {
   if (!ROOMS.includes(meta.room)) throw bad(file, `"room" is one of ${ROOMS.join(', ')}.`);
   const tools = meta.tools.replace(/^\[|\]$/g, '').split(',').map((t) => t.trim()).filter(Boolean);
   if (tools.some((t) => !TOOLS.includes(t))) throw bad(file, `"tools" only holds ${TOOLS.join(', ')}.`);
-  if (meta.person?.length > 40) throw bad(file, '"person" is 40 characters at most.');
+  checkSizes(meta, file);
   if (!instructions) throw bad(file, 'the instructions are empty.');
   return { id: meta.id, title: meta.title, room: meta.room, description: meta.description, tools, instructions, ...(meta.person && { person: meta.person }) };
 }

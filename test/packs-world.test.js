@@ -8,7 +8,7 @@ import { changeRound, foundCompany, hire } from '../src/core/commands-world.js';
 import { checkPack, packContent } from '../src/packs/install.js';
 import { roles } from '../src/templates/index.js';
 import { replay } from '../src/core/reducer.js';
-import { setup, tempDir } from '../scripts/testing.js';
+import { grow, setup, tempDir } from '../scripts/testing.js';
 
 const shop = fileURLToPath(new URL('../packs/small-shop', import.meta.url));
 // Levels and coins are earned through approvals; these tests only need their result.
@@ -88,6 +88,39 @@ test('a French company gets the French words of a pack, and English where there 
   assert.match(role.instructions, /^Tu lis/);
   const english = packContent(company.dir, company.state.packs, 'en')[0].roles.find((r) => r.id === 'shop-numbers');
   assert.equal(english.title, 'Shop numbers');
+});
+
+test('names that every object already has are ids like the others', (t) => {
+  const dir = tempDir(t);
+  fs.cpSync(shop, dir, { recursive: true });
+  const good = JSON.parse(fs.readFileSync(path.join(shop, 'pack.json'), 'utf8'));
+  const only = (list) => [{ ...good[list][0], id: 'constructor' }];
+  fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify({
+    ...good, kinds: [...new Set([...good.kinds, 'decor'])], rooms: only('rooms'), rounds: only('rounds'),
+    decor: [{ itemId: 'constructor', name: 'Plant', price: 5 }], fr: { name: 'Boutique', rooms: {}, rounds: {}, decor: {} },
+  }));
+  const { company } = setup(t);
+  foundCompany(company, { name: 'Test', locale: 'fr' });
+  grow(company, { level: 2 });
+  const { roomId } = addPack(company, { path: dir, openRooms: true, addRounds: true });
+  assert.equal(company.state.rooms.find((r) => r.id === roomId).name, good.rooms[0].name);
+  assert.equal(company.state.rounds[0].title, good.rounds[0].title);
+  assert.equal(packContent(company.dir, company.state.packs, 'fr')[0].decor[0].name, 'Plant');
+});
+
+test('the title and the description of a role have a size, in every language', (t) => {
+  const role = path.join('roles', 'shop-numbers');
+  for (const [file, change, ok] of [
+    [`${role}.md`, ['title', 60], true], [`${role}.md`, ['title', 61], false], [`${role}.fr.md`, ['title', 61], false],
+    [`${role}.md`, ['description', 300], true], [`${role}.md`, ['description', 301], false], [`${role}.fr.md`, ['description', 190_000], false],
+  ]) {
+    const dir = tempDir(t);
+    fs.cpSync(shop, dir, { recursive: true });
+    const [key, size] = change;
+    const source = fs.readFileSync(path.join(dir, file), 'utf8');
+    fs.writeFileSync(path.join(dir, file), source.replace(new RegExp(`^${key}:.*$`, 'm'), `${key}: ${'word '.repeat(size).slice(0, size - 1)}x`));
+    assert.equal(checkPack(dir).ok, ok, `${file} ${key} ${size}`);
+  }
 });
 
 test('the example of docs/PACKS.md is accepted, and a translation of nothing is refused', (t) => {

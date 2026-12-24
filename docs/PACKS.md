@@ -100,7 +100,7 @@ The Packs tab shows, for a pack that comes with the game: `about`, the people, a
 - `version` is `1.2.3`. `name` is 60 characters at most, `author` 80, `license` 40.
 - `about` is optional, 200 characters at most.
 - `kinds` names exactly the lists that are present: `roles`, `rooms`, `decor`, `rounds`, `samples` (1 to 50 entries each). Unknown keys are refused.
-- Role front matter: `id`, `title`, `room` (`office`, `reception`, `meeting`, `lounge`), `description`, `tools` (`read`, `write`, `web`). All required. `person` is optional, 40 characters at most.
+- Role front matter: `id`, `title`, `room` (`office`, `reception`, `meeting`, `lounge`), `description`, `tools` (`read`, `write`, `web`). All required. `title` is 60 characters at most, `description` 300. `person` is optional, 40 at most.
 - Room: `id`, `name` (40), `kind` (`office`, `meeting`, `lounge`), `color` (`#rrggbb`), and `theme` if you want one.
 - Decor: `itemId`, `name` (40), `price` (1 to 10000).
 - Task: `id`, `title` (140), `brief` (2000), `roleId` (a role of this pack), `days` (`mon` to `sun`, no repeat), `at` (`09:00`).

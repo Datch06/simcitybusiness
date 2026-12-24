@@ -7,7 +7,7 @@
 ![A short game: a lead brings a question to the boss, two pieces of work are approved, then a mistake is spotted and sent back](docs/images/play.gif)
 
 
-Early version. The demo company works from start to finish. Real work with an AI key is written but has never been run with a real key.
+Early version. The demo company works from start to finish. Real work with an AI key works too, but has only been tried on four short jobs so far.
 
 ## Start in two minutes
 
@@ -47,7 +47,16 @@ The last picture is the layout for narrow screens. You cannot open the game from
 ## Real work with your own key
 
 The game can call the Anthropic API with **your** API key. Anthropic then bills **you**.
-**Nobody has tried this with a real key yet.** It is tested against a fake server only, so check your first bill.
+**It has been tried with a real key on one day only**, December 24, 2026, by its authors, on a Mac, with the default model. Four short made-up jobs were all handed in:
+
+| Job | Counted by the game | Time |
+|---|---|---|
+| A short product page, then one fix | 0.10 $ | 18 s, then 10 s |
+| A one-page site for a market stall | 0.15 $ | 41 s |
+| A price table, with web searches | 0.39 $ | 55 s |
+| A Christmas card, with one question to the boss | 0.06 $ | 21 s, without the wait for the answer |
+
+These amounts have not been compared with Anthropic's bill, and no job has hit a limit with a real key. So check your first bill.
 
 ```
 node bin/cli.js key
@@ -70,7 +79,7 @@ These are estimates computed by the game: only Anthropic's invoice counts. Set a
 | `claude-sonnet-5-6` | 2 $ | 10 $ |
 | `claude-haiku-5-5` (prompts up to 100,000 tokens) | 0.10 $ | 0.50 $ |
 
-A web search costs 0.01 $. Prices read on 2026-12-23 on the [official page](https://platform.claude.com/docs/en/about-claude/pricing); they can change. Details in [docs/ENGINES.md](docs/ENGINES.md).
+A web search costs 0.01 $. Prices read on 2026-12-24 on the [official page](https://platform.claude.com/docs/en/about-claude/pricing); they can change. Details in [docs/ENGINES.md](docs/ENGINES.md).
 
 ## Where your data stays
 

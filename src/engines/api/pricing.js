@@ -1,4 +1,4 @@
-// Prices in USD per million tokens, read on 2026-12-23 from the official pages:
+// Prices in USD per million tokens, read on 2026-12-24 from the official pages:
 //   https://platform.claude.com/docs/en/about-claude/pricing  (tokens, cache, web search)
 //   https://platform.claude.com/docs/en/models/overview       (model ids, default effort)
 // Every amount the game shows is an estimate: the invoice of the API provider is what counts.

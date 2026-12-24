@@ -7,7 +7,7 @@
 ![Une courte partie : un chef apporte une question, deux travaux sont validés, puis une erreur est repérée et renvoyée](docs/images/play.gif)
 
 
-Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA est écrit, mais n'a jamais tourné avec une vraie clé.
+Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA marche aussi, mais n'a été essayé que sur quatre petites missions.
 Les images viennent de la version anglaise.
 
 ## Lancer en deux minutes
@@ -48,7 +48,16 @@ La dernière image est la mise en page des écrans étroits. On ne peut pas enco
 ## Le travail réel avec ta clé
 
 Le jeu sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'Anthropic facture.
-**Personne ne l'a encore essayé avec une vraie clé.** Ce n'est essayé que contre un faux serveur : surveille ta première facture.
+**L'essai avec une vraie clé n'a duré qu'un jour**, le 24 décembre 2026, fait par ses auteurs, sur un Mac, avec le modèle par défaut. Quatre petites missions inventées ont toutes été rendues :
+
+| Mission | Compté par le jeu | Durée |
+|---|---|---|
+| Une courte fiche produit, puis une correction | 0,10 $ | 18 s, puis 10 s |
+| Une page web pour un stand de marché | 0,15 $ | 41 s |
+| Un tableau de prix, avec recherches sur le web | 0,39 $ | 55 s |
+| Une carte de Noël, avec une question au patron | 0,06 $ | 21 s, sans compter l'attente de la réponse |
+
+Ces montants n'ont pas été comparés à la facture d'Anthropic, et aucune mission n'a atteint une limite avec une vraie clé. Surveille donc ta première facture.
 
 ```
 node bin/cli.js key
@@ -71,7 +80,7 @@ Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte.
 | `claude-sonnet-5-6` | 2 $ | 10 $ |
 | `claude-haiku-5-5` (demandes jusqu'à 100 000 jetons) | 0,10 $ | 0,50 $ |
 
-Une recherche sur le web coûte 0,01 $. Prix lus le 23/12/2026 sur la [page officielle](https://platform.claude.com/docs/en/about-claude/pricing) ; ils peuvent changer. Détails (en anglais) : [docs/ENGINES.md](docs/ENGINES.md).
+Une recherche sur le web coûte 0,01 $. Prix lus le 24/12/2026 sur la [page officielle](https://platform.claude.com/docs/en/about-claude/pricing) ; ils peuvent changer. Détails (en anglais) : [docs/ENGINES.md](docs/ENGINES.md).
 
 ## Où restent les données
 

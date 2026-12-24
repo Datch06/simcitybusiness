@@ -28,6 +28,7 @@ const plannedOn = (day, at) => {
 export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000, tickMs = 5000, onActivity = () => {} } = {}) {
   const running = new Map(); // missionId -> AbortController
   const judging = new Map(); // questionId -> { mission, controller }
+  const underWay = new Set(); // the promises of both
   let timer = null;
   let unsubscribe = null;
   let scheduled = false;
@@ -93,10 +94,15 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       ...(isReal(mission) && { model: company.state.settings.model }),
     });
     running.set(mission.id, controller);
-    step(mission.id, controller).finally(() => {
+    track(step(mission.id, controller).finally(() => {
       if (running.get(mission.id) === controller) running.delete(mission.id);
       schedule();
-    });
+    }));
+  }
+
+  function track(work) {
+    underWay.add(work);
+    work.finally(() => underWay.delete(work));
   }
 
   async function step(id, controller) {
@@ -221,7 +227,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       if (asleep(company.state, mission)) continue;
       const controller = new AbortController();
       judging.set(question.id, { mission, controller });
-      judge(question.id, controller).catch((error) => { if (!stalled(error)) throw error; }).finally(() => judging.delete(question.id));
+      track(judge(question.id, controller).catch((error) => { if (!stalled(error)) throw error; }).finally(() => judging.delete(question.id)));
     }
   }
 
@@ -290,6 +296,8 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
       clearInterval(timer);
       for (const controller of running.values()) controller.abort();
       for (const { controller } of judging.values()) controller.abort();
+      // Settled once nothing of this runner can write any more.
+      return Promise.allSettled([...underWay]);
     },
   };
 }

@@ -25,32 +25,34 @@ export function checkWrite(req, token) {
   }
 }
 
-export function readBody(req) {
+export function readText(req, limit = BODY_LIMIT) {
   return new Promise((resolve, reject) => {
-    const tooBig = () => new GameError('too_large', 'The request body is limited to 256 KB.', 413);
-    if (Number(req.headers['content-length']) > BODY_LIMIT) return reject(tooBig());
+    const tooBig = () => new GameError('too_large', `The request body is limited to ${limit / 1024} KB.`, 413);
+    if (Number(req.headers['content-length']) > limit) return reject(tooBig());
     const chunks = [];
     let size = 0;
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size <= BODY_LIMIT) chunks.push(chunk);
+      if (size <= limit) chunks.push(chunk);
       else reject(tooBig());
     });
     req.on('error', reject);
-    req.on('end', () => {
-      if (!size) return resolve({});
-      if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
-        return reject(new GameError('bad_type', 'Send JSON (content-type: application/json).', 415));
-      }
-      try {
-        const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Error('not an object');
-        resolve(body);
-      } catch {
-        reject(new GameError('bad_json', 'The body must be a JSON object.'));
-      }
-      return undefined;
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     return undefined;
   });
+}
+
+export async function readBody(req) {
+  const text = await readText(req);
+  if (!text) return {};
+  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
+    throw new GameError('bad_type', 'Send JSON (content-type: application/json).', 415);
+  }
+  try {
+    const body = JSON.parse(text);
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Error('not an object');
+    return body;
+  } catch {
+    throw new GameError('bad_json', 'The body must be a JSON object.');
+  }
 }

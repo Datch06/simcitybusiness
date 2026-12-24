@@ -12,7 +12,26 @@ Les images viennent de la version anglaise.
 
 ## Lancer en deux minutes
 
-Il te faut [git](https://git-scm.com/) et [Node.js](https://nodejs.org/) 20 ou plus. Il n'y a rien d'autre à installer :
+Il te faut [Node.js](https://nodejs.org/) 20 ou plus. Le jeu lui-même n'a rien à installer.
+
+### Sans git, par double-clic
+
+1. Sur la page de ce dépôt, appuie sur le bouton vert **Code**, puis sur **Download ZIP**.
+2. Décompresse le fichier. Sous Windows, fais un clic droit dessus et choisis **Extraire tout** : le jeu ne démarre pas depuis l'intérieur du ZIP.
+3. Dans le dossier, double-clique sur `Start on Mac.command` ou `Start on Windows.bat`. Sous Linux, fais un clic droit sur `start.sh` et choisis **Exécuter comme un programme** si ton gestionnaire de fichiers le propose, ou tape `sh start.sh` dans un terminal ouvert dans ce dossier.
+
+Une fenêtre de texte s'ouvre, puis ton navigateur. Fermer la fenêtre de texte arrête le jeu. Si Node.js manque ou est trop ancien, la fenêtre dit où le prendre : rien n'est téléchargé ni installé à ta place.
+
+Ton ordinateur peut t'avertir, parce que ces fichiers viennent d'internet et ne sont pas signés. **Ce chemin par double-clic n'a pas encore été essayé sur un vrai ordinateur**, et les mots peuvent être différents chez toi :
+
+- **Mac :** ferme l'avertissement, ouvre **Réglages Système**, puis **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**. Sur un macOS plus ancien, fais un clic droit sur le fichier, choisis **Ouvrir**, puis encore **Ouvrir**.
+- **Windows :** sur « Windows a protégé votre ordinateur », appuie sur **Informations complémentaires**, puis sur **Exécuter quand même**. Sur « Fichier ouvert - Avertissement de sécurité », appuie sur **Exécuter**.
+
+N'accepte que pour une copie que tu as téléchargée toi-même depuis ce dépôt.
+
+### Avec git
+
+Il te faut aussi [git](https://git-scm.com/) :
 
 ```
 git clone https://github.com/Datch06/simcityoffice.git
@@ -20,8 +39,11 @@ cd simcityoffice
 node bin/cli.js --demo --lang fr
 ```
 
-Ton navigateur s'ouvre sur une petite entreprise déjà au travail. Sinon, ouvre l'adresse écrite dans le terminal.
 Ctrl+C dans le terminal arrête le jeu.
+
+### Ensuite
+
+Ton navigateur s'ouvre sur une petite entreprise déjà au travail. Sinon, ouvre l'adresse écrite dans la fenêtre de texte ou dans le terminal.
 
 **La démonstration ne demande ni IA, ni clé, ni compte, ni réseau.** Son travail est un texte d'exemple, fait pour montrer le jeu.
 

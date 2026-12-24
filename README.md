@@ -11,7 +11,26 @@ Early version. The demo company works from start to finish. Real work with an AI
 
 ## Start in two minutes
 
-You need [git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or later. There is nothing else to install:
+You need [Node.js](https://nodejs.org/) 20 or later. The game itself has nothing to install.
+
+### Without git, by double-click
+
+1. On the page of this repository, press the green **Code** button, then **Download ZIP**.
+2. Unzip the file. On Windows, right-click it and choose **Extract All**: the game does not start from inside the ZIP.
+3. In the folder, double-click `Start on Mac.command` or `Start on Windows.bat`. On Linux, right-click `start.sh` and choose **Run as a program** if your file manager offers it, or type `sh start.sh` in a terminal opened in that folder.
+
+A text window opens, then your browser. Closing the text window stops the game. If Node.js is missing or too old, the window says where to get it: nothing is downloaded or installed for you.
+
+Your computer may warn you, because these files come from the internet and are not signed. **This double-click path has not been tried on a real computer yet**, and the words may differ on yours:
+
+- **Mac:** close the warning, open **System Settings**, then **Privacy & Security**, and press **Open Anyway**. On an older macOS, right-click the file, choose **Open**, then **Open** again.
+- **Windows:** on "Windows protected your PC", press **More info**, then **Run anyway**. On "Open File - Security Warning", press **Run**.
+
+Accept this only for a copy you downloaded from this repository yourself.
+
+### With git
+
+You also need [git](https://git-scm.com/):
 
 ```
 git clone https://github.com/Datch06/simcityoffice.git
@@ -19,8 +38,11 @@ cd simcityoffice
 node bin/cli.js --demo
 ```
 
-Your browser opens on a small company that is already at work. If it does not, open the address printed in the terminal.
 Press Ctrl+C in the terminal to stop. Add `--lang fr` for French.
+
+### Then
+
+Your browser opens on a small company that is already at work. If it does not, open the address printed in the text window or the terminal.
 
 **The demo needs no AI, no key, no account and no network.** Its work is sample text, made to show how the game plays.
 

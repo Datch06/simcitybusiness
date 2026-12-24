@@ -1,2 +1,4 @@
 # The same line endings everywhere, Windows included.
 * text=auto eol=lf
+# Except for cmd.exe, which can lose its way in a batch file without CR LF.
+*.bat text eol=crlf

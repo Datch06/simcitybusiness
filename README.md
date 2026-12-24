@@ -1,4 +1,4 @@
-# <!-- name -->BOSS<!-- /name -->
+# <!-- name -->SimCityOffice<!-- /name -->
 
 [Français](README.fr.md)
 
@@ -6,7 +6,7 @@
 
 ![A short game: a lead brings a question to the boss, two pieces of work are approved, then a mistake is spotted and sent back](docs/images/play.gif)
 
-<!-- working -->"BOSS" is a working name: it will change.<!-- /working -->
+
 Early version. The demo company works from start to finish. Real work with an AI key is written but has never been run with a real key.
 
 ## Start in two minutes
@@ -15,8 +15,8 @@ You need [git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or la
 Copy the address of this repository from the green **Code** button, and put it in place of `REPOSITORY_ADDRESS`:
 
 ```
-git clone REPOSITORY_ADDRESS boss
-cd boss
+git clone REPOSITORY_ADDRESS simcityoffice
+cd simcityoffice
 node bin/cli.js --demo
 ```
 
@@ -74,7 +74,7 @@ A web search costs 0.01 $. Prices read on 2026-12-23 on the [official page](http
 
 ## Where your data stays
 
-- Everything is written in `~/.boss`, in your home folder. The demo uses `~/.boss/demo`. Use `--data DIR` to choose another folder.
+- Everything is written in `~/.simcityoffice`, in your home folder. The demo uses `~/.simcityoffice/demo`. Use `--data DIR` to choose another folder.
 - Your key is in the file `key` of that folder, readable by you only. The page never receives it.
 - With the demo, nothing leaves your computer.
 - With real work, what the employee needs (the mission, its files, your house rules) is sent to Anthropic.
@@ -127,6 +127,8 @@ The game on your computer is free and stays free. Later we plan to sell what cos
 ## Help and contribute
 
 [CONTRIBUTING.md](CONTRIBUTING.md) to change the game, [SECURITY.md](SECURITY.md) to report a security flaw.
+
+This game is an independent project. It is not made, sponsored or approved by Electronic Arts, the owner of the SimCity trademark.
 
 ## License
 

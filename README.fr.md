@@ -1,4 +1,4 @@
-# <!-- name -->BOSS<!-- /name -->
+# <!-- name -->SimCityOffice<!-- /name -->
 
 [English](README.md)
 
@@ -6,7 +6,7 @@
 
 ![Une courte partie : un chef apporte une question, deux travaux sont validés, puis une erreur est repérée et renvoyée](docs/images/play.gif)
 
-<!-- working -->« BOSS » est un nom de travail : il va changer.<!-- /working -->
+
 Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA est écrit, mais n'a jamais tourné avec une vraie clé.
 Les images viennent de la version anglaise.
 
@@ -16,8 +16,8 @@ Il te faut [git](https://git-scm.com/) et [Node.js](https://nodejs.org/) 20 ou p
 Copie l'adresse de ce dépôt avec le bouton vert **Code**, et mets-la à la place de `REPOSITORY_ADDRESS` :
 
 ```
-git clone REPOSITORY_ADDRESS boss
-cd boss
+git clone REPOSITORY_ADDRESS simcityoffice
+cd simcityoffice
 node bin/cli.js --demo --lang fr
 ```
 
@@ -75,7 +75,7 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 23/12/2026 sur la [page offi
 
 ## Où restent les données
 
-- Tout s'écrit dans `~/.boss`, dans ton dossier personnel. La démonstration utilise `~/.boss/demo`. `--data DOSSIER` en choisit un autre.
+- Tout s'écrit dans `~/.simcityoffice`, dans ton dossier personnel. La démonstration utilise `~/.simcityoffice/demo`. `--data DOSSIER` en choisit un autre.
 - Ta clé est dans le fichier `key` de ce dossier, lisible par toi seul. La page ne la reçoit jamais.
 - Avec la démonstration, rien ne sort de ton ordinateur.
 - Avec le travail réel, ce dont l'employé a besoin (la mission, ses fichiers, tes règles maison) est envoyé à Anthropic.
@@ -128,6 +128,8 @@ Le jeu sur ton ordinateur est gratuit et le reste. Plus tard, nous pensons vendr
 ## Aider
 
 [CONTRIBUTING.md](CONTRIBUTING.md) pour changer le jeu, [SECURITY.md](SECURITY.md) pour signaler un défaut de sécurité.
+
+Ce jeu est un projet indépendant. Il n’est ni fait, ni parrainé, ni approuvé par Electronic Arts, propriétaire de la marque SimCity.
 
 ## Licence
 

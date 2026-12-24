@@ -2,6 +2,7 @@
 // conversation cannot change: running the search apart makes the limit per mission real, and keeps
 // what comes from the web inside a tool result.
 // https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool (read 2026-12-23)
+import { promptTokens } from './pricing.js';
 import { paidRequest } from './request.js';
 import { ToolError } from './files.js';
 
@@ -17,7 +18,7 @@ export async function webSearch({ send, key, meter, signal, onWait, model, sessi
   if (typeof query !== 'string' || !query.trim()) throw new ToolError('"query" is required.');
   if (session.searches >= SEARCHES) throw new ToolError(`No search left: a mission has ${SEARCHES}.`);
   const reply = await ask({
-    send, key, meter, signal, onWait, searches: 1, cap: 3000, floor: 500,
+    send, key, meter, signal, onWait, searches: 1, searchTokens: session.searchTokens, cap: 3000, floor: 500,
     body: {
       model, system: SYSTEM, tools: [SERVER_TOOL], output_config: { effort: 'low' },
       messages: [{ role: 'user', content: query.trim().slice(0, 300) }],
@@ -25,6 +26,7 @@ export async function webSearch({ send, key, meter, signal, onWait, model, sessi
   });
   if (reply.short) throw new ToolError('No budget left for a search. Go on without it, and say so in "to_check".');
   session.searches += 1;
+  session.searchTokens = Math.max(session.searchTokens ?? 0, promptTokens(reply.message.usage));
   const { content, stop_reason: stop } = reply.message;
   const broken = content.find((b) => b.type === 'web_search_tool_result' && b.content?.type === 'web_search_tool_result_error');
   if (broken || stop === 'refusal') throw new ToolError('The search failed.');

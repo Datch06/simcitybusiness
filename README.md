@@ -61,7 +61,7 @@ In the game, open **Office book**, then **Settings**, and choose **Real work**. 
 
 **When something stops** (no network, key refused, limit reached), nothing is lost. The game says why in one sentence, and the work goes on from where it was.
 
-**What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job.
+**What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job. One thing can go past these limits: a web search, because nobody knows beforehand how much it brings back. It is counted, then the game stops.
 These are estimates computed by the game: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
 
 | Model | Input, per million tokens | Output, per million tokens |
@@ -130,4 +130,4 @@ The game on your computer is free and stays free. Later we plan to sell what cos
 
 ## License
 
-[Apache 2.0](LICENSE). The 3D view uses [three.js](web/vendor/three/) r187 under the MIT license, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[Apache 2.0](LICENSE). The 3D view uses [three.js](web/vendor/three/) r187 under the MIT license, with earcut under the ISC license, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

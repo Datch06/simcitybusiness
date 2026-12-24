@@ -46,7 +46,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - `max_tokens` is lowered to what the budgets still allow. Below 3,000 tokens nothing is sent: the job stops with `budget_mission`, or all real work pauses with `budget_day`.
 - When a job gets close to its limit, the employee is told to hand in what is there and to say what is missing.
 - After the answer, the real usage replaces what was put aside, cache reads and writes included. A request that was cut after it left is counted at its worst case, because the API does not say what it billed: the page then shows "up to".
-- One part cannot be bounded beforehand: the size of the pages a web search brings back. The game puts aside 15,000 tokens for it, then counts what was really used.
+- One part cannot be bounded beforehand: the size of the pages a web search brings back. The game puts aside 15,000 tokens for it, then counts what was really used. So one search can go past a limit; the next one of the same job sets aside what the biggest one brought. The page and the README say it.
 - Prices live in `src/engines/api/pricing.js` with the address of the official price page and the date they were read. The amount shown is an estimate and says so.
 - Before a job, the player reads what one usually costs: our own guess at first, then the middle value of their last ten jobs with this model.
 

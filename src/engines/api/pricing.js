@@ -21,6 +21,7 @@ export const DEFAULT_MODEL = 'claude-opus-5-6';
 
 export const SEARCH_USD = 10 / 1000;
 // The size of search results is not known in advance: this allowance per search is our own guess.
+// Once a search of the mission has brought more, the next one sets that much aside.
 export const SEARCH_TOKENS = 15_000;
 
 export const rateFor = (model, promptTokens) =>
@@ -46,8 +47,8 @@ const ORDINARY = { input_tokens: 8000, output_tokens: 5000 };
 export const guessCost = (model) => costOf(model, ORDINARY);
 
 // The most a request can cost: the whole prompt written to the cache, the whole answer used.
-export function worstInput(model, inputTokens, searches = 0) {
-  const tokens = inputTokens + searches * SEARCH_TOKENS;
+export function worstInput(model, inputTokens, searches = 0, each = 0) {
+  const tokens = inputTokens + searches * Math.max(SEARCH_TOKENS, each);
   return (tokens * rateFor(model, tokens).write5m) / MTOK + searches * SEARCH_USD;
 }
 

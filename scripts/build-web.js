@@ -28,7 +28,7 @@ export const STAND_INS = {
 };
 const GAME = ['play/start.js', 'play/api.js', 'web/app.js'];
 const OFFICE = 'web/scene/index.js';
-const EXTRAS = ['web/hud/style.css', 'web/i18n/en.json', 'web/i18n/fr.json', 'play/style.css', 'play/cover.en.webp', 'play/cover.fr.webp', 'web/vendor/three/LICENSE', 'LICENSE'];
+const EXTRAS = ['web/hud/style.css', 'web/i18n/en.json', 'web/i18n/fr.json', 'play/style.css', 'play/cover.en.webp', 'play/cover.fr.webp', 'web/vendor/three/LICENSE', 'web/vendor/three/LICENSE-earcut', 'LICENSE'];
 const PAGES = { en: 'index.html', fr: 'fr.html' };
 const PICTURES = { en: 'share.en.jpg', fr: 'share.fr.jpg' };
 const README = { en: '#start-in-two-minutes', fr: '/blob/main/README.fr.md#lancer-en-deux-minutes' };

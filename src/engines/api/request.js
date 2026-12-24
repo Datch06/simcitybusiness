@@ -17,14 +17,14 @@ function inputBound(body, tokens) {
 }
 
 // The most a request with this much room for its answer can cost.
-export function worstCase(body, { tokens = null, searches = 0, output = MIN_TOKENS } = {}) {
+export function worstCase(body, { tokens = null, searches = 0, searchTokens = 0, output = MIN_TOKENS } = {}) {
   const input = inputBound(body, tokens);
-  return worstInput(body.model, input, searches) + output * outputPrice(body.model, input);
+  return worstInput(body.model, input, searches, searchTokens) + output * outputPrice(body.model, input);
 }
 
 // -> { message, capped } , or { short: 'budget_mission' | 'budget_day', needUsd } when nothing was sent
-export async function paidRequest({ send, key, meter, signal, body, onWait, tokens = null, searches = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
-  const fixed = worstCase(body, { tokens, searches, output: 0 });
+export async function paidRequest({ send, key, meter, signal, body, onWait, tokens = null, searches = 0, searchTokens = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
+  const fixed = worstCase(body, { tokens, searches, searchTokens, output: 0 });
   const price = outputPrice(body.model, inputBound(body, tokens));
   const maxTokens = Math.min(cap, Math.floor((meter.left() - fixed) / price));
   const needUsd = fixed + floor * price;

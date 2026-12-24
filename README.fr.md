@@ -62,7 +62,7 @@ Dans le jeu, ouvre **Le carnet**, puis **Réglages**, et choisis **Vrai travail*
 
 **Quand ça s'arrête** (pas de réseau, clé refusée, limite atteinte), rien n'est perdu. Le jeu dit pourquoi en une phrase, et le travail reprend là où il en était.
 
-**Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission.
+**Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission. Une seule chose peut dépasser ces limites : une recherche web, car personne ne sait d'avance combien elle rapporte. Elle est comptée, puis le jeu s'arrête.
 Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
 
 | Modèle | Entrée, par million de jetons | Sortie, par million de jetons |

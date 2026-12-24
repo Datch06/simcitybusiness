@@ -44,7 +44,7 @@ test('the page holds everything it asks for, by relative addresses, and nothing 
   const shipped = files.map((f) => f.replace(`${folder}/`, ''));
   // The code that speaks to an AI service, holds a key or opens a port is not even there.
   assert.deepEqual(shipped.filter((f) => /^src\/(engines\/api\/(?!key|pricing)|engines\/index|server\/(?!routes)|game|key-command)|^web\/hud\/api\.js|^bin\//.test(f)), []);
-  assert.ok(['web/app.js', 'src/core/reducer.js', 'src/engines/demo.js', 'web/scene/index.js', 'web/vendor/three/LICENSE'].every((f) => shipped.includes(f)));
+  assert.ok(['web/app.js', 'src/core/reducer.js', 'src/engines/demo.js', 'web/scene/index.js', 'web/vendor/three/LICENSE', 'web/vendor/three/LICENSE-earcut'].every((f) => shipped.includes(f)));
   // The same files as the local game, to the byte. Only the comments of the 3D library are left out.
   for (const file of shipped.filter((f) => /^(src|web|play)\//.test(f) && !f.includes('/three/three.'))) {
     assert.ok(nodeFs.readFileSync(nodePath.join(out, folder, file)).equals(nodeFs.readFileSync(nodePath.join(ROOT, file))), file);

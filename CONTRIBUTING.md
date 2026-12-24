@@ -28,6 +28,10 @@ Commit with the private address your git service gives you (on GitHub: Settings,
 - An agent's text is data: never turn it into markup or commands.
 - Nothing may send, publish, pay or delete outside a mission folder.
 
+## Before the repository becomes public
+
+For the owner: turn on **Private vulnerability reporting** in the security settings of the repository, then check that the **Report a vulnerability** button is there. It is off by default, and [SECURITY.md](SECURITY.md) sends people to it.
+
 ## License
 
 Your contribution is published under the [Apache 2.0 license](LICENSE) of the project.

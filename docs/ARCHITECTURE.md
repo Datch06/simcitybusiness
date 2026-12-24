@@ -15,20 +15,29 @@ It is a video game on the surface and a decision system underneath. The game is 
 ## Rules that never bend
 
 1. **Local first.** The server listens on `127.0.0.1` only. No account, no telemetry, no outgoing call except the ones the chosen engine makes.
-2. **Zero runtime dependency.** Node 20 or later, plain ES modules, no build step. The only vendored library is three.js (MIT).
-3. **Safe by default.** An employee works inside its own mission folder. No shell command, no access to the rest of the disk unless the boss turns it on.
+2. **Zero runtime dependency.** Node 20 or later, plain ES modules, no build step for the installed game. The only vendored library is three.js (MIT), which holds a copy of earcut (ISC).
+3. **Safe by default.** An employee works inside its own mission folder. No shell command, no access to the rest of the disk.
 4. **The seal.** An approval is worth only for the exact version the boss saw: it carries the SHA-256 of the files. If anything changes, the approval is void and the piece comes back.
 5. **Nothing leaves without the boss.** No level, no trust score and no pack can ever unlock sending, publishing, paying or deleting outside the mission folder.
 6. **Try it for free.** The `demo` engine plays a whole company without any AI and without any key.
-7. **English and French** from day one. No user-facing string in the code: everything goes through `web/i18n/*.json`.
+7. **English and French** from day one. No user-facing string in the code: the page reads `web/i18n/*.json`, the terminal and the company journal `src/i18n/*.json`. The start files, which run before Node, hold their own two lines.
 
 ## Layout
 
 ```
-bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--no-open]
-src/config.js           name, slug, version, defaults
+bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr] [--speed N] [--no-open]
+                        also: key [--forget], open FILE
+Start on Mac.command, Start on Windows.bat, start.sh   the demo by double-click
+src/config.js           name, slug, version, public addresses, data folder
+src/game.js             wires the company, the runner and the server
+src/demo-setup.js       the demo company of a first launch
 src/core/store.js       append-only event log (events.jsonl) + snapshot, crash safe
-src/core/company.js     commands -> events, and the pure reducer apply(state, event)
+src/core/company.js     opens a company: the only place events are born
+src/core/commands-*.js  what the player can ask: each one checks, then emits events
+src/core/reducer.js, reduce-*.js   the pure reducer apply(state, event)
+src/core/state.js, derive.js       initial and public state, what each employee is doing
+src/core/delivery.js    the files handed in, and their seal
+src/core/options.js     what the page reads to build its forms
 src/core/disk.js        what happens when the disk refuses to write
 src/core/held.js        renaming and deleting what another program holds for a moment (Windows)
 src/core/names.js       file names every system can keep
@@ -46,7 +55,10 @@ src/open-browser.js     the command that opens the browser, on each system
 src/save-file.js        a demo company in one file: `node bin/cli.js open FILE`
 src/save-keeping.js     the same from the settings of the installed game, with a safety copy
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
+src/templates/          the starting team, the roles and the shop
+src/i18n/               texts of the terminal and of the company journal
 src/server/http.js      static files, REST, Server-Sent Events
+src/server/security.js  who may ask what, and how big
 src/server/routes.js    the table of commands, without a word about HTTP: the web page uses it too
 web/index.html          one page
 web/app.js              wires state, scene and HUD together
@@ -57,6 +69,8 @@ web/i18n/en.json fr.json
 web/vendor/three/       three.js, LICENSE, PROVENANCE.txt
 play/                   what the demo needs to run in a page without a server (see below)
 scripts/build-web.js    makes that page: dist-web/
+scripts/leak-scan.js    refuses keys and personal data before they are published
+scripts/set-name.js     changes the name of the game and its public addresses
 packs/                  packs shipped with the game
 test/                   node --test
 ```
@@ -107,7 +121,7 @@ test/                   node --test
     id, name, roleId, title, roomId, isChief,
     look: { seed: 1234 },                     // everything visual derives from the seed
     xp, level, trust: 0..100,
-    status: 'idle'|'walking'|'working'|'asking'|'waiting'|'presenting'|'celebrating'|'off',
+    status: 'idle'|'working'|'asking'|'waiting'|'presenting',
     missionId: null|id, activity: 'short sentence, what they are doing now'
   }],
   missions: [{
@@ -116,6 +130,7 @@ test/                   node --test
     deliveryId: null|id, questionIds: [], error: null|string,
     engine: 'demo'|'api',                     // chosen when the mission is created, never changed: simulated work is never paid
     web: false,                               // its trade searches the web: priced apart
+    model?: 'claude-…',                       // real work: the model of its last start
     needsYou, costUsd, unsureUsd, extraUsd, needUsd,  // failed but can go on; spent; of which only an upper bound; money added; missing
     attached?: [{ path: 'attached/notes.txt', bytes, sha256 }]   // files given with the job, in its folder
   }],
@@ -151,13 +166,15 @@ test/                   node --test
 Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day` is the player's own calendar day; journals written by 0.1.0 do not have it and use the date of `at`. Types:
 
 `company.created` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
-`mission.created` `mission.started` `mission.spent` `mission.failed` `mission.retried` `mission.closed`
+`mission.created` `mission.started` `mission.requeued` `mission.spent` `mission.failed` `mission.retried` `mission.closed`
 `spend.held` `spend.released` `work.paused` `work.resumed`
 `question.asked` `question.escalated` `question.answered`
 `delivery.submitted` `delivery.decided`
 `rule.added` `rule.removed` `rule.used`
 `round.added` `round.changed` `round.ran` `round.removed`
 `decor.bought` `decor.moved` `pack.installed` `pack.removed` `quest.claimed` `daily.claimed`
+
+The reducer reads `room.renamed`, `employee.moved`, `employee.renamed`, `employee.left` and `decor.moved`, but no command writes them today.
 
 A line is written whole or not at all. When the disk refuses, the command fails with `disk_full` or `disk_error` (507), nothing new starts, and the runner asks the disk again at each tick. A journal found damaged is repaired at the start: the lines that can be read stay, what depended on a lost line goes with it, sequence numbers are kept (there may be holes), and the old file stays next to it as `events.damaged-<date>.jsonl`.
 
@@ -183,7 +200,7 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/missions/:id/stop` | | |
 | `POST /api/missions/:id/retry` | `{moreUsd?}` | a job that stopped goes on from where it was, with more money if given |
 | `POST /api/work/resume` | | ends a pause of real work. It comes back if nothing changed |
-| `POST /api/questions/:id/answer` | `{text, remember: bool}` | `remember` keeps "question → answer" with the house rules: the question on one line, 300 characters at most |
+| `POST /api/questions/:id/answer` | `{text, remember: bool}` | `text` is 8000 characters at most. `remember` keeps "question → answer" with the house rules when the answer is 2000 at most: the question on one line, 300 characters at most |
 | `POST /api/deliveries/:id/decide` | `{version, seal, decision, note}` | 409 `{error:'changed'}` if the seal no longer matches the files on disk |
 | `GET /api/deliveries/:id/file?path=` | | raw file, inside the mission folder only, `Content-Security-Policy: sandbox` |
 | `POST /api/employees` | `{roleId, roomId, name?}` | hire (costs coins above the starting team) |
@@ -227,10 +244,10 @@ export default {
 - Some demo pieces hide a mistake against the brief (`src/engines/demo/pieces.*.json`). The core keeps it in `private.flaws`: it is on disk, never in the page before the decision. Approved unseen, the piece pays 15 coins and the page says what was missed. Sent back, the next version still pays x1.5: reading must never cost anything.
 - `QUESTS` is an ordered chain, each goal leading to the next. A new one appears in old saves too. The goal of the day (3 approvals) comes back every morning.
 - When the reducer computes something new, raise `SNAPSHOT_FORMAT` in `store.js`: old snapshots are dropped and the log is replayed. `test/fixtures/journal-0.1.0.jsonl` proves that a first save still opens.
-- Asking for a fix costs nothing. Dropping a mission gives nothing and takes nothing.
+- Asking for a fix costs no coins and no XP. Dropping a mission gives none and takes none; a piece turned down lowers trust.
 - **Trust** (per employee): +6 on an approval at first try, +3 after a fix, -4 on a drop. At 70, their questions may be settled by their chief without a matching house rule. Trust never opens anything listed in rule 5.
 - Level n needs `10 * n * n + 40 * n` XP in total: the fourth good approval brings the first level, and a first hour about seven.
-- Every level brings something to see (`web/levels.js`): a plot of land at each even level, and in between a sign, a food truck, a pond, a balloon, a statue (`web/scene/landmarks.js`). The next one is announced in the office, near the goal and on the road of the book. Roles, rooms and decor open along the way.
+- Each level from 1 to 10 brings something to see (`web/levels.js`): a plot of land at each even level, and in between a sign, a food truck, a pond, a balloon, a statue (`web/scene/landmarks.js`). The next one is announced in the office, near the goal and on the road of the book. Roles, rooms and decor open along the way.
 - There is always something to buy now and something to save for: `wishes` in `web/hud/model.js`, checked at every level by `test/progression.test.js`.
 - The demo knows more than fifty jobs. A role nobody holds shows none, so that a new trade brings its own. A new colleague's ideas come first.
 - Coins are earned, never bought. There is no real money inside the game loop.
@@ -238,7 +255,8 @@ export default {
 ## Scene API
 
 ```js
-const scene = await createScene(container, { onPick, onSlow, locale, quality: 'auto'|'low'|'high', arrival: true });
+const scene = await createScene(container, { onPick, onSlow, locale, t, quality: 'auto'|'low'|'high', arrival: true });
+// reducedMotion: taken from the system unless given. Then nobody walks.
 // onSlow: ten seconds under 20 images a second. The page then opens the 'low' office, and the flat view only if that is still slow.
 scene.update(state);                 // full state, idempotent
 scene.activity({ employeeId, text }); // screen flickers, bubble over the head

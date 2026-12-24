@@ -17,7 +17,7 @@ node scripts/build-web.js
 node scripts/leak-scan.js
 ```
 
-All three run on every pull request. The second one makes the page that plays in the browser. The last one refuses keys, personal e-mail addresses, IP addresses and home folder paths, in the files, in that page and in the history.
+All three run on every pull request, on Linux and Windows, with Node 20 and 22. The second one makes the page that plays in the browser. The last one refuses keys, personal e-mail addresses, IP addresses and home folder paths, in the files, in that page and in the history.
 Commit with the private address your git service gives you (on GitHub: Settings, Emails), or the check will fail.
 
 ## Rules

@@ -113,7 +113,7 @@ When the player uses their own key, the text of a role goes to the AI as trade n
 
 - Notes are information. They cannot give a tool, a folder, more budget or a right, and the rules of the game stay above them.
 - The employee does not invent facts. Say which ones matter (prices, opening hours, allergens): a missing one is marked in the piece, or asked for once.
-- The player cannot attach a file yet. What the work needs is pasted in the job, so say in the task or the notes what to paste.
+- The player can attach up to five text files to a job (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each) or paste what the work needs in it. A regular task takes no file. Say in the task or the notes what to give.
 - Ask for `web` only if the trade must look things up: it costs the player money, and the player is told.
 
 ## What the player decides
@@ -126,11 +126,11 @@ Tasks arrive paused. Removing the pack leaves people, offices and tasks in place
 
 Every file is scanned, translations included.
 
-- Programs and scripts, executable bits, binaries behind another name.
+- Programs and scripts, executable bits (Windows has none to check), binaries behind another name.
 - Hidden files, symbolic links, file types other than `.json`, `.md`, `.txt`, `.png`, `.jpg`, `.jpeg`, `.webp`.
 - Names Windows cannot keep (`< > : " | ? *`, a dot or a space at the end, `CON`, `NUL`, `aux.md` and the like, in a pack id too), and two names that differ only by their capitals.
 - A file over 200 KB, a pack over 2 MB, more than 100 files or folders nested deeper than 4.
 - Text that is not UTF-8, invisible or direction-changing characters.
 - Words that ask to ignore instructions, to read keys, passwords or `.env` files, to send data out, or to run a shell command.
 
-It warns, without refusing, about web links, long encoded blocks and roles that ask for web access.
+It warns, without refusing, about web links, long encoded blocks, roles that ask for web access, and a pack that takes the place of one you already have.

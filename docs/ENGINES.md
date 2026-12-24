@@ -12,13 +12,13 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 ## The `api` engine
 
 **The key**
-- Read from `ANTHROPIC_API_KEY`, else from the file `key` in the data folder (mode 0600, refused if others can read it).
+- Read from `ANTHROPIC_API_KEY`, else from the file `key` in the data folder (mode 0600, refused if others can read it; Windows has no such check).
 - Written only by `node bin/cli.js key`, which reads it from the terminal without echo. `node bin/cli.js key --forget` removes it.
 - It never goes to the browser, the event journal, the state, a log, an error message or a mission folder. The page only knows whether a key is present.
 - It is sent to `https://api.anthropic.com` and nowhere else. The address is not configurable by a setting, a pack or an environment variable; tests inject it in code.
 
 **The tools given to an employee**
-- `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, and so are names Windows cannot keep or takes for one another. Sizes are limited: 200 KB to write, 100 KB to read, 200 KB to read a file given with the mission.
+- `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, and so are names Windows cannot keep or takes for one another. Sizes are limited: 200 KB to write, 100 KB to read, 200 KB to read a file given with the mission. A folder takes no new file beyond 30, paths are 5 names deep at most, and a delivery holds 50 files of 5 MB at most.
 - `ask_boss` ends the step with a question: text, up to four options, a suggestion. One question per mission: a second one is refused.
 - `deliver` ends the step with a title, a summary and `to_check`, the list of what was not verified, assumed or left to fill in. An empty folder is not a delivery.
 - Web search, only when the role lists `web`: three searches per mission, each one in a request of its own. In the starting team, the lab has it.
@@ -50,7 +50,8 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 **Money**
 - Settings hold `dailyBudgetUsd` (default 2) and `missionBudgetUsd` (default 0.50).
 - Before each request, its worst case is computed: the prompt counted at one token per byte (or from the last count of the API), written to the cache, plus the whole answer allowed. That amount is put aside in the event journal (`spend.held`) before anything is sent. Two jobs at once cannot use the same dollar, and neither can a restart: what was put aside when the game was killed counts as spent.
-- `max_tokens` is lowered to what the budgets still allow. Below 3,000 tokens nothing is sent: the job stops with `budget_mission`, or all real work pauses with `budget_day`.
+- `max_tokens` is lowered to what the budgets still allow. For the employee's own requests, below 3,000 tokens nothing is sent: the job stops with `budget_mission`, or all real work pauses with `budget_day`.
+- One step of a mission makes 25 turns of the conversation at most.
 - When a job gets close to its limit, the employee is told to hand in what is there and to say what is missing.
 - After the answer, the real usage replaces what was put aside, cache reads and writes included. A request that was cut after it left is counted at its worst case, because the API does not say what it billed: the page then shows "up to".
 - One part cannot be bounded beforehand: the size of the pages a web search brings back. The game puts aside 15,000 tokens for it, then counts what was really used. So one search can go past a limit; the next one of the same job sets aside what the biggest one brought. The page and the README say it.
@@ -72,6 +73,9 @@ A reason is a short code. The page has one sentence for each, in both languages,
 | The line was cut after the request left | `no_answer` | the job stops, because trying again may cost twice. The player decides |
 | Answer cut twice at the maximum length | `truncated` | after the first cut the employee is asked for smaller files. Then the job stops, and can go on |
 | The model declines | `refused` | the job stops. The player changes the request |
+| The request is not accepted, or too long | `bad_request` `too_long` | the job stops. The player changes the request |
+| An answer that cannot be used, or a fault in the engine | `api_error` `engine_error` | the job stops. The player can go on |
+| Nothing handed in, or too many turns | `no_delivery` `too_many_steps` | the job stops. The player can go on or change the request |
 
 - A pause keeps every job, and the first notice is enough: jobs that wait do not each fail in turn.
 - Once work is paused, no request leaves, whichever job it is for. A request already on its way ends and is counted, then its job waits with its conversation.

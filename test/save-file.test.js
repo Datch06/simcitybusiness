@@ -111,3 +111,18 @@ test('one command opens a saved company, and says what is wrong in plain words',
   assert.notEqual(await wrong.exit, 0);
   assert.match(wrong.out(), /Nothing was changed/);
 });
+
+test("a file that carries spending, or money set aside, is refused: it would move the limits of this computer", async (t) => {
+  const { save } = await savedCompany(t);
+  const day = "2026-12-24";
+  const asks = [
+    ["a day that owes money", addEvent("mission.spent", { id: null, day, usd: -1000 })],
+    ["an amount that is not one, after which no limit holds", addEvent("mission.spent", { id: null, day, usd: "x" })],
+    ["money set aside, below zero", addEvent("spend.held", { hold: "hold1", id: null, day, usd: -1000 })],
+  ];
+  for (const [label, change] of asks) {
+    const dir = tempDir(t);
+    assert.throws(() => openSave(changed(save, change), dir), { code: "bad_save" }, label);
+    assert.deepEqual(fs.readdirSync(dir), [], label);
+  }
+});

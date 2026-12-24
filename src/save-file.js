@@ -67,13 +67,15 @@ function readSave(text) {
 }
 
 // Only a demonstration travels in a file: nothing in it may ever spend money by itself.
-function checkState({ company, settings, missions, packs }) {
+function checkState({ company, settings, missions, packs, private: hidden }) {
   if (!company) throw bad('no_company', 'There is no company in this file.');
   if (missions.some((m) => !/^m\d+$/.test(m.id)) || packs.some((p) => !ID.test(p.id))) throw damaged();
   // The names of the files given with a job are shown, and compared with what is in its folder.
   const given = (file) => typeof file?.path === 'string' && /^attached\/[\p{L}\p{N}][\p{L}\p{N} _.-]*$/u.test(file.path);
   if (missions.some((m) => m.attached !== undefined && !(Array.isArray(m.attached) && m.attached.every(given)))) throw damaged();
-  if (missions.some(isReal) || ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'].some((key) => settings[key] !== DEFAULT_SETTINGS[key])) {
+  // A demonstration never spends. An amount in a file would move the limits of this computer, one below zero above all.
+  const money = [hidden.spentByDay, hidden.holds].some((record) => Object.keys(record).length);
+  if (money || missions.some(isReal) || ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'].some((key) => settings[key] !== DEFAULT_SETTINGS[key])) {
     throw bad('real_work', 'Only a demonstration can be opened from a file.');
   }
   checkSettings(settings);

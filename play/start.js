@@ -13,6 +13,8 @@ function show(next) {
   state = next;
   for (const part of door.querySelectorAll('[data-when]')) part.hidden = part.dataset.when !== next;
   button.disabled = next === 'opening';
+  // It was off while the game opened, and let the keyboard go.
+  if (next === 'failed' || next === 'damaged') button.focus();
 }
 
 // The texts, the pieces of work and the packs the local game reads from its folder, in one file.

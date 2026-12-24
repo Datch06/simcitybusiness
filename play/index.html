@@ -50,10 +50,10 @@
     <p class="muted" id="door-free">{{play.free}}</p>
     <p class="muted" id="door-no-keep" hidden>{{play.noKeep}}</p>
   </main>
-  <div id="moved" role="alertdialog" aria-labelledby="moved-title" hidden>
+  <div id="moved" role="alertdialog" aria-labelledby="moved-title" aria-describedby="moved-why" hidden>
     <div class="box">
       <h2 id="moved-title">{{play.moved}}</h2>
-      <p>{{play.movedWhy}}</p>
+      <p id="moved-why">{{play.movedWhy}}</p>
       <button type="button" id="here" class="primary">{{play.here}}</button>
     </div>
   </div>

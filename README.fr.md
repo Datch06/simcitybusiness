@@ -12,11 +12,10 @@ Les images viennent de la version anglaise.
 
 ## Lancer en deux minutes
 
-Il te faut [git](https://git-scm.com/) et [Node.js](https://nodejs.org/) 20 ou plus. Il n'y a rien à installer.
-Copie l'adresse de ce dépôt avec le bouton vert **Code**, et mets-la à la place de `REPOSITORY_ADDRESS` :
+Il te faut [git](https://git-scm.com/) et [Node.js](https://nodejs.org/) 20 ou plus. Il n'y a rien d'autre à installer :
 
 ```
-git clone REPOSITORY_ADDRESS simcityoffice
+git clone https://github.com/Datch06/simcityoffice.git
 cd simcityoffice
 node bin/cli.js --demo --lang fr
 ```

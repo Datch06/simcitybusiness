@@ -11,11 +11,10 @@ Early version. The demo company works from start to finish. Real work with an AI
 
 ## Start in two minutes
 
-You need [git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or later. There is nothing to install.
-Copy the address of this repository from the green **Code** button, and put it in place of `REPOSITORY_ADDRESS`:
+You need [git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or later. There is nothing else to install:
 
 ```
-git clone REPOSITORY_ADDRESS simcityoffice
+git clone https://github.com/Datch06/simcityoffice.git
 cd simcityoffice
 node bin/cli.js --demo
 ```

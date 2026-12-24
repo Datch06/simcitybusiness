@@ -34,7 +34,9 @@ export function setName(root, name, id, { repo, site } = {}) {
   if (!NAME.test(name ?? '')) throw new Error('The name: 1 to 40 letters, digits, spaces, dots, dashes or apostrophes.');
   if (!ID.test(id ?? '')) throw new Error('The identifier: 2 to 40 lower case letters, digits and dashes, starting with a letter.');
   const config = path.join(root, 'src/config.js');
-  const found = /export const SLUG = '([^']+)';/.exec(fs.readFileSync(config, 'utf8'));
+  const settings = fs.readFileSync(config, 'utf8');
+  const found = /export const SLUG = '([^']+)';/.exec(settings);
+  const published = /export const REPOSITORY = '([^']+)';/.exec(settings)?.[1];
   if (!found) throw new Error('SLUG not found in src/config.js.');
   const old = found[1];
   const changed = [];
@@ -63,7 +65,8 @@ export function setName(root, name, id, { repo, site } = {}) {
     edit(file,
       [/(?<=<!-- name -->).*?(?=<!-- \/name -->)/g, name],
       [/ ?<!-- working -->.*?<!-- \/working -->/g, ''],
-      [new RegExp(`(?<=~/\\.|\\bcd |\\bREPOSITORY_ADDRESS )${was}(?![\\w-])`, 'g'), id],
+      ...(repo && published ? [[new RegExp(`${escaped(published)}(?=\\.git\\b)`, 'g'), webAddress(repo)]] : []),
+      [new RegExp(`(?<=~/\\.|\\bcd )${was}(?![\\w-])`, 'g'), id],
       [new RegExp(`(?<![A-Z0-9_])${envPrefix(old)}(?=_(DATA|PRIVATE_WORDS)\\b)`, 'g'), envPrefix(id)],
       [new RegExp(`x-${was}-token`, 'g'), `x-${id}-token`]);
   }

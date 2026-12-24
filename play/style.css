@@ -38,6 +38,13 @@ html:not([data-unsaved]) #strip-unsaved { display: none; }
   /* The visit is inside the page there, under the strip already. */
   .at-stage, .at-desk, .at-goal { margin-top: 0; }
 }
+/* A notch: the strip goes under it, and the game under the strip. */
+@media (max-width: 700px) {
+  :root { --strip: calc(26px + env(safe-area-inset-top)); --safe-top: 0px; }
+  [data-unsaved] { --strip: calc(44px + env(safe-area-inset-top)); }
+  #strip { padding-top: env(safe-area-inset-top); }
+  #door { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+}
 /* A phone held sideways: the button must be there without scrolling. */
 @media (max-height: 480px) {
   #door { gap: 8px; padding: 10px 16px; }

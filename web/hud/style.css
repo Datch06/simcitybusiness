@@ -438,6 +438,71 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   .bubble { position: static; width: auto; padding: 8px 12px; gap: 6px; font-size: 14px; line-height: 1.3; }
   .bubble button { min-height: 40px; padding-block: 6px; }
 }
+/* A phone held upright. Nothing here reaches a wider screen. */
+@media (max-width: 700px) {
+  /* A finger needs 44 pixels. */
+  button, .link, button.stat, .goal button, .tools button, .bubble button, .result .icon { min-height: 44px; min-width: 44px; }
+  input[type="text"], input[type="time"], select, textarea { min-height: 44px; }
+  .check, .days .check, summary { min-height: 44px; }
+  summary { padding-block: 12px; }
+  .free textarea { height: 44px; }
+  /* Under 16 pixels, some phones zoom on the field and push its button out of sight. */
+  input, select, textarea { font-size: max(16px, 1em); }
+
+  /* Nothing wider than the screen. */
+  .count { flex-wrap: wrap; row-gap: 0; }
+  .decide { display: flex; flex-wrap: wrap; }
+  .decide button { flex: 1 1 auto; padding-inline: 6px; }
+  .wishes { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+  .doc, .field, .drawer form { grid-template-columns: minmax(0, 1fr); }
+  .doc pre { overflow: auto; }
+  .shop li > span, .goals li > span, .rules li > span { min-width: 0; overflow-wrap: anywhere; }
+  .roomchip { left: 8px; right: 8px; width: fit-content; margin-inline: auto; transform: none; white-space: normal; }
+  .roomchip b { min-width: 0; overflow-wrap: anywhere; }
+  #composer form { flex-wrap: wrap; justify-content: flex-end; }
+  #composer textarea { flex: 1 1 7em; }
+  #composer select { max-width: 5.5em; }
+  .chip { white-space: normal; min-width: 0; }
+
+  /* The goal on one line: its button says where to go, so the sentence is for a goal without one. */
+  .goal small, .goal .soon, .goal:has(button) p { display: none; }
+  .goal .what { flex: 1 1 0; min-width: 7.5em; }
+  .goal .pay { margin-left: auto; }
+
+  /* A finished piece is seen as soon as its card opens: what was asked and the checks come after it. */
+  .card.delivery .who { padding-block: 8px 6px; }
+  .card.delivery .body > :is(.asked, .muted, .checks) { order: 1; }
+  .card.delivery .doc { padding: 10px 12px; }
+
+  /* Notches and rounded corners. */
+  #top {
+    padding-top: calc(6px + var(--safe-top, env(safe-area-inset-top)));
+    padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));
+  }
+  #desk { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  #composer form { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  #toasts { top: calc(7px + var(--safe-top, env(safe-area-inset-top))); left: max(8px, env(safe-area-inset-left)); }
+  .queue.full {
+    padding: max(12px, var(--safe-top, env(safe-area-inset-top))) max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .welcome {
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  /* The keyboard is up (see hud/keyboard.js): the game takes the height left above it, and keeps only what serves. */
+  body[data-keyboard] {
+    position: relative; top: var(--shift); height: calc(var(--visible) - var(--strip, 0px));
+    grid-template-rows: auto 0 minmax(0, 1fr) auto;
+  }
+  body[data-keyboard] :is(#top, .goal, .held, .result) { display: none; }
+  body[data-keyboard] #composer textarea { max-height: calc(var(--visible) * .3); }
+  body[data-keyboard] #composer form { padding-bottom: 8px; }
+  body[data-keyboard="page"] :is(#composer, .who, .count, .drawer .bar, .drawer .tabs) { display: none; }
+  body[data-keyboard] .queue.full { top: calc(var(--shift) + var(--strip, 0px)); bottom: auto; height: calc(var(--visible) - var(--strip, 0px)); }
+  body[data-keyboard] .welcome { top: var(--shift); bottom: auto; height: var(--visible); overflow: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

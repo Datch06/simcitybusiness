@@ -1,0 +1,19 @@
+// The languages of the game: the only list of them. A new one is a line here and its own files of text:
+// see docs/LANGUAGES.md. English comes first: it takes over wherever another language says nothing.
+// code: what files are named after, and how the system says it ("es-MX" is "es"). name: in its own words.
+// english: what the agents are told to write in, with `address` when the game has a way of saying "you".
+// spaced: a non-breaking space before French punctuation. hour: how a time is said, when Intl says it otherwise.
+export const LANGUAGES = [
+  { code: 'en', name: 'English', english: 'English' },
+  { code: 'fr', name: 'Français', english: 'French', address: 'Say "tu" to the boss, never "vous".', spaced: true, hour: ['{h} h', '{h} h {m}'] },
+  { code: 'es', name: 'Español', english: 'Spanish', address: 'Say "tú" to the boss, never "usted".' },
+];
+
+export const CODES = LANGUAGES.map((l) => l.code);
+// Those that translate: everything but English.
+export const TRANSLATIONS = CODES.slice(1);
+
+export const language = (code) => LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];
+
+// "es-MX" and "es_ES" are Spanish. A language the game does not have is English.
+export const languageOfSystem = (tag) => language(String(tag ?? '').split(/[-_]/)[0].toLowerCase()).code;

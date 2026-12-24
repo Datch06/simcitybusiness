@@ -1,4 +1,5 @@
 // Everything a pack holds, shown before it is installed. Its words are shown as text, never run.
+import { LANGUAGES } from '../languages.js';
 import { h } from './dom.js';
 import { has, locale, packName, t } from './i18n.js';
 import { fileView } from './piece.js';
@@ -9,17 +10,18 @@ const finding = (f) => h('li', { class: f.level },
   h('span', { text: has(`finding.${f.code}`) ? t(`finding.${f.code}`) : f.message }),
   h('small', { class: 'muted', text: [f.line ? `${f.file}:${f.line}` : f.file, f.code === 'invalid_pack' && f.message].filter(Boolean).join(' · ') }));
 
-// Both languages of the instructions stay readable: either one may guide the people hired.
+// Every language of the instructions stays readable: any one of them may guide the people hired.
 const role = (english) => {
   const r = { ...english, ...english[locale()] };
-  const other = r.instructions === english.instructions ? english.fr?.instructions : english.instructions;
+  const others = LANGUAGES.map((l) => ({ name: l.name, text: l.code === 'en' ? english.instructions : english[l.code]?.instructions }))
+    .filter((other) => other.text && other.text !== r.instructions);
   return h('li', { class: 'box' },
     h('p', {}, h('b', { text: r.title })),
     h('p', { text: r.description }),
     h('p', { class: 'muted', text: t('packs.tools', { tools: r.tools.map((name) => t(`tool.${name}`)).join(', ') }) }),
     h('details', {}, h('summary', { 'data-f': `read-${r.id}`, text: t('packs.instructions') }),
       h('pre', { class: 'plain', text: r.instructions }),
-      other && [h('p', { class: 'muted', text: t('packs.otherLanguage') }), h('pre', { class: 'plain', text: other })]));
+      others.map(({ name, text }) => [h('p', { class: 'muted', text: t('packs.otherLanguage', { language: name }) }), h('pre', { class: 'plain', text })])));
 };
 
 // The finished pieces of a pack, in the player's language when it has them.

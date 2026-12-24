@@ -2,7 +2,7 @@
 import { api } from './api.js';
 import { h, swap } from './dom.js';
 import { toControl } from './focus.js';
-import { has, t } from './i18n.js';
+import { has, number, t } from './i18n.js';
 import { road } from './levels.js';
 import { createOptions } from './options.js';
 import { createPacks } from './packs.js';
@@ -65,7 +65,7 @@ export function createDrawer(actions) {
       h('h3', { text: t('goals.title') }),
       h('ul', { class: 'goals' }, [{ ...state.daily, id: 'daily' }, ...state.quests].map((q) => h('li', { class: q.id === 'daily' && 'today' },
         h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress, 'aria-label': t(`quest.${q.id}`) }),
-          h('small', { class: 'muted' }, `${q.progress} / ${q.goal} · `, h('i', { class: 'coin', 'aria-hidden': 'true' }), ` +${q.coins}`)),
+          h('small', { class: 'muted' }, `${q.progress} / ${q.goal} · `, h('i', { class: 'coin', 'aria-hidden': 'true' }), ` +${number(q.coins)}`)),
         q.claimed ? h('small', { class: 'tag approved', text: t('goals.done') })
           : h('button', {
             type: 'button', class: q.done ? 'primary' : 'soft', disabled: !q.done, 'data-f': `q${q.id}`, onclick: () => actions.claim(q.id),
@@ -92,7 +92,7 @@ export function createDrawer(actions) {
               type: 'button', class: 'soft', 'data-f': `b${item.itemId}`, disabled: locked || state.company.coins < item.price,
               'aria-label': locked ? `${item.name}: ${t('decor.locked', { n: item.minLevel })}` : t('decor.buy', { name: item.name, price: item.price }),
               onclick: () => actions.buy(item, roomId),
-            }, locked ? t('decor.locked', { n: item.minLevel }) : [h('i', { class: 'coin', 'aria-hidden': 'true' }), String(item.price)]));
+            }, locked ? t('decor.locked', { n: item.minLevel }) : [h('i', { class: 'coin', 'aria-hidden': 'true' }), number(item.price)]));
         })),
       ];
     },

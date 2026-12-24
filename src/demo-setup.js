@@ -1,15 +1,13 @@
-import fs from 'node:fs';
 import { createMission } from './core/commands-missions.js';
 import { changeSettings, foundCompany } from './core/commands-world.js';
+import { contentOf } from './engines/demo/content.js';
 import { starters } from './engines/demo/pieces.js';
-
-const load = (locale) => JSON.parse(fs.readFileSync(new URL(`./engines/demo/${locale}.json`, import.meta.url), 'utf8'));
 
 // First launch of the demo: a company already at work, with a writer and a seat left free,
 // so that the first job given by a newcomer starts at once.
 export function prepareDemo(company, locale) {
   if (company.state.company) return;
-  const { starter } = load(locale);
+  const { starter } = contentOf(locale);
   foundCompany(company, { name: starter.company, locale });
   // The daily limit protects a real budget. Here nothing is spent: it must not end the first visit.
   changeSettings(company, { concurrency: 3, energyMax: 100 });

@@ -1,5 +1,7 @@
 // Installing and removing packs, and what a pack may add to the office: its rooms with their team, and regular tasks.
 import { GameError, text } from './errors.js';
+import { TRANSLATIONS } from '../../web/languages.js';
+import { LOCALES } from '../i18n/index.js';
 import { officeSlots } from './progress.js';
 import { requireCompany } from './commands-missions.js';
 import { addPackRound, openRoom, orphanReason, seat, seedOf } from './commands-world.js';
@@ -14,9 +16,9 @@ const ticked = (value, name) => {
 };
 
 // What is already there is not added twice when a pack is installed again.
-// It may have been added in the other language, so both names are compared.
+// It may have been added in another language, so all its names are compared.
 const fresh = (read, manifest, locale, isThere) => read(manifest, locale)
-  .filter((entry, i) => !['en', 'fr'].some((other) => isThere(read(manifest, other)[i])));
+  .filter((entry, i) => !LOCALES.some((other) => isThere(read(manifest, other)[i])));
 const newRooms = (state, manifest) => fresh(packRooms, manifest, state.company.locale,
   (r) => state.rooms.some((have) => have.name === r.name));
 const newRounds = (state, manifest) => fresh(packRounds, manifest, state.company.locale,
@@ -59,7 +61,9 @@ const TAKEN = 'The game or another pack already has a role with this id.';
 
 export function inspectPack(company, input) {
   const { samples, ...report } = checkPack(sourceOf(input));
-  report.samples = samples.map((s) => ({ ...shown(s), ...(s.fr && { fr: shown(packSample(s, 'fr')) }) }));
+  report.samples = samples.map((s) => ({
+    ...shown(s), ...Object.fromEntries(TRANSLATIONS.filter((l) => s[l]).map((l) => [l, shown(packSample(s, l))])),
+  }));
   const { state } = company;
   if (report.ok && state.company) {
     const taken = takenRole(company, report);

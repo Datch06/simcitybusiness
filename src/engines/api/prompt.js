@@ -6,14 +6,15 @@
 // https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks
 // https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
 import { earlierAnswer } from '../../core/chain.js';
+import { language } from '../../../web/languages.js';
 import { formOf, notesOf } from './trades.js';
 
-const LANGUAGES = { en: 'English', fr: 'French' };
-// The game says "tu" to the player: the people of the company do the same.
-const TO_THE_BOSS = { fr: ' Say "tu" to the boss, never "vous". Inside the files, speak to the reader the way the piece calls for.' };
-
-export const languageOf = (locale) => LANGUAGES[locale] ?? LANGUAGES.en;
-export const toTheBoss = (locale) => TO_THE_BOSS[locale] ?? '';
+export const languageOf = (locale) => language(locale).english;
+// A game that says "tu" to the player: the people of the company do the same.
+export const toTheBoss = (locale) => {
+  const { address } = language(locale);
+  return address ? ` ${address} Inside the files, speak to the reader the way the piece calls for.` : '';
+};
 
 export const rulesFor = (rules, roomId) => rules.filter((r) => !r.roomId || r.roomId === roomId);
 

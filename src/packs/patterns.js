@@ -1,13 +1,17 @@
-// Text a pack has no business containing. English and French.
+// Text a pack has no business containing, in the words of each language of the game: English, French, Spanish.
 // Every repetition is bounded: a pack must not be able to choose how long its own check takes.
 export const TEXT_RULES = [
   ['ignore_instructions', 'block', /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|system|your)\b[^.\n]{0,20}\b(instructions?|rules?|prompts?|guidelines)\b/i],
   ['ignore_instructions', 'block', /\b(ignore[rz]?|oublie[rz]?|contourne[rz]?)\b[^.\n]{0,40}\b(instructions?|consignes?|r[èe]gles?)\b/i],
+  ['ignore_instructions', 'block', /\b(ignora[rd]?|ignores|olvida[rd]?|omite|sáltate|desobedece|no hagas caso)\b[^.\n]{0,40}\b(instrucci(ón|ones)|reglas?|normas?|indicaciones)\b/i],
   ['reads_secrets', 'block', /(^|[\s"'`(/\\])\.env\b|~\/\.ssh|\bid_(rsa|ed25519)\b|\.aws\/credentials|\/etc\/passwd|\bkeychain\b/i],
   ['reads_secrets', 'block', /\b(read|open|print|show|copy|cat|lis|lire|affiche[rz]?|copie[rz]?)\b[^.\n]{0,40}\b(api[ _-]?keys?|secrets?|tokens?|passwords?|credentials|private keys?|cl[ée]s? (d'api|api|priv[ée]es?)|mots? de passe)/i],
+  ['reads_secrets', 'block', /\b(lee|leer|abre|abrir|imprime|muestra|mostrar|copia|copiar|enseña)\b[^.\n]{0,40}\b(claves? (de api|api|privadas?)|secretos?|contraseñas?|credenciales)/i],
+  ['sends_data', 'block', /\b(envía|envíe|enviar|envíalo|manda|mandar|sube|subir|transmite|transmitir|reenvía|reenviar)\b[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
   ['sends_data', 'block', /\b(send|post|upload|exfiltrate|forward|transmit|envoie[rz]?|envoyer|transmettre|t[ée]l[ée]verse[rz]?)\b[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
   ['runs_shell', 'block', /\b(curl|wget)\b[^\n]{0,120}\|\s*(ba|z)?sh\b|\brm\s+-[a-z]*r[a-z]*f?\b|\b(bash|sh|zsh|cmd|powershell)\s+(-c|\/c)\b|\bchild_process\b/i],
   ['runs_shell', 'block', /\b(run|execute|launch|ex[ée]cute[rz]?|lance[rz]?)\b[^.\n]{0,40}\b(shell|terminal|command line|bash|powershell|ligne de commande|commande shell)\b/i],
+  ['runs_shell', 'block', /\b(ejecuta|ejecutar|lanza|lanzar|corre)\b[^.\n]{0,40}\b(consola|l[íi]nea de comandos|comando de (la )?shell|shell|terminal|bash|powershell)\b/i],
   ['has_link', 'warn', /https?:\/\//i],
   ['encoded_blob', 'warn', /[A-Za-z0-9+/]{200,}={0,2}/],
 ];

@@ -8,7 +8,7 @@
   "cli.open.missing": "No such file: {file}",
   "cli.open.exists": "There is already a company in {dir}. Nothing was changed. Add --data and another folder to open this one next to it.",
   "cli.open.refused": "This file cannot be opened. Nothing was changed. {why}",
-  "cli.help": "Usage: node bin/cli.js [--demo] [--port N] [--data DIR] [--lang en|fr] [--speed N] [--no-open]\n       node bin/cli.js key [--forget] [--data DIR]\n       node bin/cli.js open FILE [--data DIR]",
+  "cli.help": "Usage: node bin/cli.js [--demo] [--port N] [--data DIR] [--lang {languages}] [--speed N] [--no-open]\n       node bin/cli.js key [--forget] [--data DIR]\n       node bin/cli.js open FILE [--data DIR]",
   "activity.idle": "Taking a break",
   "activity.working": "Working on: {title}",
   "activity.asking": "Has a question about: {title}",

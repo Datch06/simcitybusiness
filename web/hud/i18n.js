@@ -1,22 +1,38 @@
 // Strings come from web/i18n/*.json. English fills any hole.
+import { CODES, language } from '../languages.js';
+
 const tables = {};
 let current = 'en';
 
-export const LOCALES = ['en', 'fr'];
+export const LOCALES = CODES;
 
-export function format(template, params = {}) {
-  return template.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''));
+export const number = (value, locale = current) => new Intl.NumberFormat(locale).format(value);
+
+// A number is written the way the player writes numbers.
+export function format(template, params = {}, locale = current) {
+  return template.replace(/\{(\w+)\}/g, (_, name) => (typeof params[name] === 'number' ? number(params[name], locale) : String(params[name] ?? '')));
 }
 
 // In French, a sign that goes with a word never starts the next line.
 const glue = (text) => text.replace(/« /g, '«\u00a0').replace(/ (?=[»?!:;])/g, '\u00a0');
 export const glued = (table) => Object.fromEntries(Object.entries(table).map(([key, text]) => [key, glue(text)]));
 
+async function load(name) {
+  const answer = await fetch(new URL(`../i18n/${name}.json`, import.meta.url));
+  if (answer.ok === false) throw new Error(`No texts in ${name}.`);
+  const table = await answer.json();
+  return language(name).spaced ? glued(table) : table;
+}
+
 export async function setLocale(locale) {
   const wanted = LOCALES.includes(locale) ? locale : 'en';
   await Promise.all([...new Set(['en', wanted])].filter((name) => !tables[name]).map(async (name) => {
-    const table = await fetch(new URL(`../i18n/${name}.json`, import.meta.url)).then((r) => r.json());
-    tables[name] = name === 'fr' ? glued(table) : table;
+    try {
+      tables[name] = await load(name);
+    } catch (error) {
+      // Only English is needed: a language whose texts do not come reads in English.
+      if (name === 'en') throw error;
+    }
   }));
   current = wanted;
   document.documentElement.lang = wanted;
@@ -31,8 +47,9 @@ export const has = (key) => Boolean(tables[current]?.[key] ?? tables.en?.[key]);
 
 export const t = (key, params) => format(tables[current]?.[key] ?? tables.en?.[key] ?? key, params);
 
-// Plural forms are two keys: "name.one" and "name.other". French counts 0 as one.
+// Plural forms are keys: "name.one" and "name.other", and whichever else a language needs ("name.few").
+// Which number takes which is the rule of the language: French counts 0 as one.
 export const tn = (key, n, params) => {
-  const one = current === 'fr' ? n < 2 : n === 1;
-  return t(`${key}.${one ? 'one' : 'other'}`, { n, ...params });
+  const form = `${key}.${new Intl.PluralRules(current).select(n)}`;
+  return t(tables[current]?.[form] ? form : `${key}.other`, { n, ...params });
 };

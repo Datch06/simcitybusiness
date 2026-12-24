@@ -3,7 +3,8 @@ import path from 'node:path';
 import { GameError } from '../core/errors.js';
 import { discard, remove, rename } from '../core/held.js';
 import { LIMITS, scanPack } from './scan.js';
-import { TRANSLATIONS, validateManifest } from './manifest.js';
+import { TRANSLATIONS } from '../../web/languages.js';
+import { validateManifest } from './manifest.js';
 import { packDecor, packRole, packSample } from './locale.js';
 import { ID, parseRole, parseTranslation } from './role.js';
 import { parseSample, parseSampleTranslation } from './sample.js';
@@ -103,10 +104,11 @@ export function installPack(source, dataDir) {
     }
     const copy = checkPack(staging);
     if (!copy.ok) throw refuse(copy.findings);
-    const { id, version, name, kinds, fr } = copy.manifest;
+    const { id, version, name, kinds } = copy.manifest;
+    const names = TRANSLATIONS.filter((l) => copy.manifest[l]?.name).map((l) => [l, { name: copy.manifest[l].name }]);
     remove(packDir(dataDir, id));
     rename(staging, packDir(dataDir, id));
-    return { id, version, name, ...(fr?.name && { fr: { name: fr.name } }), kinds, source: path.basename(path.resolve(source)), enabled: true };
+    return { id, version, name, ...Object.fromEntries(names), kinds, source: path.basename(path.resolve(source)), enabled: true };
   } finally {
     discard(staging);
   }

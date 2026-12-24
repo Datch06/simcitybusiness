@@ -2,10 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { buildFiles } from './demo/files.js';
+import { contentOf } from './demo/content.js';
 import { buildPiece, findPiece, samplePieces } from './demo/pieces.js';
-
-const load = (locale) => JSON.parse(fs.readFileSync(new URL(`./demo/${locale}.json`, import.meta.url), 'utf8'));
-const CONTENT = { en: load('en'), fr: load('fr') };
 
 const hash = (value) => [...value].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0, 2166136261);
 
@@ -43,7 +41,7 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
     },
 
     async run(ctx) {
-      const content = CONTENT[ctx.locale] ?? CONTENT.en;
+      const content = contentOf(ctx.locale);
       const { mission } = ctx;
       const rng = random(`${options.seed}:${mission.id}:${mission.title}`);
       const session = { ...ctx.session };
@@ -90,7 +88,7 @@ export function createDemoEngine({ seed = 1, speed = 1 } = {}) {
     },
 
     async judge({ question, locale }) {
-      const content = CONTENT[locale] ?? CONTENT.en;
+      const content = contentOf(locale);
       const rng = random(`${options.seed}:judge:${question.id}:${question.text}`);
       return question.suggestion && rng() < 0.5
         ? { answer: question.suggestion }

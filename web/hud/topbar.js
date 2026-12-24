@@ -1,6 +1,6 @@
 import { h, s, swap } from './dom.js';
 import { money } from './forms.js';
-import { t, tn } from './i18n.js';
+import { number, t, tn } from './i18n.js';
 import { levelProgress } from './model.js';
 
 const speaker = (on) => s('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
@@ -31,7 +31,7 @@ export function createTopbar(box, { onOffice, onSound, onSpent }) {
       h('div', { class: 'stat level', title: t('top.progress', { percent }) },
         h('b', { text: t('top.level', { n: c.level }) }),
         h('progress', { max: 100, value: percent, 'aria-label': t('top.progress', { percent }) })),
-      h('div', { class: `stat coins${richer ? ' up' : ''}` }, h('i', { class: 'coin', 'aria-hidden': 'true' }), h('b', { text: c.coins }), h('span', { class: 'sr', text: t('top.coins') })),
+      h('div', { class: `stat coins${richer ? ' up' : ''}` }, h('i', { class: 'coin', 'aria-hidden': 'true' }), h('b', { text: number(c.coins) }), h('span', { class: 'sr', text: t('top.coins') })),
       // Only when it starts to matter: a number that never matters is noise.
       left <= LOW && h('div', { class: `stat energy${left ? '' : ' empty'}`, title: t('top.energyHint', { max: state.energy.max }) },
         h('b', { text: tn('top.left', left) })),

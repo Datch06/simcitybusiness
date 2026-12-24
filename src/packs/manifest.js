@@ -1,5 +1,6 @@
 import { GameError } from '../core/errors.js';
 import { isDevice } from '../core/names.js';
+import { TRANSLATIONS } from '../../web/languages.js';
 import { ID } from './role.js';
 
 export const KINDS = ['roles', 'rooms', 'decor', 'rounds', 'samples'];
@@ -7,7 +8,6 @@ export const KINDS = ['roles', 'rooms', 'decor', 'rounds', 'samples'];
 const FILES = ['roles', 'samples'];
 // What the scene can furnish a room of a pack with.
 export const THEMES = ['kitchen', 'workshop', 'counter', 'studio'];
-export const TRANSLATIONS = ['fr'];
 const HEAD = ['id', 'version', 'name', 'author', 'license', 'kinds'];
 const OPTIONAL = ['about'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];

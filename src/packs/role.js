@@ -29,7 +29,7 @@ export function parseFront(source, file, fields) {
   return { meta, body: match[2].trim() };
 }
 
-// roles/<id>.fr.md: the title, the description and the instructions in another language.
+// roles/<id>.<language>.md: the title, the description and the instructions in another language.
 export function parseTranslation(source, file) {
   const { meta, body } = parseFront(source, file, ['title', 'description']);
   checkSizes(meta, file);

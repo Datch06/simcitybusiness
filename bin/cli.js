@@ -8,12 +8,13 @@ import { startGame } from '../src/game.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
 import { LOCALES, t } from '../src/i18n/index.js';
+import { languageOfSystem } from '../web/languages.js';
+const help = () => t(locale, 'cli.help', { languages: LOCALES.join('|') });
 import { keyCommand } from '../src/key-command.js';
 import { browserCommand } from '../src/open-browser.js';
 import { openSaveFile } from '../src/save-file.js';
 
-const systemLocale = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2);
-let locale = LOCALES.includes(systemLocale) ? systemLocale : 'en';
+let locale = languageOfSystem(Intl.DateTimeFormat().resolvedOptions().locale);
 
 function openBrowser(url) {
   const { command, args, env } = browserCommand(url);
@@ -42,20 +43,20 @@ async function main() {
     },
   });
   if (values.lang) {
-    if (!LOCALES.includes(values.lang)) throw new Error(t(locale, 'cli.help'));
+    if (!LOCALES.includes(values.lang)) throw new Error(help());
     locale = values.lang;
   }
-  if (values.help) return console.log(t(locale, 'cli.help'));
+  if (values.help) return console.log(help());
   const opening = positionals[0] === 'open' && positionals.length === 2 && !values.forget ? positionals[1] : null;
   if (!opening && (positionals.length || values.forget)) {
     // A key typed after the command would stay in the shell history: it is never accepted there.
-    if (positionals.length !== 1 || positionals[0] !== 'key') throw new Error(t(locale, 'cli.help'));
+    if (positionals.length !== 1 || positionals[0] !== 'key') throw new Error(help());
     return keyCommand({ dir: dataDir(values.data), forget: values.forget, locale });
   }
 
   const port = Number(values.port ?? DEFAULT_PORT);
   const speed = Number(values.speed ?? 1);
-  if (!Number.isInteger(port) || port < 0 || port > 65535 || !(speed > 0)) throw new Error(t(locale, 'cli.help'));
+  if (!Number.isInteger(port) || port < 0 || port > 65535 || !(speed > 0)) throw new Error(help());
   demo.configure({ speed });
 
   // The demo keeps its own folder, away from a real company.

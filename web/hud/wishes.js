@@ -1,7 +1,7 @@
 // Something to buy now, and something to save for: coins always have a use.
 import { api } from './api.js';
 import { h } from './dom.js';
-import { t } from './i18n.js';
+import { number, t } from './i18n.js';
 import { wishes } from './model.js';
 import { createOptions } from './options.js';
 
@@ -36,7 +36,7 @@ export function createWishes(actions) {
         h('small', { text: t(`wish.${label}`) }), h('b', { text: nameOf(w) }), h('span', {}, coin(), tail)));
       const { now, later } = found;
       return h('ul', { class: 'wishes', 'aria-label': t('wish.title') },
-        line(now, 'now', String(now?.price)),
+        line(now, 'now', now && number(now.price)),
         line(later, 'later', later && (later.level ? t('wish.level', { price: later.price, n: later.level }) : t('wish.missing', { price: later.price, missing: later.missing }))));
     },
   };

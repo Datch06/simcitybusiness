@@ -2,7 +2,8 @@
 import { edition } from './api.js';
 import { h } from './dom.js';
 import { toControl } from './focus.js';
-import { LOCALES, t, tn } from './i18n.js';
+import { LANGUAGES } from '../languages.js';
+import { locale, t, tn } from './i18n.js';
 import { check, choices, command, field, money, refusal, usualPrice, warning } from './forms.js';
 import { takers } from './model.js';
 import { createSaving } from './saving.js';
@@ -91,16 +92,19 @@ export function createSettings(actions, redraw, options) {
       h('p', { class: 'muted', text: t('spend.estimate') }));
   };
 
+  // An amount as the player would type it: their decimal sign, no space between thousands.
+  const typed = (value) => new Intl.NumberFormat(locale(), { useGrouping: false, maximumFractionDigits: 6 }).format(value);
+
   const amount = (state, name) => {
     const input = h('input', {
       type: 'text', inputmode: 'decimal', id: name, 'data-f': name, autocomplete: 'off',
-      value: drafts[name] ?? String(state.settings[name]), oninput: (e) => { drafts[name] = e.target.value; },
+      value: drafts[name] ?? typed(state.settings[name]), oninput: (e) => { drafts[name] = e.target.value; },
     });
     return h('form', {
       onsubmit: (e) => {
         e.preventDefault();
-        const typed = input.value.trim().replace(',', '.');
-        save(name, typed && Number.isFinite(Number(typed)) ? Number(typed) : typed);
+        const value = input.value.trim().replace(',', '.');
+        save(name, value && Number.isFinite(Number(value)) ? Number(value) : value);
       },
     }, field(t(`settings.${name}`), input, { error: errors[name] }),
     h('button', { type: 'submit', class: 'soft', 'data-f': `save-${name}`, 'aria-label': t('settings.saveNamed', { name: t(`settings.${name}`) }), text: t('settings.save') }));
@@ -142,7 +146,7 @@ export function createSettings(actions, redraw, options) {
         edition.realWork && toggle(state, 'chiefReviews', t('settings.chiefReviewsHint')),
         toggle(state, 'sound'),
         field(t('language'), h('select', { id: 'locale', 'data-f': 'locale', onchange: (e) => save('locale', e.target.value) },
-          choices(LOCALES.map((l) => [l, t(`language.${l}`)]), state.company.locale)), { error: errors.locale }),
+          LANGUAGES.map((l) => h('option', { value: l.code, lang: l.code, text: l.name, selected: l.code === state.company.locale }))), { error: errors.locale }),
       ];
     },
   };

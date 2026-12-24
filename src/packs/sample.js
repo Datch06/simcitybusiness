@@ -31,7 +31,7 @@ export function parseSample(source, file) {
   return check({ ...rest, roleId, body }, file);
 }
 
-// samples/<id>.fr.md: the same piece in another language. What it leaves out stays in English.
+// samples/<id>.<language>.md: the same piece in another language. What it leaves out stays in English.
 export function parseSampleTranslation(source, file, english) {
   const { meta, body } = parseFront(source, file, WORDS);
   const words = Object.fromEntries(Object.entries({ ...meta, body }).filter(([, value]) => value));

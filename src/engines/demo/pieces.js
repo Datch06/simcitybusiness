@@ -1,25 +1,36 @@
 // Jobs the demo knows by heart: short pieces written in advance, worth reading. Some first versions hide
 // a mistake against the brief, so that saying yes or no means something without any AI.
-import fs from 'node:fs';
 import { packContent } from '../../packs/install.js';
+import { readTexts } from '../../i18n/index.js';
+import { CODES, language } from '../../../web/languages.js';
 import { escapeHtml } from './files.js';
 
-const load = (locale) => JSON.parse(fs.readFileSync(new URL(`./pieces.${locale}.json`, import.meta.url), 'utf8'));
-const TABLES = { en: load('en'), fr: load('fr') };
-const table = (locale) => TABLES[locale] ?? TABLES.en;
+const own = (code) => readTexts(new URL(`./pieces.${code}.json`, import.meta.url));
+
+// The pieces in one language, English for each one it does not have. A piece keeps the language it is written in.
+function table(wanted) {
+  const { code } = language(wanted);
+  const english = own('en');
+  const said = own(code) ?? {};
+  const byId = new Map((said.pieces ?? []).map((p) => [p.id, p]));
+  return {
+    sample: said.sample ?? english.sample, after: said.after ?? english.after, starters: english.starters,
+    pieces: english.pieces.map((p) => (byId.has(p.id) ? { ...byId.get(p.id), locale: code } : { ...p, locale: 'en' })),
+  };
+}
 
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
 
-// A title written by hand works as well as a picked one, in either language.
-const WRITTEN = Object.entries(TABLES).flatMap(([locale, { pieces }]) => pieces.map((p) => ({ ...p, locale })));
+// A title written by hand works as well as a picked one, in any language.
+const written = () => CODES.flatMap((code) => table(code).pieces);
 
-export function findPiece(title, among = WRITTEN) {
+export function findPiece(title, among = written()) {
   const wanted = title.trim().toLowerCase();
   return among.find((p) => p.title.toLowerCase() === wanted) ?? null;
 }
 
 // The examples of the installed packs, in the same shape.
-export const samplePieces = (dataDir, packs = []) => Object.keys(TABLES).flatMap((locale) =>
+export const samplePieces = (dataDir, packs = []) => CODES.flatMap((locale) =>
   packContent(dataDir, packs, locale).flatMap((pack) => pack.samples).map(({ title, summary, file, body, flaw, right, wrong }) => ({
     title, summary, locale, files: { [file]: body.split('\n') }, ...(flaw && { flaw, mistakes: [{ file, right, wrong }] }),
   })));

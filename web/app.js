@@ -1,4 +1,5 @@
 // Wires the state, the 3D office and the panels together.
+import { LANGUAGES, languageOfSystem } from './languages.js';
 import { api, edition, listen } from './hud/api.js';
 import { loadLooks } from './hud/avatar.js';
 import { createComposer, holdFiles } from './hud/composer.js';
@@ -7,7 +8,7 @@ import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
 import { bookmark, toControl, toDesk } from './hud/focus.js';
 import { failureText } from './hud/forms.js';
-import { LOCALES, locale, packName, setLocale, t } from './hud/i18n.js';
+import { locale, packName, setLocale, t } from './hud/i18n.js';
 import { followKeyboard } from './hud/keyboard.js';
 import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
@@ -386,9 +387,22 @@ let welcoming = false;
 async function welcome() {
   if (welcoming) return;
   welcoming = true;
-  const wanted = navigator.language.slice(0, 2);
-  await setLocale(LOCALES.includes(wanted) ? wanted : 'en');
-  const name = h('input', { type: 'text', id: 'company', maxlength: 60, required: true, autocomplete: 'off' });
+  await setLocale(languageOfSystem(navigator.language));
+  drawWelcome('');
+}
+
+// Drawn again when another language is picked, with what was typed.
+function drawWelcome(typed) {
+  const name = h('input', { type: 'text', id: 'company', maxlength: 60, required: true, autocomplete: 'off', value: typed });
+  // Each language under its own name: found by somebody who cannot read the rest.
+  const choice = h('select', {
+    id: 'welcome-locale',
+    onchange: async (event) => {
+      await setLocale(event.target.value);
+      drawWelcome(name.value);
+      $('welcome-locale').focus();
+    },
+  }, LANGUAGES.map((l) => h('option', { value: l.code, lang: l.code, text: l.name, selected: l.code === locale() })));
   swap($('overlay'), h('div', { class: 'welcome' }, h('form', {
     onsubmit: async (event) => {
       event.preventDefault();
@@ -401,7 +415,8 @@ async function welcome() {
       }
     },
   }, h('h1', { text: t('welcome.title') }), h('label', { for: 'company', text: t('welcome.name') }), name,
-  h('button', { type: 'submit', class: 'primary', text: t('welcome.start') }))));
+  h('button', { type: 'submit', class: 'primary', text: t('welcome.start') }),
+  h('label', { for: 'welcome-locale', text: t('language') }), choice)));
   name.focus();
 }
 

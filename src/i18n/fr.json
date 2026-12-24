@@ -8,7 +8,7 @@
   "cli.open.missing": "Ce fichier est introuvable : {file}",
   "cli.open.exists": "Il y a déjà une entreprise dans {dir}. Rien n’a changé. Ajoute --data et un autre dossier pour ouvrir celle-ci à côté.",
   "cli.open.refused": "Ce fichier ne peut pas être ouvert. Rien n’a changé. {why}",
-  "cli.help": "Usage : node bin/cli.js [--demo] [--port N] [--data DOSSIER] [--lang en|fr] [--speed N] [--no-open]\n        node bin/cli.js key [--forget] [--data DOSSIER]\n        node bin/cli.js open FICHIER [--data DOSSIER]",
+  "cli.help": "Usage : node bin/cli.js [--demo] [--port N] [--data DOSSIER] [--lang {languages}] [--speed N] [--no-open]\n        node bin/cli.js key [--forget] [--data DOSSIER]\n        node bin/cli.js open FICHIER [--data DOSSIER]",
   "activity.idle": "Fait une pause",
   "activity.working": "Travaille sur : {title}",
   "activity.asking": "A une question sur : {title}",

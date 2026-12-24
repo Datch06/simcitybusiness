@@ -1,4 +1,7 @@
 // Pure reading of the state: no DOM here, so that it can be tested.
+import { language } from '../languages.js';
+import { format } from './i18n.js';
+
 const byId = (list, id) => list.find((item) => item.id === id) ?? null;
 
 export const chiefOfRoom = (state, roomId) => state.employees.find((e) => e.isChief && e.roomId === roomId) ?? null;
@@ -225,10 +228,13 @@ export const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export const dayName = (day, locale, width = 'long') => new Intl.DateTimeFormat(locale, { weekday: width, timeZone: 'UTC' })
   .format(Date.UTC(2024, 0, 1 + WEEK.indexOf(day)));
 
+// The 24 hour clock of the language, or its own way of saying a time.
 export function clock(at, locale) {
-  const [hours, minutes] = at.split(':');
-  if (locale === 'fr') return `${Number(hours)} h${minutes === '00' ? '' : ` ${minutes}`}`;
-  return `${Number(hours)}:${minutes}`;
+  const [hours, minutes] = at.split(':').map(Number);
+  const own = language(locale).hour;
+  if (own) return format(own[minutes ? 1 : 0], { h: String(hours), m: String(minutes).padStart(2, '0') }, locale);
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })
+    .format(Date.UTC(2024, 0, 1, hours, minutes)).replace(/^0(?=\d)/, '');
 }
 
 // The schedule of a regular task, as a person would say it: which sentence, and what goes in it.

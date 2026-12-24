@@ -7,6 +7,7 @@ import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
 import { failureText } from './hud/forms.js';
 import { LOCALES, locale, packName, setLocale, t } from './hud/i18n.js';
+import { followKeyboard } from './hud/keyboard.js';
 import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
 import { createQueue } from './hud/queue.js';
@@ -374,6 +375,7 @@ function busyWith(data) {
 
 async function start() {
   armSound();
+  followKeyboard();
   await loadLooks();
   const first = await api('GET', '/api/state');
   if (!first.company) return welcome();

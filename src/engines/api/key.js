@@ -6,8 +6,11 @@ import { GameError } from '../../core/errors.js';
 export const KEY_ENV = 'ANTHROPIC_API_KEY';
 export const keyFile = (dataDir) => path.join(dataDir, 'key');
 
+// Pasted twice, whole or not: the second beginning is found inside.
+export const isTwice = (value) => value.lastIndexOf('sk-ant-') > 0;
+
 // A key is printable ASCII without spaces. Anything else would end up quoted in a header error.
-export const isKey = (value) => /^[\x21-\x7e]{8,512}$/.test(value);
+export const isKey = (value) => /^[\x21-\x7e]{8,512}$/.test(value) && !isTwice(value);
 
 const fail = (code) => new GameError(code, `The API key cannot be used (${code}).`, 409);
 

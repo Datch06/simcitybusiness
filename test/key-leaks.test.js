@@ -1,15 +1,17 @@
 // The key of the player, looked for everywhere it must not be, while everything goes wrong.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { changeSettings } from '../src/core/commands-world.js';
 import { stopMission } from '../src/core/commands-missions.js';
 import { createServer } from '../src/server/http.js';
 import { keyFile } from '../src/engines/api/key.js';
 import { apiGame, call, delivered, failure, FAKE_KEY, passOn, reply } from '../scripts/fake-api.js';
-import { cleanup, request, until } from '../scripts/testing.js';
+import { cleanup, request, tempDir, until } from '../scripts/testing.js';
 
 const filesOf = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile()).map((e) => path.join(e.parentPath ?? e.path, e.name));
@@ -87,4 +89,21 @@ test('even a careless search in the page cannot find the key', () => {
   for (const file of fs.readdirSync(web, { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('vendor'))) {
     assert.doesNotMatch(fs.readFileSync(new URL(file, web), 'utf8'), /x-api-key|ANTHROPIC_API_KEY|type: 'password'/, file);
   }
+});
+
+test('the program that opens the browser never receives the key', { skip: process.platform === 'win32' }, async (t) => {
+  const bin = tempDir(t);
+  const seen = path.join(bin, 'seen');
+  for (const name of ['open', 'xdg-open']) {
+    fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nenv > "${seen}.tmp" && mv "${seen}.tmp" "${seen}"\n`, { mode: 0o755 });
+  }
+  const game = spawn(process.execPath, [fileURLToPath(new URL('../bin/cli.js', import.meta.url)), '--port', '0', '--data', tempDir(t)], {
+    stdio: 'ignore', env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, ANTHROPIC_API_KEY: FAKE_KEY, STAYS: 'yes' },
+  });
+  cleanup(t, () => new Promise((resolve) => { game.on('exit', resolve); game.kill(); }));
+  await until(() => fs.existsSync(seen), { label: 'the browser' });
+  const env = fs.readFileSync(seen, 'utf8');
+  assert.match(env, /^STAYS=yes$/m);
+  assert.ok(!env.includes(FAKE_KEY));
+  assert.doesNotMatch(env, /ANTHROPIC_API_KEY/);
 });

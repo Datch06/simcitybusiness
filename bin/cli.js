@@ -17,8 +17,10 @@ let locale = LOCALES.includes(systemLocale) ? systemLocale : 'en';
 function openBrowser(url) {
   const [command, args] = process.platform === 'darwin' ? ['open', [url]]
     : process.platform === 'win32' ? ['explorer.exe', [url]] : ['xdg-open', [url]];
+  // The key is the business of the game alone, not of the programs it starts.
+  const { ANTHROPIC_API_KEY: _, ...env } = process.env;
   // Failing to open a browser is harmless: the address is printed.
-  spawn(command, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+  spawn(command, args, { stdio: 'ignore', detached: true, env }).on('error', () => {}).unref();
 }
 
 // A company saved from the page that plays in the browser. It becomes the player's own, unless there is one already.

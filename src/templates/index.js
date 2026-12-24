@@ -22,7 +22,7 @@ export const roleFor = (all, { roleId, packId }) =>
 
 export const searchesWeb = (role) => Boolean(role?.tools?.includes('web'));
 
-export const gameRole =(id) => ROLES.some((r) => r.id === id);
+export const gameRole = (id) => ROLES.some((r) => r.id === id);
 
 export function catalogue(dataDir, state) {
   const locale = state.company?.locale ?? 'en';

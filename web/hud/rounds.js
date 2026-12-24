@@ -109,7 +109,7 @@ export function createRounds(actions, redraw) {
   }
 
   return {
-    key: (state) => [state.company.locale, state.settings.engine === 'api' && [state.quote.usualUsd, state.quote.web.usualUsd, state.quote.searchers, state.settings.missionBudgetUsd],state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
+    key: (state) => [state.company.locale, state.settings.engine === 'api' && [state.quote.usualUsd, state.quote.web.usualUsd, state.quote.searchers, state.settings.missionBudgetUsd], state.rounds.map(({ lastRunAt, ...r }) => [r, nextText({ ...r, lastRunAt })]), state.employees.map((e) => [e.id, e.name])],
     reset() { error = ''; doomed = null; refused = null; },
     escape() {
       if (!doomed) return false;

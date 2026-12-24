@@ -559,6 +559,8 @@
   "review.fixed": "{name} l’a renvoyé une fois avant que tu le voies. Voici la version corrigée. Ce qui n’allait pas :",
   "review.skipped": "{name} n’a pas pu le relire avant toi cette fois. Lis-le avec plus d’attention.",
   "checks.title": "À vérifier avant de valider",
+  "checks.jump.one": "{n} point à vérifier avant de valider",
+  "checks.jump.other": "{n} points à vérifier avant de valider",
   "checks.always": "Une IA a écrit ce travail : vérifie aussi les chiffres et les faits.",
   "checks.none": "Rien de particulier n’est signalé. Une IA a écrit ce travail : vérifie les chiffres et les faits.",
   "held.real": "{name} reprendra quand tu relanceras le vrai travail.",

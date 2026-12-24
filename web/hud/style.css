@@ -141,6 +141,7 @@ button.stat.empty { background: var(--note); }
 .who .name span { color: var(--muted); }
 .card .body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 2px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
 .card .body > * { flex: none; }
+.card .body > .tochecks { align-self: flex-start; padding-inline: 0; }
 .card footer { border-top: 2px solid var(--line); padding: 10px 16px 12px; background: var(--paper); }
 .ask { font-size: 22px; font-weight: 800; line-height: 1.25; }
 .advice { background: var(--note); border-radius: 12px; padding: 9px 12px; }

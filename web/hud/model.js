@@ -185,6 +185,12 @@ export function splitMission(value) {
   return { title: cut, brief: whole };
 }
 
+// What a brief says that the title above it does not: a first line that is the title is not read twice.
+export function beyondTitle({ title, brief = '' } = {}) {
+  const [first, ...rest] = brief.split('\n');
+  return first.trim() === title ? rest.join('\n').trim() : brief;
+}
+
 export const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 // 1 January 2024 was a Monday.

@@ -94,6 +94,10 @@ function fakePage(t, files) {
     before(...nodes) { this.put(nodes, 0); }
     replaceWith(...nodes) { this.put(nodes, 1); }
     find(tag) { return this.children.flatMap((c) => (c instanceof Node ? [...(c.tag === tag ? [c] : []), ...c.find(tag)] : [])); }
+    contains() { return false; }
+    querySelector() { return null; }
+    scrollIntoView() { this.scrolledTo = true; }
+    focus() { this.focused = true; }
   }
   const kept = new Map();
   const stand = {
@@ -138,4 +142,30 @@ test('a finished piece: shut in, cut when it is too long, and never drawn twice 
   assert.equal(await again.ready, true);
   assert.equal(again.el.find('iframe').length, 2);
   again.dispose();
+});
+
+test('on the card the piece comes before the lists, and one line leads to the points to check', async (t) => {
+  fakePage(t, {});
+  const { deliveryCard } = await import('../web/hud/queue.js');
+  const piece = { el: document.createElement('div'), ready: Promise.resolve(true) };
+  const state = { settings: { engine: 'api' }, deliveries: [] };
+  const card = ({ checks, engine = 'api', brief = 'A poster\nFor Saturday' }) => deliveryCard(state, {
+    mission: { title: 'A poster', brief, engine },
+    data: { id: 'd1', missionId: 'm1', version: 1, summary: 'Done.', checks, review: engine === 'api' ? { by: 'Ann', verdict: 'ok', note: 'Fine.' } : undefined },
+  }, {}, piece, () => {})[0].children.filter(Boolean);
+  const names = (nodes) => nodes.map((n) => (n === piece.el ? 'piece' : n.attributes.class));
+
+  const body = card({ checks: ['the price', 'the date'] });
+  assert.deepEqual(names(body), ['asked', 'muted', 'link tochecks', 'piece', 'advice', 'checks']);
+  assert.equal(body[0].find('span')[0].textContent, 'For Saturday', 'the title is not said twice');
+  // Without its table, a text is its own key.
+  assert.equal(body[2].textContent, 'checks.jump.other');
+  body[2].on.click();
+  assert.ok(body[5].scrolledTo && body[5].focused);
+  assert.equal(body[5].find('li').length, 2);
+
+  // Nothing to count: no line. A brief that only repeats the title: nothing was asked beyond it.
+  assert.deepEqual(names(card({ brief: 'A poster' })), ['muted', 'piece', 'advice', 'checks']);
+  // That a piece is simulated is still said before it is read.
+  assert.deepEqual(names(card({ engine: 'demo', brief: '' })), ['muted', 'advice', 'piece']);
 });

@@ -559,6 +559,8 @@
   "review.fixed": "{name} sent it back once before you saw it. This is the corrected version. What was wrong:",
   "review.skipped": "{name} could not read it before you this time. Read it with more care.",
   "checks.title": "To check before you approve",
+  "checks.jump.one": "{n} point to check before you approve",
+  "checks.jump.other": "{n} points to check before you approve",
   "checks.always": "An AI wrote this: also check the figures and the facts.",
   "checks.none": "Nothing in particular was reported. An AI wrote this: check the figures and the facts.",
   "held.real": "{name} will go on when you switch real work back on.",

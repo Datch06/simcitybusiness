@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { currentItem, notStarted, onHold, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { beyondTitle, currentItem, notStarted, onHold, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
 import { format, glued } from '../web/hud/i18n.js';
 import { priceNote } from '../web/hud/forms.js';
@@ -232,4 +232,15 @@ test('on a phone the visit sits in the row of the office, never over the answers
       assert.match(phone, /body:has\(#overlay > \.bubble\) \{ grid-template-rows: auto minmax\(var\(--stage, 22dvh\), max-content\) minmax\(0, 1fr\) auto; \}/);
     }
   }
+});
+
+test('what was asked does not say the title a second time', () => {
+  const asked = (value) => beyondTitle(splitMission(value));
+  assert.equal(asked('A poster\nOrders until Thursday\nIn blue'), 'Orders until Thursday\nIn blue');
+  assert.equal(asked('A poster\n\nIn blue'), 'In blue');
+  assert.equal(asked('A poster'), '');
+  // A title cut short is not the whole first line: the brief stays whole.
+  const long = `${'word '.repeat(60)}end`;
+  assert.equal(asked(long), long);
+  assert.equal(beyondTitle({ title: 'A poster', brief: 'Make it blue' }), 'Make it blue');
 });

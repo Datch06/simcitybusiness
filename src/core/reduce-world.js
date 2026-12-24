@@ -102,8 +102,12 @@ export const worldHandlers = {
     state.packs = [...without(state.packs, pack.id), pack];
     return { params: { name: pack.id } };
   },
-  'pack.removed'(state, { id }) {
+  // Whoever was hired for a role of this pack stays tied to it, even when hired before that was written down.
+  'pack.removed'(state, { id, roleIds = [] }) {
     state.packs = without(state.packs, id);
+    for (const held of [...state.employees, ...state.rounds]) {
+      if (held.packId === undefined && roleIds.includes(held.roleId)) held.packId = id;
+    }
     return { params: { name: id } };
   },
 

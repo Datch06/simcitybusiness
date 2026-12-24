@@ -2,7 +2,7 @@ import { GameError, notFound, text } from './errors.js';
 import { EXTRA_ROOMS, QUESTS, hireCost, roomSlots } from './progress.js';
 import { requireCompany } from './commands-missions.js';
 import { DEFAULT_SETTINGS } from './state.js';
-import { catalogue, roles, SPARE_NAMES, starterCompany } from '../templates/index.js';
+import { catalogue, roleFor, roles, SPARE_NAMES, starterCompany } from '../templates/index.js';
 import { LOCALES } from '../i18n/index.js';
 import { ENGINE_IDS } from '../engines/index.js';
 import { MODELS } from '../engines/api/pricing.js';
@@ -101,7 +101,9 @@ export function seat(company, { role, room, name, seed, cost = 0 }) {
   const id = company.newId('e');
   const isChief = room.kind === 'office' && !employees.some((e) => e.roomId === room.id && e.isChief);
   const look = { seed: seed ?? seedOf(`${chosen}${id}`) };
-  company.emit('employee.hired', { employee: { id, name: chosen, roleId: role.id, title: role.title, roomId: room.id, isChief, look }, cost });
+  company.emit('employee.hired', {
+    employee: { id, name: chosen, roleId: role.id, ...(role.packId && { packId: role.packId }), title: role.title, roomId: room.id, isChief, look }, cost,
+  });
   return company.state.employees.find((e) => e.id === id);
 }
 
@@ -160,13 +162,11 @@ function roundFields(state, input) {
   return out;
 }
 
-const knownRoles = (company) => new Set(roles(company.dir, company.state).map((r) => r.id));
-
 // Why a regular task cannot run: its role left with a pack, or there is nobody to do it.
-export function orphanReason(company, round, known = knownRoles(company)) {
+export function orphanReason(company, round, all = roles(company.dir, company.state)) {
   const who = company.state.employees.find((e) => e.id === round.employeeId);
-  const roleId = who?.roleId ?? round.roleId;
-  if (roleId && !known.has(roleId)) return 'role_gone';
+  const held = who ?? round;
+  if (held.roleId && !roleFor(all, held)) return 'role_gone';
   return who ? null : 'no_one';
 }
 
@@ -193,10 +193,11 @@ export function addRound(company, input) {
 // A task that comes with a pack arrives paused, even when nobody holds its role yet.
 export function addPackRound(company, { title, brief, days, at, roleId }) {
   const state = requireCompany(company);
-  const role = exists(roles(company.dir, state), roleId, 'role');
+  const all = roles(company.dir, state);
+  const role = exists(all, roleId, 'role');
   const fields = roundFields(state, { title, brief, days, at, active: false });
-  const who = state.employees.find((e) => e.roleId === roleId);
-  return emitRound(company, { id: company.newId('round'), ...fields, employeeId: who?.id ?? null, roleId, roleTitle: role.title });
+  const who = state.employees.find((e) => roleFor(all, e) === role);
+  return emitRound(company, { id: company.newId('round'), ...fields, employeeId: who?.id ?? null, roleId, packId: role.packId, roleTitle: role.title });
 }
 
 export function changeRound(company, id, input) {
@@ -206,7 +207,9 @@ export function changeRound(company, id, input) {
   if (patch.active) {
     const next = { ...round, ...patch };
     // The first person hired for the role takes a task that was waiting for one.
-    const who = state.employees.find((e) => e.id === next.employeeId) ?? state.employees.find((e) => e.roleId === next.roleId);
+    const all = roles(company.dir, state);
+    const role = roleFor(all, next);
+    const who = state.employees.find((e) => e.id === next.employeeId) ?? state.employees.find((e) => role && roleFor(all, e) === role);
     if (who) next.employeeId = patch.employeeId = who.id;
     refuseOrphan(company, next);
   }

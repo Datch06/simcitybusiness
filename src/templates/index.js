@@ -14,6 +14,14 @@ export function roles(dataDir, state) {
   return [...ROLES.map((r) => ({ ...r, title: r.title[locale], keywords: r.keywords })), ...fromPacks];
 }
 
+// The role somebody was hired for. An id alone is not enough: a pack that left can be followed by another one
+// that uses the same id, with other instructions and other tools. People hired before packs were written
+// down on them have no "packId".
+export const roleFor = (all, { roleId, packId }) =>
+  all.find((r) => r.id === roleId && (packId === undefined || r.packId === packId)) ?? null;
+
+export const gameRole = (id) => ROLES.some((r) => r.id === id);
+
 export function catalogue(dataDir, state) {
   const locale = state.company?.locale ?? 'en';
   const fromPacks = packContent(dataDir, state.packs, locale).flatMap((pack) => pack.decor);

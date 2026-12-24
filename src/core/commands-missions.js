@@ -1,7 +1,7 @@
 import { GameError, notFound, text } from './errors.js';
 import { collectFiles, missionDir, sealOf } from './delivery.js';
 import { ruleText } from './chain.js';
-import { roles } from '../templates/index.js';
+import { roleFor, roles } from '../templates/index.js';
 
 const find = (list, id, what) => {
   const item = list.find((x) => x.id === id);
@@ -20,12 +20,12 @@ const plain = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,
 function pickEmployee(company, title, brief, roomId) {
   const state = company.state;
   const wanted = new Set(plain(`${title} ${brief}`).split(/[^a-z0-9]+/));
-  const keywords = new Map(roles(company.dir, state).map((r) => [r.id, r.keywords]));
+  const all = roles(company.dir, state);
   const open = (m) => !['approved', 'dropped', 'failed'].includes(m.status);
   const people = state.employees.filter((e) => (roomId ? e.roomId === roomId : e.roleId !== 'receptionist'));
   const ranked = people.map((e) => ({
     e,
-    score: (keywords.get(e.roleId) ?? []).filter((k) => wanted.has(k)).length,
+    score: (roleFor(all, e)?.keywords ?? []).filter((k) => wanted.has(k)).length,
     load: state.missions.filter((m) => m.employeeId === e.id && open(m)).length,
   })).sort((a, b) => b.score - a.score || a.load - b.load || a.e.isChief - b.e.isChief);
   if (!ranked.length) throw new GameError('nobody', 'Nobody can take this mission here.', 409);

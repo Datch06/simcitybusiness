@@ -6,7 +6,7 @@ import { createMission, submitDelivery } from './commands-missions.js';
 import { diskReason } from './disk.js';
 import { orphanReason } from './commands-world.js';
 import { asleep, isReal, localDay, nextMidnight } from './state.js';
-import { roles } from '../templates/index.js';
+import { roleFor, roles } from '../templates/index.js';
 import { getEngine } from '../engines/index.js';
 import { keyStamp } from '../engines/api/key.js';
 
@@ -114,7 +114,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
         dataDir: company.dir,
         model: state.settings.model,
         meter: budget.forMission(id),
-        role: roles(company.dir, state).find((r) => r.id === employee.roleId) ?? null,
+        role: roleFor(roles(company.dir, state), employee),
         room: state.rooms.find((r) => r.id === mission.roomId),
         rules: state.rules,
         packs: state.packs,

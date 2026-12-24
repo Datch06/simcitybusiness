@@ -96,7 +96,7 @@ The Packs tab shows, for a pack that comes with the game: `about`, the people, a
 
 ## The rules
 
-- `id`, role ids and entry ids: lower case letters, digits and dashes, 2 to 49 characters. Ids are unique in their list.
+- `id`, role ids and entry ids: lower case letters, digits and dashes, 2 to 49 characters. Ids are unique in their list. A role id that the game or another installed pack already has is refused: put your trade in it, as in `baker-notes`.
 - `version` is `1.2.3`. `name` is 60 characters at most, `author` 80, `license` 40.
 - `about` is optional, 200 characters at most.
 - `kinds` names exactly the lists that are present: `roles`, `rooms`, `decor`, `rounds`, `samples` (1 to 50 entries each). Unknown keys are refused.

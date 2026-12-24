@@ -7,6 +7,7 @@ import { openCompany } from './core/company.js';
 import { diskReason } from './core/disk.js';
 import { GameError } from './core/errors.js';
 import { discard, remove, rename } from './core/held.js';
+import { isPortable, twinOf } from './core/names.js';
 import { DEFAULT_SETTINGS, isReal } from './core/state.js';
 import { checkPack } from './packs/install.js';
 import { ID } from './packs/role.js';
@@ -58,10 +59,21 @@ function readSave(text) {
   const { [LOG]: log, ...rest } = save.files;
   const others = Object.entries(rest);
   if (others.length > LIMITS.files || Buffer.byteLength(log) > LIMITS.logBytes) throw tooBig();
+  const notAllowed = (name) => {
+    const short = name.slice(0, 80);
+    return bad('not_allowed', `This saved company holds a file that is not allowed: ${short}`, short);
+  };
+  const spelled = new Map(); // folder -> the names in it
   for (const [name, body] of others) {
-    if (!PLAIN.test(name) || name.includes('..') || typeof body !== 'string' || Buffer.byteLength(body) > LIMITS.fileBytes) {
-      const short = name.slice(0, 80);
-      throw bad('not_allowed', `This saved company holds a file that is not allowed: ${short}`, short);
+    const steps = name.split('/');
+    // Refused on every system: the same file must open on all of them.
+    if (!PLAIN.test(name) || name.includes('..') || !steps.every(isPortable)
+      || typeof body !== 'string' || Buffer.byteLength(body) > LIMITS.fileBytes) throw notAllowed(name);
+    for (const [index, step] of steps.entries()) {
+      const folder = steps.slice(0, index).join('/');
+      const names = spelled.get(folder) ?? spelled.set(folder, []).get(folder);
+      if (twinOf(names, step)) throw notAllowed(name);
+      if (!names.includes(step)) names.push(step);
     }
   }
   return { log, others };

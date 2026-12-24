@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ATTACH, GIVEN_DIR } from '../../core/attach.js';
+import { isPortable, twinOf } from '../../core/names.js';
 import { resolveInside } from '../../server/static.js';
 
 // given: a file that came with the mission is read whole, up to the size the game accepts.
@@ -14,6 +15,9 @@ function parts(relative) {
   const list = relative.split('/');
   if (/[\\\0:]/.test(relative) || list.length > LIMITS.depth || list.some((p) => !p || p.startsWith('.') || p.length > 100)) {
     throw new ToolError('Refused: use a plain relative path inside your folder, without "..", hidden names or a leading "/".');
+  }
+  if (!list.every(isPortable)) {
+    throw new ToolError('Refused: Windows cannot keep this name. No < > " | ? * , no dot or space at the end, and not CON, NUL, AUX, PRN, COM1 or LPT1.');
   }
   return list;
 }
@@ -35,6 +39,8 @@ function walk(root, relative, { create = false } = {}) {
     const stat = statOf(current);
     if (!stat && create) fs.mkdirSync(current);
     else if (!stat?.isDirectory()) throw new ToolError('No such file.');
+    const twin = create && twinOf(fs.readdirSync(current), part);
+    if (twin) throw new ToolError(`"${twin}" is already there: use that exact name, capitals included.`);
     current = path.join(current, part);
     if (statOf(current)?.isSymbolicLink()) throw new ToolError('Refused: links are not allowed.');
     if (index === list.length - 1) return { full: current, stat: statOf(current) };

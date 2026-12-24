@@ -18,7 +18,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 - It is sent to `https://api.anthropic.com` and nowhere else. The address is not configurable by a setting, a pack or an environment variable; tests inject it in code.
 
 **The tools given to an employee**
-- `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, sizes are limited: 200 KB to write, 100 KB to read, 200 KB to read a file given with the mission.
+- `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, and so are names Windows cannot keep or takes for one another. Sizes are limited: 200 KB to write, 100 KB to read, 200 KB to read a file given with the mission.
 - `ask_boss` ends the step with a question: text, up to four options, a suggestion. One question per mission: a second one is refused.
 - `deliver` ends the step with a title, a summary and `to_check`, the list of what was not verified, assumed or left to fill in. An empty folder is not a delivery.
 - Web search, only when the role lists `web`: three searches per mission, each one in a request of its own. In the starting team, the lab has it.

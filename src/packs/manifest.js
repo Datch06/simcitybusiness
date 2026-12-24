@@ -1,4 +1,5 @@
 import { GameError } from '../core/errors.js';
+import { isDevice } from '../core/names.js';
 import { ID } from './role.js';
 
 export const KINDS = ['roles', 'rooms', 'decor', 'rounds', 'samples'];
@@ -42,7 +43,8 @@ export function validateManifest(manifest) {
   const unknown = Object.keys(manifest).filter((k) => !HEAD.includes(k) && !OPTIONAL.includes(k) && !KINDS.includes(k) && !TRANSLATIONS.includes(k));
   if (unknown.length) throw bad(`unknown key "${unknown[0]}".`);
   checkFields(Object.fromEntries(HEAD.map((k) => [k, manifest[k]])), {
-    id, version: match(/^\d+\.\d+\.\d+$/), name: string(60), author: string(80), license: string(40),
+    // The id of a pack names its folder.
+    id: (v) => id(v) && !isDevice(v), version: match(/^\d+\.\d+\.\d+$/), name: string(60), author: string(80), license: string(40),
     kinds: (v) => Array.isArray(v) && v.length > 0 && v.every((k) => KINDS.includes(k)),
   }, 'the manifest');
   if (!optional(about)(manifest.about)) throw bad('"about" is a sentence of 200 characters at most.');

@@ -420,6 +420,7 @@
   "tool.web": "search the web",
   "finding.symlink": "It holds a shortcut to another place (symbolic link).",
   "finding.hidden": "It holds a hidden file.",
+  "finding.file_name": "It holds a file name that Windows cannot keep.",
   "finding.executable": "It holds something that could run. A pack is only data.",
   "finding.file_type": "It holds a type of file that packs may not carry.",
   "finding.oversized": "It is too big.",

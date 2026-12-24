@@ -420,6 +420,7 @@
   "tool.web": "chercher sur le web",
   "finding.symlink": "Il contient un raccourci vers un autre endroit (lien symbolique).",
   "finding.hidden": "Il contient un fichier caché.",
+  "finding.file_name": "Il contient un nom de fichier que Windows ne peut pas garder.",
   "finding.executable": "Il contient quelque chose qui pourrait s’exécuter. Un pack n’est que des données.",
   "finding.file_type": "Il contient un type de fichier interdit dans un pack.",
   "finding.oversized": "Il est trop gros.",

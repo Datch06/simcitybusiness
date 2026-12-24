@@ -128,6 +128,7 @@ Every file is scanned, translations included.
 
 - Programs and scripts, executable bits, binaries behind another name.
 - Hidden files, symbolic links, file types other than `.json`, `.md`, `.txt`, `.png`, `.jpg`, `.jpeg`, `.webp`.
+- Names Windows cannot keep (`< > : " | ? *`, a dot or a space at the end, `CON`, `NUL`, `aux.md` and the like, in a pack id too), and two names that differ only by their capitals.
 - A file over 200 KB, a pack over 2 MB, more than 100 files or folders nested deeper than 4.
 - Text that is not UTF-8, invisible or direction-changing characters.
 - Words that ask to ignore instructions, to read keys, passwords or `.env` files, to send data out, or to run a shell command.

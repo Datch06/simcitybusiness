@@ -1,5 +1,6 @@
 // An example of finished work: front matter, then the piece itself. The simulated team hands it in as its own work.
 import { GameError } from '../core/errors.js';
+import { isDevice } from '../core/names.js';
 import { ID, parseFront } from './role.js';
 
 const REQUIRED = ['id', 'role', 'title', 'brief', 'summary', 'file'];
@@ -12,7 +13,9 @@ const bad = (file, message) => new GameError('invalid_pack', `${file}: ${message
 
 function check(sample, file) {
   for (const [key, max] of Object.entries(LIMITS)) if (sample[key]?.length > max) throw bad(file, `"${key}" is ${max} characters at most.`);
-  if (!/^[a-z0-9][a-z0-9-]{0,48}\.(md|csv)$/.test(sample.file)) throw bad(file, '"file" is a plain name ending in .md or .csv.');
+  if (!/^[a-z0-9][a-z0-9-]{0,48}\.(md|csv)$/.test(sample.file) || isDevice(sample.file)) {
+    throw bad(file, '"file" is a plain name ending in .md or .csv, not one Windows keeps for a device.');
+  }
   if (!sample.body) throw bad(file, 'the finished piece is empty.');
   const given = MISTAKE.filter((key) => sample[key]);
   if (given.length && given.length < MISTAKE.length) throw bad(file, `a mistake needs ${MISTAKE.join(', ')}.`);

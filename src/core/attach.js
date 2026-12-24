@@ -6,6 +6,7 @@ import { missionDir, sha256 } from './delivery.js';
 import { diskError, diskReason } from './disk.js';
 import { GameError } from './errors.js';
 import { discard } from './held.js';
+import { isDevice } from './names.js';
 import { PRIVATE_DIR } from './store.js';
 
 export const ATTACH = { files: 5, bytes: 200 * 1024, types: ['.txt', '.md', '.csv', '.json', '.html'] };
@@ -27,8 +28,7 @@ function safeName(name) {
   const clean = name.slice(0, -extension.length).normalize('NFC')
     .replace(/[^\p{L}\p{N} _.-]+/gu, '_').replace(/\.{2,}/g, '.').replace(/^[^\p{L}\p{N}]+/u, '');
   const stem = Array.from(clean).slice(0, LETTERS).join('').replace(/[ .]+$/, '') || 'file';
-  // Windows keeps a few names for its devices.
-  return { stem: /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(stem) ? `file-${stem}` : stem, extension };
+  return { stem: isDevice(stem) ? `file-${stem}` : stem, extension };
 }
 
 // -> [{ path, bytes, sha256, data }]. Everything is checked before anything is written.

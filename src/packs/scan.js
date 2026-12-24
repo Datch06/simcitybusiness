@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isPortable, twinOf } from '../core/names.js';
 import { INVISIBLE, TEXT_RULES } from './patterns.js';
 
 export const LIMITS = { fileBytes: 200 * 1024, totalBytes: 2 * 1024 * 1024, files: 100, depth: 4 };
@@ -17,6 +18,7 @@ const MESSAGES = {
   file_type: 'This type of file is not allowed in a pack.',
   oversized: 'This file or this pack is too big.',
   too_many: 'Too many files, or folders nested too deep.',
+  file_name: 'Windows cannot keep this name, or takes it for another one that differs only by its capitals.',
   not_text: 'This file should be UTF-8 text.',
   invisible_text: 'Invisible or direction-changing characters can hide instructions.',
   ignore_instructions: 'Asks to ignore instructions.',
@@ -73,12 +75,14 @@ export function scanPack(root) {
   const report = (file) => (level, code, line = null) => findings.push({ level, code, file, line, message: MESSAGES[code] });
 
   const walk = (relative, depth) => {
-    for (const name of fs.readdirSync(path.join(root, relative)).sort()) {
+    const names = fs.readdirSync(path.join(root, relative)).sort();
+    for (const name of names) {
       const rel = relative ? `${relative}/${name}` : name;
       const full = path.join(root, rel);
       const stat = fs.lstatSync(full);
       const add = report(rel);
       if (name.startsWith('.')) add('block', 'hidden');
+      if (!isPortable(name) || twinOf(names, name)) add('block', 'file_name');
       if (stat.isSymbolicLink()) add('block', 'symlink');
       else if (stat.isDirectory()) {
         if (depth >= LIMITS.depth) add('block', 'too_many');

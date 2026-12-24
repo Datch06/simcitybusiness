@@ -36,6 +36,14 @@
       "monday-numbers": { "title": "Che cosa dice la settimana", "brief": "Leggi il file delle vendite nella cartella dell’incarico. Una pagina: che cosa è salito, che cosa è sceso e l’unica cosa da fare questa settimana." }
     }
   },
+  "pt-BR": {
+    "name": "Pequena loja",
+    "about": "Respostas gentis, páginas de produto que vendem e os números da semana, para uma loja com um só balcão.",
+    "rooms": { "shop": "Loja" },
+    "rounds": {
+      "monday-numbers": { "title": "O que diz a semana", "brief": "Leia o arquivo de vendas na pasta da missão. Uma página: o que subiu, o que caiu e a única coisa a fazer nesta semana." }
+    }
+  },
   "es": {
     "name": "Pequeña tienda",
     "about": "Respuestas amables, fichas que venden y las cifras de la semana, para una tienda con un solo mostrador.",

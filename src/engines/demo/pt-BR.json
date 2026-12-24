@@ -1,0 +1,244 @@
+{
+ "lang": "pt-BR",
+ "sample": "Exemplo produzido pela demonstração: nenhuma IA foi usada e nada aqui foi pesquisado ou conferido.",
+ "summary": "Arquivos de exemplo criados pela demonstração a partir do título e da descrição da missão.",
+ "noBrief": "Nenhuma descrição foi dada.",
+ "received": "Arquivos recebidos: {files}. A demonstração não lê os arquivos.",
+ "noDecision": "Não foi preciso perguntar nada.",
+ "noFix": "Primeira versão.",
+ "noNote": "Uma nova versão, sem mais detalhes.",
+ "activities": {
+  "start": [
+   [
+    "Lendo a missão “{title}”",
+    "read"
+   ],
+   [
+    "Rascunhando um roteiro",
+    "write"
+   ]
+  ],
+  "document": [
+   [
+    "Escrevendo o primeiro parágrafo",
+    "write"
+   ],
+   [
+    "Consertando uma frase torta",
+    "write"
+   ]
+  ],
+  "page": [
+   [
+    "Montando a página",
+    "write"
+   ],
+   [
+    "Ajustando espaços e cores",
+    "write"
+   ]
+  ],
+  "code": [
+   [
+    "Escrevendo a primeira função",
+    "write"
+   ],
+   [
+    "Renomeando uma variável confusa",
+    "write"
+   ]
+  ],
+  "sheet": [
+   [
+    "Preparando as colunas",
+    "write"
+   ],
+   [
+    "Preenchendo linhas de exemplo",
+    "write"
+   ]
+  ],
+  "report": [
+   [
+    "Anotando o que precisaria ser conferido",
+    "write"
+   ],
+   [
+    "Separando as notas por tema",
+    "write"
+   ]
+  ],
+  "end": [
+   [
+    "Lendo tudo mais uma vez",
+    "read"
+   ],
+   [
+    "Salvando os arquivos",
+    "write"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "text": "Que tom este trabalho deve ter?",
+   "options": [
+    "Próximo e simples",
+    "Formal e preciso"
+   ]
+  },
+  {
+   "text": "De que tamanho deve ser o resultado?",
+   "options": [
+    "Curto, uma página",
+    "Detalhado, várias páginas"
+   ]
+  },
+  {
+   "text": "Para quem é este trabalho, principalmente?",
+   "options": [
+    "Clientes novos",
+    "Clientes antigos",
+    "A equipe"
+   ]
+  },
+  {
+   "text": "Na primeira versão, o que importa mais: rapidez ou acabamento?",
+   "options": [
+    "Um rascunho rápido",
+    "Uma versão caprichada"
+   ]
+  }
+ ],
+ "chiefNotes": [
+  "Eu ficaria com a primeira opção, mas a decisão é sua.",
+  "Essa compromete a empresa: melhor você decidir.",
+  "Ainda não tenho regra para isso."
+ ],
+ "document": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "## O pedido",
+  "",
+  "{brief}",
+  "",
+  "## Rascunho",
+  "",
+  "Este rascunho sobre “{title}” mostra a forma que um documento de verdade teria: uma abertura, três pontos e o próximo passo.",
+  "",
+  "1. Por que isso importa.",
+  "2. O que propomos.",
+  "3. O que isso muda.",
+  "",
+  "## Decisão tomada",
+  "",
+  "{decision}",
+  "",
+  "## Mudanças pedidas",
+  "",
+  "{fix}",
+  "",
+  "Preparado por {author}."
+ ],
+ "report": [
+  "# Relatório: {title}",
+  "",
+  "> {sample}",
+  "",
+  "## A pergunta",
+  "",
+  "{brief}",
+  "",
+  "## O que um estudo de verdade conferiria",
+  "",
+  "- Os fatos necessários.",
+  "- As fontes que poderiam fornecê-los.",
+  "- Os limites da resposta.",
+  "",
+  "## Decisão tomada",
+  "",
+  "{decision}",
+  "",
+  "## Mudanças pedidas",
+  "",
+  "{fix}",
+  "",
+  "Preparado por {author}."
+ ],
+ "notes": [
+  "# Notas: {title}",
+  "",
+  "> {sample}",
+  "",
+  "Decisão tomada: {decision}",
+  "",
+  "Mudanças pedidas: {fix}",
+  "",
+  "Preparado por {author}."
+ ],
+ "readme": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "`checklist.js` transforma uma lista de passos em uma lista para marcar. É um exemplo minúsculo, não uma solução para o pedido.",
+  "",
+  "O pedido: {brief}",
+  "",
+  "Decisão tomada: {decision}",
+  "",
+  "Mudanças pedidas: {fix}"
+ ],
+ "codeSteps": [
+  "Entender a necessidade",
+  "Escrever uma primeira versão",
+  "Experimentar",
+  "Revisar"
+ ],
+ "sheetHeader": [
+  "passo",
+  "o quê",
+  "situação"
+ ],
+ "sheetRows": [
+  [
+   "1",
+   "Delimitar: {title}",
+   "exemplo"
+  ],
+  [
+   "2",
+   "Juntar material",
+   "exemplo"
+  ],
+  [
+   "3",
+   "Produzir",
+   "exemplo"
+  ],
+  [
+   "4",
+   "Revisar",
+   "exemplo"
+  ]
+ ],
+ "pageSections": [
+  [
+   "Do que se trata",
+   "Uma página de exemplo para “{title}”."
+  ],
+  [
+   "Decisão tomada",
+   "{decision}"
+  ],
+  [
+   "Mudanças pedidas",
+   "{fix}"
+  ]
+ ],
+ "starter": {
+  "company": "Exemplo & Cia."
+ }
+}

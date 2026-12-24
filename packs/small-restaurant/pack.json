@@ -36,6 +36,14 @@
       "weekend-order": { "title": "L’ordine del fine settimana", "brief": "Leggi la scheda delle scorte e le prenotazioni nella cartella dell’incarico. Scrivi l’ordine per il fine settimana, una lista per fornitore." }
     }
   },
+  "pt-BR": {
+    "name": "Pequeno restaurante",
+    "about": "O prato do dia, os pedidos e os clientes, para você não precisar sair da cozinha.",
+    "rooms": { "kitchen": "Cozinha" },
+    "rounds": {
+      "weekend-order": { "title": "O pedido do fim de semana", "brief": "Leia a planilha de estoque e as reservas na pasta da missão. Escreva o pedido do fim de semana, uma lista por fornecedor." }
+    }
+  },
   "es": {
     "name": "Pequeño restaurante",
     "about": "El menú del día, los pedidos y los clientes, para que tú no salgas de la cocina.",

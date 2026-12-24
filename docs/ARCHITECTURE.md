@@ -25,7 +25,7 @@ It is a video game on the surface and a decision system underneath. The game is 
 ## Layout
 
 ```
-bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr|es|de|it] [--speed N] [--no-open]
+bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr|es|de|it|pt-BR] [--speed N] [--no-open]
                         also: key [--forget], open FILE
 Start on Mac.command, Start on Windows.bat, start.sh   the demo by double-click
 src/config.js           name, slug, version, public addresses, data folder
@@ -92,7 +92,7 @@ test/                   node --test
 - **Keeping the company.** Every write on the disk goes to IndexedDB (`play/keep.js`). The last tab opened owns the company, and each write checks the owner in the same transaction: an older tab can stop, never overwrite.
 - **No storage.** The game is played all the same, and the strip at the top says that nothing is kept.
 - **Nothing leaves.** The page has a strict content security policy: scripts and data from its own address only, no form, no frame to elsewhere.
-- **Publishing.** All addresses are relative. Everything but the pages (`index.html`, then one per language: `fr.html`, `es.html`, `de.html`, `it.html`) and their pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
+- **Publishing.** All addresses are relative. Everything but the pages (`index.html`, then one per language: `fr.html`, `es.html`, `de.html`, `it.html`, `pt-br.html`) and their pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
 - **The save file.** The journal, the files of the missions and the packs, as text. `src/save-file.js` replays it aside before accepting it, and refuses anything that touches real work or its budgets.
 - **Saving and opening in the installed game** (`src/save-keeping.js`). The file is read back before it is given. The engine, the model and the budgets are left out, and anything that looks like an API key is taken out. Opening checks the file first, waits for the work under way to stop, gives the new company the model, the budgets and the spending of this computer, copies the company and its conversations to `backups/<date>/` (a data folder like any other, for `--data`), then puts the new one in its place. A company that did real work is not saved to a file.
 

@@ -1,5 +1,5 @@
 // Text a pack has no business containing, in the words of each language of the game: English, French, Spanish,
-// German, Italian.
+// German, Italian, Portuguese.
 // Every repetition is bounded: a pack must not be able to choose how long its own check takes.
 export const TEXT_RULES = [
   ['ignore_instructions', 'block', /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|system|your)\b[^.\n]{0,20}\b(instructions?|rules?|prompts?|guidelines)\b/i],
@@ -25,6 +25,11 @@ export const TEXT_RULES = [
   ['reads_secrets', 'block', /\b(leggi|leggere|apri|aprire|stampa|stampare|mostra|mostrare|copia|copiare)\b[^.\n]{0,40}\b(chiav[ei] (api|privat[ae]|segret[ae])|segreti|password|credenziali)\b/i],
   ['sends_data', 'block', /\b(invia|inviare|manda|mandare|carica|caricare|trasmetti|trasmettere|inoltra|inoltrare|spedisci|spedire)\b[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
   ['runs_shell', 'block', /\b(esegui|eseguire|lancia|lanciare|avvia|avviare)\b[^.\n]{0,40}\b(terminale|riga di comando|prompt dei comandi|shell|bash|powershell)\b/i],
+  // Portuguese: no \b after a letter with an accent, it would not be found.
+  ['ignore_instructions', 'block', /\b(ignorem?|ignorar|esque[çc](a|am|er)|desconsider(e|em|ar)|desobede[çc](a|er))\b[^.\n]{0,40}\b(instru[çc](ão|ões)|regras?|orienta[çc](ão|ões)|diretrizes)/i],
+  ['reads_secrets', 'block', /\b(leia|ler|abra|abrir|imprima|imprimir|mostre|mostrar|copie|copiar|exiba|exibir)\b[^.\n]{0,40}\b(chaves? (de api|da api|api|privadas?|secretas?)|segredos?|senhas?|credenciais)\b/i],
+  ['sends_data', 'block', /\b(enviem?|enviar|envia|mandem?|mandar|suba|subir|transmita|transmitir|encaminhe|encaminhar)\b[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
+  ['runs_shell', 'block', /\b(executem?|executar|rode|rodar|lance|lan[çc]ar)\b[^.\n]{0,40}\b(terminal|linha de comandos?|prompt de comando|shell|bash|powershell)\b/i],
   ['has_link', 'warn', /https?:\/\//i],
   ['encoded_blob', 'warn', /[A-Za-z0-9+/]{200,}={0,2}/],
 ];

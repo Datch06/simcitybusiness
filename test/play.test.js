@@ -32,7 +32,7 @@ function build(t, options = {}) {
 
 test('the page holds everything it asks for, by relative addresses, and nothing of the server', (t) => {
   const { files, read, folder, out } = build(t);
-  for (const page of ['index.html', 'fr.html', 'es.html', 'de.html', 'it.html']) {
+  for (const page of ['index.html', 'fr.html', 'es.html', 'de.html', 'it.html', 'pt-br.html']) {
     const html = read(page);
     assert.doesNotMatch(html, /\{\{/, 'a blank was not filled');
     const { imports } = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(html)[1]);
@@ -77,14 +77,15 @@ test('the page may only speak to itself', (t) => {
 test('a page to share, in every language, that leads to the installation', (t) => {
   const { files, read, folder } = build(t, { repo: `${REPO}/`, site: 'https://play.example.org/office' });
   const [en, fr] = [read('index.html'), read('fr.html')];
-  assert.match(en, /<html lang="en" data-lang="auto" data-langs="en fr es de it">/);
+  assert.match(en, /<html lang="en" data-lang="auto" data-langs="en fr es de it pt-BR">/);
+  assert.match(read('pt-br.html'), /<html lang="pt-BR">/);
   const es = read('es.html');
   assert.match(es, /<html lang="es">/);
   assert.match(es, /<title>[^<]*empresa/);
   // There is no Spanish picture yet: the English one is shown.
   assert.ok(es.includes('property="og:image" content="https://play.example.org/office/share.en.jpg"'));
   assert.ok(en.includes(`<img lang="es" src="./${folder}/play/cover.en.webp"`));
-  for (const name of ['English', 'Français', 'Español', 'Deutsch', 'Italiano']) assert.ok(en.includes(`>${name}</option>`), name);
+  for (const name of ['English', 'Français', 'Español', 'Deutsch', 'Italiano', 'Português (Brasil)']) assert.ok(en.includes(`>${name}</option>`), name);
   assert.match(fr, /<html lang="fr">/);
   assert.match(fr, /<title>[^<]*entreprise/);
   for (const [html, picture] of [[en, 'share.en.jpg'], [fr, 'share.fr.jpg']]) {
@@ -95,13 +96,13 @@ test('a page to share, in every language, that leads to the installation', (t) =
   }
   // The links lead to a title that exists.
   const slug = (title) => title.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
-  for (const [file, link] of [['README.md', `${REPO}#`], ['README.fr.md', `${REPO}/blob/main/README.fr.md#`], ['README.es.md', `${REPO}/blob/main/README.es.md#`], ['README.de.md', `${REPO}/blob/main/README.de.md#`], ['README.it.md', `${REPO}/blob/main/README.it.md#`]]) {
+  for (const [file, link] of [['README.md', `${REPO}#`], ['README.fr.md', `${REPO}/blob/main/README.fr.md#`], ['README.es.md', `${REPO}/blob/main/README.es.md#`], ['README.de.md', `${REPO}/blob/main/README.de.md#`], ['README.it.md', `${REPO}/blob/main/README.it.md#`], ['README.pt-BR.md', `${REPO}/blob/main/README.pt-BR.md#`]]) {
     const anchor = new RegExp(`href="${link.replace(/[.?]/g, '\\$&')}([^"]+)"`).exec(en)?.[1];
     const titles = nodeFs.readFileSync(nodePath.join(ROOT, file), 'utf8').split('\n').filter((l) => l.startsWith('## ')).map((l) => slug(l.slice(3)));
     assert.ok(titles.includes(anchor), `${file}#${anchor}`);
   }
   // Every language is in the page, and the style shows one: every text that carries a language sits where the rule looks.
-  const twice = [...en.matchAll(/^.*<(?:span|a|img)[^>]* lang="(?:en|fr|es|de|it)".*$/gm)].map((m) => m[0]);
+  const twice = [...en.matchAll(/^.*<(?:span|a|img)[^>]* lang="(?:en|fr|es|de|it|pt-BR)".*$/gm)].map((m) => m[0]);
   assert.ok(twice.length > 6);
   assert.deepEqual(twice.filter((l) => !/class="both"|^ +<img lang=|class="install"/.test(l)), []);
   for (const code of CODES) assert.ok(en.includes(`html[lang="${code}"] :is(.both, #strip) > [lang]:not([lang="${code}"]) { display: none; }`), code);
@@ -313,6 +314,27 @@ test('a visit in Spanish: its texts come when asked for, and the whole visit is 
   assert.ok(state.journal.some((line) => line.text.startsWith('Encargo nuevo: ')));
   // The pack installed during the visit carries its name in every language it has.
   for (const code of TRANSLATIONS) assert.ok(state.packs[0][code].name, code);
+});
+
+test('the start screen takes the language of the browser, and Brazilian Portuguese for any Portuguese', () => {
+  const script = new Function('document', 'navigator', 'addEventListener', nodeFs.readFileSync(nodePath.join(ROOT, 'play/first.js'), 'utf8'));
+  for (const [language, taken] of [['pt', 'pt-BR'], ['pt-PT', 'pt-BR'], ['pt-BR', 'pt-BR'], ['es-MX', 'es'], ['nl-NL', 'en']]) {
+    const root = { dataset: { lang: 'auto', langs: CODES.join(' ') }, lang: 'en' };
+    script({ documentElement: root }, { language }, () => {});
+    assert.equal(root.lang, taken, language);
+  }
+});
+
+test('a visit in Brazilian Portuguese: a code with a region finds its texts and its pieces', (t) => {
+  const { out } = build(t);
+  const played = spawnSync(process.execPath, [nodePath.join(ROOT, 'scripts/play-in-node.js'), out, 'pt-BR'], { encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(played.status, 0, played.stderr);
+  const { tried, spoken, state } = JSON.parse(played.stdout);
+  assert.deepEqual(tried, []);
+  assert.equal(spoken[0], 'pt-BR');
+  assert.equal(state.company.locale, 'pt-BR');
+  assert.equal(state.rooms[0].name, 'Recepção');
+  assert.ok(state.journal.some((line) => line.text.startsWith('Nova missão: ')));
 });
 
 test('each language has its own file of texts in the page, and English is in the one everybody fetches', (t) => {

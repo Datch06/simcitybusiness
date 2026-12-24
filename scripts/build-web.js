@@ -35,7 +35,7 @@ const own = (file, code) => (there(file(code)) ? file(code) : file('en'));
 const cover = (code) => own((c) => `play/cover.${c}.webp`, code);
 const EXTRAS = [...new Set(['web/hud/style.css', ...CODES.map((c) => own((l) => `web/i18n/${l}.json`, c)), 'play/style.css', ...CODES.map(cover),
   'web/vendor/three/LICENSE', 'web/vendor/three/LICENSE-earcut', 'LICENSE'])];
-const PAGES = Object.fromEntries(CODES.map((c) => [c, c === 'en' ? 'index.html' : `${c}.html`]));
+const PAGES = Object.fromEntries(CODES.map((c) => [c, c === 'en' ? 'index.html' : `${c.toLowerCase()}.html`]));
 const PICTURES = Object.fromEntries(CODES.map((c) => [c, path.posix.basename(own((l) => `play/share.${l}.jpg`, c))]));
 // The language of a file that only that language reads, or null.
 export const onlyFor = (name) => TRANSLATIONS.find((c) => name.endsWith(`/${c}.json`) || new RegExp(`\\.${c}\\.(json|md|webp)$`).test(name)) ?? null;

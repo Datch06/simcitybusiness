@@ -36,6 +36,14 @@
       "week-on-site": { "title": "La settimana in cantiere", "brief": "Leggi il calendario e le note nella cartella dell’incarico. Una pagina: che cosa va finito questa settimana, che cosa va ordinato oggi, chi va avvisato." }
     }
   },
+  "pt-BR": {
+    "name": "Obras e reformas",
+    "about": "Os orçamentos, o cronograma e os avisos aos clientes, enquanto você está na obra.",
+    "rooms": { "site-office": "Escritório de obra" },
+    "rounds": {
+      "week-on-site": { "title": "A semana na obra", "brief": "Leia o cronograma e as notas na pasta da missão. Uma página: o que precisa terminar nesta semana, o que precisa ser pedido hoje e quem precisa ser avisado." }
+    }
+  },
   "es": {
     "name": "Obras y reformas",
     "about": "Los presupuestos, el calendario y los avisos a los clientes, mientras tú estás en la obra.",

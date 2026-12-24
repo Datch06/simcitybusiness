@@ -1,6 +1,6 @@
 # <!-- name -->SimCityOffice<!-- /name -->
 
-[English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md)
+[English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md)
 
 **Ein Managementspiel, in dem deine Angestellten KI-Agenten sind: Sie machen die Arbeit, und du sagst Ja oder Nein.**
 

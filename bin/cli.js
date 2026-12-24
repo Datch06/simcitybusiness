@@ -8,7 +8,7 @@ import { startGame } from '../src/game.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
 import { LOCALES, t } from '../src/i18n/index.js';
-import { languageOfSystem } from '../web/languages.js';
+import { findLanguage, languageOfSystem } from '../web/languages.js';
 const help = () => t(locale, 'cli.help', { languages: LOCALES.join('|') });
 import { keyCommand } from '../src/key-command.js';
 import { browserCommand } from '../src/open-browser.js';
@@ -43,8 +43,9 @@ async function main() {
     },
   });
   if (values.lang) {
-    if (!LOCALES.includes(values.lang)) throw new Error(help());
-    locale = values.lang;
+    const wanted = findLanguage(values.lang);
+    if (!wanted) throw new Error(help());
+    locale = wanted;
   }
   if (values.help) return console.log(help());
   const opening = positionals[0] === 'open' && positionals.length === 2 && !values.forget ? positionals[1] : null;

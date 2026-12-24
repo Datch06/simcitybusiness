@@ -82,9 +82,9 @@ test('a page to share, in every language, that leads to the installation', (t) =
   const es = read('es.html');
   assert.match(es, /<html lang="es">/);
   assert.match(es, /<title>[^<]*empresa/);
-  // There is no Spanish picture yet: the English one is shown.
-  assert.ok(es.includes('property="og:image" content="https://play.example.org/office/share.en.jpg"'));
-  assert.ok(en.includes(`<img lang="es" src="./${folder}/play/cover.en.webp"`));
+  // Each language shows the game in its own words.
+  assert.ok(es.includes('property="og:image" content="https://play.example.org/office/share.es.jpg"'));
+  for (const code of ['en', 'fr', 'es', 'de', 'it', 'pt-BR']) assert.ok(en.includes(`<img lang="${code}" src="./${folder}/play/cover.${code}.webp"`), code);
   for (const name of ['English', 'Français', 'Español', 'Deutsch', 'Italiano', 'Português (Brasil)']) assert.ok(en.includes(`>${name}</option>`), name);
   assert.match(fr, /<html lang="fr">/);
   assert.match(fr, /<title>[^<]*entreprise/);

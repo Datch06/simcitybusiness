@@ -2,7 +2,7 @@ node_modules/
 .DS_Store
 *.log
 /data/
-/.simcityoffice/
+/.simcitybusiness/
 /tmp/
 .env*
 /dist-web/

@@ -1,4 +1,4 @@
-# <!-- name -->SimCityOffice<!-- /name -->
+# <!-- name -->SimCityBusiness<!-- /name -->
 
 [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -33,8 +33,8 @@ Accept this only for a copy you downloaded from this repository yourself.
 You also need [git](https://git-scm.com/):
 
 ```
-git clone https://github.com/Datch06/simcityoffice.git
-cd simcityoffice
+git clone https://github.com/Datch06/simcitybusiness.git
+cd simcitybusiness
 node bin/cli.js --demo
 ```
 
@@ -114,7 +114,7 @@ A web search costs 0.01 $. Prices read on 2026-12-24 on the [official page](http
 
 ## Where your data stays
 
-- Everything is written in `~/.simcityoffice`, in your home folder. The demo uses `~/.simcityoffice/demo`. Use `--data DIR`, or the `SIMCITYOFFICE_DATA` variable, to choose another folder: the demo is then in `demo` inside it.
+- Everything is written in `~/.simcitybusiness`, in your home folder. The demo uses `~/.simcitybusiness/demo`. Use `--data DIR`, or the `SIMCITYBUSINESS_DATA` variable, to choose another folder: the demo is then in `demo` inside it.
 - Your key is in the file `key` of that folder. On Mac and Linux it is readable by you only; on Windows the game does not set or check who can read it. The page never receives it.
 - When the `ANTHROPIC_API_KEY` variable is set, it is used instead of that file. `node bin/cli.js key --forget` removes the file.
 - With the demo, nothing leaves your computer.

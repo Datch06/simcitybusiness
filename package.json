@@ -1,12 +1,12 @@
 {
-  "name": "simcityoffice",
+  "name": "simcitybusiness",
   "version": "0.1.0",
   "private": true,
   "description": "An open source company game where the employees are real AI agents.",
   "type": "module",
   "license": "Apache-2.0",
   "engines": { "node": ">=20" },
-  "bin": { "simcityoffice": "bin/cli.js" },
+  "bin": { "simcitybusiness": "bin/cli.js" },
   "scripts": {
     "start": "node bin/cli.js",
     "demo": "node bin/cli.js --demo",

@@ -1,4 +1,4 @@
-# <!-- name -->SimCityOffice<!-- /name -->
+# <!-- name -->SimCityBusiness<!-- /name -->
 
 [English](README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -34,8 +34,8 @@ N'accepte que pour une copie que tu as téléchargée toi-même depuis ce dépô
 Il te faut aussi [git](https://git-scm.com/) :
 
 ```
-git clone https://github.com/Datch06/simcityoffice.git
-cd simcityoffice
+git clone https://github.com/Datch06/simcitybusiness.git
+cd simcitybusiness
 node bin/cli.js --demo --lang fr
 ```
 
@@ -115,7 +115,7 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 24/12/2026 sur la [page offi
 
 ## Où restent les données
 
-- Tout s'écrit dans `~/.simcityoffice`, dans ton dossier personnel. La démonstration utilise `~/.simcityoffice/demo`. `--data DOSSIER`, ou la variable `SIMCITYOFFICE_DATA`, en choisit un autre : la démonstration est alors dans son sous-dossier `demo`.
+- Tout s'écrit dans `~/.simcitybusiness`, dans ton dossier personnel. La démonstration utilise `~/.simcitybusiness/demo`. `--data DOSSIER`, ou la variable `SIMCITYBUSINESS_DATA`, en choisit un autre : la démonstration est alors dans son sous-dossier `demo`.
 - Ta clé est dans le fichier `key` de ce dossier. Sur Mac et Linux, il n'est lisible que par toi ; sous Windows, le jeu ne règle ni ne vérifie qui peut le lire. La page ne reçoit jamais la clé.
 - Quand la variable `ANTHROPIC_API_KEY` est définie, elle sert à la place de ce fichier. `node bin/cli.js key --forget` efface le fichier.
 - Avec la démonstration, rien ne sort de ton ordinateur.

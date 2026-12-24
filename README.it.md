@@ -1,4 +1,4 @@
-# <!-- name -->SimCityOffice<!-- /name -->
+# <!-- name -->SimCityBusiness<!-- /name -->
 
 [English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -32,8 +32,8 @@ Accetta solo per una copia che hai scaricato tu da questo repository.
 Ti serve anche [git](https://git-scm.com/):
 
 ```
-git clone https://github.com/Datch06/simcityoffice.git
-cd simcityoffice
+git clone https://github.com/Datch06/simcitybusiness.git
+cd simcitybusiness
 node bin/cli.js --demo --lang it
 ```
 

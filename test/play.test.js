@@ -16,6 +16,7 @@ import path from '../play/node/path.js';
 import { sha256 } from '../play/node/crypto.js';
 import { setTimeout as sleep } from '../play/node/timers.js';
 import { openKeep, saver } from '../play/keep.js';
+import { CODES } from '../web/languages.js';
 import { REPOSITORY, SITE } from '../src/config.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -31,7 +32,7 @@ function build(t, options = {}) {
 
 test('the page holds everything it asks for, by relative addresses, and nothing of the server', (t) => {
   const { files, read, folder, out } = build(t);
-  for (const page of ['index.html', 'fr.html']) {
+  for (const page of ['index.html', 'fr.html', 'es.html']) {
     const html = read(page);
     assert.doesNotMatch(html, /\{\{/, 'a blank was not filled');
     const { imports } = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(html)[1]);
@@ -73,10 +74,17 @@ test('the page may only speak to itself', (t) => {
   }
 });
 
-test('a page to share, in both languages, that leads to the installation', (t) => {
+test('a page to share, in every language, that leads to the installation', (t) => {
   const { files, read, folder } = build(t, { repo: `${REPO}/`, site: 'https://play.example.org/office' });
   const [en, fr] = [read('index.html'), read('fr.html')];
-  assert.match(en, /<html lang="en" data-lang="auto">/);
+  assert.match(en, /<html lang="en" data-lang="auto" data-langs="en fr es">/);
+  const es = read('es.html');
+  assert.match(es, /<html lang="es">/);
+  assert.match(es, /<title>[^<]*empresa/);
+  // There is no Spanish picture yet: the English one is shown.
+  assert.ok(es.includes('property="og:image" content="https://play.example.org/office/share.en.jpg"'));
+  assert.ok(en.includes(`<img lang="es" src="./${folder}/play/cover.en.webp"`));
+  for (const name of ['English', 'Français', 'Español']) assert.ok(en.includes(`>${name}</option>`), name);
   assert.match(fr, /<html lang="fr">/);
   assert.match(fr, /<title>[^<]*entreprise/);
   for (const [html, picture] of [[en, 'share.en.jpg'], [fr, 'share.fr.jpg']]) {
@@ -87,16 +95,16 @@ test('a page to share, in both languages, that leads to the installation', (t) =
   }
   // The links lead to a title that exists.
   const slug = (title) => title.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
-  for (const [file, link] of [['README.md', `${REPO}#`], ['README.fr.md', `${REPO}/blob/main/README.fr.md#`]]) {
+  for (const [file, link] of [['README.md', `${REPO}#`], ['README.fr.md', `${REPO}/blob/main/README.fr.md#`], ['README.es.md', `${REPO}/blob/main/README.es.md#`]]) {
     const anchor = new RegExp(`href="${link.replace(/[.?]/g, '\\$&')}([^"]+)"`).exec(en)?.[1];
     const titles = nodeFs.readFileSync(nodePath.join(ROOT, file), 'utf8').split('\n').filter((l) => l.startsWith('## ')).map((l) => slug(l.slice(3)));
     assert.ok(titles.includes(anchor), `${file}#${anchor}`);
   }
-  // Both languages are in the page, and the style shows one: every text that carries a language sits where the rule looks.
-  const twice = [...en.matchAll(/^.*<(?:span|a|img)[^>]* lang="(?:en|fr)".*$/gm)].map((m) => m[0]);
+  // Every language is in the page, and the style shows one: every text that carries a language sits where the rule looks.
+  const twice = [...en.matchAll(/^.*<(?:span|a|img)[^>]* lang="(?:en|fr|es)".*$/gm)].map((m) => m[0]);
   assert.ok(twice.length > 6);
   assert.deepEqual(twice.filter((l) => !/class="both"|^ +<img lang=|class="install"/.test(l)), []);
-  assert.match(read(`${folder}/play/style.css`), /:is\(\.both, #strip\) > \[lang="fr"\]/);
+  for (const code of CODES) assert.ok(en.includes(`html[lang="${code}"] :is(.both, #strip) > [lang]:not([lang="${code}"]) { display: none; }`), code);
   // Nothing is published yet: no link, and no address made up.
   const bare = build(t).read('index.html');
   assert.doesNotMatch(bare, /class="install"|og:image|canonical/);
@@ -253,7 +261,10 @@ test('a whole visit in the page: nothing sent, no key, found again later, then o
   const { out } = build(t);
   const played = spawnSync(process.execPath, [nodePath.join(ROOT, 'scripts/play-in-node.js'), out], { encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
   assert.equal(played.status, 0, played.stderr);
-  const { tried, changes, sealed, refused, state, save } = JSON.parse(played.stdout);
+  const { tried, changes, sealed, refused, switched, spoken, state, save } = JSON.parse(played.stdout);
+  // French from the start, Spanish when the settings ask for it, and each of them once.
+  assert.deepEqual(switched, ['fr', 'es']);
+  assert.deepEqual(spoken, ['fr', 'es']);
   assert.deepEqual(tried, []);
   assert.ok(changes > 5);
   assert.equal(sealed, true);
@@ -286,4 +297,29 @@ test('the page can be looked at from here', async (t) => {
   assert.match((await get(`/${folder}/play/start.js`)).headers['content-type'], /javascript/);
   assert.equal((await get('/../package.json')).status, 404);
   assert.equal((await get('/%2e%2e/%2e%2e/package.json')).status, 404);
+});
+
+test('a visit in Spanish: its texts come when asked for, and the whole visit is in them', (t) => {
+  const { out } = build(t);
+  const played = spawnSync(process.execPath, [nodePath.join(ROOT, 'scripts/play-in-node.js'), out, 'es'], { encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(played.status, 0, played.stderr);
+  const { tried, spoken, state } = JSON.parse(played.stdout);
+  assert.deepEqual(tried, []);
+  assert.deepEqual(spoken, ['es', 'fr']);
+  assert.equal(state.company.locale, 'es');
+  assert.equal(state.rooms[0].name, 'Recepción');
+  assert.match(state.deliveries[0].summary, /[ñ¿áéíóú]|La /);
+  assert.ok(state.journal.some((line) => line.text.startsWith('Encargo nuevo: ')));
+  // The pack installed during the visit carries its name in every language it has.
+  assert.ok(state.packs[0].es.name && state.packs[0].fr.name);
+});
+
+test('each language has its own file of texts in the page, and English is in the one everybody fetches', (t) => {
+  const { read, folder } = build(t);
+  const names = (file) => Object.keys(JSON.parse(read(`${folder}/${file}`)));
+  for (const code of CODES.slice(1)) {
+    assert.ok(names(`game-files.${code}.json`).includes(`src/i18n/${code}.json`), code);
+    assert.ok(names(`game-files.${code}.json`).includes(`packs/small-shop/roles/shop-numbers.${code}.md`), code);
+    assert.deepEqual(names('game-files.json').filter((name) => name.endsWith(`/${code}.json`) || name.includes(`.${code}.`)), [], code);
+  }
 });

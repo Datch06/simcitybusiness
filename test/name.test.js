@@ -84,7 +84,7 @@ test('the page that plays in the browser takes the new name and the new addresse
   assert.match(page, /<title>Zorblax Town: /);
   assert.ok(page.includes('href="https://git.example.org/me/zorblax#start-in-two-minutes"'));
   assert.ok(page.includes('content="https://zorblax.example.org/share.en.jpg"'));
-  for (const file of ['README.md', 'README.fr.md']) assert.match(fs.readFileSync(path.join(dir, file), 'utf8'), /^git clone https:\/\/git\.example\.org\/me\/zorblax\.git$/m);
+  for (const file of ['README.md', 'README.fr.md', 'README.es.md']) assert.match(fs.readFileSync(path.join(dir, file), 'utf8'), /^git clone https:\/\/git\.example\.org\/me\/zorblax\.git$/m);
   assert.throws(() => setName(dir, 'Ok', 'ok', { repo: 'http://plain.example.org' }), /https/);
 });
 

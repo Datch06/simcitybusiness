@@ -22,7 +22,7 @@ Commit with the private address your git service gives you (on GitHub: Settings,
 
 ## Rules
 
-- Texts shown to the player exist in English and in French. A test checks it.
+- Texts shown to the player exist in every language of `web/languages.js`. A test checks it. To add a language: [docs/LANGUAGES.md](docs/LANGUAGES.md).
 - Never write the name of the game in the code. It lives in `src/config.js`; `node scripts/set-name.js "Name" identifier` changes it everywhere. `--repo` and `--site` do the same for the two public addresses.
 - The game also runs in a web page, with the same files. Code it uses may only call what `play/node/` offers: the build or a test tells you.
 - An agent's text is data: never turn it into markup or commands.

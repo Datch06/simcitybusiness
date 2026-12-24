@@ -9,6 +9,7 @@ import { checkPack, packContent } from '../src/packs/install.js';
 import { roles } from '../src/templates/index.js';
 import { replay } from '../src/core/reducer.js';
 import { grow, setup, tempDir } from '../scripts/testing.js';
+import { TRANSLATIONS } from '../web/languages.js';
 
 const shop = fileURLToPath(new URL('../packs/small-shop', import.meta.url));
 // Levels and coins are earned through approvals; these tests only need their result.
@@ -97,7 +98,8 @@ test('names that every object already has are ids like the others', (t) => {
   const only = (list) => [{ ...good[list][0], id: 'constructor' }];
   fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify({
     ...good, kinds: [...new Set([...good.kinds, 'decor'])], rooms: only('rooms'), rounds: only('rounds'),
-    decor: [{ itemId: 'constructor', name: 'Plant', price: 5 }], fr: { name: 'Boutique', rooms: {}, rounds: {}, decor: {} },
+    decor: [{ itemId: 'constructor', name: 'Plant', price: 5 }],
+    ...Object.fromEntries(TRANSLATIONS.map((code) => [code, { name: 'Boutique', rooms: {}, rounds: {}, decor: {} }])),
   }));
   const { company } = setup(t);
   foundCompany(company, { name: 'Test', locale: 'fr' });

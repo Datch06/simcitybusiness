@@ -1,6 +1,6 @@
 # <!-- name -->SimCityOffice<!-- /name -->
 
-[Français](README.fr.md)
+[Français](README.fr.md) · [Español](README.es.md)
 
 **A management game where your employees are AI agents: they do the work, and you say yes or no.**
 
@@ -38,7 +38,7 @@ cd simcityoffice
 node bin/cli.js --demo
 ```
 
-Press Ctrl+C in the terminal to stop. Add `--lang fr` to start a new demo company in French. The language of a company is changed in its settings.
+Press Ctrl+C in the terminal to stop. Add `--lang fr` or `--lang es` to start a new demo company in French or in Spanish. The language of a company is changed in its settings.
 
 `node bin/cli.js --help` lists the options. The game uses port 4870, or the next free one; `--port` chooses another, `--no-open` leaves the browser closed, and `--speed 2` makes the demo team work twice as fast.
 
@@ -168,7 +168,7 @@ The game on your computer is free and stays free. Later we plan to sell what cos
 
 ## Help and contribute
 
-[CONTRIBUTING.md](CONTRIBUTING.md) to change the game, [SECURITY.md](SECURITY.md) to report a security flaw.
+[CONTRIBUTING.md](CONTRIBUTING.md) to change the game, [docs/LANGUAGES.md](docs/LANGUAGES.md) to add a language, [SECURITY.md](SECURITY.md) to report a security flaw.
 
 This game is an independent project. It is not made, sponsored or approved by Electronic Arts, the owner of the SimCity trademark.
 

@@ -20,12 +20,12 @@ It is a video game on the surface and a decision system underneath. The game is 
 4. **The seal.** An approval is worth only for the exact version the boss saw: it carries the SHA-256 of the files. If anything changes, the approval is void and the piece comes back.
 5. **Nothing leaves without the boss.** No level, no trust score and no pack can ever unlock sending, publishing, paying or deleting outside the mission folder.
 6. **Try it for free.** The `demo` engine plays a whole company without any AI and without any key.
-7. **English and French** from day one. No user-facing string in the code: the page reads `web/i18n/*.json`, the terminal and the company journal `src/i18n/*.json`. The start files, which run before Node, hold their own two lines.
+7. **Several languages**, listed in `web/languages.js` alone; English takes over wherever one says nothing ([LANGUAGES.md](LANGUAGES.md)). No user-facing string in the code: the page reads `web/i18n/*.json`, the terminal and the company journal `src/i18n/*.json`. The start files, which run before Node, hold their own lines.
 
 ## Layout
 
 ```
-bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr] [--speed N] [--no-open]
+bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr|es] [--speed N] [--no-open]
                         also: key [--forget], open FILE
 Start on Mac.command, Start on Windows.bat, start.sh   the demo by double-click
 src/config.js           name, slug, version, public addresses, data folder
@@ -65,7 +65,8 @@ web/app.js              wires state, scene and HUD together
 web/scene/*.js          three.js office
 web/hud/*.js            panels, badges, sounds
 web/hud/api.js          the only door between the page and the game
-web/i18n/en.json fr.json
+web/languages.js        the only list of languages
+web/i18n/*.json         texts of the page
 web/vendor/three/       three.js, LICENSE, PROVENANCE.txt
 play/                   what the demo needs to run in a page without a server (see below)
 scripts/build-web.js    makes that page: dist-web/
@@ -86,12 +87,12 @@ test/                   node --test
 
 `src/engines/index.js` is replaced too, by a list with the demo engine alone: the code that does real work is not in the folder.
 
-- **Start.** `play/start.js` puts the texts and the packs on the disk in memory (`game-files.json`), then the company kept in the browser, and only then loads the game.
+- **Start.** `play/start.js` puts the texts and the packs on the disk in memory (`game-files.json`), then the company kept in the browser, and only then loads the game. `game-files.json` holds English; each other language has its `game-files.<code>.json`, fetched when a player takes it, and all of them before a pack is installed, so that it is copied whole.
 - **Weight.** The 3D library comes last. The simple view is played meanwhile, and stays if the browser asks to save data. The comments of three.js are left out, its license is not.
 - **Keeping the company.** Every write on the disk goes to IndexedDB (`play/keep.js`). The last tab opened owns the company, and each write checks the owner in the same transaction: an older tab can stop, never overwrite.
 - **No storage.** The game is played all the same, and the strip at the top says that nothing is kept.
 - **Nothing leaves.** The page has a strict content security policy: scripts and data from its own address only, no form, no frame to elsewhere.
-- **Publishing.** All addresses are relative. Everything but `index.html`, `fr.html` and the two pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
+- **Publishing.** All addresses are relative. Everything but the pages (`index.html`, then one per language: `fr.html`, `es.html`) and their pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
 - **The save file.** The journal, the files of the missions and the packs, as text. `src/save-file.js` replays it aside before accepting it, and refuses anything that touches real work or its budgets.
 - **Saving and opening in the installed game** (`src/save-keeping.js`). The file is read back before it is given. The engine, the model and the budgets are left out, and anything that looks like an API key is taken out. Opening checks the file first, waits for the work under way to stop, gives the new company the model, the budgets and the spending of this computer, copies the company and its conversations to `backups/<date>/` (a data folder like any other, for `--data`), then puts the new one in its place. A company that did real work is not saved to a file.
 

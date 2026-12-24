@@ -105,7 +105,7 @@ The Packs tab shows, for a pack that comes with the game: `about`, the people, a
 - Decor: `itemId`, `name` (40), `price` (1 to 10000).
 - Task: `id`, `title` (140), `brief` (2000), `roleId` (a role of this pack), `days` (`mon` to `sun`, no repeat), `at` (`09:00`).
 - Example front matter: `id`, `role` (a role of this pack), `title` (140), `brief` (2000), `summary` (300), `file` (a plain name in `.md` or `.csv`). All required. `flaw` (300), `right` and `wrong` go together, and `right` is found in the text.
-- French: `samples/<name>.fr.md` holds `title`, `brief`, `summary`, `file`, the mistake and the text. Everything is optional and falls back to English. A translation may only name entries that exist.
+- Other languages of the game ([LANGUAGES.md](LANGUAGES.md)): `"fr"`, `"es"` blocks in `pack.json`, `roles/<name>.<code>.md` and `samples/<name>.<code>.md`. An example translation holds `title`, `brief`, `summary`, `file`, the mistake and the text. Everything is optional and falls back to English. A translation may only name entries that exist.
 
 ## With real work
 

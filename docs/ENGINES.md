@@ -60,7 +60,7 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 
 **When it goes wrong**
 
-A reason is a short code. The page has one sentence for each, in both languages, and `test/reasons.test.js` checks it.
+A reason is a short code. The page has one sentence for each, in every language, and `test/reasons.test.js` checks it.
 
 | What happened | Code | What the game does |
 |---|---|---|

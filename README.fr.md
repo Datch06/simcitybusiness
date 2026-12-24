@@ -1,6 +1,6 @@
 # <!-- name -->SimCityOffice<!-- /name -->
 
-[English](README.md)
+[English](README.md) · [Español](README.es.md)
 
 **Un jeu de gestion où tes employés sont des agents IA : ils font le travail, et tu dis oui ou non.**
 
@@ -169,7 +169,7 @@ Le jeu sur ton ordinateur est gratuit et le reste. Plus tard, nous pensons vendr
 
 ## Aider
 
-[CONTRIBUTING.md](CONTRIBUTING.md) pour changer le jeu, [SECURITY.md](SECURITY.md) pour signaler un défaut de sécurité.
+[CONTRIBUTING.md](CONTRIBUTING.md) pour changer le jeu, [docs/LANGUAGES.md](docs/LANGUAGES.md) (en anglais) pour ajouter une langue, [SECURITY.md](SECURITY.md) pour signaler un défaut de sécurité.
 
 Ce jeu est un projet indépendant. Il n’est ni fait, ni parrainé, ni approuvé par Electronic Arts, propriétaire de la marque SimCity.
 

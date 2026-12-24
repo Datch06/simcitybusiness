@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildWeb } from '../scripts/build-web.js';
+import { tempDir } from '../scripts/testing.js';
+import { CODES } from '../web/languages.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
@@ -42,9 +45,22 @@ test('the links between the documents lead somewhere', () => {
   for (const wrong of ['readme.md', 'README.md#no-such-heading', '../README.md']) assert.ok(broken('README.md', wrong), wrong);
 });
 
-test('the headings the web page sends people to are in both READMEs', () => {
-  const sent = /const README = \{ en: '#([^']+)', fr: '[^']*#([^']+)' \}/.exec(read('scripts/build-web.js'));
-  assert.ok(sent, 'the addresses are no longer seen');
-  assert.ok(anchors('README.md').includes(sent[1]), sent[1]);
-  assert.ok(anchors('README.fr.md').includes(sent[2]), sent[2]);
+test('the headings the web page sends people to are in every README', (t) => {
+  const out = path.join(tempDir(t), 'site');
+  buildWeb({ out, repo: 'https://git.example.org/someone/game', site: '' });
+  const page = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  for (const code of CODES) {
+    const file = code === 'en' ? 'README.md' : `README.${code}.md`;
+    const sent = new RegExp(`class="install" lang="${code}" href="[^"]*#([^"]+)"`).exec(page);
+    assert.ok(sent, `${code}: the address is no longer seen`);
+    assert.ok(there(file) && anchors(file).includes(sent[1]), `${file}#${sent[1]}`);
+  }
+});
+
+test('every README leads to the others', () => {
+  const readmes = CODES.map((code) => (code === 'en' ? 'README.md' : `README.${code}.md`));
+  for (const file of readmes) {
+    const top = read(file).split('\n').slice(0, 5).join('\n');
+    for (const other of readmes.filter((name) => name !== file)) assert.ok(top.includes(`](${other})`), `${file} -> ${other}`);
+  }
 });

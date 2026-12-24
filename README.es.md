@@ -1,0 +1,178 @@
+# <!-- name -->SimCityOffice<!-- /name -->
+
+[English](README.md) · [Français](README.fr.md)
+
+**Un juego de gestión en el que tus empleados son agentes de IA: ellos hacen el trabajo y tú dices que sí o que no.**
+
+![Una partida corta: un responsable trae una pregunta, se aprueban dos trabajos y luego se caza un error y se devuelve](docs/images/play.gif)
+
+
+Versión temprana. La empresa de demostración funciona de principio a fin. El trabajo real con una clave de IA también funciona, pero solo se ha probado con cuatro encargos pequeños.
+Las imágenes son de la versión en inglés.
+
+## Empezar en dos minutos
+
+Necesitas [Node.js](https://nodejs.org/) 20 o posterior. El juego en sí no tiene nada que instalar.
+
+### Sin git, con doble clic
+
+1. En la página de este repositorio, pulsa el botón verde **Code** y después **Download ZIP**.
+2. Descomprime el archivo. En Windows, haz clic derecho sobre él y elige **Extraer todo**: el juego no arranca desde dentro del ZIP.
+3. En la carpeta, haz doble clic en `Start on Mac.command` o en `Start on Windows.bat`. En Linux, haz clic derecho en `start.sh` y elige **Ejecutar como un programa** si tu gestor de archivos lo ofrece, o escribe `sh start.sh` en una terminal abierta en esa carpeta.
+
+Se abre una ventana de texto y después tu navegador, con la demostración. Al cerrar la ventana de texto, el juego se detiene. Si falta Node.js o es demasiado antiguo, la ventana dice dónde conseguirlo: no se descarga ni se instala nada por ti.
+
+Puede que tu ordenador te avise, porque estos archivos vienen de internet y no están firmados. **Este camino del doble clic todavía no se ha probado en un ordenador de verdad**, y en el tuyo las palabras pueden ser otras:
+
+- **Mac:** cierra el aviso, abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, y pulsa **Abrir igualmente**. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
+- **Windows:** en «Windows protegió su PC», pulsa **Más información** y luego **Ejecutar de todas formas**. En «Abrir archivo - Advertencia de seguridad», pulsa **Ejecutar**.
+
+Acepta solo si la copia la has descargado tú de este repositorio.
+
+### Con git
+
+También necesitas [git](https://git-scm.com/):
+
+```
+git clone https://github.com/Datch06/simcityoffice.git
+cd simcityoffice
+node bin/cli.js --demo --lang es
+```
+
+Pulsa Ctrl+C en la terminal para parar. `--lang es` crea una empresa de demostración nueva en español. El idioma de una empresa se cambia en sus ajustes.
+
+`node bin/cli.js --help` muestra las opciones. El juego usa el puerto 4870 o el siguiente que esté libre; `--port` elige otro, `--no-open` no abre el navegador y `--speed 2` hace que el equipo de demostración trabaje el doble de rápido.
+
+### Después
+
+Tu navegador se abre en una pequeña empresa que ya está trabajando. Si no, abre la dirección que aparece en la ventana de texto o en la terminal.
+
+**La demostración no necesita IA, ni clave, ni cuenta, ni red.** Su trabajo es texto de ejemplo, hecho para enseñar cómo se juega.
+
+## Qué se hace
+
+1. **Dar un encargo.** Elige una idea o escribe una frase en la casilla de abajo. Puedes adjuntar hasta cinco archivos de texto (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB cada uno): con el clip, o soltándolos sobre la casilla. El trabajo real los lee; la demostración solo dice que los ha recibido.
+2. **Ver quién lo asume.** Haz clic en una persona para ver qué está haciendo.
+3. **Contestar las preguntas que llegan hasta ti.** Los empleados preguntan primero a quien dirige su equipo.
+4. **Juzgar el trabajo terminado.** Se muestra junto a lo que pediste; un archivo muy largo se corta en pantalla y se puede guardar entero. Apruébalo, pide una corrección o descártalo. En la demostración, algunos trabajos esconden un error: cazarlo se paga.
+5. **Crecer.** El trabajo aprobado da monedas y niveles. Cada uno de los diez primeros niveles añade algo que se ve: un letrero, terreno donde construir, un food truck, un estanque. Con las monedas se contrata gente y se compran salas y adornos. No se pueden comprar con dinero. Tu próximo objetivo está siempre en la parte de arriba de tu mesa, y cada día vuelve uno pequeño.
+6. **Traer un equipo.** Un pack es un equipo ya formado con su despacho. Antes de decir que sí, ves quién llega y una muestra de su trabajo.
+7. **Dejar las cosas resueltas.** Marca «Responder siempre esto» para guardar una respuesta como norma de la casa. Una tarea periódica vuelve los días y a la hora que elijas.
+
+En tu propia empresa trabajan dos personas a la vez (de 1 a 8, en los ajustes) y pueden empezar 20 encargos nuevos al día. La empresa de demostración tiene tres a la vez y 100 encargos.
+
+Se puede jugar con el teclado y sus controles tienen nombre para los lectores de pantalla; no se ha comprobado con un lector de pantalla de verdad. Si tu sistema pide menos animaciones, nadie camina por la oficina y no hay confeti.
+
+![Un trabajo terminado, con las tres opciones](docs/images/review.png)
+
+![Contratar a alguien](docs/images/hire.png)
+
+![La pantalla de los packs: quién llega, qué sabe hacer y un trabajo terminado](docs/images/packs.png)
+
+![La disposición para pantallas pequeñas](docs/images/phone.png)
+
+La última imagen es la disposición para pantallas estrechas. Todavía no puedes abrir el juego desde el móvil: solo escucha en tu propio ordenador.
+
+## El trabajo real con tu propia clave
+
+El juego puede llamar a la API de Anthropic con **tu** clave. En ese caso, Anthropic te cobra **a ti**.
+**Solo se ha probado con una clave de verdad durante un día**, el 24 de diciembre de 2026, por sus autores, en un Mac y con el modelo por defecto. Se entregaron los cuatro encargos inventados:
+
+| Encargo | Contado por el juego | Tiempo |
+|---|---|---|
+| Una ficha de producto corta y luego una corrección | 0,10 $ | 18 s y luego 10 s |
+| Una web de una página para un puesto de mercado | 0,15 $ | 41 s |
+| Una tabla de precios, con búsquedas en la web | 0,39 $ | 55 s |
+| Una tarjeta de Navidad, con una pregunta a dirección | 0,06 $ | 21 s, sin contar la espera de la respuesta |
+
+Estas cantidades no se han comparado con la factura de Anthropic, y ningún encargo ha llegado a un límite con una clave de verdad. Así que revisa tu primera factura.
+
+```
+node bin/cli.js key
+node bin/cli.js
+```
+
+El primer comando pide la clave sin mostrarla. El segundo abre tu propia empresa, aparte de la demostración. Su página toma el idioma de tu navegador.
+En el juego, abre **La libreta**, luego **Ajustes**, y elige **Trabajo real**. El juego dice qué se envía, cuánto suele costar un encargo y dónde se detiene, y espera tu sí.
+
+**Qué recibes.** Un archivo terminado, con la lista de lo que el empleado no ha podido comprobar. Cuando la sala tiene responsable, esa persona lee el trabajo de su equipo antes que tú (se puede desactivar), y la página lo dice cuando no ha podido. El empleado tiene la instrucción de marcar como `[por completar]` un dato que nadie le ha dado, en vez de inventarlo. Sigue siendo una IA: comprueba las cifras y los datos.
+
+**Cuando algo se detiene** (sin red, clave rechazada, límite alcanzado), no se pierde nada. El juego dice por qué en una frase y el trabajo sigue donde estaba. Si la conexión se corta después de haber salido una petición, puede que se cobre igualmente: el encargo se para y tú decides si continúa.
+
+**Cuánto puede costar.** Por defecto, el juego se detiene antes de pasar de 0,50 dólares en un encargo o 2 dólares en un día. Los dos límites se pueden cambiar. El precio se muestra antes, durante y después de cada encargo. Una cosa puede pasarse de estos límites: una búsqueda en la web, porque nadie sabe de antemano cuánto trae. Se cuenta y luego el juego se detiene.
+Son estimaciones calculadas por el juego: solo vale la factura de Anthropic. Pon también un límite de gasto en tu cuenta de Anthropic.
+Leer un archivo adjunto cuesta dinero, y uno grande puede parar un encargo: con el modelo por defecto, enviar un archivo de 200 KB a la IA obliga a reservar más que el límite por defecto de un encargo, así que el encargo se para y te pide más.
+
+| Modelo | Entrada, por millón de tokens | Salida, por millón de tokens |
+|---|---|---|
+| `claude-opus-5-6` (por defecto) | 4 $ | 20 $ |
+| `claude-sonnet-5-6` | 2 $ | 10 $ |
+| `claude-haiku-5-5` (peticiones de hasta 100.000 tokens) | 0,10 $ | 0,50 $ |
+
+Una búsqueda en la web cuesta 0,01 $. Precios leídos el 24/12/2026 en la [página oficial](https://platform.claude.com/docs/en/about-claude/pricing); pueden cambiar. Los detalles (en inglés), en [docs/ENGINES.md](docs/ENGINES.md).
+
+## Dónde se quedan tus datos
+
+- Todo se escribe en `~/.simcityoffice`, en tu carpeta personal. La demostración usa `~/.simcityoffice/demo`. Con `--data CARPETA`, o con la variable `SIMCITYOFFICE_DATA`, se elige otra: la demostración queda entonces en su subcarpeta `demo`.
+- Tu clave está en el archivo `key` de esa carpeta. En Mac y Linux solo la puedes leer tú; en Windows, el juego no fija ni comprueba quién puede leerla. La página nunca la recibe.
+- Cuando la variable `ANTHROPIC_API_KEY` está definida, se usa en lugar de ese archivo. `node bin/cli.js key --forget` borra el archivo.
+- Con la demostración, nada sale de tu ordenador.
+- Con el trabajo real, se envía a Anthropic lo que el empleado necesita (el encargo, sus archivos, los que hayas adjuntado, tus normas de la casa).
+- Los archivos que adjuntas se copian en la carpeta del encargo, dentro de `attached`. No forman parte del trabajo entregado salvo que el empleado los haya modificado.
+- El juego no envía nada a sus autores. No hay telemetría.
+- Para empezar de cero, detén el juego y borra la carpeta.
+
+## La demostración como página web
+
+Para quien no vaya a instalar nada, un comando convierte la demostración en una simple página web:
+
+```
+node scripts/build-web.js --serve
+```
+
+Se abre en la dirección que aparece en la terminal, y los archivos quedan en `dist-web/`. Súbelos a cualquier alojamiento de archivos estáticos, en una subcarpeta si quieres. No hay ningún servidor que mantener.
+La empresa de cada jugador se queda en su propio navegador. La página no envía nada, y el trabajo real no está en ella.
+
+En los ajustes de esa página, «Guardar en un archivo» te da un archivo que el juego instalado sabe abrir:
+
+```
+node bin/cli.js open ARCHIVO
+```
+
+Este comando nunca sustituye una empresa que ya tengas: añade `--data CARPETA` para abrir la otra al lado.
+
+El juego instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo» y «Abrir una partida». Al abrir desde ahí, antes se copia tu empresa a la carpeta `backups` de tus datos. En un archivo solo cabe una demostración: después de hacer trabajo real, cierra el juego y copia su carpeta, sin el archivo `key`, que contiene tu clave de API.
+
+## Lo que no hace
+
+- No envía, publica ni paga nada. Los empleados solo escriben archivos en la carpeta de su encargo.
+- No pueden ejecutar comandos en tu ordenador.
+- Cerrado, no trabaja. Una tarea periódica cuya hora ya pasó se ejecuta si abres el juego más tarde ese mismo día; los días perdidos no se recuperan.
+- Sin acceso desde el móvil, sin cuentas, sin juego en equipo.
+- De momento solo se ha probado en macOS.
+
+## Escribir un pack
+
+Un pack añade un oficio: sus puestos, su despacho, su equipo, ejemplos de trabajo terminado y tareas periódicas. Es una carpeta de archivos de texto, y en ella nunca se ejecuta nada:
+
+```
+panaderia/
+  pack.json
+  roles/notas-del-panadero.md
+```
+
+[docs/PACKS.md](docs/PACKS.md) (en inglés) da un ejemplo completo y explica el control de seguridad. El juego trae cuatro packs gratis: una pequeña tienda, un pequeño restaurante, un estudio de contenidos y los oficios de la construcción. Están en `packs/`.
+
+## Gratis y de pago
+
+El juego en tu ordenador es gratis y lo seguirá siendo. Más adelante pensamos vender lo que nos cuesta mantener en marcha o al día: decidir desde el móvil y packs de oficios actualizados. Ninguna de las dos cosas existe hoy.
+
+## Ayudar y contribuir
+
+[CONTRIBUTING.md](CONTRIBUTING.md) para cambiar el juego, [SECURITY.md](SECURITY.md) para informar de un fallo de seguridad. Para traducirlo a otro idioma: [docs/LANGUAGES.md](docs/LANGUAGES.md).
+
+Este juego es un proyecto independiente. Electronic Arts, propietaria de la marca SimCity, no lo ha creado, patrocinado ni aprobado.
+
+## Licencia
+
+[Apache 2.0](LICENSE). La vista 3D usa [three.js](web/vendor/three/) r187 con licencia MIT, con earcut con licencia ISC; consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

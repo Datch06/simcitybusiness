@@ -43,6 +43,17 @@ test('on a phone, the goal takes one row and a finished piece comes first', () =
   assert.doesNotMatch(phone, /\.advice|\.warning/);
 });
 
+test('on a phone, an empty job box says what it is for on one line', () => {
+  // The placeholder has a wrapping rule of its own in some browsers: both are told.
+  for (const selector of ['#composer textarea:placeholder-shown', '#composer textarea::placeholder']) {
+    for (const rule of [/white-space: nowrap/, /overflow: hidden/, /text-overflow: ellipsis/]) assert.match(bodyOf(selector), rule, selector);
+  }
+});
+
+test('on a phone, the pills of the top bar are as high as the one a finger presses', () => {
+  assert.equal(heightOf('#top:has(button.stat) .stat'), heightOf('button.stat'));
+});
+
 test('the screen keeps clear of a notch and of rounded corners', () => {
   for (const selector of ['#top', '#desk', '#composer form', '.queue.full', '.welcome']) {
     assert.match(bodyOf(selector), /safe-area-inset/, selector);

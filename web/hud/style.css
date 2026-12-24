@@ -479,7 +479,11 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   .roomchip b { min-width: 0; overflow-wrap: anywhere; }
   #composer form { flex-wrap: wrap; justify-content: flex-end; }
   #composer textarea { flex: 1 1 7em; }
+  /* The empty box is narrow: what it says stays on one line, cut cleanly. */
+  #composer textarea:placeholder-shown, #composer textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #composer select { max-width: 5.5em; }
+  /* Money spent is a button, as high as a finger needs: the pills beside it are as high. */
+  #top:has(button.stat) .stat { min-height: 44px; }
   .chip { white-space: normal; min-width: 0; }
 
   /* The goal on one line: its button says where to go, so the sentence is for a goal without one. */

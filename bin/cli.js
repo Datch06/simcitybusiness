@@ -9,16 +9,14 @@ import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
 import { LOCALES, t } from '../src/i18n/index.js';
 import { keyCommand } from '../src/key-command.js';
+import { browserCommand } from '../src/open-browser.js';
 import { openSaveFile } from '../src/save-file.js';
 
 const systemLocale = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2);
 let locale = LOCALES.includes(systemLocale) ? systemLocale : 'en';
 
 function openBrowser(url) {
-  const [command, args] = process.platform === 'darwin' ? ['open', [url]]
-    : process.platform === 'win32' ? ['explorer.exe', [url]] : ['xdg-open', [url]];
-  // The key is the business of the game alone, not of the programs it starts.
-  const { ANTHROPIC_API_KEY: _, ...env } = process.env;
+  const { command, args, env } = browserCommand(url);
   // Failing to open a browser is harmless: the address is printed.
   spawn(command, args, { stdio: 'ignore', detached: true, env }).on('error', () => {}).unref();
 }

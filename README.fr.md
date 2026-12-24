@@ -87,6 +87,8 @@ Le jeu sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'A
 
 Ces montants n'ont pas été comparés à la facture d'Anthropic, et aucune mission n'a atteint une limite avec une vraie clé. Surveille donc ta première facture.
 
+Tape ces deux commandes dans un terminal ouvert dans le dossier du jeu (sans git : le dossier décompressé) :
+
 ```
 node bin/cli.js key
 node bin/cli.js
@@ -139,7 +141,7 @@ Dans les réglages de cette page, « Enregistrer dans un fichier » donne un fic
 node bin/cli.js open FICHIER
 ```
 
-Cette commande ne remplace jamais une entreprise que tu as déjà : ajoute `--data DOSSIER` pour ouvrir l'autre à côté.
+Cette commande ne remplace jamais une entreprise que tu as déjà : ajoute `--data DOSSIER` pour ouvrir l'autre à côté. Pour retrouver cette entreprise plus tard, lance `node bin/cli.js` (avec le même `--data` si tu en as donné un) : le double-clic ouvre la démonstration, qui est à part.
 
 Le jeu installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une partie ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le jeu et copie plutôt son dossier, sans le fichier `key`, qui contient ta clé d’API.
 

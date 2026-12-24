@@ -18,12 +18,12 @@ Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo. O jogo em si n�
 2. Descompacte o arquivo. No Windows, clique com o botão direito e escolha **Extrair Tudo**: o jogo não abre de dentro do ZIP.
 3. Na pasta, clique duas vezes em `Start on Mac.command` ou em `Start on Windows.bat`. No Linux, clique com o botão direito em `start.sh` e escolha **Executar como um programa**, se o seu gerenciador de arquivos oferecer, ou digite `sh start.sh` em um terminal aberto nessa pasta.
 
-Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a janela de texto encerra o jogo.
+Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a janela de texto encerra o jogo. Se o Node.js faltar ou for antigo demais, a janela diz onde conseguir: nada é baixado nem instalado por você.
 
 Seu computador pode avisar você, porque esses arquivos vêm da internet e não são assinados. **Este caminho dos dois cliques ainda não foi testado em um computador de verdade**, e no seu as palavras podem ser outras:
 
-- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim**.
-- **Windows:** em “O Windows protegeu o computador”, aperte **Mais informações** e depois **Executar assim mesmo**.
+- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim**. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
+- **Windows:** em “O Windows protegeu o computador”, aperte **Mais informações** e depois **Executar assim mesmo**. Em “Abrir arquivo - Aviso de segurança”, aperte **Executar**.
 
 Só aceite para uma cópia que você mesmo baixou deste repositório.
 

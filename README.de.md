@@ -18,12 +18,12 @@ Du brauchst [Node.js](https://nodejs.org/) 20 oder neuer. Das Spiel selbst muss 
 2. Entpack die Datei. Unter Windows: Rechtsklick und **Alle extrahieren**. Aus dem ZIP heraus startet das Spiel nicht.
 3. Doppelklick im Ordner auf `Start on Mac.command` oder `Start on Windows.bat`. Unter Linux: Rechtsklick auf `start.sh` und **Als Programm ausführen**, falls dein Dateimanager das anbietet, oder `sh start.sh` in einem Terminal in diesem Ordner.
 
-Ein Textfenster geht auf, dann dein Browser mit der Demo. Wenn du das Textfenster schließt, endet das Spiel.
+Ein Textfenster geht auf, dann dein Browser mit der Demo. Wenn du das Textfenster schließt, endet das Spiel. Fehlt Node.js oder ist es zu alt, sagt das Fenster, wo du es bekommst: Nichts wird für dich heruntergeladen oder installiert.
 
 Dein Computer warnt dich vielleicht, weil diese Dateien aus dem Internet kommen und nicht signiert sind. **Dieser Weg per Doppelklick wurde noch nicht auf einem echten Computer ausprobiert**, und die Wörter können bei dir anders lauten:
 
-- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen**.
-- **Windows:** Bei „Der Computer wurde durch Windows geschützt“ drück **Weitere Informationen** und dann **Trotzdem ausführen**.
+- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen**. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
+- **Windows:** Bei „Der Computer wurde durch Windows geschützt“ drück **Weitere Informationen** und dann **Trotzdem ausführen**. Bei „Datei öffnen - Sicherheitswarnung“ drück **Ausführen**.
 
 Tu das nur bei einer Kopie, die du selbst aus diesem Repository geladen hast.
 

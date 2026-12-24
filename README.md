@@ -86,6 +86,8 @@ The game can call the Anthropic API with **your** API key. Anthropic then bills 
 
 These amounts have not been compared with Anthropic's bill, and no job has hit a limit with a real key. So check your first bill.
 
+Type these two commands in a terminal opened in the folder of the game (without git: the folder you unzipped):
+
 ```
 node bin/cli.js key
 node bin/cli.js
@@ -138,7 +140,7 @@ In the settings of that page, "Save to a file" gives a file that the installed g
 node bin/cli.js open FILE
 ```
 
-This command never replaces a company you already have: add `--data DIR` to open the other one next to it.
+This command never replaces a company you already have: add `--data DIR` to open the other one next to it. To come back to that company later, run `node bin/cli.js` (with the same `--data` if you gave one): a double-click opens the demonstration, which is kept apart.
 
 The installed game has both in its settings: "Save to a file" and "Open a saved game". Opening there copies your company to the `backups` folder of your data first. Only a demonstration goes into a file: after real work, close the game and copy its folder instead, without the file `key`, which holds your API key.
 

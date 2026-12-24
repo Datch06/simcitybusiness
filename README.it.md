@@ -18,12 +18,12 @@ Ti serve [Node.js](https://nodejs.org/) 20 o successivo. Il gioco in sé non ha 
 2. Decomprimi il file. Su Windows, clic destro e **Estrai tutto**: il gioco non parte da dentro lo ZIP.
 3. Nella cartella, fai doppio clic su `Start on Mac.command` o su `Start on Windows.bat`. Su Linux, clic destro su `start.sh` e **Esegui come programma**, se il tuo gestore di file lo propone, oppure scrivi `sh start.sh` in un terminale aperto in quella cartella.
 
-Si apre una finestra di testo, poi il browser con la dimostrazione. Chiudendo la finestra di testo il gioco si ferma.
+Si apre una finestra di testo, poi il browser con la dimostrazione. Chiudendo la finestra di testo il gioco si ferma. Se Node.js manca o è troppo vecchio, la finestra dice dove prenderlo: nulla viene scaricato o installato al posto tuo.
 
 Il computer potrebbe avvisarti, perché questi file vengono da internet e non sono firmati. **Questa strada del doppio clic non è ancora stata provata su un computer vero**, e da te le parole possono essere diverse:
 
-- **Mac:** chiudi l’avviso, apri **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e premi **Apri comunque**.
-- **Windows:** su «PC protetto da Windows» premi **Ulteriori informazioni**, poi **Esegui comunque**.
+- **Mac:** chiudi l’avviso, apri **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e premi **Apri comunque**. Su un macOS meno recente, clic destro sul file, **Apri**, poi ancora **Apri**.
+- **Windows:** su «PC protetto da Windows» premi **Ulteriori informazioni**, poi **Esegui comunque**. Su «Apri file - Avviso di sicurezza» premi **Esegui**.
 
 Accetta solo per una copia che hai scaricato tu da questo repository.
 

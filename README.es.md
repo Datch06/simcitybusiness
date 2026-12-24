@@ -87,6 +87,8 @@ El juego puede llamar a la API de Anthropic con **tu** clave. En ese caso, Anthr
 
 Estas cantidades no se han comparado con la factura de Anthropic, y ningún encargo ha llegado a un límite con una clave de verdad. Así que revisa tu primera factura.
 
+Escribe estos dos comandos en una terminal abierta en la carpeta del juego (sin git: la carpeta que has descomprimido):
+
 ```
 node bin/cli.js key
 node bin/cli.js
@@ -139,7 +141,7 @@ En los ajustes de esa página, «Guardar en un archivo» te da un archivo que el
 node bin/cli.js open ARCHIVO
 ```
 
-Este comando nunca sustituye una empresa que ya tengas: añade `--data CARPETA` para abrir la otra al lado.
+Este comando nunca sustituye una empresa que ya tengas: añade `--data CARPETA` para abrir la otra al lado. Para volver más tarde a esa empresa, ejecuta `node bin/cli.js` (con el mismo `--data` si lo diste): el doble clic abre la demostración, que va aparte.
 
 El juego instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo» y «Abrir una partida». Al abrir desde ahí, antes se copia tu empresa a la carpeta `backups` de tus datos. En un archivo solo cabe una demostración: después de hacer trabajo real, cierra el juego y copia su carpeta, sin el archivo `key`, que contiene tu clave de API.
 

@@ -1,0 +1,244 @@
+{
+ "lang": "es",
+ "sample": "Ejemplo generado por el motor de demostración: no se ha usado ninguna IA y aquí no se ha investigado ni comprobado nada.",
+ "summary": "Archivos de ejemplo creados por el motor de demostración a partir del título y las instrucciones.",
+ "noBrief": "No se dieron instrucciones.",
+ "received": "Archivos recibidos: {files}. La demostración no los lee.",
+ "noDecision": "No hizo falta preguntar nada.",
+ "noFix": "Primera versión.",
+ "noNote": "Una versión nueva, sin más detalles.",
+ "activities": {
+  "start": [
+   [
+    "Leyendo el encargo «{title}»",
+    "read"
+   ],
+   [
+    "Haciendo un esquema",
+    "write"
+   ]
+  ],
+  "document": [
+   [
+    "Escribiendo el párrafo inicial",
+    "write"
+   ],
+   [
+    "Arreglando una frase torpe",
+    "write"
+   ]
+  ],
+  "page": [
+   [
+    "Montando la página",
+    "write"
+   ],
+   [
+    "Ajustando márgenes y colores",
+    "write"
+   ]
+  ],
+  "code": [
+   [
+    "Escribiendo la primera función",
+    "write"
+   ],
+   [
+    "Cambiando el nombre a una variable confusa",
+    "write"
+   ]
+  ],
+  "sheet": [
+   [
+    "Preparando las columnas",
+    "write"
+   ],
+   [
+    "Rellenando filas de ejemplo",
+    "write"
+   ]
+  ],
+  "report": [
+   [
+    "Anotando lo que habría que comprobar",
+    "write"
+   ],
+   [
+    "Ordenando las notas por temas",
+    "write"
+   ]
+  ],
+  "end": [
+   [
+    "Releyéndolo todo",
+    "read"
+   ],
+   [
+    "Guardando los archivos",
+    "write"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "text": "¿Qué tono le damos a este trabajo?",
+   "options": [
+    "Cercano y sencillo",
+    "Formal y preciso"
+   ]
+  },
+  {
+   "text": "¿Cómo de largo tiene que ser el resultado?",
+   "options": [
+    "Corto, una página",
+    "Detallado, varias páginas"
+   ]
+  },
+  {
+   "text": "¿A quién va dirigido sobre todo este trabajo?",
+   "options": [
+    "A los clientes nuevos",
+    "A los clientes de siempre",
+    "Al equipo"
+   ]
+  },
+  {
+   "text": "En la primera versión, ¿importa más la rapidez o el acabado?",
+   "options": [
+    "Un borrador rápido",
+    "Una versión cuidada"
+   ]
+  }
+ ],
+ "chiefNotes": [
+  "Yo elegiría la primera opción, pero tú decides.",
+  "Esto compromete a la empresa: mejor que lo decidas tú.",
+  "Para esto todavía no tengo ninguna norma."
+ ],
+ "document": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "## El encargo",
+  "",
+  "{brief}",
+  "",
+  "## Borrador",
+  "",
+  "Este borrador sobre «{title}» enseña la forma que tendría un documento de verdad: un comienzo, tres puntos y el siguiente paso.",
+  "",
+  "1. Por qué importa.",
+  "2. Qué proponemos.",
+  "3. Qué cambia con ello.",
+  "",
+  "## Decisión tomada",
+  "",
+  "{decision}",
+  "",
+  "## Cambios pedidos",
+  "",
+  "{fix}",
+  "",
+  "Preparado por {author}."
+ ],
+ "report": [
+  "# Informe: {title}",
+  "",
+  "> {sample}",
+  "",
+  "## La pregunta",
+  "",
+  "{brief}",
+  "",
+  "## Qué comprobaría un estudio de verdad",
+  "",
+  "- Los datos que hacen falta.",
+  "- Las fuentes que podrían darlos.",
+  "- Los límites de la respuesta.",
+  "",
+  "## Decisión tomada",
+  "",
+  "{decision}",
+  "",
+  "## Cambios pedidos",
+  "",
+  "{fix}",
+  "",
+  "Preparado por {author}."
+ ],
+ "notes": [
+  "# Notas: {title}",
+  "",
+  "> {sample}",
+  "",
+  "Decisión tomada: {decision}",
+  "",
+  "Cambios pedidos: {fix}",
+  "",
+  "Preparado por {author}."
+ ],
+ "readme": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "`checklist.js` convierte una lista de pasos en una lista para ir marcando. Es un ejemplo diminuto, no una solución al encargo.",
+  "",
+  "El encargo: {brief}",
+  "",
+  "Decisión tomada: {decision}",
+  "",
+  "Cambios pedidos: {fix}"
+ ],
+ "codeSteps": [
+  "Entender lo que se necesita",
+  "Escribir una primera versión",
+  "Probarla",
+  "Revisarla"
+ ],
+ "sheetHeader": [
+  "paso",
+  "qué",
+  "estado"
+ ],
+ "sheetRows": [
+  [
+   "1",
+   "Delimitar: {title}",
+   "ejemplo"
+  ],
+  [
+   "2",
+   "Reunir el material",
+   "ejemplo"
+  ],
+  [
+   "3",
+   "Producir",
+   "ejemplo"
+  ],
+  [
+   "4",
+   "Revisar",
+   "ejemplo"
+  ]
+ ],
+ "pageSections": [
+  [
+   "De qué se trata",
+   "Una página de ejemplo para «{title}»."
+  ],
+  [
+   "Decisión tomada",
+   "{decision}"
+  ],
+  [
+   "Cambios pedidos",
+   "{fix}"
+  ]
+ ],
+ "starter": {
+  "company": "Ejemplo y Cía."
+ }
+}

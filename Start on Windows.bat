@@ -15,11 +15,13 @@ exit /b
 :need_unzip
 echo Extract the whole ZIP first (right-click it, Extract All), then start this file again.
 echo Extrais d'abord tout le ZIP (clic droit, Extraire tout), puis relance ce fichier.
+echo Primero extrae todo el ZIP (clic derecho, Extraer todo) y vuelve a abrir este archivo.
 pause
 exit /b 1
 
 :need_node
 echo To play, install Node.js 20 or later from https://nodejs.org and start this file again.
 echo Pour jouer, installe Node.js 20 ou plus depuis https://nodejs.org puis relance ce fichier.
+echo Para jugar, instala Node.js 20 o posterior desde https://nodejs.org y vuelve a abrir este archivo.
 pause
 exit /b 1

@@ -19,5 +19,13 @@
     "rounds": {
       "week-on-site": { "title": "La semaine de chantier", "brief": "Lis le planning et les notes du dossier de la mission. Une page : ce qui doit être fini cette semaine, ce qu’il faut commander aujourd’hui, qui il faut prévenir." }
     }
+  },
+  "es": {
+    "name": "Obras y reformas",
+    "about": "Los presupuestos, el calendario y los avisos a los clientes, mientras tú estás en la obra.",
+    "rooms": { "site-office": "Oficina de obra" },
+    "rounds": {
+      "week-on-site": { "title": "La semana de obra", "brief": "Lee el calendario y las notas de la carpeta del encargo. Una página: qué hay que terminar esta semana, qué hay que pedir hoy y a quién hay que avisar." }
+    }
   }
 }

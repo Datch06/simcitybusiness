@@ -9,4 +9,5 @@ if [ "${major:-0}" -ge 20 ]; then
 fi
 echo 'To play, install Node.js 20 or later from https://nodejs.org and start this file again.'
 echo 'Pour jouer, installe Node.js 20 ou plus depuis https://nodejs.org puis relance ce fichier.'
+echo 'Para jugar, instala Node.js 20 o posterior desde https://nodejs.org y vuelve a abrir este archivo.'
 exit 1

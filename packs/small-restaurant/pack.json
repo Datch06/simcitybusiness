@@ -19,5 +19,13 @@
     "rounds": {
       "weekend-order": { "title": "La commande du week-end", "brief": "Lis la feuille de stock et les réservations dans le dossier de la mission. Écris la commande du week-end, une liste par fournisseur." }
     }
+  },
+  "es": {
+    "name": "Pequeño restaurante",
+    "about": "El menú del día, los pedidos y los clientes, para que tú no salgas de la cocina.",
+    "rooms": { "kitchen": "Cocina" },
+    "rounds": {
+      "weekend-order": { "title": "El pedido del fin de semana", "brief": "Lee la hoja de existencias y las reservas de la carpeta del encargo. Escribe el pedido del fin de semana, una lista por proveedor." }
+    }
   }
 }

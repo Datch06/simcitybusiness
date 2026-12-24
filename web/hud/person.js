@@ -43,6 +43,7 @@ export function createPerson(actions) {
         const why = m?.status === 'failed' && failureText(m.error);
         const fixable = why && !m.needsYou && SETTING_REASONS.includes(m.error);
         const mine = m?.needsYou ? { data: { missionId: m.id } } : brings;
+        const hadFocus = el.contains(document.activeElement);
         swap(el,
           h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
           h('header', { class: 'who' }, avatar(e, room, 64),
@@ -77,6 +78,8 @@ export function createPerson(actions) {
                 p.status === 'failed' && h('small', { class: 'warning', text: failureText(p.error) }),
                 cost(p) && h('small', { class: 'muted', text: cost(p) })),
               h('small', { class: `tag ${p.status}`, text: t(`mission.${p.status}`) }))))));
+        // A button that is gone with what it did must not leave the keyboard nowhere.
+        if (hadFocus && !el.contains(document.activeElement)) el.querySelector('h2').focus({ preventScroll: true });
       }
       live.textContent = e.status === 'working' ? e.activity : '';
       return undefined;

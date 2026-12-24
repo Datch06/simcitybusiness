@@ -1,6 +1,7 @@
 // The way ahead: what the level just reached brought, what the next one brings, and the whole road.
 import { LEVELS, nextLevel } from '../levels.js';
 import { h } from './dom.js';
+import { toDesk } from './focus.js';
 import { t, tn } from './i18n.js';
 import { approvalsLeft, levelProgress } from './model.js';
 
@@ -16,8 +17,13 @@ export function nextLine(state) {
 
 // Shown at the moment a level is reached, until the player closes it.
 export function createLevelUp(actions) {
-  const el = h('section', { class: 'levelup', role: 'status', hidden: true });
-  const close = () => { el.hidden = true; el.replaceChildren(); };
+  const el = h('section', { class: 'levelup', hidden: true });
+  const close = () => {
+    const had = el.contains(document.activeElement);
+    el.hidden = true;
+    el.replaceChildren();
+    if (had) toDesk();
+  };
   return {
     el,
     close,
@@ -35,6 +41,8 @@ export function createLevelUp(actions) {
             h('button', { type: 'button', class: 'primary', 'data-f': 'levelok', onclick: close, text: t('road.ok') }),
             h('button', { type: 'button', class: 'soft', 'data-f': 'levelsee', onclick: () => actions.look(`mark:${n}`), text: t('road.see') }))));
       el.hidden = false;
+      // Away from the desk, a passing message tells it already.
+      if (el.isConnected) actions.say(`${t('road.reached', { n })} ${levelName(n)}. ${t(`level.${n}.what`)}`);
     },
   };
 }

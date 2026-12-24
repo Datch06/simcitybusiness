@@ -1,6 +1,7 @@
 // A job that stopped before the end: what happened, what is kept, and what can be done about it.
 import { failureText, money } from './forms.js';
 import { h, swap } from './dom.js';
+import { toControl } from './focus.js';
 import { t } from './i18n.js';
 
 // Asking the same thing again would end the same way: only other words can help.
@@ -39,7 +40,7 @@ export function troubleCard(state, entry, actions) {
     if (dropping) {
       const sure = button('drop', 'sure', t('trouble.dropSure'), once(() => actions.stop(mission.id)));
       swap(foot, h('p', { class: 'stakes', text: t('trouble.dropWarning') }),
-        h('div', { class: 'row' }, sure, button('link', 'keep', t('cancel'), () => show(false))));
+        h('div', { class: 'row' }, sure, button('link', 'keep', t('cancel'), () => { show(false); toControl('drop', foot); })));
       sure.focus();
       return;
     }
@@ -53,7 +54,7 @@ export function troubleCard(state, entry, actions) {
   show(false);
 
   return [
-    h('div', { class: 'body' },
+    h('div', { class: 'body', tabindex: 0 },
       h('p', { class: 'ask', text: failureText(error) }),
       canGoOn && h('p', { class: 'advice', text: t(error === 'files_gone' ? 'trouble.again' : 'trouble.kept') }),
       mission.brief && h('p', { class: 'asked' }, h('b', { text: t('delivery.asked') }), ' ', h('span', { text: mission.brief })),

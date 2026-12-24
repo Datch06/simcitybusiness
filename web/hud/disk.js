@@ -1,5 +1,6 @@
 // What the player must know about the disk: it refuses to write, or the journal was found damaged and put right.
 import { h, swap } from './dom.js';
+import { toDesk } from './focus.js';
 import { locale, t, tn } from './i18n.js';
 
 let read = null; // the notice of a repair, closed by the player
@@ -21,7 +22,7 @@ export function createDiskNotice() {
           h('p', {}, h('span', { text: tn('repaired.text', told.lost) }), ' ', h('span', { text: t('repaired.copy', { file: told.copy }) })),
           h('div', { class: 'row' }, h('button', {
             type: 'button', class: 'primary', 'data-f': 'repaired', text: t('repaired.ok'),
-            onclick: () => { read = told.copy; el.hidden = true; shown = ''; },
+            onclick: () => { read = told.copy; el.hidden = true; shown = ''; toDesk(); },
           })));
       }
     },

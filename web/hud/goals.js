@@ -1,5 +1,6 @@
 // One goal at a time, always in sight: what to do next, and what it pays.
 import { h } from './dom.js';
+import { toDesk } from './focus.js';
 import { t } from './i18n.js';
 import { nextLine } from './levels.js';
 import { currentGoal } from './model.js';
@@ -31,7 +32,14 @@ export function createGoal(actions) {
       const place = goal.kind === 'next' && !goal.locked && PLACES[goal.id];
       const collect = goal.kind === 'collect' && h('button', {
         type: 'button', class: 'primary', 'data-f': 'collect', 'aria-label': t('goal.collect', { coins: goal.coins }),
-        onclick: (event) => { event.currentTarget.disabled = true; actions.claim(goal.id); },
+        onclick: async (event) => {
+          const button = event.currentTarget;
+          const had = document.activeElement === button;
+          button.disabled = true;
+          await actions.claim(goal.id);
+          // A button switched off lets the keyboard go.
+          if (had && [button, document.body].includes(document.activeElement)) toDesk();
+        },
       }, t('goals.claim'), ...coins(goal.coins));
       el.replaceChildren(
         h('div', { class: 'what' },

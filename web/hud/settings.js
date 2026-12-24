@@ -1,6 +1,7 @@
 // Settings: who does the work, what it may cost, how the game behaves.
 import { edition } from './api.js';
 import { h } from './dom.js';
+import { toControl } from './focus.js';
 import { LOCALES, t, tn } from './i18n.js';
 import { check, choices, command, field, money, refusal, usualPrice, warning } from './forms.js';
 import { takers } from './model.js';
@@ -31,7 +32,16 @@ export function createSettings(actions, redraw, options) {
     asking = true;
     redraw();
     document.getElementById('start-real')?.scrollIntoView({ block: 'nearest' });
+    // Said, not jumped to: the arrows are still going through the two choices.
+    actions.say(t('real.title'));
   }
+
+  // The box that asked goes away with its two buttons: back to the choice it was about.
+  const stay = () => {
+    asking = false;
+    redraw();
+    toControl('engine-demo');
+  };
 
   function confirmReal(state) {
     const tasks = state.rounds.filter((r) => r.active).length;
@@ -49,8 +59,8 @@ export function createSettings(actions, redraw, options) {
         tasks > 0 && h('li', { text: tn('real.tasks', tasks) })),
       !state.apiKeyPresent && h('p', { class: 'warning', text: t('real.keyFirst') }),
       h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'primary', disabled: !state.apiKeyPresent, 'data-f': 'startReal', onclick: () => save('engine', 'api'), text: t('real.start') }),
-        h('button', { type: 'button', class: 'soft', 'data-f': 'stayDemo', onclick: () => { asking = false; redraw(); }, text: t('real.stay') })));
+        h('button', { type: 'button', class: 'primary', disabled: !state.apiKeyPresent, 'data-f': 'startReal', onclick: async () => { await save('engine', 'api'); toControl('engine-api'); }, text: t('real.start') }),
+        h('button', { type: 'button', class: 'soft', 'data-f': 'stayDemo', onclick: stay, text: t('real.stay') })));
   }
 
   const engineChoice = (state) => h('fieldset', {},

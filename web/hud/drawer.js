@@ -1,6 +1,7 @@
 // The office book: journal, team, regular tasks, goals, decor, packs, house rules, settings. Out of the way until asked for.
 import { api } from './api.js';
 import { h, swap } from './dom.js';
+import { toControl } from './focus.js';
 import { has, t } from './i18n.js';
 import { road } from './levels.js';
 import { createOptions } from './options.js';
@@ -28,6 +29,24 @@ export function createDrawer(actions) {
     settings: createSettings(actions, redraw, options),
   };
 
+  function choose(name) {
+    tab = name;
+    if (name === 'decor') items = null;
+    if (name === 'settings') actions.sync();
+    actions.refresh();
+  }
+
+  // In a row of tabs, the arrows go from one to the next: only the open one is a stop of the Tab key.
+  function arrows(event) {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const to = step ? (TABS.indexOf(tab) + step + TABS.length) % TABS.length
+      : { Home: 0, End: TABS.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    choose(TABS[to]);
+    toControl(`tab${tab}`, el);
+  }
+
   const loadShop = async () => {
     items = (await api('GET', '/api/shop')).items;
     signature = '';
@@ -45,10 +64,13 @@ export function createDrawer(actions) {
       road(state),
       h('h3', { text: t('goals.title') }),
       h('ul', { class: 'goals' }, [{ ...state.daily, id: 'daily' }, ...state.quests].map((q) => h('li', { class: q.id === 'daily' && 'today' },
-        h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress }),
+        h('span', {}, h('b', { text: t(`quest.${q.id}`) }), h('progress', { max: q.goal, value: q.progress, 'aria-label': t(`quest.${q.id}`) }),
           h('small', { class: 'muted' }, `${q.progress} / ${q.goal} · `, h('i', { class: 'coin', 'aria-hidden': 'true' }), ` +${q.coins}`)),
         q.claimed ? h('small', { class: 'tag approved', text: t('goals.done') })
-          : h('button', { type: 'button', class: q.done ? 'primary' : 'soft', disabled: !q.done, 'data-f': `q${q.id}`, onclick: () => actions.claim(q.id), text: t('goals.claim') })))),
+          : h('button', {
+            type: 'button', class: q.done ? 'primary' : 'soft', disabled: !q.done, 'data-f': `q${q.id}`, onclick: () => actions.claim(q.id),
+            'aria-label': `${t('goals.claim')}: ${t(`quest.${q.id}`)}`, text: t('goals.claim'),
+          })))),
       h('h3', { text: t('goals.badges') }),
       state.achievements.length
         ? h('ul', { class: 'badges' }, state.achievements.map((a) => h('li', { text: has(`badge.${a.id}`) ? t(`badge.${a.id}`) : a.id })))
@@ -68,7 +90,7 @@ export function createDrawer(actions) {
           return h('li', {}, h('span', { text: item.name }),
             h('button', {
               type: 'button', class: 'soft', 'data-f': `b${item.itemId}`, disabled: locked || state.company.coins < item.price,
-              'aria-label': locked ? t('decor.locked', { n: item.minLevel }) : t('decor.buy', { name: item.name, price: item.price }),
+              'aria-label': locked ? `${item.name}: ${t('decor.locked', { n: item.minLevel })}` : t('decor.buy', { name: item.name, price: item.price }),
               onclick: () => actions.buy(item, roomId),
             }, locked ? t('decor.locked', { n: item.minLevel }) : [h('i', { class: 'coin', 'aria-hidden': 'true' }), String(item.price)]));
         })),
@@ -79,7 +101,10 @@ export function createDrawer(actions) {
       h('p', { class: 'muted', text: t('rules.explain') }),
       state.rules.length
         ? h('ul', { class: 'rules' }, state.rules.map((rule) => h('li', {}, h('span', { text: rule.text }),
-          h('button', { type: 'button', class: 'link', 'data-f': `r${rule.id}`, onclick: () => actions.removeRule(rule.id), text: t('rules.remove') }))))
+          h('button', {
+            type: 'button', class: 'link', 'data-f': `r${rule.id}`, onclick: () => actions.removeRule(rule.id),
+            'aria-label': `${t('rules.remove')}: ${rule.text}`, text: t('rules.remove'),
+          }))))
         : h('p', { class: 'muted', text: t('rules.empty') }),
     ],
   };
@@ -111,14 +136,9 @@ export function createDrawer(actions) {
       content.dataset.tab = tab;
       swap(el,
         h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
-        h('div', { class: 'tabs', role: 'tablist' }, TABS.map((name) => h('button', {
+        h('div', { class: 'tabs', role: 'tablist', onkeydown: arrows }, TABS.map((name) => h('button', {
           type: 'button', role: 'tab', id: `tab-${name}`, 'data-f': `tab${name}`, 'aria-controls': 'tabpanel',
-          'aria-selected': String(name === tab), onclick: () => {
-            tab = name;
-            if (name === 'decor') items = null;
-            if (name === 'settings') actions.sync();
-            actions.refresh();
-          }, text: t(`tab.${name}`),
+          'aria-selected': String(name === tab), tabindex: name === tab ? 0 : -1, onclick: () => choose(name), text: t(`tab.${name}`),
         }))),
         content);
       if (same) content.scrollTop = scroll;

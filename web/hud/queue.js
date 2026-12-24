@@ -2,6 +2,7 @@
 import { avatar } from './avatar.js';
 import { createDiskNotice } from './disk.js';
 import { h, swap } from './dom.js';
+import { toControl, toDesk } from './focus.js';
 import { t, tn } from './i18n.js';
 import { failureText, money } from './forms.js';
 import { createGoal } from './goals.js';
@@ -89,6 +90,11 @@ export function deliveryCard(state, entry, actions, piece, stamp) {
     busy = false;
   };
 
+  // Changed their mind: back on the button that opened the question.
+  const cancel = (mode) => {
+    show('main');
+    toControl(mode, foot);
+  };
   const show = (mode) => {
     if (mode === 'fix') {
       const word = h('textarea', { rows: 3, maxlength: 2000, id: 'word', 'data-f': 'word', placeholder: t('fix.hint') });
@@ -96,14 +102,14 @@ export function deliveryCard(state, entry, actions, piece, stamp) {
       word.addEventListener('input', () => { back.disabled = !word.value.trim(); });
       swap(foot, h('form', { class: 'fixform', onsubmit: (e) => { e.preventDefault(); if (word.value.trim()) decide('fix', word.value.trim()); } },
         h('label', { for: 'word', text: t('fix.label') }), word,
-        h('div', { class: 'row' }, back, h('button', { type: 'button', class: 'link', onclick: () => show('main'), text: t('cancel') }))));
+        h('div', { class: 'row' }, back, h('button', { type: 'button', class: 'link', onclick: () => cancel('fix'), text: t('cancel') }))));
       word.focus();
       return;
     }
     if (mode === 'drop') {
       const sure = h('button', { type: 'button', class: 'drop', 'data-f': 'sure', onclick: () => decide('drop'), text: t('drop.confirm') });
       swap(foot, h('p', { class: 'stakes', text: t('drop.warning') }),
-        h('div', { class: 'row' }, sure, h('button', { type: 'button', class: 'link', onclick: () => show('main'), text: t('cancel') })));
+        h('div', { class: 'row' }, sure, h('button', { type: 'button', class: 'link', onclick: () => cancel('drop'), text: t('cancel') })));
       sure.focus();
       return;
     }
@@ -203,13 +209,12 @@ export function createQueue(actions) {
   };
 
   const setFull = (value) => {
+    // What the piece covers cannot be reached: the keyboard would be lost behind it.
+    if (value !== full) for (const id of ['top', 'stage', 'composer']) document.getElementById(id)?.toggleAttribute('inert', value);
     full = value;
     el.classList.toggle('full', value);
     const button = el.querySelector('[data-f="full"]');
-    if (button) {
-      button.textContent = t(value ? 'piece.smaller' : 'piece.bigger');
-      button.setAttribute('aria-pressed', String(value));
-    }
+    if (button) button.textContent = t(value ? 'piece.smaller' : 'piece.bigger');
   };
 
   return {
@@ -221,11 +226,12 @@ export function createQueue(actions) {
     update(ctx) {
       const { state, items, entry } = ctx;
       if (performance.now() < stampedUntil) return undefined;
+      // Read before anything is redrawn: a redraw can take the focused control away, or hide it.
+      const hadFocus = Boolean(shown) && el.contains(document.activeElement);
+      const lost = () => hadFocus && (!el.contains(document.activeElement) || Boolean(document.activeElement.closest('[hidden]')));
       goal.update(ctx);
       disk.update(ctx);
       pause.update(ctx);
-      // Read before anything is redrawn: a redraw can take the focused control away.
-      const hadFocus = Boolean(shown) && el.contains(document.activeElement);
       el.setAttribute('aria-label', t('queue.title'));
       const heldKey = JSON.stringify([ctx.locale, notStarted(state).map((j) => [j.mission.id, j.why, j.blocker?.id])]);
       if (heldKey !== heldShown) {
@@ -235,17 +241,20 @@ export function createQueue(actions) {
         swap(waitingJobs, lines);
       }
       count.hidden = !items.length;
-      count.replaceChildren(h('b', { text: t('queue.title') }),
-        items.length > 1 ? h('span', { class: 'more', text: tn('queue.more', items.length - 1) }) : '',
-        items.length > 1 ? h('button', { type: 'button', class: 'link', 'data-f': 'later', onclick: actions.later, text: t('queue.later') }) : '',
-        entry?.type === 'delivery' ? h('button', {
-          type: 'button', class: 'link bigger', 'data-f': 'full', 'aria-pressed': String(full), onclick: () => setFull(!full),
+      swap(count, h('b', { text: t('queue.title') }),
+        items.length > 1 && h('span', { class: 'more', text: tn('queue.more', items.length - 1) }),
+        items.length > 1 && h('button', { type: 'button', class: 'link', 'data-f': 'later', onclick: actions.later, text: t('queue.later') }),
+        entry?.type === 'delivery' && h('button', {
+          type: 'button', class: 'link bigger', 'data-f': 'full', onclick: () => setFull(!full),
           text: t(full ? 'piece.smaller' : 'piece.bigger'),
-        }) : '');
+        }));
       const key = entry ? `${entry.key}:${ctx.locale}:${entry.type === 'trouble' ? `${entry.mission.error}:${state.settings.missionBudgetUsd}` : ''}` : `quiet:${ctx.locale}:${JSON.stringify([
         state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'working').map((m) => m.costUsd), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length,
         ideas.key(state), wishes.key(state), state.settings.engine, state.energy.used >= state.energy.max, Boolean(lastVisit(state))])}`;
-      if (key === shown) return undefined;
+      if (key === shown) {
+        if (lost()) toDesk();
+        return undefined;
+      }
       shown = key;
       piece?.dispose();
       piece = null;
@@ -253,7 +262,7 @@ export function createQueue(actions) {
       if (!entry) {
         swap(slot, quiet(state, actions, ideas, wishes));
         // The card that held the keyboard is gone: stay in this column.
-        if (hadFocus && !el.contains(document.activeElement)) slot.querySelector('h2').focus({ preventScroll: true });
+        if (lost()) slot.querySelector('h2').focus({ preventScroll: true });
         return undefined;
       }
       if (entry.type === 'delivery') piece = createPiece(entry.data);
@@ -261,7 +270,7 @@ export function createQueue(actions) {
         entry.type === 'question' ? questionCard(entry, actions)
           : entry.type === 'trouble' ? troubleCard(state, entry, actions) : deliveryCard(state, entry, actions, piece, stamp));
       slot.replaceChildren(card);
-      if (hadFocus && !el.contains(document.activeElement)) card.querySelector('h2').focus({ preventScroll: true });
+      if (lost()) card.querySelector('h2').focus({ preventScroll: true });
       return undefined;
     },
   };

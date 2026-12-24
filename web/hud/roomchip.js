@@ -6,8 +6,10 @@ export function createRoomChip(box, onHire) {
   let chip = null;
   const close = () => {
     if (!chip) return false;
+    const had = chip.contains(document.activeElement);
     chip.remove();
     chip = null;
+    if (had) box.querySelector('canvas')?.focus({ preventScroll: true });
     return true;
   };
   return {

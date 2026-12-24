@@ -1,5 +1,6 @@
 // The first minute: three short bubbles, each next to what it talks about.
 import { h } from './dom.js';
+import { toDesk } from './focus.js';
 import { t } from './i18n.js';
 
 const STEPS = [['tour.office', '#stage', 'stage'], ['tour.desk', '#desk', 'desk'], ['tour.goal', '.goal', 'goal']];
@@ -21,7 +22,7 @@ export function startTour(box) {
     target?.classList.remove('spot');
     box.replaceChildren();
     // The keyboard lands on what to do now, not at the top of the page.
-    document.querySelector('#desk .slot h2')?.focus({ preventScroll: true });
+    toDesk();
     return true;
   };
   const show = () => {
@@ -33,8 +34,8 @@ export function startTour(box) {
       type: 'button', class: 'primary', onclick: () => { step += 1; if (step < STEPS.length) show(); else close(); },
       text: t(step === STEPS.length - 1 ? 'tour.done' : 'tour.next'),
     });
-    box.replaceChildren(h('div', { class: `bubble at-${place}`, role: 'dialog', 'aria-label': t('tour.title') },
-      h('p', { text: t(key) }),
+    box.replaceChildren(h('div', { class: `bubble at-${place}`, role: 'dialog', 'aria-label': t('tour.title'), 'aria-describedby': 'tour-words' },
+      h('p', { id: 'tour-words', text: t(key) }),
       h('div', { class: 'row' }, h('span', { class: 'muted', text: `${step + 1} / ${STEPS.length}` }),
         h('button', { type: 'button', class: 'link', onclick: close, text: t('tour.skip') }), next)));
     next.focus({ preventScroll: true });

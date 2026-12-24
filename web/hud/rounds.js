@@ -1,5 +1,6 @@
 // Regular tasks: the jobs that come back on their own.
 import { h } from './dom.js';
+import { toControl } from './focus.js';
 import { locale, t } from './i18n.js';
 import { check, choices, field, money, refusal, usualPrice, warning } from './forms.js';
 import { WEEK, clock, dayName, nextRun, schedule, takers } from './model.js';
@@ -32,6 +33,14 @@ export function createRounds(actions, redraw) {
     redraw();
   }
 
+  // Asking before a removal, and giving it up: the keyboard follows, on the safe button.
+  const ask = (id) => {
+    const before = doomed;
+    doomed = id;
+    redraw();
+    toControl(id ? `keep-${id}` : `delete-${before}`);
+  };
+
   const row = (state, round) => {
     const who = state.employees.find((e) => e.id === round.employeeId);
     const button = (kind, id, text, onclick) => h('button', {
@@ -46,10 +55,10 @@ export function createRounds(actions, redraw) {
       doomed === round.id
         ? h('div', { class: 'row' },
           button('drop', 'sure', t('rounds.sure'), () => send('DELETE', `/api/rounds/${round.id}`, undefined, () => { doomed = null; })),
-          button('link', 'keep', t('cancel'), () => { doomed = null; redraw(); }))
+          button('link', 'keep', t('cancel'), () => ask(null)))
         : h('div', { class: 'row' },
           button('soft', 'toggle', t(round.active ? 'rounds.pause' : 'rounds.resume'), () => send('PATCH', `/api/rounds/${round.id}`, { active: !round.active }, null, round.id)),
-          button('link', 'delete', t('rounds.delete'), () => { doomed = round.id; redraw(); })));
+          button('link', 'delete', t('rounds.delete'), () => ask(round.id))));
   };
 
   function form(state) {
@@ -104,8 +113,7 @@ export function createRounds(actions, redraw) {
     reset() { error = ''; doomed = null; refused = null; },
     escape() {
       if (!doomed) return false;
-      doomed = null;
-      redraw();
+      ask(null);
       return true;
     },
     draw({ state }) {

@@ -24,7 +24,7 @@ export function createComposer(box, actions) {
   const input = h('textarea', { id: 'mission', rows: 1, autocomplete: 'off', maxlength: 4000, 'data-f': 'mission' });
   const select = h('select', { id: 'service', 'data-f': 'service' });
   const send = h('button', { type: 'submit', class: 'primary', 'data-f': 'send' });
-  const chip = h('button', { type: 'button', class: 'chip', hidden: true, onclick: () => giveTo(null) });
+  const chip = h('button', { type: 'button', class: 'chip', hidden: true, onclick: () => { giveTo(null); input.focus(); } });
   const note = h('p', { class: 'note', hidden: true });
   const label = h('label', { for: 'mission', class: 'sr' });
   const serviceLabel = h('label', { for: 'service', class: 'sr' });
@@ -125,6 +125,8 @@ export function createComposer(box, actions) {
       files = files.filter((file) => !sent.includes(file));
       input.value = '';
       fit();
+      // Sent from the keyboard: the button goes off, the next job starts in the box.
+      if (send.matches?.(':focus-visible')) input.focus();
       send.disabled = true;
       giveTo(null);
     }

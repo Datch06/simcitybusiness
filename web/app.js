@@ -5,6 +5,7 @@ import { createComposer, holdFiles } from './hud/composer.js';
 import { h, swap } from './hud/dom.js';
 import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
+import { bookmark, toControl, toDesk } from './hud/focus.js';
 import { failureText } from './hud/forms.js';
 import { LOCALES, locale, packName, setLocale, t } from './hud/i18n.js';
 import { followKeyboard } from './hud/keyboard.js';
@@ -12,6 +13,7 @@ import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
 import { createQueue } from './hud/queue.js';
 import { createRoomChip } from './hud/roomchip.js';
+import { createSaid, news } from './hud/said.js';
 import { justOpened, reopened } from './hud/saving.js';
 import { armSound, play, setSound } from './hud/sound.js';
 import { startTour } from './hud/tour.js';
@@ -31,6 +33,10 @@ let known = null;
 let ui = null;
 let closeTour = () => false;
 let chip = null;
+// The way back to the control that led from the desk to a sheet.
+let back = null;
+
+const say = createSaid($('said'));
 
 const context = () => {
   const items = waiting(state);
@@ -87,20 +93,32 @@ function stopLooking() {
 function show(mode, personId = null) {
   chip?.close();
   stopLooking();
+  if (view.mode === 'queue' && mode !== 'queue') back = bookmark();
+  // A piece shown in full covers the desk: it is folded before anything else takes its place.
+  if (mode !== 'queue') ui.queue.closeFull();
   view.mode = mode;
   view.personId = personId;
   ui.person.reset();
   ui.drawer.reset();
   scene?.focus(personId ? `employee:${personId}` : null);
   render();
-  $('desk').querySelector('h2, [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  if (mode === 'queue') toDesk();
+  else $('desk').querySelector('.person-panel h2, [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+}
+
+// A sheet closed by the player: the keyboard goes back where it came from.
+function close() {
+  show('queue');
+  back?.();
+  back = null;
 }
 
 const actions = {
   context,
   refresh: () => render(),
   fail,
-  close: () => show('queue'),
+  say,
+  close,
   openPerson: (id) => show('person', id),
   showItem(missionId) {
     cardKey = waiting(state).find((i) => i.data.missionId === missionId)?.key ?? cardKey;
@@ -116,6 +134,7 @@ const actions = {
     later = [...later.filter((k) => k !== cardKey), cardKey];
     cardKey = null;
     render();
+    toDesk();
   },
   async answer(id, text, remember) {
     if (await write('POST', `/api/questions/${id}/answer`, { text, remember })) {
@@ -219,6 +238,12 @@ function render() {
   ui.topbar(ctx);
   ui.composer.update(ctx);
   ui.flat?.(ctx);
+  // Beside the 3D office, the same people and doors as buttons. The simple view has them already.
+  $('keys').hidden = Boolean(ui.flat);
+  if (!ui.flat) {
+    $('keys').setAttribute('aria-label', t('scene.people'));
+    ui.keys(ctx);
+  }
   const part = view.mode === 'person' ? ui.person : view.mode === 'drawer' ? ui.drawer : ui.queue;
   const desk = $('desk');
   if (desk.firstChild !== part.el) desk.replaceChildren(part.el);
@@ -267,9 +292,15 @@ function receive(next) {
     if (!ui) return;
     setSound(state.settings.sound);
     scene?.update(state);
-    const keys = waiting(state).map((i) => i.key);
-    if (known && keys.some((k) => !known.has(k))) play('arrive');
-    known = new Set(keys);
+    const items = waiting(state);
+    const fresh = known ? items.filter((i) => !known.has(i.key)) : [];
+    if (fresh.length) {
+      play('arrive');
+    }
+    // Away from the desk, a job that stopped is already told by a passing message.
+    const told = fresh.filter((i) => i.type !== 'trouble' || view.mode === 'queue');
+    if (told.length) say(told.map(news).join(' '));
+    known = new Set(items.map((i) => i.key));
     render();
   }).catch((error) => console.error(error));
   if (next.disk && before?.company && !before.disk && view.mode !== 'queue') language.then(() => toast(t(`error.${next.disk}`), 'bad', 8000));
@@ -294,9 +325,15 @@ function showFlat(why) {
 }
 
 function leaveFlat() {
+  // The same button is beside the office: the keyboard stays on it.
+  const name = $('flat').contains(document.activeElement) && document.activeElement.dataset.f;
   $('flat').hidden = true;
   $('view').hidden = false;
   ui.flat = null;
+  render();
+  if (!name) return;
+  toControl(name, $('keys'));
+  if (!$('keys').contains(document.activeElement)) toDesk();
 }
 
 // First a lighter office, without shadows and less sharp. The simple view only if that is not enough.
@@ -388,7 +425,7 @@ async function start() {
   setSound(state.settings.sound);
   ui = {
     topbar: createTopbar($('top'), {
-      onOffice: () => show(view.mode === 'drawer' ? 'queue' : 'drawer'),
+      onOffice: () => (view.mode === 'drawer' ? close() : show('drawer')),
       onSpent: () => actions.openBook('settings'),
       onSound: () => write('PATCH', '/api/settings', { sound: !state.settings.sound }),
     }),
@@ -397,6 +434,7 @@ async function start() {
     person: createPerson(actions),
     drawer: createDrawer(actions),
     flat: null,
+    keys: createFlat($('keys'), actions),
   };
   chip = createRoomChip($('stage'), (roomId) => actions.openBook('team', { roomId }));
   known = new Set(waiting(state).map((i) => i.key));
@@ -414,10 +452,12 @@ async function start() {
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (closeTour()) return;
+    // Out of the list laid over the office, which then goes out of sight.
+    if ($('keys').contains(document.activeElement)) { toDesk(); return; }
     if (ui.queue.closeFull()) return;
     if (chip.close()) return;
     if (view.mode === 'drawer' && ui.drawer.escape()) return;
-    if (view.mode !== 'queue') show('queue');
+    if (view.mode !== 'queue') close();
   });
   // "Working for N minutes" moves on its own. Past midnight, the jobs and the goal of the day are new.
   let today = new Date().toDateString();

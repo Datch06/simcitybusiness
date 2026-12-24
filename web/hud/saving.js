@@ -1,6 +1,7 @@
 // "Your company", in the settings of the installed game: save it to a file, open one in its place.
 import { download } from './download.js';
 import { h } from './dom.js';
+import { toControl } from './focus.js';
 import { has, t } from './i18n.js';
 import { refusal, warning } from './forms.js';
 
@@ -53,16 +54,26 @@ export function createSaving(saves, redraw) {
     redraw();
   }
 
-  const save = (actions) => run(async () => {
-    try {
-      const { name, text } = await saves.write();
-      download(name, text);
-      actions.toast(t('keep.saved'), 'good');
-    } catch (error) {
-      // Real work never travels in a file: the folder is then the way to keep a copy.
-      throw new Error(error.reason === 'real_work' ? t('keep.noFile', { folder: error.folder }) : t('keep.notSaved', { why: whyNot(error) }));
-    }
-  });
+  const giveUp = () => {
+    chosen = null;
+    redraw();
+    toControl('keepOpen');
+  };
+
+  const save = async (actions) => {
+    await run(async () => {
+      try {
+        const { name, text } = await saves.write();
+        download(name, text);
+        actions.toast(t('keep.saved'), 'good');
+      } catch (error) {
+        // Real work never travels in a file: the folder is then the way to keep a copy.
+        throw new Error(error.reason === 'real_work' ? t('keep.noFile', { folder: error.folder }) : t('keep.notSaved', { why: whyNot(error) }));
+      }
+    });
+    // The buttons were switched off meanwhile, and let the keyboard go.
+    toControl('keepSave');
+  };
 
   const open = () => run(async () => {
     const file = chosen;
@@ -92,7 +103,7 @@ export function createSaving(saves, redraw) {
         chosen && h('p', { class: 'warning', role: 'alert', text: t('keep.openWhy', { file: chosen.name, name: state.company.name }) }),
         chosen && h('div', { class: 'row' },
           h('button', { type: 'button', class: 'primary', 'data-f': 'keepReplace', onclick: open, text: t('keep.replace') }),
-          h('button', { type: 'button', class: 'link', 'data-f': 'keepNo', onclick: () => { chosen = null; redraw(); }, text: t('cancel') })),
+          h('button', { type: 'button', class: 'link', 'data-f': 'keepNo', onclick: giveUp, text: t('cancel') })),
         warning(problem),
         h('p', { class: 'muted', text: t('keep.inside') }));
     },

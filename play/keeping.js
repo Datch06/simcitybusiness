@@ -1,6 +1,7 @@
 // "Your company", in the settings: where it is kept, a file to take it away, a button to erase it.
 import { h } from '../web/hud/dom.js';
 import { download } from '../web/hud/download.js';
+import { toControl } from '../web/hud/focus.js';
 import { t } from '../web/hud/i18n.js';
 import { forgetTour } from '../web/hud/tour.js';
 import { packSave } from '../src/save-file.js';
@@ -21,7 +22,8 @@ export function createKeeping({ game, keep, dir }) {
       download(game.company.state.company.name, packSave(dir, now), now);
       actions.toast(t('keep.saved'), 'good');
     };
-    const ask = (value) => { sure = value; redraw(); };
+    // The keyboard follows the question, on the safe button.
+    const ask = (value) => { sure = value; redraw(); toControl(value ? 'keepNo' : 'keepErase'); };
     const kept = keep && document.documentElement.dataset.unsaved === undefined;
     return h('div', { class: 'box', id: 'keeping' },
       h('h3', { text: t('keep.title') }),

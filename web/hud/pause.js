@@ -12,7 +12,8 @@ const hour = (at) => new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute
 
 export function createPause(actions) {
   const options = createOptions(actions, () => actions.refresh());
-  const el = h('section', { class: 'pause', role: 'alert', hidden: true });
+  const el = h('section', { class: 'pause', hidden: true });
+  let said = ''; // the reason already read out
   const settings = (kind) => h('button', {
     type: 'button', class: kind, 'data-f': 'pauseSettings', onclick: () => actions.openBook('settings'), text: t('person.settings'),
   });
@@ -29,12 +30,16 @@ export function createPause(actions) {
       if (key === shown) return;
       shown = key;
       el.hidden = !why;
-      if (!why) return;
+      if (!why) { said = ''; return; }
+      const reason = t(`pause.why.${why.reason}`, {
+        model: why.model ?? '', amount: money(state.settings.dailyBudgetUsd), need: money(why.needUsd ?? 0),
+      });
+      // Once for each reason, not each time the number of jobs on hold moves.
+      if (why.reason !== said) actions.say(`${t('pause.title')}. ${reason}`);
+      said = why.reason;
       swap(el,
         h('h2', { tabindex: -1, text: t('pause.title') }),
-        h('p', {}, h('span', { text: t(`pause.why.${why.reason}`, {
-          model: why.model ?? '', amount: money(state.settings.dailyBudgetUsd), need: money(why.needUsd ?? 0),
-        }) }), waits > 0 && ' ', waits > 0 && h('b', { text: tn('pause.safe', waits) })),
+        h('p', {}, h('span', { text: reason }), waits > 0 && ' ', waits > 0 && h('b', { text: tn('pause.safe', waits) })),
         line && command(line),
         fromEnv && h('p', { text: t('pause.env') }),
         why.retryAt && h('p', { class: 'muted', text: t('pause.auto', { time: hour(why.retryAt) }) }),

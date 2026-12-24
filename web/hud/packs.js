@@ -1,6 +1,7 @@
 // Packs: ready-made teams that come with the game, what is installed, and a look inside before installing.
 import { api, edition } from './api.js';
 import { h } from './dom.js';
+import { toControl } from './focus.js';
 import { has, packName, t } from './i18n.js';
 import { check, field, refusal, warning } from './forms.js';
 import { packCard } from './packcard.js';
@@ -15,6 +16,7 @@ export function createPacks(actions, redraw) {
   let error = '';
   let doomed = null;
   let busy = false;
+  let from = null; // the button that opened the preview
   const open = new Set();
 
   // Whether a team can come depends on the land: the cards are asked for again when it changes.
@@ -38,7 +40,16 @@ export function createPacks(actions, redraw) {
     redraw();
   }
 
-  const look = (folder) => send('POST', '/api/packs/check', { path: folder }, (report) => {
+  // Asking before a removal, and giving it up: the keyboard follows, on the safe button.
+  const ask = (id) => {
+    const before = doomed;
+    doomed = id;
+    redraw();
+    toControl(id ? `keep-${id}` : `remove-${before}`);
+  };
+
+  const look = (folder, opener) => send('POST', '/api/packs/check', { path: folder }, (report) => {
+    from = opener;
     preview = { path: folder, report };
     wanted = { openRooms: false, addRounds: false };
     queueMicrotask(() => { redraw(); focus('#pack-name'); });
@@ -48,7 +59,7 @@ export function createPacks(actions, redraw) {
     preview = null;
     error = '';
     redraw();
-    focus('#pack-path');
+    toControl(from);
   };
 
   // With a new office the team walks in: that is worth watching.
@@ -86,8 +97,8 @@ export function createPacks(actions, redraw) {
       doomed === pack.id && h('p', { class: 'muted', text: t('packs.removeNote') }),
       h('div', { class: 'row' }, doomed === pack.id
         ? [button('drop', 'sure', t('packs.sure'), () => send('DELETE', `/api/packs/${pack.id}`, undefined, () => { doomed = null; })),
-          button('link', 'keep', t('cancel'), () => { doomed = null; redraw(); })]
-        : button('link', 'remove', t('packs.remove'), () => { doomed = pack.id; redraw(); })));
+          button('link', 'keep', t('cancel'), () => ask(null))]
+        : button('link', 'remove', t('packs.remove'), () => ask(pack.id))));
   };
 
   function card(state, pack) {
@@ -97,7 +108,7 @@ export function createPacks(actions, redraw) {
       busy, open: open.has(pack.id),
       toggle: () => { if (!open.delete(pack.id)) open.add(pack.id); redraw(); },
       add: () => add(pack),
-      look: () => look(pack.path),
+      look: () => look(pack.path, `look-${pack.id}`),
       visit: () => room && actions.look(`room:${room.id}`),
     });
   }
@@ -107,7 +118,8 @@ export function createPacks(actions, redraw) {
     reset() { preview = null; error = ''; doomed = null; loaded = ''; },
     escape() {
       if (preview) close();
-      else if (doomed) { doomed = null; redraw(); } else return false;
+      else if (doomed) ask(null);
+      else return false;
       return true;
     },
     draw({ state }) {
@@ -132,7 +144,7 @@ export function createPacks(actions, redraw) {
         cards ? h('ul', { class: 'packs' }, cards.map((pack) => card(state, pack))) : h('p', { class: 'muted', text: t('piece.loading') }),
         state.packs.length > 0 && [h('h3', { text: t('packs.installed') }), h('ul', { class: 'cards' }, state.packs.map(installedRow))],
         edition.ownPacks && h('h3', { text: t('packs.own') }),
-        edition.ownPacks && h('form', { onsubmit: (e) => { e.preventDefault(); if (path.trim()) look(path.trim()); else { error = t('packs.needPath'); redraw(); } } },
+        edition.ownPacks && h('form', { onsubmit: (e) => { e.preventDefault(); if (path.trim()) look(path.trim(), 'pack-path'); else { error = t('packs.needPath'); redraw(); } } },
           field(t('packs.folder'), h('input', { type: 'text', id: 'pack-path', 'data-f': 'pack-path', autocomplete: 'off', spellcheck: 'false', value: path, oninput: (e) => { path = e.target.value; } }),
             { hint: t('packs.folderHint') }),
           h('button', { type: 'submit', class: 'soft', 'data-f': 'lookPath', text: t('packs.look') })),

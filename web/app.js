@@ -1,7 +1,7 @@
 // Wires the state, the 3D office and the panels together.
 import { api, edition, listen } from './hud/api.js';
 import { loadLooks } from './hud/avatar.js';
-import { createComposer } from './hud/composer.js';
+import { createComposer, holdFiles } from './hud/composer.js';
 import { h, swap } from './hud/dom.js';
 import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
@@ -379,6 +379,7 @@ function busyWith(data) {
 async function start() {
   armSound();
   followKeyboard();
+  holdFiles(window);
   await loadLooks();
   const first = await api('GET', '/api/state');
   if (!first.company) return welcome();

@@ -6,6 +6,20 @@ import { ATTACH, attachRefusal, decodeText, splitMission, takers } from './model
 
 const CLIP = 'M20 11.5 12 19.4a5 5 0 0 1-7-7l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8';
 
+const carriesFiles = (event) => [...(event.dataTransfer?.types ?? [])].includes('Files');
+
+// A file let go beside the box would be shown by the browser in place of the game, and a web page would run there.
+export function holdFiles(page) {
+  page.addEventListener('dragover', (event) => {
+    if (!carriesFiles(event) || event.defaultPrevented) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'none';
+  });
+  page.addEventListener('drop', (event) => {
+    if (carriesFiles(event)) event.preventDefault();
+  });
+}
+
 export function createComposer(box, actions) {
   const input = h('textarea', { id: 'mission', rows: 1, autocomplete: 'off', maxlength: 4000, 'data-f': 'mission' });
   const select = h('select', { id: 'service', 'data-f': 'service' });
@@ -53,7 +67,6 @@ export function createComposer(box, actions) {
     // The same file can be chosen again after it was taken off.
     picker.value = '';
   });
-  const carriesFiles = (event) => [...(event.dataTransfer?.types ?? [])].includes('Files');
   box.addEventListener('dragover', (event) => {
     if (!carriesFiles(event)) return;
     event.preventDefault();

@@ -133,3 +133,19 @@ test('files are chosen or dropped, listed, taken off, and leave with the mission
   await submit();
   assert.deepEqual([names(), list.hidden, input.value], [[], true, '']);
 });
+
+test("a file let go beside the box is not shown by the browser in place of the game", async () => {
+  const { holdFiles } = await import("../web/hud/composer.js");
+  const page = new Element("window");
+  holdFiles(page);
+  const dataTransfer = { types: ["Files"], dropEffect: "copy" };
+  assert.equal(page.fire("dragover", { dataTransfer }), true);
+  assert.equal(dataTransfer.dropEffect, "none", "the pointer says it cannot go there");
+  assert.equal(page.fire("drop", { dataTransfer }), true);
+  // Over the box, which has already taken it, nothing is changed.
+  const taken = { types: ["Files"], dropEffect: "copy" };
+  page.fire("dragover", { dataTransfer: taken, defaultPrevented: true });
+  assert.equal(taken.dropEffect, "copy");
+  assert.equal(page.fire("drop", { dataTransfer: { types: ["text/plain"] } }), false, "words are left to the browser");
+  assert.match(fs.readFileSync(new URL("../web/app.js", import.meta.url), "utf8"), /holdFiles\(window\);/);
+});

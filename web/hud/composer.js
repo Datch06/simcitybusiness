@@ -2,7 +2,7 @@
 import { h, swap } from './dom.js';
 import { priceNote } from './forms.js';
 import { t } from './i18n.js';
-import { splitMission } from './model.js';
+import { splitMission, takers } from './model.js';
 
 export function createComposer(box, actions) {
   const input = h('textarea', { id: 'mission', rows: 1, autocomplete: 'off', maxlength: 4000, 'data-f': 'mission' });
@@ -40,6 +40,8 @@ export function createComposer(box, actions) {
     input.form.requestSubmit();
   });
   send.disabled = true;
+  // The service chosen may change who takes the job, and so its price.
+  select.addEventListener('change', () => { if (ctx) update(ctx); });
 
   async function submit(event) {
     event.preventDefault();
@@ -82,7 +84,8 @@ export function createComposer(box, actions) {
     const someone = state.employees.find((e) => e.id === person);
     const out = state.energy.used >= state.energy.max;
     const rooms = state.rooms.filter((r) => r.kind === 'office' && state.employees.some((e) => e.roomId === r.id));
-    const price = state.settings.engine === 'api' ? priceNote(state) : '';
+    const roomId = rooms.some((r) => r.id === select.value) ? select.value : '';
+    const price = state.settings.engine === 'api' ? priceNote(state, takers(state, { employeeId: someone?.id, roomId })) : '';
     const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out, price]);
     if (key === signature) return;
     signature = key;

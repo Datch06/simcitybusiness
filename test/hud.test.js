@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { currentItem, notStarted, onHold, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, waiting } from '../web/hud/model.js';
+import { currentItem, notStarted, onHold, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, takers, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
 import { format, glued } from '../web/hud/i18n.js';
-import { priceNote } from '../web/hud/forms.js';
+import { priceNote, priceSpan, usualPrice } from '../web/hud/forms.js';
 import { moreMoney } from '../web/hud/trouble.js';
 import { startGame } from '../src/game.js';
 import { cleanup, request, tempDir } from '../scripts/testing.js';
@@ -132,6 +132,25 @@ test('the money offered is enough to go on, and the price line says what matters
   // Without its table, a text is its own key.
   const note = (usualUsd, leftTodayUsd, apiKeyPresent = true) => priceNote({ quote: { usualUsd, leftTodayUsd }, settings, apiKeyPresent });
   assert.deepEqual([note(0.1, 2), note(0.6, 2), note(0.1, 0.05), note(0.1, 2, false)], ['price.usual', 'price.cap', 'price.day', 'price.noKey']);
+});
+
+test('in Auto the price is a range, until the game knows the trade that takes the job', () => {
+  const state = { employees: [
+    { id: 'e1', roomId: 'hall', roleId: 'receptionist' }, { id: 'e3', roomId: 'studio', roleId: 'writer' }, { id: 'e9', roomId: 'lab', roleId: 'analyst' },
+  ] };
+  const quote = { usualUsd: 0.13, web: { usualUsd: 0.6 }, searchers: ['e9'], leftTodayUsd: 2 };
+  const span = (who) => priceSpan(quote, takers(state, who));
+  assert.deepEqual(span(), { low: 0.13, high: 0.6 });
+  assert.deepEqual(span({ roomId: 'studio' }), { low: 0.13, high: 0.13 });
+  assert.deepEqual(span({ roomId: 'lab' }), { low: 0.6, high: 0.6 });
+  assert.deepEqual(span({ employeeId: 'e3', roomId: 'lab' }), { low: 0.13, high: 0.13 });
+  assert.equal(usualPrice(quote, takers(state)), 'price.span');
+  assert.doesNotMatch(usualPrice(quote, takers(state, { employeeId: 'e9' })), /span/);
+
+  // The higher end is the one that warns.
+  const settings = { missionBudgetUsd: 0.5 };
+  const note = (who, leftTodayUsd = 2) => priceNote({ quote: { ...quote, leftTodayUsd }, settings, apiKeyPresent: true }, takers(state, who));
+  assert.deepEqual([note(), note({ roomId: 'studio' }), note({}, 0.3), note({ employeeId: 'e3' }, 0.3)], ['price.cap', 'price.usual', 'price.day', 'price.usual']);
 });
 
 test('in French, no line starts with a closing mark', () => {

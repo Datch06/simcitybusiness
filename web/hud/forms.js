@@ -8,12 +8,25 @@ export const money = (usd) => new Intl.NumberFormat(locale(), {
   style: 'currency', currency: 'USD', maximumFractionDigits: usd > 0 && usd < 0.01 ? 4 : 2,
 }).format(usd);
 
-// What a real job costs and what it can never pass, before it is given.
-export function priceNote({ quote, settings, apiKeyPresent }) {
+// The lowest and the highest usual price among those who may take a job: a trade that searches the web costs more.
+export function priceSpan(quote, people = []) {
+  const prices = people.map((p) => (quote.searchers?.includes(p.id) ? quote.web.usualUsd : quote.usualUsd));
+  if (!prices.length) prices.push(quote.usualUsd);
+  return { low: Math.min(...prices), high: Math.max(...prices) };
+}
+
+export function usualPrice(quote, people) {
+  const { low, high } = priceSpan(quote, people);
+  return money(low) === money(high) ? money(low) : t('price.span', { low: money(low), high: money(high) });
+}
+
+// What a real job costs and what it can never pass, before it is given. A range warns by its higher end.
+export function priceNote({ quote, settings, apiKeyPresent }, people) {
   if (!apiKeyPresent) return t('price.noKey');
-  const params = { usual: money(quote.usualUsd), max: money(settings.missionBudgetUsd), left: money(quote.leftTodayUsd) };
-  if (quote.leftTodayUsd < quote.usualUsd) return t('price.day', params);
-  return t(quote.usualUsd > settings.missionBudgetUsd ? 'price.cap' : 'price.usual', params);
+  const { high } = priceSpan(quote, people);
+  const params = { usual: usualPrice(quote, people), max: money(settings.missionBudgetUsd), left: money(quote.leftTodayUsd) };
+  if (quote.leftTodayUsd < high) return t('price.day', params);
+  return t(high > settings.missionBudgetUsd ? 'price.cap' : 'price.usual', params);
 }
 
 export const refusal = (code) => (has(`error.${code}`) ? t(`error.${code}`) : t('error.other'));

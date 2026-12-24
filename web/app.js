@@ -146,6 +146,8 @@ const actions = {
   // The words go back to the box. The job that stopped leaves once the new one is given.
   reword(mission) {
     ui.composer.write(mission.brief || mission.title, { employeeId: mission.employeeId, replaces: mission.id });
+    // The page does not have its files any more: the new job needs them again.
+    if (mission.attached) toast(t('attach.again', { names: mission.attached.map((f) => f.path.split('/').pop()).join(', ') }), '', 8000);
   },
   async claim(id) {
     if (await write('POST', `/api/quests/${id}/claim`)) play('coins');

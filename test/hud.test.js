@@ -217,3 +217,19 @@ test('the title of a job and its details stay on separate lines on the card', ()
   assert.match(web('hud/style.css'), /\.asked span \{[^}]*white-space: pre-line/);
   for (const file of ['hud/queue.js', 'hud/trouble.js']) assert.match(web(file), /class: 'asked' \}, h\('b'[^\n]*, h\('span', \{ text: (entry\.)?mission\.brief/, file);
 });
+
+test('on a phone the visit sits in the row of the office, never over the answers', () => {
+  for (const file of ['web/hud/style.css', 'play/style.css']) {
+    const css = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const start = css.indexOf('@media (max-width: 820px) {');
+    const phone = css.slice(start, css.indexOf('\n}', start));
+    // Nothing placed by a number of pixels: screens have all heights.
+    assert.doesNotMatch(phone, /\.at-(stage|desk|goal)[^{]*\{[^}]*(?<!margin-)(top|bottom): (auto|\d)/, file);
+    if (file.startsWith('play')) assert.match(phone, /\.at-stage, \.at-desk, \.at-goal \{ margin-top: 0; \}/);
+    else {
+      assert.match(phone, /#overlay:has\(> \.bubble\) \{[^}]*grid-area: stage;/);
+      assert.match(phone, /\.bubble \{[^}]*position: static;/);
+      assert.match(phone, /body:has\(#overlay > \.bubble\) \{ grid-template-rows: auto minmax\(var\(--stage, 22dvh\), max-content\) minmax\(0, 1fr\) auto; \}/);
+    }
+  }
+});

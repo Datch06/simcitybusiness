@@ -35,6 +35,8 @@ html:not([data-unsaved]) #strip-unsaved { display: none; }
   [data-unsaved] { --strip: 44px; }
   #strip { font-size: 12px; padding: 0 8px; gap: 2px 8px; flex-wrap: wrap; align-content: center; }
   #door { gap: 14px; }
+  /* The visit is inside the page there, under the strip already. */
+  .at-stage, .at-desk, .at-goal { margin-top: 0; }
 }
 /* A phone held sideways: the button must be there without scrolling. */
 @media (max-height: 480px) {

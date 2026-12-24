@@ -7,7 +7,7 @@ import { diskReason } from '../src/core/disk.js';
 import { startGame } from '../src/game.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
-import { LOCALES, t } from '../src/i18n/index.js';
+import { LOCALES, readTexts, t } from '../src/i18n/index.js';
 import { findLanguage, languageOfSystem } from '../web/languages.js';
 const help = () => t(locale, 'cli.help', { languages: LOCALES.join('|') });
 import { keyCommand } from '../src/key-command.js';
@@ -22,6 +22,12 @@ function openBrowser(url) {
   spawn(command, args, { stdio: 'ignore', detached: true, env }).on('error', () => {}).unref();
 }
 
+// Why a saved file is refused, in the words of the settings of the game.
+function whyRefused({ message, details }) {
+  const said = (code) => readTexts(new URL(`../web/i18n/${code}.json`, import.meta.url))?.[`keep.bad.${details?.reason}`];
+  return (said(locale) ?? said('en'))?.replace('{file}', () => details.file) ?? message;
+}
+
 // A company saved from the page that plays in the browser. It becomes the player's own, unless there is one already.
 function openFile(file, dir) {
   try {
@@ -29,7 +35,7 @@ function openFile(file, dir) {
   } catch (error) {
     if (error.code === 'ENOENT') throw new Error(t(locale, 'cli.open.missing', { file }));
     if (error.code === 'save_exists') throw new Error(t(locale, 'cli.open.exists', { dir }));
-    throw error.code === 'bad_save' ? new Error(t(locale, 'cli.open.refused', { why: error.message })) : error;
+    throw error.code === 'bad_save' ? new Error(t(locale, 'cli.open.refused', { why: whyRefused(error) })) : error;
   }
 }
 

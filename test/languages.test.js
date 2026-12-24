@@ -391,3 +391,13 @@ test('a new language is one line in the list, and English until its files are wr
   assert.equal(run.status, 0, run.stderr);
   assert.deepEqual(JSON.parse(run.stdout), ['nl', 'Sample & Co', true, 'Building trades', true, true]);
 });
+
+test('a saved company refused in the terminal says why in the language of the player', (t) => {
+  const file = path.join(tempDir(t), 'not-a-save.json');
+  fs.writeFileSync(file, '{}');
+  for (const code of CODES) {
+    const { status, stderr } = spawnSync(process.execPath, [path.join(ROOT, 'bin/cli.js'), 'open', file, '--data', tempDir(t), '--lang', code], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(status, 1, stderr);
+    assert.ok(stderr.includes(load(`web/i18n/${code}.json`)['keep.bad.not_save']), `${code}: ${stderr}`);
+  }
+});

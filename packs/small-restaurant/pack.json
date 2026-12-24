@@ -28,6 +28,14 @@
       "weekend-order": { "title": "Die Bestellung fürs Wochenende", "brief": "Lies die Lagerliste und die Reservierungen im Auftragsordner. Schreib die Bestellung fürs Wochenende, eine Liste pro Lieferant." }
     }
   },
+  "it": {
+    "name": "Piccolo ristorante",
+    "about": "Il menù del giorno, gli ordini e i clienti, perché tu possa restare in cucina.",
+    "rooms": { "kitchen": "Cucina" },
+    "rounds": {
+      "weekend-order": { "title": "L’ordine del fine settimana", "brief": "Leggi la scheda delle scorte e le prenotazioni nella cartella dell’incarico. Scrivi l’ordine per il fine settimana, una lista per fornitore." }
+    }
+  },
   "es": {
     "name": "Pequeño restaurante",
     "about": "El menú del día, los pedidos y los clientes, para que tú no salgas de la cocina.",

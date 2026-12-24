@@ -28,6 +28,14 @@
       "monday-numbers": { "title": "Was die Woche sagt", "brief": "Lies die Verkaufsdatei im Auftragsordner. Eine Seite: was gestiegen ist, was gefallen ist und die eine Sache, die diese Woche zu tun ist." }
     }
   },
+  "it": {
+    "name": "Piccolo negozio",
+    "about": "Risposte gentili, schede prodotto che vendono e i numeri della settimana, per un negozio con un solo bancone.",
+    "rooms": { "shop": "Negozio" },
+    "rounds": {
+      "monday-numbers": { "title": "Che cosa dice la settimana", "brief": "Leggi il file delle vendite nella cartella dell’incarico. Una pagina: che cosa è salito, che cosa è sceso e l’unica cosa da fare questa settimana." }
+    }
+  },
   "es": {
     "name": "Pequeña tienda",
     "about": "Respuestas amables, fichas que venden y las cifras de la semana, para una tienda con un solo mostrador.",

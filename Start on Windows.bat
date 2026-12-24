@@ -17,6 +17,7 @@ echo Extract the whole ZIP first (right-click it, Extract All), then start this 
 echo Extrais d'abord tout le ZIP (clic droit, Extraire tout), puis relance ce fichier.
 echo Primero extrae todo el ZIP (clic derecho, Extraer todo) y vuelve a abrir este archivo.
 echo Entpacke zuerst das ganze ZIP (Rechtsklick, Alle extrahieren) und starte dann diese Datei erneut.
+echo Prima estrai tutto lo ZIP (clic destro, Estrai tutto), poi riapri questo file.
 pause
 exit /b 1
 
@@ -25,5 +26,6 @@ echo To play, install Node.js 20 or later from https://nodejs.org and start this
 echo Pour jouer, installe Node.js 20 ou plus depuis https://nodejs.org puis relance ce fichier.
 echo Para jugar, instala Node.js 20 o posterior desde https://nodejs.org y vuelve a abrir este archivo.
 echo Zum Spielen installiere Node.js 20 oder neuer von https://nodejs.org und starte diese Datei erneut.
+echo Per giocare, installa Node.js 20 o successivo da https://nodejs.org e riapri questo file.
 pause
 exit /b 1

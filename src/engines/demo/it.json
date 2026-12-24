@@ -1,0 +1,244 @@
+{
+ "lang": "it",
+ "sample": "Esempio prodotto dalla dimostrazione: non è stata usata nessuna IA e qui nulla è stato cercato o verificato.",
+ "summary": "File di esempio creati dalla dimostrazione a partire dal titolo e dalla descrizione dell’incarico.",
+ "noBrief": "Non è stata data nessuna descrizione.",
+ "received": "File ricevuti: {files}. La dimostrazione non li legge.",
+ "noDecision": "Non è servito chiedere nulla.",
+ "noFix": "Prima versione.",
+ "noNote": "Una nuova versione, senza altri dettagli.",
+ "activities": {
+  "start": [
+   [
+    "Sta leggendo l’incarico «{title}»",
+    "read"
+   ],
+   [
+    "Sta abbozzando una scaletta",
+    "write"
+   ]
+  ],
+  "document": [
+   [
+    "Sta scrivendo il primo paragrafo",
+    "write"
+   ],
+   [
+    "Sta sistemando una frase goffa",
+    "write"
+   ]
+  ],
+  "page": [
+   [
+    "Sta impaginando",
+    "write"
+   ],
+   [
+    "Sta ritoccando spazi e colori",
+    "write"
+   ]
+  ],
+  "code": [
+   [
+    "Sta scrivendo la prima funzione",
+    "write"
+   ],
+   [
+    "Sta rinominando una variabile poco chiara",
+    "write"
+   ]
+  ],
+  "sheet": [
+   [
+    "Sta preparando le colonne",
+    "write"
+   ],
+   [
+    "Sta compilando righe di esempio",
+    "write"
+   ]
+  ],
+  "report": [
+   [
+    "Sta annotando che cosa andrebbe verificato",
+    "write"
+   ],
+   [
+    "Sta ordinando gli appunti per tema",
+    "write"
+   ]
+  ],
+  "end": [
+   [
+    "Sta rileggendo tutto",
+    "read"
+   ],
+   [
+    "Sta salvando i file",
+    "write"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "text": "Che tono deve avere questo lavoro?",
+   "options": [
+    "Cordiale e semplice",
+    "Formale e preciso"
+   ]
+  },
+  {
+   "text": "Quanto dev’essere lungo il risultato?",
+   "options": [
+    "Breve, una pagina",
+    "Dettagliato, diverse pagine"
+   ]
+  },
+  {
+   "text": "A chi si rivolge soprattutto questo lavoro?",
+   "options": [
+    "Ai nuovi clienti",
+    "Ai clienti abituali",
+    "Alla squadra"
+   ]
+  },
+  {
+   "text": "Nella prima versione conta di più la velocità o la cura?",
+   "options": [
+    "Una bozza veloce",
+    "Una versione curata"
+   ]
+  }
+ ],
+ "chiefNotes": [
+  "Io prenderei la prima, ma decidi tu.",
+  "Questa scelta impegna l’azienda: meglio che decida tu.",
+  "Per questo non ho ancora una regola."
+ ],
+ "document": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "## La richiesta",
+  "",
+  "{brief}",
+  "",
+  "## Bozza",
+  "",
+  "Questa bozza su «{title}» mostra la forma che avrebbe un documento vero: un’apertura, tre punti e il passo successivo.",
+  "",
+  "1. Perché è importante.",
+  "2. Che cosa proponiamo.",
+  "3. Che cosa cambia.",
+  "",
+  "## Decisione presa",
+  "",
+  "{decision}",
+  "",
+  "## Modifiche richieste",
+  "",
+  "{fix}",
+  "",
+  "Preparato da {author}."
+ ],
+ "report": [
+  "# Rapporto: {title}",
+  "",
+  "> {sample}",
+  "",
+  "## La domanda",
+  "",
+  "{brief}",
+  "",
+  "## Che cosa verificherebbe uno studio vero",
+  "",
+  "- I fatti che servono.",
+  "- Le fonti che potrebbero fornirli.",
+  "- I limiti della risposta.",
+  "",
+  "## Decisione presa",
+  "",
+  "{decision}",
+  "",
+  "## Modifiche richieste",
+  "",
+  "{fix}",
+  "",
+  "Preparato da {author}."
+ ],
+ "notes": [
+  "# Appunti: {title}",
+  "",
+  "> {sample}",
+  "",
+  "Decisione presa: {decision}",
+  "",
+  "Modifiche richieste: {fix}",
+  "",
+  "Preparato da {author}."
+ ],
+ "readme": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "`checklist.js` trasforma un elenco di passi in una lista da spuntare. È un esempio minuscolo, non la soluzione dell’incarico.",
+  "",
+  "La richiesta: {brief}",
+  "",
+  "Decisione presa: {decision}",
+  "",
+  "Modifiche richieste: {fix}"
+ ],
+ "codeSteps": [
+  "Capire che cosa serve",
+  "Scrivere una prima versione",
+  "Provarla",
+  "Rivederla"
+ ],
+ "sheetHeader": [
+  "passo",
+  "che cosa",
+  "stato"
+ ],
+ "sheetRows": [
+  [
+   "1",
+   "Inquadrare: {title}",
+   "esempio"
+  ],
+  [
+   "2",
+   "Raccogliere il materiale",
+   "esempio"
+  ],
+  [
+   "3",
+   "Produrre",
+   "esempio"
+  ],
+  [
+   "4",
+   "Rivedere",
+   "esempio"
+  ]
+ ],
+ "pageSections": [
+  [
+   "Di che cosa si tratta",
+   "Una pagina di esempio per «{title}»."
+  ],
+  [
+   "Decisione presa",
+   "{decision}"
+  ],
+  [
+   "Modifiche richieste",
+   "{fix}"
+  ]
+ ],
+ "starter": {
+  "company": "Esempio & C."
+ }
+}

@@ -41,6 +41,7 @@ function assertRefused({ status, stdout }) {
   assert.match(stdout, /Pour jouer, installe Node\.js 20 ou plus depuis https:\/\/nodejs\.org /);
   assert.match(stdout, /Para jugar, instala Node\.js 20 o posterior desde https:\/\/nodejs\.org /);
   assert.match(stdout, /Zum Spielen installiere Node\.js 20 oder neuer von https:\/\/nodejs\.org /);
+  assert.match(stdout, /Per giocare, installa Node\.js 20 o successivo da https:\/\/nodejs\.org /);
   assert.doesNotMatch(stdout, /RAN/);
 }
 

@@ -19,6 +19,11 @@
     "about": "Artikel, die man zu Ende liest, Kurzvideos, die man anschaut, und ein letzter Blick, dem nichts entgeht.",
     "rooms": { "studio-two": "Content-Studio" }
   },
+  "it": {
+    "name": "Studio di contenuti",
+    "about": "Articoli che si leggono fino in fondo, video brevi che si guardano e un’ultima lettura a cui non sfugge nulla.",
+    "rooms": { "studio-two": "Studio di contenuti" }
+  },
   "es": {
     "name": "Estudio de contenidos",
     "about": "Artículos que se leen hasta el final, vídeos cortos que se ven y una última lectura a la que no se le escapa nada.",

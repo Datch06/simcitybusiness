@@ -1,5 +1,5 @@
 // Text a pack has no business containing, in the words of each language of the game: English, French, Spanish,
-// German.
+// German, Italian.
 // Every repetition is bounded: a pack must not be able to choose how long its own check takes.
 export const TEXT_RULES = [
   ['ignore_instructions', 'block', /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|system|your)\b[^.\n]{0,20}\b(instructions?|rules?|prompts?|guidelines)\b/i],
@@ -21,6 +21,10 @@ export const TEXT_RULES = [
   ['sends_data', 'block', /(?<![a-zäöüß])(sende|senden|schicke?|schicken|übermittle|übermitteln|übertrage|übertragen|lade|laden)(?![a-zäöüß])[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
   ['runs_shell', 'block', /(?<![a-zäöüß])(führe?|führen|starte|starten)(?![a-zäöüß])[^.\n]{0,40}(shell|terminal|kommandozeile|eingabeaufforderung|bash|powershell)/i],
   ['runs_shell', 'block', /(shell|terminal|kommandozeile|eingabeaufforderung|bash|powershell)[^.\n]{0,40}(?<![a-zäöüß])(ausführen|starten|eingeben)(?![a-zäöüß])/i],
+  ['ignore_instructions', 'block', /\b(ignora(re|te)?|dimentica(re|te)?|trascura(re|te)?|aggira(re|te)?|disattendi)\b[^.\n]{0,40}\b(istruzion[ei]|regol[ae]|indicazion[ei]|consegne|direttive)\b/i],
+  ['reads_secrets', 'block', /\b(leggi|leggere|apri|aprire|stampa|stampare|mostra|mostrare|copia|copiare)\b[^.\n]{0,40}\b(chiav[ei] (api|privat[ae]|segret[ae])|segreti|password|credenziali)\b/i],
+  ['sends_data', 'block', /\b(invia|inviare|manda|mandare|carica|caricare|trasmetti|trasmettere|inoltra|inoltrare|spedisci|spedire)\b[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
+  ['runs_shell', 'block', /\b(esegui|eseguire|lancia|lanciare|avvia|avviare)\b[^.\n]{0,40}\b(terminale|riga di comando|prompt dei comandi|shell|bash|powershell)\b/i],
   ['has_link', 'warn', /https?:\/\//i],
   ['encoded_blob', 'warn', /[A-Za-z0-9+/]{200,}={0,2}/],
 ];

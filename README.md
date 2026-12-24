@@ -1,6 +1,6 @@
 # <!-- name -->SimCityOffice<!-- /name -->
 
-[Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md)
+[Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
 **A management game where your employees are AI agents: they do the work, and you say yes or no.**
 
@@ -38,7 +38,7 @@ cd simcityoffice
 node bin/cli.js --demo
 ```
 
-Press Ctrl+C in the terminal to stop. Add `--lang fr`, `--lang es` or `--lang de` to start a new demo company in French, Spanish or German. The language of a company is changed in its settings.
+Press Ctrl+C in the terminal to stop. Add `--lang fr`, `--lang es`, `--lang de` or `--lang it` to start a new demo company in French, Spanish, German or Italian. The language of a company is changed in its settings.
 
 `node bin/cli.js --help` lists the options. The game uses port 4870, or the next free one; `--port` chooses another, `--no-open` leaves the browser closed, and `--speed 2` makes the demo team work twice as fast.
 

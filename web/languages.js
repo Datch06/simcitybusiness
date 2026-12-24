@@ -8,6 +8,7 @@ export const LANGUAGES = [
   { code: 'fr', name: 'Français', english: 'French', address: 'Say "tu" to the boss, never "vous".', spaced: true, hour: ['{h} h', '{h} h {m}'] },
   { code: 'es', name: 'Español', english: 'Spanish', address: 'Say "tú" to the boss, never "usted".' },
   { code: 'de', name: 'Deutsch', english: 'German', address: 'Say "du" to the boss, never "Sie".' },
+  { code: 'it', name: 'Italiano', english: 'Italian', address: 'Say "tu" to the boss, never "Lei".' },
 ];
 
 export const CODES = LANGUAGES.map((l) => l.code);

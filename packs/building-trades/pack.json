@@ -28,6 +28,14 @@
       "week-on-site": { "title": "Die Woche auf der Baustelle", "brief": "Lies den Terminplan und die Notizen im Auftragsordner. Eine Seite: was diese Woche fertig werden muss, was heute bestellt werden muss, wem Bescheid gesagt werden muss." }
     }
   },
+  "it": {
+    "name": "Impresa edile",
+    "about": "I preventivi, il calendario e gli avvisi ai clienti, mentre tu sei in cantiere.",
+    "rooms": { "site-office": "Ufficio di cantiere" },
+    "rounds": {
+      "week-on-site": { "title": "La settimana in cantiere", "brief": "Leggi il calendario e le note nella cartella dell’incarico. Una pagina: che cosa va finito questa settimana, che cosa va ordinato oggi, chi va avvisato." }
+    }
+  },
   "es": {
     "name": "Obras y reformas",
     "about": "Los presupuestos, el calendario y los avisos a los clientes, mientras tú estás en la obra.",

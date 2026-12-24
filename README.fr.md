@@ -1,6 +1,6 @@
 # <!-- name -->SimCityOffice<!-- /name -->
 
-[English](README.md) · [Español](README.es.md) · [Deutsch](README.de.md)
+[English](README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
 **Un jeu de gestion où tes employés sont des agents IA : ils font le travail, et tu dis oui ou non.**
 

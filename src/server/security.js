@@ -28,7 +28,7 @@ export function checkWrite(req, token) {
   }
 }
 
-export function readBody(req, limit = BODY_LIMIT) {
+export function readText(req, limit = BODY_LIMIT) {
   return new Promise((resolve, reject) => {
     const tooBig = () => new GameError('too_large', `The request body is limited to ${Math.round(limit / 1024)} KB.`, 413);
     if (Number(req.headers['content-length']) > limit) return reject(tooBig());
@@ -40,20 +40,22 @@ export function readBody(req, limit = BODY_LIMIT) {
       else reject(tooBig());
     });
     req.on('error', reject);
-    req.on('end', () => {
-      if (!size) return resolve({});
-      if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
-        return reject(new GameError('bad_type', 'Send JSON (content-type: application/json).', 415));
-      }
-      try {
-        const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Error('not an object');
-        resolve(body);
-      } catch {
-        reject(new GameError('bad_json', 'The body must be a JSON object.'));
-      }
-      return undefined;
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     return undefined;
   });
+}
+
+export async function readBody(req, limit) {
+  const text = await readText(req, limit);
+  if (!text) return {};
+  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
+    throw new GameError('bad_type', 'Send JSON (content-type: application/json).', 415);
+  }
+  try {
+    const body = JSON.parse(text);
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Error('not an object');
+    return body;
+  } catch {
+    throw new GameError('bad_json', 'The body must be a JSON object.');
+  }
 }

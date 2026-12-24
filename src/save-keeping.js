@@ -1,0 +1,81 @@
+// Saving and opening from the settings of the installed game. The page of play/ has its own way, without a company to protect.
+import fs from 'node:fs';
+import path from 'node:path';
+import { isReal } from './core/state.js';
+import { PRIVATE_DIR } from './core/store.js';
+import { readKey } from './engines/api/key.js';
+import { LOG, PARTS, packSave, stageSave } from './save-file.js';
+
+// How the work is done and what it may cost belong to this computer: they are not put in a file.
+const MONEY = ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'];
+const BACKUPS = 'backups';
+
+function withoutMoney(log) {
+  return log.split('\n').map((line) => {
+    if (!line.includes('"settings.changed"')) return line;
+    const event = JSON.parse(line);
+    if (event.type !== 'settings.changed') return line;
+    for (const key of MONEY) delete event.data.patch[key];
+    return JSON.stringify(event);
+  }).join('\n');
+}
+
+// The key is in no file of the company. It could still have been typed into a job or a rule: taken out all the same.
+function withoutKey(text, dir) {
+  let key = null;
+  try {
+    key = readKey(dir);
+  } catch { /* none that can be used */ }
+  const clean = key ? text.replaceAll(key, '[API key removed]') : text;
+  return clean.replace(/sk-ant-[A-Za-z0-9_-]{8,}/g, '[API key removed]');
+}
+
+// -> { name, text }. The file is read back before it is given: never one that could not be opened.
+export function writeSave(company) {
+  const { dir, state } = company;
+  const save = JSON.parse(packSave(dir, company.now()));
+  // After real work the file is refused as a whole, further down: nothing to take out of it.
+  if (!state.missions.some(isReal)) save.files[LOG] = withoutMoney(save.files[LOG]);
+  const text = withoutKey(JSON.stringify(save), dir);
+  const aside = path.join(dir, '.checking');
+  try {
+    stageSave(text, aside);
+  } catch (error) {
+    if (error.details) error.details.folder = dir;
+    throw error;
+  } finally {
+    fs.rmSync(aside, { recursive: true, force: true });
+  }
+  return { name: state.company.name, text };
+}
+
+function put(from, to) {
+  // It speaks of the journal that leaves.
+  fs.rmSync(path.join(to, 'snapshot.json'), { force: true });
+  for (const name of PARTS) {
+    fs.rmSync(path.join(to, name), { recursive: true, force: true });
+    if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true });
+  }
+}
+
+// The company that is there is copied whole before it gives way to the one staged in `aside`. Both must be closed.
+// -> the folder of the copy, a data folder like any other
+export function replaceCompany(dir, aside, now = new Date()) {
+  const copy = path.join(dir, BACKUPS, now.toISOString().replace(/\D/g, ''));
+  const partial = `${copy}.partial`;
+  try {
+    fs.mkdirSync(partial, { recursive: true, mode: PRIVATE_DIR });
+    put(dir, partial);
+    // Under its name only once it is whole.
+    fs.renameSync(partial, copy);
+  } finally {
+    fs.rmSync(partial, { recursive: true, force: true });
+  }
+  try {
+    put(aside, dir);
+  } catch (error) {
+    put(copy, dir);
+    throw error;
+  }
+  return copy;
+}

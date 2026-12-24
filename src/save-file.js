@@ -1,9 +1,10 @@
-// A whole company in one file: saved by the version that plays in the browser, opened by the game on the computer.
+// A whole company in one file: saved by the page that plays in the browser or by the game, opened by the game.
 // Such a file comes from outside. It is read as data, replayed aside, and refused whole at the first doubt.
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkSettings } from './core/commands-world.js';
 import { openCompany } from './core/company.js';
+import { diskReason } from './core/disk.js';
 import { GameError } from './core/errors.js';
 import { DEFAULT_SETTINGS, isReal } from './core/state.js';
 import { checkPack } from './packs/install.js';
@@ -12,10 +13,12 @@ import { ID } from './packs/role.js';
 // Not the name of the game: a file saved before a change of name still opens.
 const FORMAT = 'company-save';
 const VERSION = 1;
-const LOG = 'events.jsonl';
+export const LOG = 'events.jsonl';
 const FOLDERS = ['missions', 'packs'];
+// What makes a company, in the order it is put in place: the journal comes last, without it there is none.
+export const PARTS = [...FOLDERS, LOG];
 const LIMITS = { files: 5000, fileBytes: 5 * 1024 * 1024, logBytes: 60 * 1024 * 1024 };
-const SAVE_BYTES = 100 * 1024 * 1024;
+export const SAVE_BYTES = 100 * 1024 * 1024;
 
 function filesIn(dir, relative) {
   const folder = path.join(dir, relative);
@@ -33,48 +36,56 @@ export function packSave(dir, now = new Date()) {
   return JSON.stringify({ format: FORMAT, version: VERSION, savedAt: now.toISOString(), files });
 }
 
-const bad = (message) => new GameError('bad_save', message);
+// The reason lets the page say it in the language of the player.
+const bad = (reason, message, file) => Object.assign(new GameError('bad_save', message), { details: { reason, file } });
+const damaged = () => bad('damaged', 'This saved company is damaged.');
+const tooBig = () => bad('too_big', 'This saved company is too big.');
 // missions/m1001/plan.md, packs/bakery/roles/baker.md: plain names, nothing hidden, no way out of the folder.
 const PLAIN = /^(missions\/m\d+|packs\/[a-z0-9][a-z0-9-]*)(\/[\p{L}\p{N}][\p{L}\p{N} _.-]*){1,4}$/u;
 
 function readSave(text) {
+  const notSave = () => bad('not_save', 'This file is not a saved company.');
   let save;
   try {
     save = JSON.parse(text);
   } catch {
-    throw bad('This file is not a saved company.');
+    // A file cut short still begins like a save.
+    throw text.startsWith(`{"format":"${FORMAT}"`) ? damaged() : notSave();
   }
-  if (save?.format !== FORMAT || typeof save.files?.[LOG] !== 'string') throw bad('This file is not a saved company.');
-  if (save.version !== VERSION) throw bad('This company was saved by a newer version of the game.');
+  if (save?.format !== FORMAT || typeof save.files?.[LOG] !== 'string') throw notSave();
+  if (save.version !== VERSION) throw bad('newer', 'This company was saved by a newer version of the game.');
   const { [LOG]: log, ...rest } = save.files;
   const others = Object.entries(rest);
-  if (others.length > LIMITS.files || log.length > LIMITS.logBytes) throw bad('This saved company is too big.');
+  if (others.length > LIMITS.files || log.length > LIMITS.logBytes) throw tooBig();
   for (const [name, body] of others) {
-    if (!PLAIN.test(name) || name.includes('..') || typeof body !== 'string' || body.length > LIMITS.fileBytes) throw bad(`This saved company holds a file that is not allowed: ${name.slice(0, 80)}`);
+    if (!PLAIN.test(name) || name.includes('..') || typeof body !== 'string' || body.length > LIMITS.fileBytes) {
+      const short = name.slice(0, 80);
+      throw bad('not_allowed', `This saved company holds a file that is not allowed: ${short}`, short);
+    }
   }
   return { log, others };
 }
 
 // Only a demonstration travels in a file: nothing in it may ever spend money by itself.
 function checkState({ company, settings, missions, packs }) {
-  if (!company) throw bad('There is no company in this file.');
-  if (missions.some((m) => !/^m\d+$/.test(m.id)) || packs.some((p) => !ID.test(p.id))) throw bad('This saved company is damaged.');
+  if (!company) throw bad('no_company', 'There is no company in this file.');
+  if (missions.some((m) => !/^m\d+$/.test(m.id)) || packs.some((p) => !ID.test(p.id))) throw damaged();
   // The names of the files given with a job are shown, and compared with what is in its folder.
   const given = (file) => typeof file?.path === 'string' && /^attached\/[\p{L}\p{N}][\p{L}\p{N} _.-]*$/u.test(file.path);
-  if (missions.some((m) => m.attached !== undefined && !(Array.isArray(m.attached) && m.attached.every(given)))) throw bad('This saved company is damaged.');
+  if (missions.some((m) => m.attached !== undefined && !(Array.isArray(m.attached) && m.attached.every(given)))) throw damaged();
   if (missions.some(isReal) || ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'].some((key) => settings[key] !== DEFAULT_SETTINGS[key])) {
-    throw bad('Only a demonstration can be opened from a file.');
+    throw bad('real_work', 'Only a demonstration can be opened from a file.');
   }
   checkSettings(settings);
 }
 
-export const holdsCompany = (dir) => [LOG, ...FOLDERS].some((name) => fs.existsSync(path.join(dir, name)));
+export const holdsCompany = (dir) => PARTS.some((name) => fs.existsSync(path.join(dir, name)));
 
-// -> the name of the company. Never touches a company that is already there.
-export function openSave(text, dir) {
-  if (holdsCompany(dir)) throw new GameError('save_exists', `There is already a company in ${dir}.`, 409);
+// Writes the company of a file in a folder of its own, and replays it there. -> its name
+// Nothing else is touched. The folder is removed when the file is refused, else the caller empties it.
+export function stageSave(text, aside) {
+  if (Buffer.byteLength(text) > SAVE_BYTES) throw tooBig();
   const { log, others } = readSave(text);
-  const aside = path.join(dir, '.opening');
   fs.rmSync(aside, { recursive: true, force: true });
   try {
     for (const [name, body] of [...others, [LOG, log]]) {
@@ -83,11 +94,23 @@ export function openSave(text, dir) {
     }
     const packs = path.join(aside, 'packs');
     for (const id of fs.existsSync(packs) ? fs.readdirSync(packs) : []) {
-      if (!checkPack(path.join(packs, id)).ok) throw bad(`The safety check refused a pack of this company: ${id}`);
+      if (!checkPack(path.join(packs, id)).ok) throw bad('unsafe_pack', `The safety check refused a pack of this company: ${id}`);
     }
-    const name = replayed(aside);
-    // The journal comes last: without it there is no company.
-    for (const each of [...FOLDERS, LOG]) {
+    return replayed(aside);
+  } catch (error) {
+    fs.rmSync(aside, { recursive: true, force: true });
+    // Two names that cannot live together, a name too long: that is the file, not the disk.
+    throw error.code === 'bad_save' || diskReason(error) ? error : damaged();
+  }
+}
+
+// -> the name of the company. Never touches a company that is already there.
+export function openSave(text, dir) {
+  if (holdsCompany(dir)) throw new GameError('save_exists', `There is already a company in ${dir}.`, 409);
+  const aside = path.join(dir, '.opening');
+  const name = stageSave(text, aside);
+  try {
+    for (const each of PARTS) {
       if (fs.existsSync(path.join(aside, each))) fs.renameSync(path.join(aside, each), path.join(dir, each));
     }
     return name;
@@ -97,7 +120,7 @@ export function openSave(text, dir) {
 }
 
 export function openSaveFile(file, dir) {
-  if (fs.statSync(file).size > SAVE_BYTES) throw bad('This saved company is too big.');
+  if (fs.statSync(file).size > SAVE_BYTES) throw tooBig();
   return openSave(fs.readFileSync(file, 'utf8'), dir);
 }
 
@@ -105,15 +128,15 @@ function replayed(dir) {
   let company;
   try {
     company = openCompany({ dir });
-  } catch {
-    throw bad('This saved company is damaged.');
+  } catch (error) {
+    throw diskReason(error) ? error : damaged();
   }
   try {
-    if (company.repaired) throw bad('This saved company is damaged.');
+    if (company.repaired) throw damaged();
     checkState(company.state);
     return company.state.company.name;
   } catch (error) {
-    throw error.code === 'bad_save' ? error : bad('This saved company is damaged.');
+    throw error.code === 'bad_save' ? error : damaged();
   } finally {
     company.close();
   }

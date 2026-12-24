@@ -131,7 +131,9 @@ Dans les réglages de cette page, « Enregistrer dans un fichier » donne un fic
 node bin/cli.js open FICHIER
 ```
 
-Une entreprise que tu as déjà n'est jamais remplacée : ajoute `--data DOSSIER` pour ouvrir l'autre à côté.
+Cette commande ne remplace jamais une entreprise que tu as déjà : ajoute `--data DOSSIER` pour ouvrir l'autre à côté.
+
+Le jeu installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une partie ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le jeu et copie plutôt son dossier.
 
 ## Ce qu'il ne fait pas
 

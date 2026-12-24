@@ -7,10 +7,10 @@ English is the base. Whatever another language does not say is said in English, 
 In [web/languages.js](../web/languages.js), the only list of languages:
 
 ```js
-{ code: 'de', name: 'Deutsch', english: 'German', address: 'Say "du" to the boss, never "Sie".' },
+{ code: 'nl', name: 'Nederlands', english: 'Dutch', address: 'Say "je" to the boss, never "u".' },
 ```
 
-- `code` names the files. A system set to `de-AT` or `de_CH` gets `de`.
+- `code` names the files. A system set to `nl-BE` or `nl_NL` gets `nl`.
 - `name` is how the language calls itself: it is what the player picks.
 - `english` is what the agents are told to write in.
 - `address` is optional: how the people of a company speak to the player.

@@ -1,0 +1,244 @@
+{
+ "lang": "de",
+ "sample": "Beispiel aus der Demo: Es wurde keine KI benutzt, und nichts hier wurde recherchiert oder geprüft.",
+ "summary": "Beispieldateien, die die Demo aus dem Titel und der Beschreibung des Auftrags erstellt hat.",
+ "noBrief": "Es gab keine Beschreibung.",
+ "received": "Erhaltene Dateien: {files}. Die Demo liest sie nicht.",
+ "noDecision": "Es war keine Rückfrage nötig.",
+ "noFix": "Erste Version.",
+ "noNote": "Eine neue Version, ohne weitere Angaben.",
+ "activities": {
+  "start": [
+   [
+    "Liest den Auftrag „{title}“",
+    "read"
+   ],
+   [
+    "Skizziert eine Gliederung",
+    "write"
+   ]
+  ],
+  "document": [
+   [
+    "Schreibt den ersten Absatz",
+    "write"
+   ],
+   [
+    "Glättet einen holprigen Satz",
+    "write"
+   ]
+  ],
+  "page": [
+   [
+    "Baut die Seite auf",
+    "write"
+   ],
+   [
+    "Feilt an Abständen und Farben",
+    "write"
+   ]
+  ],
+  "code": [
+   [
+    "Schreibt die erste Funktion",
+    "write"
+   ],
+   [
+    "Benennt eine unklare Variable um",
+    "write"
+   ]
+  ],
+  "sheet": [
+   [
+    "Legt die Spalten an",
+    "write"
+   ],
+   [
+    "Füllt Beispielzeilen aus",
+    "write"
+   ]
+  ],
+  "report": [
+   [
+    "Notiert, was zu prüfen wäre",
+    "write"
+   ],
+   [
+    "Ordnet die Notizen nach Themen",
+    "write"
+   ]
+  ],
+  "end": [
+   [
+    "Liest alles noch einmal",
+    "read"
+   ],
+   [
+    "Speichert die Dateien",
+    "write"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "text": "Welchen Ton soll diese Arbeit haben?",
+   "options": [
+    "Herzlich und einfach",
+    "Förmlich und genau"
+   ]
+  },
+  {
+   "text": "Wie lang soll das Ergebnis sein?",
+   "options": [
+    "Kurz, eine Seite",
+    "Ausführlich, mehrere Seiten"
+   ]
+  },
+  {
+   "text": "Für wen ist diese Arbeit vor allem?",
+   "options": [
+    "Neue Kundschaft",
+    "Stammkundschaft",
+    "Das Team"
+   ]
+  },
+  {
+   "text": "Soll die erste Version eher schnell oder eher ausgefeilt sein?",
+   "options": [
+    "Ein schneller Entwurf",
+    "Eine ausgefeilte Version"
+   ]
+  }
+ ],
+ "chiefNotes": [
+  "Ich würde die erste Möglichkeit nehmen, aber du entscheidest.",
+  "Das bindet die Firma: Entscheide lieber du.",
+  "Dafür habe ich noch keine Regel."
+ ],
+ "document": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "## Der Auftrag",
+  "",
+  "{brief}",
+  "",
+  "## Entwurf",
+  "",
+  "Dieser Entwurf zu „{title}“ zeigt, wie ein echtes Dokument aufgebaut wäre: ein Einstieg, drei Punkte und ein nächster Schritt.",
+  "",
+  "1. Warum es wichtig ist.",
+  "2. Was wir vorschlagen.",
+  "3. Was es verändert.",
+  "",
+  "## Getroffene Entscheidung",
+  "",
+  "{decision}",
+  "",
+  "## Gewünschte Änderungen",
+  "",
+  "{fix}",
+  "",
+  "Erstellt von {author}."
+ ],
+ "report": [
+  "# Bericht: {title}",
+  "",
+  "> {sample}",
+  "",
+  "## Die Frage",
+  "",
+  "{brief}",
+  "",
+  "## Was eine echte Untersuchung prüfen würde",
+  "",
+  "- Die Fakten, die gebraucht werden.",
+  "- Die Quellen, die sie liefern könnten.",
+  "- Die Grenzen der Antwort.",
+  "",
+  "## Getroffene Entscheidung",
+  "",
+  "{decision}",
+  "",
+  "## Gewünschte Änderungen",
+  "",
+  "{fix}",
+  "",
+  "Erstellt von {author}."
+ ],
+ "notes": [
+  "# Notizen: {title}",
+  "",
+  "> {sample}",
+  "",
+  "Getroffene Entscheidung: {decision}",
+  "",
+  "Gewünschte Änderungen: {fix}",
+  "",
+  "Erstellt von {author}."
+ ],
+ "readme": [
+  "# {title}",
+  "",
+  "> {sample}",
+  "",
+  "`checklist.js` macht aus einer Liste von Schritten eine Liste zum Abhaken. Ein winziges Beispiel, keine Lösung des Auftrags.",
+  "",
+  "Der Auftrag: {brief}",
+  "",
+  "Getroffene Entscheidung: {decision}",
+  "",
+  "Gewünschte Änderungen: {fix}"
+ ],
+ "codeSteps": [
+  "Den Bedarf verstehen",
+  "Eine erste Version schreiben",
+  "Sie ausprobieren",
+  "Sie durchsehen"
+ ],
+ "sheetHeader": [
+  "Schritt",
+  "was",
+  "Stand"
+ ],
+ "sheetRows": [
+  [
+   "1",
+   "Eingrenzen: {title}",
+   "Beispiel"
+  ],
+  [
+   "2",
+   "Material sammeln",
+   "Beispiel"
+  ],
+  [
+   "3",
+   "Herstellen",
+   "Beispiel"
+  ],
+  [
+   "4",
+   "Durchsehen",
+   "Beispiel"
+  ]
+ ],
+ "pageSections": [
+  [
+   "Worum es geht",
+   "Eine Beispielseite für „{title}“."
+  ],
+  [
+   "Getroffene Entscheidung",
+   "{decision}"
+  ],
+  [
+   "Gewünschte Änderungen",
+   "{fix}"
+  ]
+ ],
+ "starter": {
+  "company": "Muster & Co."
+ }
+}

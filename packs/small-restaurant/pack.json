@@ -20,6 +20,14 @@
       "weekend-order": { "title": "La commande du week-end", "brief": "Lis la feuille de stock et les réservations dans le dossier de la mission. Écris la commande du week-end, une liste par fournisseur." }
     }
   },
+  "de": {
+    "name": "Kleines Restaurant",
+    "about": "Tageskarte, Bestellungen und Gäste, damit du in der Küche bleiben kannst.",
+    "rooms": { "kitchen": "Küche" },
+    "rounds": {
+      "weekend-order": { "title": "Die Bestellung fürs Wochenende", "brief": "Lies die Lagerliste und die Reservierungen im Auftragsordner. Schreib die Bestellung fürs Wochenende, eine Liste pro Lieferant." }
+    }
+  },
   "es": {
     "name": "Pequeño restaurante",
     "about": "El menú del día, los pedidos y los clientes, para que tú no salgas de la cocina.",

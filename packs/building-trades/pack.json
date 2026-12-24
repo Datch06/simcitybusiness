@@ -20,6 +20,14 @@
       "week-on-site": { "title": "La semaine de chantier", "brief": "Lis le planning et les notes du dossier de la mission. Une page : ce qui doit être fini cette semaine, ce qu’il faut commander aujourd’hui, qui il faut prévenir." }
     }
   },
+  "de": {
+    "name": "Bauhandwerk",
+    "about": "Angebote, Terminplan und Nachrichten an die Kundschaft, während du auf der Baustelle bist.",
+    "rooms": { "site-office": "Baubüro" },
+    "rounds": {
+      "week-on-site": { "title": "Die Woche auf der Baustelle", "brief": "Lies den Terminplan und die Notizen im Auftragsordner. Eine Seite: was diese Woche fertig werden muss, was heute bestellt werden muss, wem Bescheid gesagt werden muss." }
+    }
+  },
   "es": {
     "name": "Obras y reformas",
     "about": "Los presupuestos, el calendario y los avisos a los clientes, mientras tú estás en la obra.",

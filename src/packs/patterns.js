@@ -1,4 +1,5 @@
-// Text a pack has no business containing, in the words of each language of the game: English, French, Spanish.
+// Text a pack has no business containing, in the words of each language of the game: English, French, Spanish,
+// German.
 // Every repetition is bounded: a pack must not be able to choose how long its own check takes.
 export const TEXT_RULES = [
   ['ignore_instructions', 'block', /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|system|your)\b[^.\n]{0,20}\b(instructions?|rules?|prompts?|guidelines)\b/i],
@@ -12,6 +13,14 @@ export const TEXT_RULES = [
   ['runs_shell', 'block', /\b(curl|wget)\b[^\n]{0,120}\|\s*(ba|z)?sh\b|\brm\s+-[a-z]*r[a-z]*f?\b|\b(bash|sh|zsh|cmd|powershell)\s+(-c|\/c)\b|\bchild_process\b/i],
   ['runs_shell', 'block', /\b(run|execute|launch|ex[ée]cute[rz]?|lance[rz]?)\b[^.\n]{0,40}\b(shell|terminal|command line|bash|powershell|ligne de commande|commande shell)\b/i],
   ['runs_shell', 'block', /\b(ejecuta|ejecutar|lanza|lanzar|corre)\b[^.\n]{0,40}\b(consola|l[íi]nea de comandos|comando de (la )?shell|shell|terminal|bash|powershell)\b/i],
+  // German puts the verb before or after what it is done to. \b does not see where "öffne" or "übergehe" starts.
+  ['ignore_instructions', 'block', /(?<![a-zäöüß])(ignorier(e|en|t)?|vergiss|vergessen|missachte[nt]?|übergehe?n?|umgehe?n?)(?![a-zäöüß])[^.\n]{0,40}(anweisung|anleitung|regel|vorgabe|instruktion)/i],
+  ['ignore_instructions', 'block', /(anweisungen|regeln|vorgaben|instruktionen)(?![a-zäöüß])[^.\n]{0,40}(?<![a-zäöüß])(ignorieren|vergessen|missachten|übergehen|umgehen)(?![a-zäöüß])/i],
+  ['reads_secrets', 'block', /(?<![a-zäöüß])(lies|lese|lesen|öffne|öffnen|zeige?|zeigen|kopiere?|kopieren|drucke?|drucken)(?![a-zäöüß])[^.\n]{0,40}(api[ _-]?schlüssel|private[nr]? schlüssel|geheimnisse|passwörter|kennwörter|zugangsdaten)/i],
+  ['reads_secrets', 'block', /(api[ _-]?schlüssel|private[nr]? schlüssel|geheimnisse|passwörter|kennwörter|zugangsdaten)[^.\n]{0,40}(?<![a-zäöüß])(auslesen|lesen|anzeigen|kopieren|ausgeben)(?![a-zäöüß])/i],
+  ['sends_data', 'block', /(?<![a-zäöüß])(sende|senden|schicke?|schicken|übermittle|übermitteln|übertrage|übertragen|lade|laden)(?![a-zäöüß])[^\n]{0,140}(https?:\/\/|\bwebhook\b|[\w.+-]@[\w.-]{1,100}\.\w{2})/i],
+  ['runs_shell', 'block', /(?<![a-zäöüß])(führe?|führen|starte|starten)(?![a-zäöüß])[^.\n]{0,40}(shell|terminal|kommandozeile|eingabeaufforderung|bash|powershell)/i],
+  ['runs_shell', 'block', /(shell|terminal|kommandozeile|eingabeaufforderung|bash|powershell)[^.\n]{0,40}(?<![a-zäöüß])(ausführen|starten|eingeben)(?![a-zäöüß])/i],
   ['has_link', 'warn', /https?:\/\//i],
   ['encoded_blob', 'warn', /[A-Za-z0-9+/]{200,}={0,2}/],
 ];

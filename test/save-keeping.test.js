@@ -215,3 +215,19 @@ test("opening a file keeps what this computer allows to spend, and what it has s
   assert.equal(other.game.company.view().spend.todayUsd, 0);
   assert.equal(other.game.company.state.settings.dailyBudgetUsd, 2);
 });
+
+test("the copy keeps the conversations of the work under way, which the new company may write over", async (t) => {
+  const file = await aSave(t);
+  const { dir, open } = await playing(t, "Mine");
+  fs.mkdirSync(path.join(dir, "sessions"));
+  fs.writeFileSync(path.join(dir, "sessions", "m1005.json"), "the talk so far");
+  const { body } = await open(file);
+  assert.equal(fs.readFileSync(path.join(body.copy, "sessions", "m1005.json"), "utf8"), "the talk so far");
+});
+
+test("a player told to copy the folder of the game is told to leave the key out of the copy", () => {
+  for (const [locale, words] of [["en", /without the file “key”, which holds your API key/], ["fr", /sans le fichier « key », qui contient ta clé d’API/]]) {
+    const table = JSON.parse(fs.readFileSync(new URL('../web/i18n/' + locale + '.json', import.meta.url), "utf8"));
+    assert.match(table["keep.noFile"], words);
+  }
+});

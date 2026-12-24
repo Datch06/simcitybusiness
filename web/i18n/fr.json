@@ -333,7 +333,7 @@
   "keep.replace": "Ouvrir ce fichier",
   "keep.opened": "{name} est ouverte. L’entreprise que tu avais avant est gardée dans {copy}",
   "keep.inside": "Le fichier contient ton équipe et son travail, jamais ta clé d’API. Le modèle et les budgets n’y sont pas : une entreprise ouverte repart en démonstration, avec ceux de l’ordinateur qui l’ouvre, et ce qui a été dépensé aujourd’hui reste compté.",
-  "keep.noFile": "Cette entreprise a fait du vrai travail. Un fichier ne transporte qu’une démonstration, pour qu’aucun fichier ne puisse dépenser ton argent. Pour en garder une copie, ferme le jeu et copie ce dossier : {folder}",
+  "keep.noFile": "Cette entreprise a fait du vrai travail. Un fichier ne transporte qu’une démonstration, pour qu’aucun fichier ne puisse dépenser ton argent. Pour en garder une copie, ferme le jeu et copie ce dossier sans le fichier « key », qui contient ta clé d’API : {folder}",
   "keep.notSaved": "Aucun fichier n’a été fait, car il n’aurait pas pu être rouvert. {why}",
   "keep.notOpened": "Rien n’a été changé. {why}",
   "keep.bad.not_save": "Ce n’est pas une entreprise enregistrée.",

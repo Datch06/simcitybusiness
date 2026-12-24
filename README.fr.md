@@ -133,7 +133,7 @@ node bin/cli.js open FICHIER
 
 Cette commande ne remplace jamais une entreprise que tu as déjà : ajoute `--data DOSSIER` pour ouvrir l'autre à côté.
 
-Le jeu installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une partie ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le jeu et copie plutôt son dossier.
+Le jeu installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une partie ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le jeu et copie plutôt son dossier, sans le fichier `key`, qui contient ta clé d’API.
 
 ## Ce qu'il ne fait pas
 

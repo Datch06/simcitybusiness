@@ -103,6 +103,9 @@ export function replaceCompany(dir, aside, state, now = new Date()) {
   try {
     fs.mkdirSync(partial, { recursive: true, mode: PRIVATE_DIR });
     put(dir, partial);
+    // The conversations never go into a file, but the copy goes on from them: without them, work is paid twice.
+    const talks = path.join(dir, 'sessions');
+    if (fs.existsSync(talks)) fs.cpSync(talks, path.join(partial, 'sessions'), { recursive: true });
     // Under its name only once it is whole.
     fs.renameSync(partial, copy);
   } finally {

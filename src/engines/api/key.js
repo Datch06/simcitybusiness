@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { GameError } from '../../core/errors.js';
+import { discard, remove, rename } from '../../core/held.js';
 
 export const KEY_ENV = 'ANTHROPIC_API_KEY';
 export const keyFile = (dataDir) => path.join(dataDir, 'key');
@@ -56,13 +57,19 @@ export function writeKey(dataDir, value) {
   if (!isKey(key)) throw fail('key_invalid');
   fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const temporary = `${keyFile(dataDir)}.tmp`;
-  fs.rmSync(temporary, { force: true });
-  fs.writeFileSync(temporary, `${key}\n`, { mode: 0o600, flag: 'wx' });
-  fs.renameSync(temporary, keyFile(dataDir));
+  remove(temporary);
+  try {
+    fs.writeFileSync(temporary, `${key}\n`, { mode: 0o600, flag: 'wx' });
+    rename(temporary, keyFile(dataDir));
+  } catch (error) {
+    // The key does not stay under a name that "forget" would not look for.
+    discard(temporary);
+    throw error;
+  }
 }
 
 export function forgetKey(dataDir) {
   const existed = fs.existsSync(keyFile(dataDir));
-  fs.rmSync(keyFile(dataDir), { force: true });
+  remove(keyFile(dataDir));
   return existed;
 }

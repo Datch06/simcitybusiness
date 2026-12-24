@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openCompany } from './core/company.js';
 import { sha256 } from './core/delivery.js';
+import { discard, remove, rename } from './core/held.js';
 import { isReal } from './core/state.js';
 import { PRIVATE_DIR } from './core/store.js';
 import { readKey } from './engines/api/key.js';
@@ -67,16 +68,16 @@ export function writeSave(company) {
     if (error.details) error.details.folder = dir;
     throw error;
   } finally {
-    fs.rmSync(aside, { recursive: true, force: true });
+    discard(aside);
   }
   return { name: state.company.name, text };
 }
 
 function put(from, to) {
   // It speaks of the journal that leaves.
-  fs.rmSync(path.join(to, 'snapshot.json'), { force: true });
+  remove(path.join(to, 'snapshot.json'));
   for (const name of PARTS) {
-    fs.rmSync(path.join(to, name), { recursive: true, force: true });
+    remove(path.join(to, name));
     if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true });
   }
 }
@@ -107,9 +108,9 @@ export function replaceCompany(dir, aside, state, now = new Date()) {
     const talks = path.join(dir, 'sessions');
     if (fs.existsSync(talks)) fs.cpSync(talks, path.join(partial, 'sessions'), { recursive: true });
     // Under its name only once it is whole.
-    fs.renameSync(partial, copy);
+    rename(partial, copy);
   } finally {
-    fs.rmSync(partial, { recursive: true, force: true });
+    discard(partial);
   }
   try {
     put(aside, dir);

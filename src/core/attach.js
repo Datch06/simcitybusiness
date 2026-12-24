@@ -5,6 +5,7 @@ import path from 'node:path';
 import { missionDir, sha256 } from './delivery.js';
 import { diskError, diskReason } from './disk.js';
 import { GameError } from './errors.js';
+import { discard } from './held.js';
 import { PRIVATE_DIR } from './store.js';
 
 export const ATTACH = { files: 5, bytes: 200 * 1024, types: ['.txt', '.md', '.csv', '.json', '.html'] };
@@ -47,8 +48,7 @@ export function checkFiles(files = []) {
   });
 }
 
-export const dropFiles = (dataDir, missionId) =>
-  fs.rmSync(path.join(missionDir(dataDir, missionId), GIVEN_DIR), { recursive: true, force: true });
+export const dropFiles = (dataDir, missionId) => discard(path.join(missionDir(dataDir, missionId), GIVEN_DIR));
 
 export function writeFiles(dataDir, missionId, files) {
   const dir = missionDir(dataDir, missionId);

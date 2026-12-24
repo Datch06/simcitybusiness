@@ -1,8 +1,8 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { openCompany } from './core/company.js';
 import { diskError, diskReason } from './core/disk.js';
 import { GameError } from './core/errors.js';
+import { discard } from './core/held.js';
 import { createRunner } from './core/runner.js';
 import { stageSave } from './save-file.js';
 import { replaceCompany, writeSave } from './save-keeping.js';
@@ -43,7 +43,7 @@ export async function startGame({ dir, port, webRoot, runner: runnerOptions, pre
       } catch (error) {
         throw diskReason(error) ? diskError(error) : error;
       } finally {
-        fs.rmSync(aside, { recursive: true, force: true });
+        discard(aside);
         opening = false;
       }
     },

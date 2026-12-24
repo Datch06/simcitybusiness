@@ -47,7 +47,9 @@ export async function keyCommand({ dir, forget, locale, input = process.stdin, o
     const value = await readHidden(input, output, t(locale, 'cli.key.prompt'));
     try {
       writeKey(dir, value);
-    } catch {
+    } catch (error) {
+      // A file that cannot be written says so: the key itself may be fine.
+      if (error.code !== 'key_invalid') throw error;
       throw new Error(t(locale, isTwice(value.trim()) ? 'cli.key.twice' : 'cli.key.invalid'));
     }
     say('cli.key.saved', { file: keyFile(dir) });

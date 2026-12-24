@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { diskError } from './disk.js';
 import { GameError } from './errors.js';
+import { discard, patiently, remove, rename } from './held.js';
 
 const SNAPSHOT_EVERY = 100;
 // Raise it whenever the reducer computes something new: old snapshots are then dropped and the log replayed.
@@ -17,18 +18,6 @@ const opened = new Set(); // the locks this very program holds
 
 const inUse = (dir, pid) => new GameError('locked', `Another game${pid ? ` (process ${pid})` : ''} is using ${dir}. `
   + 'Close it or use --data. If no game is open, delete the file "lock" in that folder.', 409);
-
-// Windows answers EPERM, for a moment, about a file another program is deleting. A real refusal stays one.
-function patiently(action) {
-  for (let left = 50; ; left -= 1) {
-    try {
-      return action();
-    } catch (error) {
-      if (error.code !== 'EPERM' || left === 0) throw error;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
-    }
-  }
-}
 
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {
@@ -214,9 +203,9 @@ export function openStore(dir) {
       const body = { format: SNAPSHOT_FORMAT, at: events.at(-1).at, state };
       try {
         fs.writeFileSync(`${snapshotFile}.tmp`, JSON.stringify(body), { mode: PRIVATE_FILE });
-        fs.renameSync(`${snapshotFile}.tmp`, snapshotFile);
+        rename(`${snapshotFile}.tmp`, snapshotFile);
       } catch {
-        fs.rmSync(`${snapshotFile}.tmp`, { force: true });
+        discard(`${snapshotFile}.tmp`);
       }
     },
     // Keeps the damaged journal under another name, and goes on with the events that could be read. -> that name
@@ -228,11 +217,19 @@ export function openStore(dir) {
       } catch (error) {
         throw diskError(error);
       }
+      // Closed first: Windows does not put a file in the place of one that is open.
       fs.closeSync(handle);
-      fs.renameSync(`${logFile}.tmp`, logFile);
-      fs.rmSync(snapshotFile, { force: true });
-      handle = fs.openSync(logFile, 'a', PRIVATE_FILE);
-      size = fs.statSync(logFile).size;
+      try {
+        // First: it must not outlive the journal it speaks of.
+        remove(snapshotFile);
+        rename(`${logFile}.tmp`, logFile);
+      } catch (error) {
+        throw diskError(error);
+      } finally {
+        // Refused or not, the store keeps a journal open.
+        handle = fs.openSync(logFile, 'a', PRIVATE_FILE);
+        size = fs.statSync(logFile).size;
+      }
       events = kept;
       return copy;
     },
@@ -247,7 +244,7 @@ export function openStore(dir) {
       } catch {
         return false;
       } finally {
-        fs.rmSync(trial, { force: true });
+        discard(trial);
       }
     },
     close() {

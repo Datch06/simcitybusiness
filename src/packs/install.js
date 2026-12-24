@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { GameError } from '../core/errors.js';
+import { discard, remove, rename } from '../core/held.js';
 import { LIMITS, scanPack } from './scan.js';
 import { TRANSLATIONS, validateManifest } from './manifest.js';
 import { packDecor, packRole, packSample } from './locale.js';
@@ -94,7 +95,7 @@ export function installPack(source, dataDir) {
   const report = checkPack(source);
   if (!report.ok) throw refuse(report.findings);
   const staging = packDir(dataDir, `.staging-${process.pid}`);
-  fs.rmSync(staging, { recursive: true, force: true });
+  remove(staging);
   try {
     for (const file of report.files) {
       fs.mkdirSync(path.dirname(path.join(staging, file)), { recursive: true });
@@ -103,17 +104,17 @@ export function installPack(source, dataDir) {
     const copy = checkPack(staging);
     if (!copy.ok) throw refuse(copy.findings);
     const { id, version, name, kinds, fr } = copy.manifest;
-    fs.rmSync(packDir(dataDir, id), { recursive: true, force: true });
-    fs.renameSync(staging, packDir(dataDir, id));
+    remove(packDir(dataDir, id));
+    rename(staging, packDir(dataDir, id));
     return { id, version, name, ...(fr?.name && { fr: { name: fr.name } }), kinds, source: path.basename(path.resolve(source)), enabled: true };
   } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
+    discard(staging);
   }
 }
 
 export function removePack(dataDir, id) {
   if (!ID.test(id)) throw new GameError('invalid', 'Wrong pack id.');
-  fs.rmSync(packDir(dataDir, id), { recursive: true, force: true });
+  remove(packDir(dataDir, id));
 }
 
 // What installed packs add to the game. A pack damaged on disk is simply ignored.

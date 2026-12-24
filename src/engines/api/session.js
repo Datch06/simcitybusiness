@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { rename } from '../../core/held.js';
 
 const fileOf = (dataDir, missionId) => path.join(dataDir, 'sessions', `${missionId.replace(/[^\w-]/g, '_')}.json`);
 
@@ -37,7 +38,7 @@ function store(dataDir, missionId, session) {
   const file = fileOf(dataDir, missionId);
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   fs.writeFileSync(`${file}.tmp`, JSON.stringify(session), { mode: 0o600 });
-  fs.renameSync(`${file}.tmp`, file);
+  rename(`${file}.tmp`, file);
 }
 
 // In the middle of a step.

@@ -6,6 +6,7 @@ import { checkSettings } from './core/commands-world.js';
 import { openCompany } from './core/company.js';
 import { diskReason } from './core/disk.js';
 import { GameError } from './core/errors.js';
+import { discard, remove, rename } from './core/held.js';
 import { DEFAULT_SETTINGS, isReal } from './core/state.js';
 import { checkPack } from './packs/install.js';
 import { ID } from './packs/role.js';
@@ -88,7 +89,7 @@ export const holdsCompany = (dir) => PARTS.some((name) => fs.existsSync(path.joi
 export function stageSave(text, aside) {
   if (Buffer.byteLength(text) > SAVE_BYTES) throw tooBig();
   const { log, others } = readSave(text);
-  fs.rmSync(aside, { recursive: true, force: true });
+  remove(aside);
   try {
     for (const [name, body] of [...others, [LOG, log]]) {
       fs.mkdirSync(path.dirname(path.join(aside, name)), { recursive: true, mode: 0o700 });
@@ -100,7 +101,7 @@ export function stageSave(text, aside) {
     }
     return replayed(aside);
   } catch (error) {
-    fs.rmSync(aside, { recursive: true, force: true });
+    discard(aside);
     // Two names that cannot live together, a name too long: that is the file, not the disk.
     throw error.code === 'bad_save' || diskReason(error) ? error : damaged();
   }
@@ -111,13 +112,20 @@ export function openSave(text, dir) {
   if (holdsCompany(dir)) throw new GameError('save_exists', `There is already a company in ${dir}.`, 409);
   const aside = path.join(dir, '.opening');
   const name = stageSave(text, aside);
+  const put = [];
   try {
     for (const each of PARTS) {
-      if (fs.existsSync(path.join(aside, each))) fs.renameSync(path.join(aside, each), path.join(dir, each));
+      if (!fs.existsSync(path.join(aside, each))) continue;
+      rename(path.join(aside, each), path.join(dir, each));
+      put.push(each);
     }
     return name;
+  } catch (error) {
+    // All or nothing: half a company would pass for one, and no file could be opened here again.
+    for (const each of put) discard(path.join(dir, each));
+    throw error;
   } finally {
-    fs.rmSync(aside, { recursive: true, force: true });
+    discard(aside);
   }
 }
 

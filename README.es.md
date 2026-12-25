@@ -26,7 +26,7 @@ Se abre una ventana de texto y después tu navegador, con la demostración. Al c
 
 Puede que tu ordenador te avise, porque estos archivos vienen de internet y no están firmados. **Este camino del doble clic todavía no se ha probado en un ordenador de verdad**, y en el tuyo las palabras pueden ser otras:
 
-- **Mac:** cierra el aviso, abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, y pulsa **Abrir igualmente** y escribe la contraseña de tu Mac. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
+- **Mac:** cierra el aviso, abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, y pulsa **Abrir igualmente**. macOS te pide entonces la contraseña de tu ordenador: es normal. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
 - **Windows:** en «Windows protegió su PC», pulsa **Más información** y luego **Ejecutar de todas formas**. En «Abrir archivo - Advertencia de seguridad», pulsa **Ejecutar**.
 
 Acepta solo si la copia la has descargado tú de este repositorio.

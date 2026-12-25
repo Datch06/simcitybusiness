@@ -26,7 +26,7 @@ Une fenêtre de texte s'ouvre, puis ton navigateur, sur la démonstration. Ferme
 
 Ton ordinateur peut t'avertir, parce que ces fichiers viennent d'internet et ne sont pas signés. **Ce chemin par double-clic n'a pas encore été essayé sur un vrai ordinateur**, et les mots peuvent être différents chez toi :
 
-- **Mac :** ferme l'avertissement, ouvre **Réglages Système**, puis **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**, puis entre le mot de passe de ton Mac. Sur un macOS plus ancien, fais un clic droit sur le fichier, choisis **Ouvrir**, puis encore **Ouvrir**.
+- **Mac :** ferme l'avertissement, ouvre **Réglages Système**, puis **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**. macOS te demande alors le mot de passe de ton ordinateur : c'est normal. Sur un macOS plus ancien, fais un clic droit sur le fichier, choisis **Ouvrir**, puis encore **Ouvrir**.
 - **Windows :** sur « Windows a protégé votre ordinateur », appuie sur **Informations complémentaires**, puis sur **Exécuter quand même**. Sur « Fichier ouvert - Avertissement de sécurité », appuie sur **Exécuter**.
 
 N'accepte que pour une copie que tu as téléchargée toi-même depuis ce dépôt.

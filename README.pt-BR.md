@@ -24,7 +24,7 @@ Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a ja
 
 Seu computador pode avisar você, porque esses arquivos vêm da internet e não são assinados. **Este caminho dos dois cliques ainda não foi testado em um computador de verdade**, e no seu as palavras podem ser outras:
 
-- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim** e digite a senha do seu Mac. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
+- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim**. O macOS então pede a senha do seu computador: é normal. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
 - **Windows:** em “O Windows protegeu o computador”, aperte **Mais informações** e depois **Executar assim mesmo**. Em “Abrir arquivo - Aviso de segurança”, aperte **Executar**.
 
 Só aceite para uma cópia que você mesmo baixou deste repositório.

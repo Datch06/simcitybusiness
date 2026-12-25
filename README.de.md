@@ -24,7 +24,7 @@ Ein Textfenster geht auf, dann dein Browser mit der Demo. Wenn du das Textfenste
 
 Dein Computer warnt dich vielleicht, weil diese Dateien aus dem Internet kommen und nicht signiert sind. **Dieser Weg per Doppelklick wurde noch nicht auf einem echten Computer ausprobiert**, und die Wörter können bei dir anders lauten:
 
-- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen** und gib dann dein Mac-Passwort ein. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
+- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen**. macOS fragt dann nach dem Passwort deines Computers: Das ist normal. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
 - **Windows:** Bei „Der Computer wurde durch Windows geschützt“ drück **Weitere Informationen** und dann **Trotzdem ausführen**. Bei „Datei öffnen - Sicherheitswarnung“ drück **Ausführen**.
 
 Tu das nur bei einer Kopie, die du selbst aus diesem Repository geladen hast.

@@ -24,7 +24,7 @@ Si apre una finestra di testo, poi il browser con la dimostrazione. Chiudendo la
 
 Il computer potrebbe avvisarti, perché questi file vengono da internet e non sono firmati. **Questa strada del doppio clic non è ancora stata provata su un computer vero**, e da te le parole possono essere diverse:
 
-- **Mac:** chiudi l’avviso, apri **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e premi **Apri comunque** e inserisci la password del Mac. Su un macOS meno recente, clic destro sul file, **Apri**, poi ancora **Apri**.
+- **Mac:** chiudi l’avviso, apri **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e premi **Apri comunque**. A quel punto macOS chiede la password del computer: è normale. Su un macOS meno recente, clic destro sul file, **Apri**, poi ancora **Apri**.
 - **Windows:** su «PC protetto da Windows» premi **Ulteriori informazioni**, poi **Esegui comunque**. Su «Apri file - Avviso di sicurezza» premi **Esegui**.
 
 Accetta solo per una copia che hai scaricato tu da questo repository.

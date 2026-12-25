@@ -25,7 +25,7 @@ A text window opens, then your browser, on the demonstration. Closing the text w
 
 Your computer may warn you, because these files come from the internet and are not signed. **This double-click path has not been tried on a real computer yet**, and the words may differ on yours:
 
-- **Mac:** close the warning, open **System Settings**, then **Privacy & Security**, and press **Open Anyway**, then enter your Mac password. On an older macOS, right-click the file, choose **Open**, then **Open** again.
+- **Mac:** close the warning, open **System Settings**, then **Privacy & Security**, and press **Open Anyway**. macOS then asks for the password of your computer: this is normal. On an older macOS, right-click the file, choose **Open**, then **Open** again.
 - **Windows:** on "Windows protected your PC", press **More info**, then **Run anyway**. On "Open File - Security Warning", press **Run**.
 
 Accept this only for a copy you downloaded from this repository yourself.

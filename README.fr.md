@@ -10,6 +10,8 @@
 Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA marche aussi, mais n'a été essayé que sur quatre petites missions.
 Les images viennent de la version anglaise.
 
+Deux choses à savoir avant de commencer. **Personne n'y a encore joué sur un vrai ordinateur Windows** : seuls nos essais automatiques y tournent. Et les textes en espagnol, en allemand, en italien et en portugais du Brésil n'ont été relus par personne dont c'est la langue. Si quelque chose casse ou sonne faux, ouvre un ticket (« issue »).
+
 ## Lancer en deux minutes
 
 Il te faut [Node.js](https://nodejs.org/) 20 ou plus. Le jeu lui-même n'a rien à installer.
@@ -24,7 +26,7 @@ Une fenêtre de texte s'ouvre, puis ton navigateur, sur la démonstration. Ferme
 
 Ton ordinateur peut t'avertir, parce que ces fichiers viennent d'internet et ne sont pas signés. **Ce chemin par double-clic n'a pas encore été essayé sur un vrai ordinateur**, et les mots peuvent être différents chez toi :
 
-- **Mac :** ferme l'avertissement, ouvre **Réglages Système**, puis **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**. Sur un macOS plus ancien, fais un clic droit sur le fichier, choisis **Ouvrir**, puis encore **Ouvrir**.
+- **Mac :** ferme l'avertissement, ouvre **Réglages Système**, puis **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**, puis entre le mot de passe de ton Mac. Sur un macOS plus ancien, fais un clic droit sur le fichier, choisis **Ouvrir**, puis encore **Ouvrir**.
 - **Windows :** sur « Windows a protégé votre ordinateur », appuie sur **Informations complémentaires**, puis sur **Exécuter quand même**. Sur « Fichier ouvert - Avertissement de sécurité », appuie sur **Exécuter**.
 
 N'accepte que pour une copie que tu as téléchargée toi-même depuis ce dépôt.

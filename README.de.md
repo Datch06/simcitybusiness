@@ -8,6 +8,8 @@
 
 Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich; Anthropic stellt sie dir dann in Rechnung. Die Bilder stammen aus der englischen Version.
 
+Zwei Dinge vorab. **Auf einem echten Windows-Computer hat es noch niemand gespielt**: Dort laufen nur unsere automatischen Tests. Und die Texte auf Spanisch, Deutsch, Italienisch und brasilianischem Portugiesisch hat noch niemand gelesen, dessen Muttersprache das ist. Wenn etwas nicht geht oder falsch klingt, öffne bitte ein Issue.
+
 ## In zwei Minuten starten
 
 Du brauchst [Node.js](https://nodejs.org/) 20 oder neuer. Das Spiel selbst muss nichts installieren.
@@ -22,7 +24,7 @@ Ein Textfenster geht auf, dann dein Browser mit der Demo. Wenn du das Textfenste
 
 Dein Computer warnt dich vielleicht, weil diese Dateien aus dem Internet kommen und nicht signiert sind. **Dieser Weg per Doppelklick wurde noch nicht auf einem echten Computer ausprobiert**, und die Wörter können bei dir anders lauten:
 
-- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen**. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
+- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen** und gib dann dein Mac-Passwort ein. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
 - **Windows:** Bei „Der Computer wurde durch Windows geschützt“ drück **Weitere Informationen** und dann **Trotzdem ausführen**. Bei „Datei öffnen - Sicherheitswarnung“ drück **Ausführen**.
 
 Tu das nur bei einer Kopie, die du selbst aus diesem Repository geladen hast.

@@ -8,6 +8,8 @@
 
 Versione iniziale. L’azienda dimostrativa funziona dall’inizio alla fine e non richiede IA, chiave, account o rete: i suoi lavori sono testi di esempio scritti in anticipo. Il lavoro vero con la tua chiave API è possibile; in quel caso Anthropic te lo fa pagare. Le immagini vengono dalla versione inglese.
 
+Due cose da sapere prima di cominciare. **Nessuno ci ha ancora giocato su un vero computer Windows**: lì girano solo i nostri test automatici. E nessun madrelingua ha riletto i testi in spagnolo, tedesco, italiano e portoghese brasiliano. Se qualcosa non funziona o suona male, apri una issue.
+
 ## Avviare in due minuti
 
 Ti serve [Node.js](https://nodejs.org/) 20 o successivo. Il gioco in sé non ha nulla da installare.
@@ -22,7 +24,7 @@ Si apre una finestra di testo, poi il browser con la dimostrazione. Chiudendo la
 
 Il computer potrebbe avvisarti, perché questi file vengono da internet e non sono firmati. **Questa strada del doppio clic non è ancora stata provata su un computer vero**, e da te le parole possono essere diverse:
 
-- **Mac:** chiudi l’avviso, apri **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e premi **Apri comunque**. Su un macOS meno recente, clic destro sul file, **Apri**, poi ancora **Apri**.
+- **Mac:** chiudi l’avviso, apri **Impostazioni di Sistema**, poi **Privacy e sicurezza**, e premi **Apri comunque** e inserisci la password del Mac. Su un macOS meno recente, clic destro sul file, **Apri**, poi ancora **Apri**.
 - **Windows:** su «PC protetto da Windows» premi **Ulteriori informazioni**, poi **Esegui comunque**. Su «Apri file - Avviso di sicurezza» premi **Esegui**.
 
 Accetta solo per una copia che hai scaricato tu da questo repository.

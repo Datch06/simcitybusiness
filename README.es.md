@@ -10,6 +10,8 @@
 Versión temprana. La empresa de demostración funciona de principio a fin. El trabajo real con una clave de IA también funciona, pero solo se ha probado con cuatro encargos pequeños.
 Las imágenes son de la versión en inglés.
 
+Dos cosas que conviene saber antes de empezar. **Nadie lo ha jugado todavía en un ordenador Windows real**: allí solo se ejecutan nuestras pruebas automáticas. Y ningún hablante nativo ha revisado los textos en español, alemán, italiano y portugués de Brasil. Si algo falla o suena mal, abre una incidencia («issue»).
+
 ## Empezar en dos minutos
 
 Necesitas [Node.js](https://nodejs.org/) 20 o posterior. El juego en sí no tiene nada que instalar.
@@ -24,7 +26,7 @@ Se abre una ventana de texto y después tu navegador, con la demostración. Al c
 
 Puede que tu ordenador te avise, porque estos archivos vienen de internet y no están firmados. **Este camino del doble clic todavía no se ha probado en un ordenador de verdad**, y en el tuyo las palabras pueden ser otras:
 
-- **Mac:** cierra el aviso, abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, y pulsa **Abrir igualmente**. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
+- **Mac:** cierra el aviso, abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, y pulsa **Abrir igualmente** y escribe la contraseña de tu Mac. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
 - **Windows:** en «Windows protegió su PC», pulsa **Más información** y luego **Ejecutar de todas formas**. En «Abrir archivo - Advertencia de seguridad», pulsa **Ejecutar**.
 
 Acepta solo si la copia la has descargado tú de este repositorio.

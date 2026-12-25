@@ -9,6 +9,8 @@
 
 Early version. The demo company works from start to finish. Real work with an AI key works too, but has only been tried on four short jobs so far.
 
+Two things to know before you start. **Nobody has played it on a real Windows computer yet**: only our automatic tests run there. And no native speaker has read the Spanish, German, Italian and Brazilian Portuguese texts. If something breaks or reads wrong, please open an issue.
+
 ## Start in two minutes
 
 You need [Node.js](https://nodejs.org/) 20 or later. The game itself has nothing to install.
@@ -23,7 +25,7 @@ A text window opens, then your browser, on the demonstration. Closing the text w
 
 Your computer may warn you, because these files come from the internet and are not signed. **This double-click path has not been tried on a real computer yet**, and the words may differ on yours:
 
-- **Mac:** close the warning, open **System Settings**, then **Privacy & Security**, and press **Open Anyway**. On an older macOS, right-click the file, choose **Open**, then **Open** again.
+- **Mac:** close the warning, open **System Settings**, then **Privacy & Security**, and press **Open Anyway**, then enter your Mac password. On an older macOS, right-click the file, choose **Open**, then **Open** again.
 - **Windows:** on "Windows protected your PC", press **More info**, then **Run anyway**. On "Open File - Security Warning", press **Run**.
 
 Accept this only for a copy you downloaded from this repository yourself.

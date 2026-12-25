@@ -8,6 +8,8 @@
 
 Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível; nesse caso a Anthropic cobra de você. As imagens são da versão em inglês.
 
+Duas coisas para saber antes de começar. **Ninguém jogou ainda em um computador Windows de verdade**: lá só rodam nossos testes automáticos. E nenhum falante nativo revisou os textos em espanhol, alemão, italiano e português do Brasil. Se algo quebrar ou soar errado, abra uma issue.
+
 ## Começar em dois minutos
 
 Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo. O jogo em si não tem nada para instalar.
@@ -22,7 +24,7 @@ Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a ja
 
 Seu computador pode avisar você, porque esses arquivos vêm da internet e não são assinados. **Este caminho dos dois cliques ainda não foi testado em um computador de verdade**, e no seu as palavras podem ser outras:
 
-- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim**. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
+- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim** e digite a senha do seu Mac. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
 - **Windows:** em “O Windows protegeu o computador”, aperte **Mais informações** e depois **Executar assim mesmo**. Em “Abrir arquivo - Aviso de segurança”, aperte **Executar**.
 
 Só aceite para uma cópia que você mesmo baixou deste repositório.

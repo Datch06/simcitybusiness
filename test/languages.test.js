@@ -417,3 +417,18 @@ test('a saved company refused in the terminal says why in the language of the pl
     assert.ok(stderr.includes(load(`web/i18n/${code}.json`)['keep.bad.not_save']), `${code}: ${stderr}`);
   }
 });
+
+test('in French, what the team writes never leaves a sign alone at the start of a line', async () => {
+  const { setLocale: use, spaced } = await import('../web/hud/i18n.js');
+  const { heldWords } = await import('../web/hud/enclose.js');
+  const before = globalThis.document;
+  globalThis.document = { documentElement: {} };
+  await use('fr');
+  assert.equal(spaced('Comment ça va ? Voici : « oui »'), 'Comment ça va\u00a0? Voici\u00a0: «\u00a0oui\u00a0»');
+  // The words of a page are held, its styles and listings stay as written.
+  assert.equal(heldWords('<style>a :hover{}</style><p title="a ?">Alors ?</p><pre>x ? y</pre><p>Non !</p>', spaced),
+    '<style>a :hover{}</style><p title="a ?">Alors\u00a0?</p><pre>x ? y</pre><p>Non\u00a0!</p>');
+  await use('en');
+  assert.equal(spaced('So ?'), 'So ?');
+  globalThis.document = before;
+});

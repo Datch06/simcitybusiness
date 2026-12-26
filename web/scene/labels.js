@@ -1,6 +1,7 @@
 // Name tags and bubbles in HTML over the canvas. They never overlap: priority wins, others move, shrink or hide.
 import * as THREE from '../vendor/three/three.module.js';
 import { under } from './contrast.js';
+import { spaced } from '../hud/i18n.js';
 import { CSS } from './label-style.js';
 
 const el = (tag, className, parent) => {
@@ -27,13 +28,13 @@ function render(node, item) {
     node.textContent = '★';
   } else if (PLACES.includes(item.kind)) {
     node.className = `bs-tag bs-room bs-${item.kind}`;
-    node.textContent = item.title;
+    node.textContent = spaced(item.title);
   } else {
     node.className = `bs-tag bs-bubble bs-${item.kind}`;
     if (item.icon) el('u', '', node).textContent = item.icon;
     const body = el('div', 'body', node);
-    if (item.sub) el('b', '', body).textContent = item.sub;
-    el('div', 'txt', body).textContent = item.title;
+    if (item.sub) el('b', '', body).textContent = spaced(item.sub);
+    el('div', 'txt', body).textContent = spaced(item.title);
     // The place in the queue in front of the boss. The first one stands out.
     if (item.queue) {
       node.classList.add('bs-queue');

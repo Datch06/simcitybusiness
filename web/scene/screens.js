@@ -6,7 +6,7 @@ const SIDE = { work: 0, wait: 1, ready: 2, idle: 3, off: 4 };
 const FIRST = 5;
 
 export function wrap(g, text, width, maxLines) {
-  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const words = String(text || '').split(/[^\S\u00a0]+/).filter(Boolean);
   const lines = [];
   let line = '';
   for (let w of words) {

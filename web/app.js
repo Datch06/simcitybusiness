@@ -9,7 +9,7 @@ import { createFlat } from './hud/flat.js';
 import { bookmark, toControl, toDesk } from './hud/focus.js';
 import { createGuide } from './hud/guide.js';
 import { failureText } from './hud/forms.js';
-import { locale, packName, setLocale, t } from './hud/i18n.js';
+import { locale, packName, setLocale, t, spaced } from './hud/i18n.js';
 import { followKeyboard } from './hud/keyboard.js';
 import { currentItem, waiting } from './hud/model.js';
 import { createPerson } from './hud/person.js';
@@ -51,7 +51,7 @@ const context = () => {
 
 function toast(text, kind = '', lasts = 3000) {
   const node = h('p', { class: `toast ${kind}`, text });
-  for (const old of [...$('toasts').children]) if (old.textContent === text) old.remove();
+  for (const old of [...$('toasts').children]) if (old.textContent === spaced(text)) old.remove();
   $('toasts').append(node);
   while ($('toasts').children.length > 2) $('toasts').firstChild.remove();
   setTimeout(() => node.remove(), lasts);

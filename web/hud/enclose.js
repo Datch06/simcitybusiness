@@ -12,6 +12,20 @@ const OPEN = /<(\/?)(iframe|frameset|object|applet|portal|fencedframe)(?![\w-])/
 // An address inside the page (#prices) and a picture written in the page itself stay as they are.
 const ADDRESS = /\bhref\s*=\s*["']?\s*(#|data:image\/)?/gi;
 
+// A page of the team, with its words held together. Tags, styles and listings are left as they are written.
+export function heldWords(source, held) {
+  let kept = null;
+  return source.split(/(<[^<>]*>)/).map((part, i) => {
+    if (i % 2) {
+      const tag = /^<(\/?)(style|script|pre|code|textarea)(?![\w-])/i.exec(part);
+      if (tag && !tag[1]) kept ??= tag[2].toLowerCase();
+      else if (tag && tag[2].toLowerCase() === kept) kept = null;
+      return part;
+    }
+    return kept ? part : held(part);
+  }).join('');
+}
+
 export const enclosedPage = (source) => POLICY + source
   .replace(EMPTY, '<meta data-was="$1"')
   .replace(OPEN, '<$1x-$2')

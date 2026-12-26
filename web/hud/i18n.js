@@ -40,6 +40,9 @@ export async function setLocale(locale) {
 
 export const locale = () => current;
 
+// The same rule for what does not come from the files of texts: the team, a piece, the engine.
+export const spaced = (text) => (language(current).spaced ? glue(String(text)) : String(text));
+
 // A pack's own name: its translation when it has one, else English.
 export const packName = (pack) => pack[current]?.name ?? pack.name;
 

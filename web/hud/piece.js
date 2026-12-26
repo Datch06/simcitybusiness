@@ -2,9 +2,9 @@
 // what the boss reads is what the boss approves.
 import { fingerprint, readPiece } from './api.js';
 import { h } from './dom.js';
-import { enclosedDrawing, enclosedPage } from './enclose.js';
+import { enclosedDrawing, enclosedPage, heldWords } from './enclose.js';
 import { beginDrawing, mayDraw } from './frozen.js';
-import { t } from './i18n.js';
+import { spaced, t } from './i18n.js';
 import { inline, parseCsv, parseMarkdown, roomFor } from './text.js';
 
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
@@ -70,12 +70,12 @@ function view(file, bytes, urls, room) {
   }
   if (file.kind === 'other') return h('p', { class: 'muted', text: t('piece.unreadable') });
   const source = new TextDecoder().decode(bytes);
-  if (file.kind === 'html') return shutIn(file.path, enclosedPage(source));
+  if (file.kind === 'html') return shutIn(file.path, enclosedPage(heldWords(source, spaced)));
   if (file.kind === 'markdown') return markdown(source, room);
   if (extension === 'csv') return table(source, room);
   if (source.length > LETTERS) room.cut = true;
   const text = source.slice(0, LETTERS);
-  return file.kind === 'code' ? h('pre', { class: 'code', tabindex: 0, text }) : h('pre', { class: 'plain', text });
+  return file.kind === 'code' ? h('pre', { class: 'code', tabindex: 0, text }) : h('pre', { class: 'plain', text: spaced(text) });
 }
 
 const label = (file) => {

@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { APP_NAME, REPOSITORY, SLUG, VERSION } from '../src/config.js';
+import { makeDisk } from './dmg.js';
 import { makeLinux, unpack } from './linux.js';
 import { identity, makeMsix } from './msix.js';
 import { gameFiles } from './package.js';
@@ -116,10 +117,7 @@ function makeMac(from, work, out, signing) {
 
   const makeImage = () => {
     fs.symlinkSync('/Applications', path.join(stage, 'Applications'));
-    const image = `${out}.dmg`;
-    fs.rmSync(image, { force: true });
-    run('hdiutil', 'create', '-quiet', '-volname', APP_NAME, '-srcfolder', stage, '-format', 'UDZO', '-imagekey', 'zlib-level=9', image);
-    return image;
+    return makeDisk(stage, `${out}.dmg`, { volume: APP_NAME, app: `${APP_NAME}.app`, work });
   };
   if (signing) return signMac(signing, bundle, work, makeImage);
   // Signed by nobody: a Mac refuses to start a program without any seal, and warns the player about this one.

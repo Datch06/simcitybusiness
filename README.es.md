@@ -16,20 +16,22 @@ Dos cosas que conviene saber antes de empezar. **Nadie lo ha jugado todavía en 
 
 ### La aplicación, para Mac, Windows y Linux
 
-Tiene su propia ventana: sin Node.js, sin terminal y sin navegador que abrir. **Todavía no hay ninguna aplicación publicada.** [docs/DESKTOP.md](docs/DESKTOP.md) (en inglés) explica cómo fabricarlas. Estos son los archivos:
+Tiene su propia ventana: sin Node.js, sin terminal y sin navegador que abrir. Descarga el archivo de tu ordenador. [docs/DESKTOP.md](docs/DESKTOP.md) (en inglés) explica cómo se fabrican los archivos.
 
 | Tu ordenador | Archivo |
 |---|---|
-| Mac con chip de Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac con procesador Intel | `SimCityBusiness-mac-intel.dmg` |
-| Windows (un ordenador con procesador ARM usa el mismo archivo) | `SimCityBusiness-windows.exe` |
-| Linux, Intel o AMD: Debian, Ubuntu y similares | `SimCityBusiness-linux.deb` |
-| Linux, Intel o AMD: los demás sistemas | `SimCityBusiness-linux.tar.gz` |
+| Mac con chip de Apple | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac con procesador Intel | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (un ordenador con procesador ARM usa el mismo archivo) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel o AMD: Debian, Ubuntu y similares | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel o AMD: los demás sistemas | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[Todas las versiones y las huellas de los archivos](https://github.com/Datch06/simcitybusiness/releases).
 
 Todavía no hay nada firmado: tu ordenador te avisa la primera vez. Acepta solo un archivo obtenido de este repositorio.
 
 - **Mac:** abre el archivo `.dmg`, arrastra el juego a **Aplicaciones** y ábrelo desde allí. Un mensaje dice que Apple no ha podido verificar el programa. Ciérralo sin pulsar el botón azul, que manda el juego a la papelera. Después abre **Ajustes del Sistema**, **Privacidad y seguridad**, pulsa **Abrir igualmente**, otra vez en la ventana siguiente, y confirma con Touch ID o la contraseña de tu Mac: es normal.
-- **Windows:** abre el archivo. Espera «Windows protegió su PC»: pulsa **Más información** y luego **Ejecutar de todas formas**. **No hemos fotografiado ni probado este aviso.** La instalación no pide administrador.
+- **Windows:** abre el archivo. Espera «Windows protegió su PC»: pulsa **Más información** y luego **Ejecutar de todas formas**. **Hemos visto este aviso en una máquina de GitHub, en inglés, todavía no en un PC de verdad.** La instalación no pide administrador.
 - **Linux:** para el `.deb`, haz doble clic en él, o escribe `sudo apt install ./SimCityBusiness-linux.deb` en una terminal abierta a su lado. Para el `.tar.gz`, descomprímelo donde se vaya a quedar y ejecuta `start.sh`; `add-to-menu.sh` añade el juego a tu menú. En un Ubuntu reciente, el `.tar.gz` pide una vez dos comandos con contraseña de administrador, y dice cuáles. Nada de esto se ha visto en un ordenador de verdad.
 
 Por ahora solo máquinas automáticas han instalado y arrancado la aplicación, en un Mac con chip de Apple y en un Windows con procesador Intel o AMD. El archivo para Mac con Intel nunca se ha arrancado, y el de Windows nunca se ha probado en un procesador ARM. Una máquina de GitHub, con Ubuntu y una pantalla virtual, ha instalado, arrancado y quitado los archivos de Linux. **Nadie los ha probado en un ordenador de verdad**, ni en Debian ni en otro sistema, y no hay ningún archivo publicado para Linux en ARM.

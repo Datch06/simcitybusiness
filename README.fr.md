@@ -16,20 +16,22 @@ Deux choses à savoir avant de commencer. **Personne n'y a encore joué sur un v
 
 ### L’application, pour Mac, Windows et Linux
 
-Elle a sa propre fenêtre : pas de Node.js, pas de terminal, pas de navigateur à ouvrir. **Aucune application n’est encore publiée.** [docs/DESKTOP.md](docs/DESKTOP.md) (en anglais) dit comment les fabriquer. Voici les fichiers :
+Elle a sa propre fenêtre : pas de Node.js, pas de terminal, pas de navigateur à ouvrir. Télécharge le fichier de ton ordinateur. [docs/DESKTOP.md](docs/DESKTOP.md) (en anglais) dit comment les fichiers sont fabriqués.
 
 | Ton ordinateur | Fichier |
 |---|---|
-| Mac avec une puce Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac avec un processeur Intel | `SimCityBusiness-mac-intel.dmg` |
-| Windows (un ordinateur à processeur ARM prend le même fichier) | `SimCityBusiness-windows.exe` |
-| Linux, Intel ou AMD : Debian, Ubuntu et proches | `SimCityBusiness-linux.deb` |
-| Linux, Intel ou AMD : les autres systèmes | `SimCityBusiness-linux.tar.gz` |
+| Mac avec une puce Apple | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac avec un processeur Intel | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (un ordinateur à processeur ARM prend le même fichier) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel ou AMD : Debian, Ubuntu et proches | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel ou AMD : les autres systèmes | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[Toutes les versions, et les empreintes des fichiers](https://github.com/Datch06/simcitybusiness/releases).
 
 Rien n’est encore signé : ton ordinateur t’avertit la première fois. N’accepte qu’un fichier pris dans ce dépôt.
 
 - **Mac :** ouvre le fichier `.dmg`, glisse le jeu dans **Applications** et ouvre-le de là. Un message dit « Apple n’a pas pu confirmer » que le programme est sans danger. Ferme avec **Terminé**, pas avec le bouton bleu : il met le jeu à la corbeille. Ouvre ensuite **Réglages Système**, **Confidentialité et sécurité**, appuie sur **Ouvrir quand même**, puis encore sur **Ouvrir quand même** dans la fenêtre suivante, et confirme avec Touch ID ou le mot de passe de ton Mac : c’est normal.
-- **Windows :** ouvre le fichier. Attends-toi à « Windows a protégé votre ordinateur » : appuie sur **Informations complémentaires**, puis sur **Exécuter quand même**. **Nous n’avons ni photographié ni essayé cet avertissement.** L’installation ne demande pas d’administrateur.
+- **Windows :** ouvre le fichier. Attends-toi à « Windows a protégé votre ordinateur » : appuie sur **Informations complémentaires**, puis sur **Exécuter quand même**. **Nous avons vu cet avertissement sur une machine de GitHub, en anglais, pas encore sur un vrai PC.** L’installation ne demande pas d’administrateur.
 - **Linux :** pour le `.deb`, double-clique dessus, ou tape `sudo apt install ./SimCityBusiness-linux.deb` dans un terminal ouvert à côté. Pour le `.tar.gz`, décompresse-le là où il restera et lance `start.sh` ; `add-to-menu.sh` ajoute le jeu à ton menu. Sur un Ubuntu récent, le `.tar.gz` demande une fois deux commandes avec un mot de passe administrateur, et dit lesquelles. Rien de cela n’a été vu sur un vrai ordinateur.
 
 Pour l’instant, seules des machines automatiques ont installé et lancé l’application, sur un Mac à puce Apple et sur un Windows à processeur Intel ou AMD. Le fichier pour Mac Intel n’a jamais été lancé, et celui de Windows n’a jamais été essayé sur un processeur ARM. Une machine de GitHub, sous Ubuntu avec un écran virtuel, a installé, lancé et retiré les fichiers Linux. **Personne ne les a essayés sur un vrai ordinateur**, ni sur Debian ni sur un autre système, et aucun fichier n’est publié pour Linux sur ARM.

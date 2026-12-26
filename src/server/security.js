@@ -7,9 +7,18 @@ export const BODY_LIMIT = 256 * 1024;
 // A mission may come with its files. In JSON, one byte of text takes six at most.
 export const MISSION_BODY_LIMIT = BODY_LIMIT + 6 * ATTACH.files * ATTACH.bytes;
 
+// A key and nothing else.
+export const KEY_BODY_LIMIT = 4 * 1024;
+
 export const newToken = () => crypto.randomBytes(32).toString('hex');
 
-const allowedHosts = (port) => [`127.0.0.1:${port}`, `localhost:${port}`];
+// In a time that does not tell how much of it was right.
+export function sameText(given, wanted) {
+  const [a, b] = [Buffer.from(given), Buffer.from(wanted)];
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+const allowedHosts =(port) => [`127.0.0.1:${port}`, `localhost:${port}`];
 
 // A page of another site can point its own name at 127.0.0.1: the Host header gives it away.
 export function checkHost(req, port) {
@@ -21,9 +30,7 @@ export function checkWrite(req, token) {
   if (req.headers.origin?.toLowerCase() !== `http://${req.headers.host.toLowerCase()}`) {
     throw new GameError('bad_origin', 'Writes are only accepted from the game page.', 403);
   }
-  const given = Buffer.from(String(req.headers[TOKEN_HEADER] ?? ''));
-  const wanted = Buffer.from(token);
-  if (given.length !== wanted.length || !crypto.timingSafeEqual(given, wanted)) {
+  if (!sameText(String(req.headers[TOKEN_HEADER] ?? ''), token)) {
     throw new GameError('bad_token', 'Missing or wrong token. Reload the page.', 403);
   }
 }

@@ -25,7 +25,7 @@ export function worstCase(body, { tokens = null, searches = 0, searchTokens = 0,
 
 // -> { message, capped } , or when nothing was sent { short: 'budget_mission' | 'budget_day', needUsd },
 // or { short: HELD } once all real work is paused: what is on its way ends, nothing more leaves.
-export async function paidRequest({ send, key, meter, signal, body, onWait, tokens = null, searches = 0, searchTokens = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
+export async function paidRequest({ send, key, meter, signal, body, onWait, recheck, tokens = null, searches = 0, searchTokens = 0, cap = MAX_TOKENS, floor = MIN_TOKENS }) {
   if (meter.halted?.()) return { short: HELD };
   const fixed = worstCase(body, { tokens, searches, searchTokens, output: 0 });
   const price = outputPrice(body.model, inputBound(body, tokens));
@@ -40,7 +40,7 @@ export async function paidRequest({ send, key, meter, signal, body, onWait, toke
   const stopped = () => hold.settle(worst, { estimated: true });
   signal.addEventListener('abort', stopped, { once: true });
   try {
-    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait, halted: meter.halted });
+    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait, halted: meter.halted, recheck });
     hold.settle(costOf(body.model, message.usage));
     return { message, capped: maxTokens < cap };
   } catch (error) {

@@ -1,0 +1,12 @@
+{
+  "write-message": {"title":"Eine Nachricht schreiben","about":"Eine E-Mail oder ein Brief, der zur Sache kommt.","cues":["schreib* nachricht*","schreib* e mail*","schreib* email*","schreib* mail*","schreib* brief*","nachricht an","e mail an","email an","mail an","brief an","beantworte* e mail*","beantworte* nachricht*"]},
+  "unhappy-customer": {"title":"Unzufriedenen Kunden antworten","about":"Eine ruhige Antwort auf Beschwerde oder schlechte Bewertung.","cues":["beschwerde*","reklamation*","unzufrieden* kund*","verarger* kund*","unzufrieden* gast*","negative bewertung*","schlechte bewertung*"]},
+  "summarize": {"title":"Ein Dokument zusammenfassen","about":"Das Wesentliche eines langen Textes, ohne Zutaten.","cues":["zusammenfass*","zusammengefasst","fass* zusammen"]},
+  "proofread": {"title":"Korrekturlesen","about":"Fehler raus, der Ton des Autors bleibt.","cues":["korrektur*","korrigier*","lektorat","lektorier*","rechtschreib*","tippfehler"]},
+  "translate": {"title":"Übersetzen","about":"Sinn und Ton übertragen, Namen und Zahlen bleiben.","cues":["ubersetz*"]},
+  "compare-offers": {"title":"Angebote vergleichen","about":"Angebote nebeneinander, um zu wählen.","cues":["vergleich*"]},
+  "make-table": {"title":"Eine Tabelle erstellen","about":"Eine Zeile je Eintrag, eine Angabe je Feld.","cues":["tabelle*"]},
+  "prepare-quote": {"title":"Ein Angebot erstellen","about":"Posten für Posten, nie ein erfundener Preis.","cues":["angebot erstell*","erstell* angebot*","schreib* angebot*","angebot fur","kostenvoranschlag*"]},
+  "simple-web-page": {"title":"Eine einfache Webseite bauen","about":"Eine Seite, die sich am Handy gut liest.","cues":["webseite*","internetseite*","landingpage*","landing page*","html seite*"]},
+  "meeting-minutes": {"title":"Ein Besprechungsprotokoll schreiben","about":"Beschlüsse, wer was macht und bis wann.","cues":["protokoll*","besprechungsprotokoll*","sitzungsprotokoll*","meetingprotokoll*","besprechungsnotiz*"]}
+}

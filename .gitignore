@@ -6,3 +6,7 @@ node_modules/
 /tmp/
 .env*
 /dist-web/
+/dist-package/
+/phone/android/.gradle/
+/phone/android/app/build/
+/dist-phone/

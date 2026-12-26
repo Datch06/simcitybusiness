@@ -1,0 +1,12 @@
+{
+  "write-message": {"title":"Scrivere un messaggio","about":"Un’e-mail o una lettera che va al punto.","cues":["scriv* messaggi*","scriv* mail","scriv* e mail","scriv* email","scriv* letter*","messaggio a","mail a","email a","lettera a","rispond* mail","rispond* messaggi*"]},
+  "unhappy-customer": {"title":"Rispondere a un cliente scontento","about":"Una risposta calma a un reclamo o a una brutta recensione.","cues":["reclamo","reclami","lamentel*","client* scontent*","client* arrabbiat*","client* insoddisfatt*","recensione negativa","recensioni negative"]},
+  "summarize": {"title":"Riassumere un documento","about":"L’essenziale di un testo lungo, senza aggiungere nulla.","cues":["riassum*","riassunt*","sintesi","sintetizza*"]},
+  "proofread": {"title":"Rileggere e correggere","about":"Via gli errori, la voce dell’autore resta.","cues":["corregg*","correzion*","rileggi*","revisiona*","refusi","ortografia"]},
+  "translate": {"title":"Tradurre","about":"Senso e tono conservati, nomi e cifre intatti.","cues":["traduc*","traduzion*","tradurre"]},
+  "compare-offers": {"title":"Confrontare offerte","about":"Preventivi fianco a fianco, per scegliere.","cues":["confront*","paragon*","compara*"]},
+  "make-table": {"title":"Fare una tabella","about":"Una riga per voce, un dato per casella.","cues":["tabell*","foglio di calcolo"]},
+  "prepare-quote": {"title":"Preparare un preventivo","about":"Voce per voce, senza mai inventare un prezzo.","cues":["preventivo","preventivi"]},
+  "simple-web-page": {"title":"Fare una pagina web semplice","about":"Una pagina che si legge bene sul telefono.","cues":["pagina web","pagina html","pagina internet","sito semplice"]},
+  "meeting-minutes": {"title":"Preparare il verbale di riunione","about":"Le decisioni, chi fa cosa ed entro quando.","cues":["verbale*","resoconto riunione","appunti riunione","riassunto riunione"]}
+}

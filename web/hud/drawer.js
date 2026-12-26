@@ -1,20 +1,26 @@
-// The office book: journal, team, regular tasks, goals, decor, packs, house rules, settings. Out of the way until asked for.
-import { api } from './api.js';
+// The office book: journal, team, know-how, regular tasks, goals, decor, packs, market, house rules, settings. Out of the way until asked for.
+import { api, edition } from './api.js';
 import { h, swap } from './dom.js';
 import { toControl } from './focus.js';
 import { has, number, t } from './i18n.js';
 import { road } from './levels.js';
+import { createMarket } from './market.js';
 import { createOptions } from './options.js';
 import { createPacks } from './packs.js';
 import { createRounds } from './rounds.js';
 import { createSettings } from './settings.js';
+import { createSkills } from './skills.js';
 import { createTeam } from './team.js';
 
-const TABS = ['journal', 'team', 'rounds', 'goals', 'decor', 'packs', 'rules', 'settings'];
+// Know-how only serves real work: a page that cannot do any has no tab for it.
+const TABS = ['journal', 'team', 'skills', 'rounds', 'goals', 'decor', 'packs', 'market', 'rules', 'settings']
+  .filter((name) => name !== 'skills' || edition.realWork);
 
 export function createDrawer(actions) {
   const el = h('section', { class: 'sheetview drawer' });
   let tab = 'journal';
+  // No market tab until the game says it has a market.
+  let tabs = TABS.filter((name) => name !== 'market');
   let signature = '';
   let items = null;
   let roomId = null;
@@ -24,14 +30,19 @@ export function createDrawer(actions) {
   // Panels with forms redraw only when what they show moves, so typing is not disturbed.
   const forms = {
     team: createTeam(actions, redraw, options),
+    skills: createSkills(actions, redraw),
     rounds: createRounds(actions, redraw),
     packs: createPacks(actions, redraw),
+    market: createMarket(actions, redraw),
     settings: createSettings(actions, redraw, options),
   };
 
   function choose(name) {
+    forms.settings.leave();
     tab = name;
     if (name === 'decor') items = null;
+    // The balance is the server's: asked for again each time the market is opened.
+    if (name === 'market') forms.market.reset();
     if (name === 'settings') actions.sync();
     actions.refresh();
   }
@@ -39,11 +50,11 @@ export function createDrawer(actions) {
   // In a row of tabs, the arrows go from one to the next: only the open one is a stop of the Tab key.
   function arrows(event) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    const to = step ? (TABS.indexOf(tab) + step + TABS.length) % TABS.length
-      : { Home: 0, End: TABS.length - 1 }[event.key];
+    const to = step ? (tabs.indexOf(tab) + step + tabs.length) % tabs.length
+      : { Home: 0, End: tabs.length - 1 }[event.key];
     if (to === undefined) return;
     event.preventDefault();
-    choose(TABS[to]);
+    choose(tabs[to]);
     toControl(`tab${tab}`, el);
   }
 
@@ -126,6 +137,7 @@ export function createDrawer(actions) {
     escape: () => Boolean(forms[tab]?.escape?.()),
     update(ctx) {
       const { state } = ctx;
+      tabs = TABS.filter((name) => name !== 'market' || state.market);
       const form = forms[tab];
       const next = JSON.stringify([ctx.locale, tab, form ? form.key(state) : state.seq, items?.length, version]);
       if (next === signature) return;
@@ -136,7 +148,7 @@ export function createDrawer(actions) {
       content.dataset.tab = tab;
       swap(el,
         h('div', { class: 'bar' }, h('button', { type: 'button', class: 'link', 'data-f': 'back', onclick: actions.close, text: t('back') })),
-        h('div', { class: 'tabs', role: 'tablist', onkeydown: arrows }, TABS.map((name) => h('button', {
+        h('div', { class: 'tabs', role: 'tablist', onkeydown: arrows }, tabs.map((name) => h('button', {
           type: 'button', role: 'tab', id: `tab-${name}`, 'data-f': `tab${name}`, 'aria-controls': 'tabpanel',
           'aria-selected': String(name === tab), tabindex: name === tab ? 0 : -1, onclick: () => choose(name), text: t(`tab.${name}`),
         }))),

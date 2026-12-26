@@ -14,6 +14,36 @@ Dos cosas que conviene saber antes de empezar. **Nadie lo ha jugado todavía en 
 
 ## Empezar en dos minutos
 
+### La aplicación, para Mac, Windows y Linux
+
+Tiene su propia ventana: sin Node.js, sin terminal y sin navegador que abrir. **Todavía no hay ninguna aplicación publicada.** [docs/DESKTOP.md](docs/DESKTOP.md) (en inglés) explica cómo fabricarlas. Estos son los archivos:
+
+| Tu ordenador | Archivo |
+|---|---|
+| Mac con chip de Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
+| Mac con procesador Intel | `SimCityBusiness-mac-intel.dmg` |
+| Windows (un ordenador con procesador ARM usa el mismo archivo) | `SimCityBusiness-windows.exe` |
+| Linux, Intel o AMD: Debian, Ubuntu y similares | `SimCityBusiness-linux.deb` |
+| Linux, Intel o AMD: los demás sistemas | `SimCityBusiness-linux.tar.gz` |
+
+Todavía no hay nada firmado: tu ordenador te avisa la primera vez. Acepta solo un archivo obtenido de este repositorio.
+
+- **Mac:** abre el archivo `.dmg`, arrastra el juego a **Aplicaciones** y ábrelo desde allí. Un mensaje dice que Apple no ha podido verificar el programa. Ciérralo sin pulsar el botón azul, que manda el juego a la papelera. Después abre **Ajustes del Sistema**, **Privacidad y seguridad**, pulsa **Abrir igualmente**, otra vez en la ventana siguiente, y confirma con Touch ID o la contraseña de tu Mac: es normal.
+- **Windows:** abre el archivo. Espera «Windows protegió su PC»: pulsa **Más información** y luego **Ejecutar de todas formas**. **No hemos fotografiado ni probado este aviso.** La instalación no pide administrador.
+- **Linux:** para el `.deb`, haz doble clic en él, o escribe `sudo apt install ./SimCityBusiness-linux.deb` en una terminal abierta a su lado. Para el `.tar.gz`, descomprímelo donde se vaya a quedar y ejecuta `start.sh`; `add-to-menu.sh` añade el juego a tu menú. En un Ubuntu reciente, el `.tar.gz` pide una vez dos comandos con contraseña de administrador, y dice cuáles. Nada de esto se ha visto en un ordenador de verdad.
+
+Por ahora solo máquinas automáticas han instalado y arrancado la aplicación, en un Mac con chip de Apple y en un Windows con procesador Intel o AMD. El archivo para Mac con Intel nunca se ha arrancado, y el de Windows nunca se ha probado en un procesador ARM. Una máquina de GitHub, con Ubuntu y una pantalla virtual, ha instalado, arrancado y quitado los archivos de Linux. **Nadie los ha probado en un ordenador de verdad**, ni en Debian ni en otro sistema, y no hay ningún archivo publicado para Linux en ARM.
+
+**Una versión nueva:** elige **Buscar una versión nueva** en el menú (en Windows y Linux, pulsa Alt para verlo): se abre la página de las versiones. Instala el archivo nuevo encima del anterior: tu partida no está dentro del programa, así que se queda.
+
+**Dónde se guarda tu partida:** en `~/.simcitybusiness/demo` en Mac, `%USERPROFILE%\.simcitybusiness\demo` en Windows, con tu clave de API si has dado una. La aplicación se queda en esa carpeta, también para el trabajo real.
+
+**Para quitar el juego:** en Mac, mueve `SimCityBusiness.app` de Aplicaciones a la Papelera. En Windows, abre **Configuración**, **Aplicaciones**, busca <!-- name -->SimCityBusiness<!-- /name --> y elige **Desinstalar**. Tu partida se queda. Para borrarla también, elimina la carpeta `.simcitybusiness` de tu carpeta personal. La ventana guarda además sus propios ajustes en `~/Library/Application Support/SimCityBusiness` o `%APPDATA%\SimCityBusiness`. En Linux, con el `.deb`, `sudo apt remove simcitybusiness`; con el `.tar.gz`, ejecuta `add-to-menu.sh --remove` y luego elimina su carpeta. Allí la partida también está en `~/.simcitybusiness/demo`, y los ajustes de la ventana en `~/.config/SimCityBusiness`.
+
+**En un teléfono:** la demostración como página web ([más abajo](#la-demostración-como-página-web)) está en línea: [simcitybusiness.com/play](https://simcitybusiness.com/play/). Un teléfono no ejecuta los agentes.
+
+### Con Node.js, sin la aplicación
+
 Necesitas [Node.js](https://nodejs.org/) 20 o posterior. El juego en sí no tiene nada que instalar.
 
 ### Sin git, con doble clic
@@ -26,7 +56,7 @@ Se abre una ventana de texto y después tu navegador, con la demostración. Al c
 
 Puede que tu ordenador te avise, porque estos archivos vienen de internet y no están firmados. **Este camino del doble clic todavía no se ha probado en un ordenador de verdad**, y en el tuyo las palabras pueden ser otras:
 
-- **Mac:** cierra el aviso, abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, y pulsa **Abrir igualmente**. macOS te pide entonces la contraseña de tu ordenador: es normal. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
+- **Mac:** cierra el aviso sin pulsar el botón azul, que manda el archivo a la papelera. Abre **Ajustes del Sistema**, luego **Privacidad y seguridad**, pulsa **Abrir igualmente** y otra vez en la ventana siguiente. macOS te pide entonces Touch ID o la contraseña de tu ordenador: es normal. En un macOS más antiguo, haz clic derecho sobre el archivo, elige **Abrir** y otra vez **Abrir**.
 - **Windows:** en «Windows protegió su PC», pulsa **Más información** y luego **Ejecutar de todas formas**. En «Abrir archivo - Advertencia de seguridad», pulsa **Ejecutar**.
 
 Acepta solo si la copia la has descargado tú de este repositorio.
@@ -47,7 +77,9 @@ Pulsa Ctrl+C en la terminal para parar. `--lang es` crea una empresa de demostra
 
 ### Después
 
-Tu navegador se abre en una pequeña empresa que ya está trabajando. Si no, abre la dirección que aparece en la ventana de texto o en la terminal.
+Tu navegador se abre en una pequeña empresa que ya está trabajando. Si no, copia en él la dirección entera que aparece en la ventana de texto o en la terminal.
+
+**Esa dirección es tu entrada.** Termina con un secreto de tu ordenador: no la compartas. Deja entrar a tu navegador y luego desaparece de la barra de direcciones. A partir de ahí basta `http://127.0.0.1:4870/` (con el puerto que aparece) en ese navegador: guárdala en favoritos si quieres, sigue funcionando después de reiniciar. Un navegador al que nunca se dejó entrar solo recibe una página que pide abrir el juego desde su ventana. Un navegador que olvida las cookies al cerrarse, o una ventana privada, necesita otra vez la dirección entera. En Linux, si tu navegador es un «snap» (Firefox en Ubuntu), copia la dirección entera la primera vez: el juego no puede hacerlo entrar por sí solo. Lo que esto no protege está en [SECURITY.md](SECURITY.md#known-limits) (en inglés).
 
 **La demostración no necesita IA, ni clave, ni cuenta, ni red.** Su trabajo es texto de ejemplo, hecho para enseñar cómo se juega.
 
@@ -82,7 +114,7 @@ El juego puede llamar a la API de Anthropic con **tu** clave. En ese caso, Anthr
 
 | Encargo | Contado por el juego | Tiempo |
 |---|---|---|
-| Una ficha de producto corta y luego una corrección | 0,10 $ | 18 s y luego 10 s |
+| Una ficha de producto corta y luego una corrección | 0,11 $ | 18 s y luego 10 s |
 | Una web de una página para un puesto de mercado | 0,15 $ | 41 s |
 | Una tabla de precios, con búsquedas en la web | 0,39 $ | 55 s |
 | Una tarjeta de Navidad, con una pregunta a dirección | 0,06 $ | 21 s, sin contar la espera de la respuesta |
@@ -95,6 +127,8 @@ Escribe estos dos comandos en una terminal abierta en la carpeta del juego (sin 
 node bin/cli.js key
 node bin/cli.js
 ```
+
+También puedes pegar la clave en la página, en un campo oculto. La primera vez, la persona de recepción te hace las preguntas una a una: demostración o trabajo real, nombre de la empresa, clave, lo que el equipo puede leer y límite de gasto. Para volver: **La libreta**, **Ajustes**, **Accesos y útiles**. Estas preguntas todavía no se han probado en un navegador de verdad.
 
 El primer comando pide la clave sin mostrarla. El segundo abre tu propia empresa, aparte de la demostración. Su página toma el idioma de tu navegador.
 En el juego, abre **La libreta**, luego **Ajustes**, y elige **Trabajo real**. El juego dice qué se envía, cuánto suele costar un encargo y dónde se detiene, y espera tu sí.
@@ -118,7 +152,8 @@ Una búsqueda en la web cuesta 0,01 $. Precios leídos el 24/12/2026 en la [pág
 ## Dónde se quedan tus datos
 
 - Todo se escribe en `~/.simcitybusiness`, en tu carpeta personal. La demostración usa `~/.simcitybusiness/demo`. Con `--data CARPETA`, o con la variable `SIMCITYBUSINESS_DATA`, se elige otra: la demostración queda entonces en su subcarpeta `demo`.
-- Tu clave está en el archivo `key` de esa carpeta. En Mac y Linux solo la puedes leer tú; en Windows, el juego no fija ni comprueba quién puede leerla. La página nunca la recibe.
+- Tu clave está en el archivo `key` de esa carpeta. En Mac y Linux solo la puedes leer tú; en Windows, el juego no fija ni comprueba quién puede leerla. Si la pegas en la página, va una sola vez al juego de tu ordenador, que la escribe en ese archivo: el juego nunca la devuelve a la página ni la pone en su estado, su diario, sus mensajes o sus archivos guardados. Un gestor de contraseñas o tu navegador podrían ofrecerse a guardar lo que pegas.
+- El archivo `page-secret` de esa carpeta es lo que deja entrar a un navegador en tu juego. No lo compartas.
 - Cuando la variable `ANTHROPIC_API_KEY` está definida, se usa en lugar de ese archivo. `node bin/cli.js key --forget` borra el archivo.
 - Con la demostración, nada sale de tu ordenador.
 - Con el trabajo real, se envía a Anthropic lo que el empleado necesita (el encargo, sus archivos, los que hayas adjuntado, tus normas de la casa).
@@ -145,7 +180,7 @@ node bin/cli.js open ARCHIVO
 
 Este comando nunca sustituye una empresa que ya tengas: añade `--data CARPETA` para abrir la otra al lado. Para volver más tarde a esa empresa, ejecuta `node bin/cli.js` (con el mismo `--data` si lo diste): el doble clic abre la demostración, que va aparte.
 
-El juego instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo» y «Abrir una partida». Al abrir desde ahí, antes se copia tu empresa a la carpeta `backups` de tus datos. En un archivo solo cabe una demostración: después de hacer trabajo real, cierra el juego y copia su carpeta, sin el archivo `key`, que contiene tu clave de API.
+El juego instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo» y «Abrir una partida». Al abrir desde ahí, antes se copia tu empresa a la carpeta `backups` de tus datos. En un archivo solo cabe una demostración: después de hacer trabajo real, cierra el juego y copia su carpeta, sin los archivos `key`, que contiene tu clave de API, y `page-secret`, que abre tu juego.
 
 ## Lo que no hace
 
@@ -153,7 +188,7 @@ El juego instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo»
 - No pueden ejecutar comandos en tu ordenador.
 - Cerrado, no trabaja. Una tarea periódica cuya hora ya pasó se ejecuta si abres el juego más tarde ese mismo día; los días perdidos no se recuperan.
 - Sin acceso desde el móvil, sin cuentas, sin juego en equipo.
-- De momento solo se ha probado en macOS.
+- Una persona solo lo ha probado en Mac. En Windows solo lo han arrancado máquinas automáticas.
 
 ## Escribir un pack
 

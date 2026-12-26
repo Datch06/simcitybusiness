@@ -3,15 +3,15 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { APP_NAME, DEFAULT_PORT, dataDir } from '../src/config.js';
-import { diskReason } from '../src/core/disk.js';
 import { startGame } from '../src/game.js';
+import { startTrouble } from '../src/start-trouble.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import demo from '../src/engines/demo.js';
 import { LOCALES, readTexts, t } from '../src/i18n/index.js';
 import { findLanguage, languageOfSystem } from '../web/languages.js';
 const help = () => t(locale, 'cli.help', { languages: LOCALES.join('|') });
-import { keyCommand } from '../src/key-command.js';
-import { browserCommand } from '../src/open-browser.js';
+import { DEMO_DIR, keyCommand } from '../src/key-command.js';
+import { browserCommand, browserTarget } from '../src/open-browser.js';
 import { openSaveFile } from '../src/save-file.js';
 
 let locale = languageOfSystem(Intl.DateTimeFormat().resolvedOptions().locale);
@@ -68,18 +68,19 @@ async function main() {
 
   // The demo keeps its own folder, away from a real company.
   const base = dataDir(values.data);
-  const dir = values.demo ? path.join(base, 'demo') : base;
+  const dir = values.demo ? path.join(base, DEMO_DIR) : base;
   if (opening) openFile(opening, dir);
   const game = await startGame({
     dir,
+    doorDir: base,
     port,
     runner: { chiefDelayMs: 3000 / speed },
     prepare: values.demo ? (company) => prepareDemo(company, locale) : undefined,
   });
-  console.log(t(locale, 'cli.ready', { app: APP_NAME, url: game.url }));
+  console.log(t(locale, 'cli.ready', { app: APP_NAME, url: game.link }));
   const { repaired } = game.company;
   if (repaired) console.log(t(locale, 'cli.repaired', { n: repaired.lost, file: path.join(dir, repaired.copy) }));
-  if (!values['no-open']) openBrowser(game.url);
+  if (!values['no-open']) openBrowser(browserTarget(game));
 
   let closing = false;
   const shutdown = async () => {
@@ -94,7 +95,7 @@ async function main() {
 }
 
 main().catch((error) => {
-  const disk = diskReason(error);
-  console.error(`${APP_NAME}: ${disk ? t(locale, `cli.${disk}`) : error.message}`);
+  const said = error.code === 'locked' ? t(locale, 'cli.locked', { app: APP_NAME, dir: error.dir }) : startTrouble(locale, error);
+  console.error(`${APP_NAME}: ${said ?? error.message}`);
   process.exit(1);
 });

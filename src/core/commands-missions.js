@@ -33,6 +33,22 @@ function pickEmployee(company, title, brief, roomId) {
   return ranked[0].e;
 }
 
+// Folders of the computer are given job by job, by the boss, and only to real work.
+function grantFolders(company, ids, from) {
+  if (ids === undefined) return [];
+  if (!Array.isArray(ids)) throw new GameError('invalid', '"folders" is a list.');
+  if (!ids.length) return [];
+  if (from !== 'boss' || company.state.settings.engine !== 'api' || !company.folders) {
+    throw new GameError('folder_demo', 'Only real work can read a folder.', 409);
+  }
+  const open = company.folders.list();
+  return [...new Set(ids)].map((id) => {
+    const found = open.find((f) => f.id === id);
+    if (!found) throw new GameError('folder_closed', 'This folder is not open any more.', 409);
+    return { id, name: found.name };
+  });
+}
+
 export function createMission(company, input, from = 'boss') {
   const state = requireCompany(company);
   const title = text(input.title, 'title', { max: 140 });
@@ -42,11 +58,14 @@ export function createMission(company, input, from = 'boss') {
     ? find(state.employees, input.employeeId, 'employee')
     : pickEmployee(company, title, brief, input.roomId);
   const files = checkFiles(input.files);
+  const folders = grantFolders(company, input.folders, from);
   const mission = {
     id: company.newId('m'), title, brief, employeeId: employee.id, roomId: employee.roomId, from,
     engine: state.settings.engine,
     // Kept on the job: its price stays of its kind, even once the person has left.
-    web: searchesWeb(roleFor(roles(company.dir, state), employee)),
+    // Never with a folder open: nothing read on the computer can leave in a search.
+    web: !folders.length && searchesWeb(roleFor(roles(company.dir, state), employee)),
+    ...(folders.length && { folders }),
     // The journal keeps their names and seals, not what they say.
     ...(files.length && { attached: files.map(({ data, ...file }) => file) }),
   };
@@ -89,19 +108,21 @@ export function answerQuestion(company, id, input) {
   // Long enough to paste a price list or some notes. A document is not a house rule.
   const answer = text(input.text, 'text', { max: 8000 });
   let ruleId = null;
-  if (input.remember === true && answer.length <= 2000) {
+  // The question of a job that reads folders may quote them: it does not follow the team into other jobs.
+  const { folders } = find(state.missions, question.missionId, 'mission');
+  if (input.remember === true && answer.length <= 2000 && !folders) {
     ruleId = company.newId('rule');
     company.emit('rule.added', { rule: { id: ruleId, text: ruleText(question.text, answer), roomId: null } });
   }
   company.emit('question.answered', { id, by: 'boss', text: answer, ruleId });
 }
 
-export function submitDelivery(company, mission, { title, summary, session, flaw, checks, review }, files) {
+export function submitDelivery(company, mission, { title, summary, session, flaw, checks, review, read }, files) {
   const version = company.state.deliveries.filter((d) => d.missionId === mission.id).length + 1;
   company.emit('delivery.submitted', {
     id: company.newId('d'), missionId: mission.id, employeeId: mission.employeeId, version,
     title, summary, files, seal: sealOf(files), session, ...(flaw && { flaw }),
-    ...(checks?.length && { checks }), ...(review && { review }),
+    ...(checks?.length && { checks }), ...(review && { review }), ...(read?.length && { read }),
   });
 }
 

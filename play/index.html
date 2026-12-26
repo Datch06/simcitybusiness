@@ -9,12 +9,21 @@
   <title>{{=play.title}}</title>
   <meta name="description" content="{{=play.about}}">
   <meta name="app-name" content="{{name}}">
+  <meta name="theme-color" content="#e9d9bf" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#241a14" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="{{name}}">
+  <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{=play.title}}">
   <meta property="og:description" content="{{=play.about}}">
   <meta name="twitter:card" content="summary_large_image">
 {{addresses}}
 {{icon}}
+  <link rel="manifest" href="./{{folder}}/{{manifest}}">
+  <link rel="apple-touch-icon" href="./{{folder}}/play/icons/apple-touch.png">
   <script>{{first}}</script>
   <script type="importmap">{{imports}}</script>
   <link rel="stylesheet" href="./{{folder}}/web/hud/style.css">
@@ -40,16 +49,34 @@
     <p class="promise">{{play.promise}}</p>
     <p class="trouble" data-when="failed" role="alert" hidden>{{play.failed}}</p>
     <p class="trouble" data-when="damaged" role="alert" hidden>{{play.damaged}}</p>
+    <p class="trouble" data-when="newer" role="alert" hidden>{{play.newer}}</p>
     <button type="button" id="play" class="primary">
       <span data-when="start">{{play.start}}</span>
       <span data-when="resume" hidden>{{play.resume}}</span>
       <span data-when="opening" hidden>{{play.opening}}</span>
       <span data-when="failed" hidden>{{play.start}}</span>
       <span data-when="damaged" hidden>{{play.restart}}</span>
+      <span data-when="newer" hidden>{{play.start}}</span>
     </button>
     <p class="muted" id="door-free">{{play.free}}</p>
     <p class="muted" id="door-no-keep" hidden>{{play.noKeep}}</p>
     <label data-when="start"><span class="sr">{{label}}</span><select id="language">{{choices}}</select></label>
+    <div id="phone" hidden>
+      <div id="invite" class="box" hidden>
+        <p data-phone="android"><button type="button" id="invite-yes" class="soft">{{play.add}}</button></p>
+        <div data-phone="ios">
+          <p><strong>{{play.add}}</strong></p>
+          <ol>
+            <li>{{play.addShare}}</li>
+            <li>{{play.addHome}}</li>
+          </ol>
+          <p class="muted">{{play.addApart}}</p>
+        </div>
+        <p data-phone="other">{{play.addSafari}}</p>
+        <button type="button" id="invite-no" class="link">{{play.addNo}}</button>
+      </div>
+      <p class="phone-note">{{play.phone}}</p>
+    </div>
   </main>
   <div id="moved" role="alertdialog" aria-labelledby="moved-title" aria-describedby="moved-why" hidden>
     <div class="box">

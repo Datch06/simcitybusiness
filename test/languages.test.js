@@ -25,13 +25,13 @@ import { demoAt, setup, tempDir, until } from '../scripts/testing.js';
 
 // What is rightly the same as in English: names, borrowed words, and lines that hold no word of their own.
 const SAME_AS_ENGLISH = {
-  fr: ['{name}: {why}', '{title}: {reason}', 'Version {n}.', 'Auto', 'Code', 'Document', 'Journal', 'Badges', 'Packs',
-    'Studio', 'Cactus', 'Monstera', 'Globe', 'Aquarium', '## Brief', '## Question', 'Rosie', 'Turbo'],
+  fr: ['Question', '{name}: {why}', '{title}: {reason}', 'Version {n}.', 'Auto', 'Code', 'Document', 'Journal', 'Badges', 'Packs',
+    'Studio', 'Cactus', 'Monstera', 'Globe', 'Aquarium', '## Brief', '## Question', 'Rosie', 'Turbo', 'Documents'],
   es: ['{name}: {why}', '{title}: {reason}', 'Auto', 'Color', 'Packs', 'Monstera', 'Turbo'],
   de: ['{name}: {why}', '{title}: {reason}', 'Version {n}.', 'Auto', 'Code', 'Text', 'Team', 'Level {n}', 'Level 3', 'Level {n}: {what}', 'Level {n}: {what}.', 'Level {n}!', 'Super', 'Webdesign',
-    'Monstera', 'Whiteboard', 'Bonsai', 'Sofa', 'Aquarium', 'Jukebox', 'Turbo'],
+    'Monstera', 'Whiteboard', 'Bonsai', 'Sofa', 'Aquarium', 'Jukebox', 'Turbo', 'Desktop', 'Downloads'],
   it: ['{name}: {why}', '{title}: {reason}', 'Auto', 'File', 'Cactus', 'Monstera', 'Bonsai', 'Jukebox', 'Turbo'],
-  'pt-BR': ['{name}: {why}', '{title}: {reason}', 'Auto', 'Bonsai', 'Jukebox', 'Turbo'],
+  'pt-BR': ['{name}: {why}', '{title}: {reason}', 'Auto', 'Bonsai', 'Jukebox', 'Turbo', 'Downloads'],
 };
 // And in the pieces of work: numbers, team names and code that no language changes.
 const UNCHANGED = ['const MAX = 12;', 'Total,65', 'Total,92', 'Total,122', 'Total,245', 'Total,,,1186', "'Mateo', 'Priya'", "'Mateo', 'Mateo'", 'A,120,720,840', 'B,300,504,804'];
@@ -60,7 +60,7 @@ function same(english, translated, code, where) {
 const isPlural = (key) => /\.(zero|one|two|few|many|other)$/.test(key);
 
 test('the page and the terminal have every text, with the same blanks, in every language', () => {
-  for (const file of [(c) => `web/i18n/${c}.json`, (c) => `src/i18n/${c}.json`]) {
+  for (const file of [(c) => `web/i18n/${c}.json`, (c) => `web/i18n/market/${c}.json`, (c) => `web/i18n/phone/${c}.json`, (c) => `src/i18n/${c}.json`]) {
     const english = load(file('en'));
     for (const code of TRANSLATIONS) {
       const table = load(file(code));
@@ -82,6 +82,21 @@ test('the trades, rooms and decorations have their names in every language', () 
     }
     // The reception compares words without their accents.
     for (const { keywords } of Object.values(table.roles)) for (const word of keywords) assert.match(word, /^[a-z]+$/, `${code} keyword ${word}`);
+  }
+});
+
+test('the sheets of know-how have their names in every language, and words that call for them', () => {
+  const english = load('skills/en.json');
+  for (const code of TRANSLATIONS) {
+    const table = load(`skills/${code}.json`);
+    assert.deepEqual(Object.keys(table), Object.keys(english), `${code} skills`);
+    for (const [id, { title, about, cues }] of Object.entries(table)) {
+      same(english[id].title, title, code, `${id} title`);
+      same(english[id].about, about, code, `${id} about`);
+      assert.ok(cues.length, `${code} ${id}: no cue`);
+      // Compared without accents, like the words of the reception.
+      for (const cue of cues) assert.match(cue, /^[a-z]+\*?( [a-z]+\*?)*$/, `${code} cue ${cue}`);
+    }
   }
 });
 
@@ -193,7 +208,8 @@ test('the four packs are complete in every language', () => {
 });
 
 test('buttons and titles are at most 30% longer than in French', () => {
-  const french = load('web/i18n/fr.json');
+  const page = (code) => ({ ...load(`web/i18n/${code}.json`), ...load(`web/i18n/market/${code}.json`) });
+  const french = page('fr');
   // The texts the code puts on a button, a title, a heading or a label, and the families built from a name.
   const sources = ['web/app.js', 'play/keeping.js', ...fs.readdirSync(path.join(ROOT, 'web/hud')).map((f) => `web/hud/${f}`)];
   const used = new Set(sources.flatMap((file) => read(file).split('\n').filter((line) => /button|'h[1-4]'|'summary'|'legend'|field\(|check\(/.test(line))
@@ -202,7 +218,7 @@ test('buttons and titles are at most 30% longer than in French', () => {
   const short = Object.keys(french).filter((key) => used.has(key) || families.test(key));
   assert.ok(short.length > 100, 'the buttons and titles are no longer seen');
   for (const code of TRANSLATIONS.filter((c) => c !== 'fr')) {
-    const table = load(`web/i18n/${code}.json`);
+    const table = page(code);
     const long = short.filter((key) => table[key].length > Math.ceil(french[key].length * 1.3))
       .map((key) => `${key}: "${table[key]}" for "${french[key]}"`);
     assert.deepEqual(long, [], code);

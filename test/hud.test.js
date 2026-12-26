@@ -10,7 +10,9 @@ import { startGame } from '../src/game.js';
 import { cleanup, request, tempDir } from '../scripts/testing.js';
 
 const web = (file) => fs.readFileSync(new URL(`../web/${file}`, import.meta.url), 'utf8');
-const tables = { en: JSON.parse(web('i18n/en.json')), fr: JSON.parse(web('i18n/fr.json')) };
+// The texts of the page, and those a part of it keeps apart.
+const table = (code) => ({ ...JSON.parse(web(`i18n/${code}.json`)), ...JSON.parse(web(`i18n/market/${code}.json`)), ...JSON.parse(web(`i18n/phone/${code}.json`)) });
+const tables = { en: table('en'), fr: table('fr') };
 const code = ['app.js', ...fs.readdirSync(new URL('../web/hud/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `hud/${f}`)];
 const holes = (text) => [...text.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
 
@@ -42,11 +44,11 @@ test('the page is served with its import map allowed and its token', async (t) =
   assert.ok(web('index.html').includes('<script type="importmap">'));
   const game = await startGame({ dir: tempDir(t), port: 0 });
   cleanup(t, () => game.close());
-  const page = await request(game.port, { path: '/' });
+  const page = await request(game.port, { path: '/', headers: { cookie: game.cookie } });
   assert.match(page.headers['content-security-policy'], /script-src 'self' 'sha256-/);
   assert.ok(page.text.includes(`content="${game.token}"`));
   const imports = [...code, 'i18n/en.json', 'i18n/fr.json', 'hud/style.css'];
-  for (const file of imports) assert.equal((await request(game.port, { path: `/${file}` })).status, 200, file);
+  for (const file of imports) assert.equal((await request(game.port, { path: `/${file}`, headers: { cookie: game.cookie } })).status, 200, file);
 });
 
 const state = () => ({

@@ -1,0 +1,17 @@
+{
+  "name": "{app}",
+  "play": {
+    "title": "{app}",
+    "shortDescription": "Gioco gestionale: la squadra lavora, tu dici sì o no.",
+    "fullDescription": "La tua squadra fa il lavoro. Tu lo leggi e dici sì o no.\n\nGuidi una piccola azienda in un ufficio in 3D. Assegni un incarico, un collega se lo porta alla scrivania, chiede quando qualcosa non è chiaro e ti porta il risultato.\n\n• Assegna incarichi con le tue parole\n• Rispondi alle domande della squadra, una volta o per sempre\n• Leggi ogni lavoro: approva, rimanda a correggere o scarta\n• Guadagna monete, assumi, apri stanze e arredale\n• Squadre già pronte: un negozio, un ristorante, l’edilizia, uno studio di contenuti\n• Si gioca senza rete. Nessun account, nessuna pubblicità, niente da comprare\n\nSu un telefono la squadra e il suo lavoro sono simulati: non si usa nessuna IA. Il lavoro di veri agenti IA si fa nel gioco installato su un computer."
+  },
+  "apple": {
+    "name": "{app}",
+    "subtitle": "La squadra lavora, tu decidi",
+    "promotionalText": "Guida una piccola azienda dal telefono: assegna gli incarichi, leggi il lavoro, approvalo o rimandalo.",
+    "keywords": "gestionale,ufficio,azienda,capo,squadra,business,tycoon,decisioni,strategia,offline",
+    "description": "La tua squadra fa il lavoro. Tu lo leggi e dici sì o no.\n\nGuidi una piccola azienda in un ufficio in 3D. Assegni un incarico, un collega se lo porta alla scrivania, chiede quando qualcosa non è chiaro e ti porta il risultato.\n\n• Assegna incarichi con le tue parole\n• Rispondi alle domande della squadra, una volta o per sempre\n• Leggi ogni lavoro: approva, rimanda a correggere o scarta\n• Guadagna monete, assumi, apri stanze e arredale\n• Squadre già pronte: un negozio, un ristorante, l’edilizia, uno studio di contenuti\n• Si gioca senza rete. Nessun account, nessuna pubblicità, niente da comprare\n\nSu un telefono la squadra e il suo lavoro sono simulati: non si usa nessuna IA. Il lavoro di veri agenti IA si fa nel gioco installato su un computer.",
+    "supportUrl": "https://simcitybusiness.com",
+    "marketingUrl": "https://simcitybusiness.com"
+  }
+}

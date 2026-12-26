@@ -26,7 +26,7 @@ function pickQuality(wanted) {
 }
 
 export async function createScene(container, options = {}) {
-  const { onPick = () => {}, onSlow, quality = 'auto', arrival = true, t, hour } = options;
+  const { onPick = () => {}, onSlow, onDraw, quality = 'auto', arrival = true, t, hour } = options;
   const level = pickQuality(quality), low = level === 'low';
   const reducedMotion = options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
@@ -62,7 +62,7 @@ export async function createScene(container, options = {}) {
   const landmarks = createLandmarks(scene, materials.solid);
 
   let state = null, plan = null, built = null, signature = '', queue = [], time = 0, width = 1, height = 1, frameId = 0, last = 0, disposed = false;
-  let dirty = true, drawnAt = 0, justDrew = false;
+  let dirty = true, drawnAt = 0, justDrew = false, pictured = false;
   const watch = createSlowWatch();
   const touch = () => { dirty = true; };
   const actors = new Map(), says = new Map(), samples = [];
@@ -282,6 +282,11 @@ export async function createScene(container, options = {}) {
     triangles = renderer.info.render.triangles;
     if (state && built) {
       labels.update(labelsFor({ state, actors, queue, rooms: built.rooms, lot: built.lot, soon: built.soon, t, says, hovered: picking.hovered, distance: view.distance }), view.camera, width, height, [...actors.values()].filter((a) => a.mode !== 'gone'));
+      // The office is there once a picture of it was drawn, not when it was built. A lost context draws nothing.
+      if (!pictured && !renderer.getContext().isContextLost()) {
+        pictured = true;
+        onDraw?.();
+      }
     }
   }
 

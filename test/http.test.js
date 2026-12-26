@@ -23,9 +23,9 @@ async function serve(t) {
   cleanup(t, () => game.close());
   const origin = `http://127.0.0.1:${game.port}`;
   const good = { origin, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
-  const get = (target, headers) => request(game.port, { path: target, headers });
+  const get = (target, headers) => request(game.port, { path: target, headers: { cookie: game.cookie, ...headers } });
   const post = (target, body, headers = good, method = 'POST') =>
-    request(game.port, { method, path: target, headers, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    request(game.port, { method, path: target, headers: { cookie: game.cookie, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
   return { game, dir, webRoot, good, get, post };
 }
 
@@ -126,7 +126,7 @@ test('live stream, shop, quests and unknown routes', async (t) => {
   const { game, get, post, good } = await serve(t);
   const seen = new Promise((resolve) => {
     import('node:http').then(({ default: http }) => {
-      const req = http.get(`${game.url}api/live`, (res) => {
+      const req = http.get(`${game.url}api/live`, { headers: { cookie: game.cookie } }, (res) => {
         let buffer = '';
         res.on('data', (chunk) => {
           buffer += chunk;

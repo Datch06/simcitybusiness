@@ -1,0 +1,6 @@
+<resources>
+  <color name="paper">#241a14</color>
+  <style name="Shell" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/paper</item>
+  </style>
+</resources>

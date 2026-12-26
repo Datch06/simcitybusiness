@@ -10,7 +10,8 @@ const JOURNAL_SIZE = 200;
 
 function step(state, event) {
   const handler = HANDLERS[event.type];
-  if (!handler) throw new Error(`Unknown event type "${event.type}" (seq ${event.seq}).`);
+  // Written by a later version of the game: whoever opens it must not take it for a damaged journal.
+  if (!handler) throw Object.assign(new Error(`Unknown event type "${event.type}" (seq ${event.seq}).`), { code: 'newer_journal' });
   // The player's own day. Journals written before 0.2 do not carry it: their UTC date stands in.
   const date = event.day ?? event.at.slice(0, 10);
   if (state.private.lastDate !== date) {

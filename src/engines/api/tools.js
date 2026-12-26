@@ -3,6 +3,7 @@ import { collectFiles } from '../../core/delivery.js';
 import { diskReason } from '../../core/disk.js';
 import { ApiError } from './client.js';
 import { listFiles, readText, ToolError, writeText } from './files.js';
+import { FOLDER_TOOLS } from './opened.js';
 
 const schema = (properties, required) => ({ type: 'object', properties, required, additionalProperties: false });
 const string = (description) => ({ type: 'string', description });
@@ -31,7 +32,11 @@ const CLIENT_TOOLS = [
 const WEB_SEARCH = { name: 'web_search', description: 'Search the web. A mission has very few searches.',
   input_schema: schema({ query: string('What to look for.') }, ['query']) };
 
-export const toolsFor = (role) => (role?.tools?.includes('web') ? [...CLIENT_TOOLS, WEB_SEARCH] : CLIENT_TOOLS);
+// A job that may read folders of the computer never searches the web: nothing it read can leave in a query.
+export const toolsFor = (role, mission) => {
+  if (mission?.folders) return [...CLIENT_TOOLS, ...FOLDER_TOOLS];
+  return role?.tools?.includes('web') ? [...CLIENT_TOOLS, WEB_SEARCH] : CLIENT_TOOLS;
+};
 
 const clip = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
@@ -64,7 +69,7 @@ function ending(dir, { name, input }, asked, attached) {
 }
 
 // Runs every call of one answer. -> { results, end: null | { id, outcome } }
-export async function runTools(dir, calls, onCall, { search = null, asked = 0, attached } = {}) {
+export async function runTools(dir, calls, onCall, { search = null, asked = 0, attached, opened = null } = {}) {
   const results = [];
   let end = null;
   // Files first, so that a delivery made in the same answer sees them.
@@ -77,6 +82,7 @@ export async function runTools(dir, calls, onCall, { search = null, asked = 0, a
     onCall(call.name, typeof input.path === 'string' ? input.path.slice(0, 80) : '');
     try {
       if (Object.hasOwn(RUN, call.name)) reply(RUN[call.name](dir, input));
+      else if (opened?.names.includes(call.name)) reply(opened.run(call.name, call.id, input));
       else if (call.name === 'web_search' && search) reply(await search(input.query));
       else if (!['ask_boss', 'deliver'].includes(call.name)) reply('There is no such tool.', true);
       else if (end) reply('Ignored: one question or one delivery at a time.', true);

@@ -1,0 +1,12 @@
+{
+  "write-message": {"title":"Write a message","about":"An email or a letter that gets to the point.","cues":["write message*","write email*","write e mail*","write mail","write letter*","write to","draft message*","draft email*","draft letter*","send message*","send email*","email to","message to","letter to","reply email*","reply message*","answer email*","answer message*"]},
+  "unhappy-customer": {"title":"Answer an unhappy customer","about":"A calm answer to a complaint or a bad review.","cues":["complaint*","complain*","unhappy customer*","unhappy client*","unhappy guest*","angry customer*","angry client*","angry guest*","upset customer*","upset client*","dissatisfied customer*","bad review*","negative review*","one star review*"]},
+  "summarize": {"title":"Summarize a document","about":"The essentials of a long text, without adding anything.","cues":["summar*","sum up","recap*"]},
+  "proofread": {"title":"Proofread and correct","about":"Mistakes out, the voice of the author kept.","cues":["proofread*","proof read","spelling","typos","correct mistakes","fix mistakes","fix typos","correct text"]},
+  "translate": {"title":"Translate","about":"Meaning and tone carried over, names and figures kept.","cues":["translat*"]},
+  "compare-offers": {"title":"Compare offers","about":"Quotes side by side, to choose.","cues":["compar*"]},
+  "make-table": {"title":"Make a table","about":"One line per item, one fact per cell.","cues":["spreadsheet*","make table*","create table*","build table*","table of","in a table","as a table","price table*","csv"]},
+  "prepare-quote": {"title":"Prepare a quote","about":"Line by line, and never a price made up.","cues":["prepare quote*","write quote*","draft quote*","make quote*","quote for","quote to","price quote*","quotation*","cost estimate*","estimate for"]},
+  "simple-web-page": {"title":"Make a simple web page","about":"One page that reads well on a phone.","cues":["web page*","webpage*","landing page*","html page*","simple website","simple site"]},
+  "meeting-minutes": {"title":"Prepare meeting minutes","about":"Decisions, who does what, and by when.","cues":["meeting minutes","minutes meeting","meeting notes","notes meeting","meeting report","meeting summary","summar* meeting"]}
+}

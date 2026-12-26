@@ -126,8 +126,10 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
         rules: state.rules,
         packs: state.packs,
         locale: state.company.locale,
-        session: state.private.sessions[id] ?? null,
+        skillsOff: state.settings.skillsOff,
+        session:state.private.sessions[id] ?? null,
         input: state.private.inputs[id] ?? null,
+        folders: company.folders,
         signal: controller.signal,
         onActivity(text, tool) {
           if (stale()) return;

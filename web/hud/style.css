@@ -51,7 +51,7 @@ button:disabled { cursor: default; opacity: .5; }
 .approve { background: var(--ok); color: var(--on-ok); }
 .fix { background: var(--warn); color: var(--on-warn); }
 .drop { background: transparent; color: var(--bad); border-color: currentColor; }
-input[type="text"], input[type="time"], input[type="color"], select, textarea { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; min-height: 42px; min-width: 0; }
+input[type="text"], input[type="password"], input[type="time"], input[type="color"], select, textarea { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; min-height: 42px; min-width: 0; }
 ::placeholder { color: var(--muted); opacity: 1; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .coin { width: 15px; height: 15px; border-radius: 50%; background: #f2bd45; border: 2px solid #a86f14; display: inline-block; flex: none; }
@@ -103,6 +103,8 @@ button.person em { font-style: normal; font-size: 12px; color: var(--muted); }
 .attached li { max-width: 100%; margin: 0; }
 .attached .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #composer.dropping { outline: 3px dashed var(--primary); outline-offset: 4px; border-radius: 18px; }
+/* The folders a new job may read, ticked one by one */
+.shelf { display: grid; gap: 4px; margin-bottom: 6px; padding: 7px 12px; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); font-size: 13px; overflow-wrap: anywhere; max-height: min(30vh, 200px); overflow-y: auto; }
 .chip { background: var(--note); white-space: nowrap; }
 .note { background: var(--note); border-radius: 10px; padding: 6px 12px; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
 
@@ -374,11 +376,28 @@ details .plain { margin-top: 6px; max-height: 40vh; }
 .welcome { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); padding: 16px; }
 .welcome form { display: grid; gap: 12px; width: min(380px, 100%); background: var(--card); padding: 26px; border-radius: 22px; box-shadow: var(--shadow); }
 
+/* The questions of the reception, one at a time, and the list of them all. */
+.guide .host { display: flex; gap: 10px; align-items: center; }
+.guide .host h2 { font-size: 19px; }
+.guide form { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.guide form .field { justify-self: stretch; }
+.keyfield { display: grid; gap: 8px; justify-items: start; }
+.keyfield .field { justify-self: stretch; }
+.rules li:has(.denied) { flex-wrap: wrap; }
+.denied { flex-basis: 100%; display: grid; gap: 6px; }
+.guide .steps { display: grid; gap: 6px; }
+.guide .steps button { width: 100%; justify-content: space-between; flex-wrap: wrap; text-align: left; }
+.guide .steps [aria-current] { border-color: var(--primary); }
+.state { font-weight: 800; border-radius: 8px; padding: 2px 8px; background: var(--bg); }
+.state.done { color: var(--ok); }
+.state.blocked { color: var(--bad); }
+
 @media (max-width: 820px) {
   body { grid-template: "top" auto "stage" var(--stage, 22dvh) "desk" minmax(0, 1fr) "composer" auto / minmax(0, 1fr); }
   body[data-card="delivery"] { --stage: 0px; }
   body[data-card="person"] { --stage: 22dvh; }
   body[data-card="drawer"] { --stage: 0px; }
+  body[data-card="setup"] { --stage: 0px; }
   body[data-card="quiet"] { --stage: 34dvh; }
   body[data-look] { --stage: 56dvh; }
   /* The list of the office needs a row to be seen in, when the keyboard is in it. */
@@ -423,6 +442,7 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   #composer button { padding-inline: 10px; }
   .note { margin: 0; border-radius: 0; }
   .attached { margin: 0; padding: 6px 8px; background: var(--paper); }
+  .shelf { margin: 0; border-radius: 0; box-shadow: none; border-top: 2px solid var(--line); max-height: 18dvh; }
   #composer form.long { flex-wrap: wrap; justify-content: flex-end; }
   #composer form.long textarea { flex: 1 0 100%; }
   /* While something is being read, the price waits for the next job to be written. */
@@ -461,7 +481,7 @@ details .plain { margin-top: 6px; max-height: 40vh; }
 @media (max-width: 700px) {
   /* A finger needs 44 pixels. */
   button, .link, button.stat, .goal button, .tools button, .bubble button, .result .icon { min-height: 44px; min-width: 44px; }
-  input[type="text"], input[type="time"], select, textarea { min-height: 44px; }
+  input[type="text"], input[type="password"], input[type="time"], select, textarea { min-height: 44px; }
   .check, .days .check, summary { min-height: 44px; }
   summary { padding-block: 12px; }
   .free textarea { height: 44px; }
@@ -522,10 +542,17 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   body[data-keyboard] :is(#top, .goal, .held, .result) { display: none; }
   body[data-keyboard] #composer textarea { max-height: calc(var(--visible) * .3); }
   body[data-keyboard] #composer form { padding-bottom: 8px; }
-  body[data-keyboard="page"] :is(#composer, .who, .count, .drawer .bar, .drawer .tabs) { display: none; }
+  body[data-keyboard="page"] :is(#composer, .who, .count, .drawer .bar, .drawer .tabs, .guide .bar, .guide .host) { display: none; }
   body[data-keyboard] .queue.full { top: calc(var(--shift) + var(--strip, 0px)); bottom: auto; height: calc(var(--visible) - var(--strip, 0px)); }
   body[data-keyboard] .welcome { top: var(--shift); bottom: auto; height: var(--visible); overflow: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* The phone link, in the settings. */
+.phonebox { display: grid; gap: 8px; min-width: 0; }
+.qr { width: min(260px, 100%); height: auto; border-radius: 8px; justify-self: center; }
+.phonelink { font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.phones { display: grid; gap: 6px; }
+.phones .row { justify-content: space-between; }

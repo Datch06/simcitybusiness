@@ -17,6 +17,12 @@ export const worldHandlers = {
     return { params: { name } };
   },
 
+  // The first name is kept, to be taken back.
+  'company.renamed'(state, { name }) {
+    state.company.firstName ??= state.company.name;
+    state.company.name = name;
+  },
+
   'settings.changed'(state, { patch }) {
     const { locale, ...settings } = patch;
     if (settings.engine) state.pause = null;

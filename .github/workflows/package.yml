@@ -1,0 +1,62 @@
+name: package
+
+# Run by hand. It makes the six packages and keeps them as files of the run. Nothing goes anywhere else.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # "start" where the runner can run what is in the package.
+        include:
+          - { system: mac-arm64, os: macos-latest, start: true }
+          - { system: mac-x64, os: ubuntu-latest }
+          - { system: windows-x64, os: windows-latest, start: true }
+          - { system: windows-arm64, os: ubuntu-latest }
+          - { system: linux-x64, os: ubuntu-latest, start: true }
+          - { system: linux-arm64, os: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/package.js ${{ matrix.system }}
+      # Unpacked with the tool of the system, as a player does, in a folder with a space and an accent.
+      - if: matrix.start && runner.os != 'Windows'
+        shell: bash
+        run: |
+          there="$RUNNER_TEMP/Jeu d'été"
+          mkdir "$there"
+          if [ "$RUNNER_OS" = macOS ]; then
+            unzip -q dist-package/*.zip -d "$there"
+          else
+            tar -xzf dist-package/*.tar.gz -C "$there"
+          fi
+          node scripts/check-package.js "$there"/*
+      - if: matrix.start && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $there = Join-Path $env:RUNNER_TEMP "Jeu d'été"
+          Expand-Archive -Path (Resolve-Path dist-package/*.zip) -DestinationPath $there
+          $folder = (Get-ChildItem $there -Directory)[0].FullName
+          node scripts/check-package.js $folder
+      # To be pinned to a commit, like the two above.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.system }}
+          path: |
+            dist-package/*.zip
+            dist-package/*.tar.gz
+            dist-package/*.sha256
+          if-no-files-found: error

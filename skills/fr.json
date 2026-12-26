@@ -1,0 +1,12 @@
+{
+  "write-message": {"title":"Écrire un message","about":"Un e-mail ou une lettre qui va droit au but.","cues":["ecri* message*","ecri* mail*","ecri* email*","ecri* courriel*","ecri* lettre*","ecri* courrier*","redige* message*","redige* mail*","redige* email*","redige* courriel*","redige* lettre*","redige* courrier*","envoy* message*","envoy* mail*","envoi* message*","envoi* mail*","message a","mail a","courriel a","lettre a","repond* mail*","repond* message*","repond* courriel*"]},
+  "unhappy-customer": {"title":"Répondre à un client mécontent","about":"Une réponse calme à une réclamation ou un mauvais avis.","cues":["reclamation*","plainte*","mecontent*","client* en colere","client* fache*","avis negatif*","mauvais avis"]},
+  "summarize": {"title":"Résumer un document","about":"L’essentiel d’un long texte, sans rien ajouter.","cues":["resume","resumer","resumez","synthese*","synthetise*","recapitul*"]},
+  "proofread": {"title":"Relire et corriger","about":"Les fautes en moins, la voix de l’auteur gardée.","cues":["relire","relis","relisez","relecture","corriger","corrige","corrigez","correction*","orthographe","fautes"]},
+  "translate": {"title":"Traduire","about":"Le sens et le ton, les noms et les chiffres gardés.","cues":["tradui*","traduc*"]},
+  "compare-offers": {"title":"Comparer des offres","about":"Des devis côte à côte, pour choisir.","cues":["compar*"]},
+  "make-table": {"title":"Faire un tableau","about":"Une ligne par élément, une information par case.","cues":["tableau*","tableur*"]},
+  "prepare-quote": {"title":"Préparer un devis","about":"Poste par poste, sans jamais inventer un prix.","cues":["devis"]},
+  "simple-web-page": {"title":"Faire une page web simple","about":"Une page qui se lit bien sur un téléphone.","cues":["page* web","page internet","page html","page d accueil","site simple","site vitrine","mini site"]},
+  "meeting-minutes": {"title":"Compte rendu de réunion","about":"Les décisions, qui fait quoi et pour quand.","cues":["compte rendu reunion","cr reunion","proces verbal","notes reunion","resume* reunion","synthese reunion"]}
+}

@@ -9,6 +9,7 @@ import { ideas } from '../engines/demo/pieces.js';
 import { checkPack, packContent } from '../packs/install.js';
 import { packCard } from './commands-packs.js';
 import { roles } from '../templates/index.js';
+import { DEFAULT_SETTINGS } from './state.js';
 import { EXTRA_ROOMS, hireCost, officeSlots } from './progress.js';
 
 export { officeSlots };
@@ -17,18 +18,30 @@ const SHIPPED = fileURLToPath(new URL('../../packs/', import.meta.url));
 
 const quote = (value) => (process.platform === 'win32' ? `"${value}"` : `'${value.replaceAll("'", "'\\''")}'`);
 
+// A package carries its own Node.js, and the computer may have none: the command then names that one.
+const windows = process.platform === 'win32';
+const CARRIED = fileURLToPath(new URL(`../../runtime/node${windows ? '.exe' : ''}`, import.meta.url));
+// Windows does not mind the capitals of a path.
+const sameFile = (a, b) => (windows ? a?.toLowerCase() === b.toLowerCase() : a === b);
+
 // The key lives in the data folder: a game started elsewhere needs to be told which one.
-export function keyCommandLine(dir) {
-  const usual = dataDir(undefined, {});
-  return path.resolve(dir) === usual ? 'node bin/cli.js key' : `node bin/cli.js key --data ${quote(dir)}`;
+export function keyCommandLine(dir, running = process.execPath) {
+  const node = !sameFile(running, CARRIED) ? 'node' : windows ? '.\\runtime\\node.exe' : './runtime/node';
+  const command = `${node} bin/cli.js key`;
+  return path.resolve(dir) === dataDir(undefined, {}) ? command : `${command} --data ${quote(dir)}`;
 }
 
 export function gameOptions(company, env) {
   const { state } = company;
   const base = {
-    models: MODELS, keyCommand: keyCommandLine(company.dir), hireCost: hireCost(state),
+    models: MODELS,
+    // In the program with its own window there is no terminal and no folder to be in: the key is pasted in the page.
+    keyCommand: process.versions.electron ? null : keyCommandLine(company.dir),
+    hireCost: hireCost(state),
     // A key from the environment comes before the file: the command alone would change nothing.
     keyFromEnv: keyStamp(company.dir, env) === 'env',
+    folderSuggestions: company.folders?.suggestions() ?? [],
+    usualBudgets: { dailyBudgetUsd: DEFAULT_SETTINGS.dailyBudgetUsd, missionBudgetUsd: DEFAULT_SETTINGS.missionBudgetUsd },
   };
   if (!state.company) return { ...base, roles: [], slots: null };
   return {

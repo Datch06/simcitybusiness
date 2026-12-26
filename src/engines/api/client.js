@@ -87,16 +87,14 @@ export function createClient({ baseUrl = API_URL, sleep, retryBaseMs = 1000 } = 
   const wait = sleep ?? ((ms, signal) => delay(ms, undefined, { signal }));
   const url = new URL('/v1/messages', baseUrl);
 
-  return async function send({ key, body, signal, onWait = () => {}, halted = () => false }) {
-    const request = {
-      headers: { 'x-api-key': key, 'anthropic-version': API_VERSION, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    };
+  // `recheck()` is called before each try: after a wait, part of the body may no longer be allowed to leave.
+  return async function send({ key, body, signal, onWait = () => {}, halted = () => false, recheck = () => {} }) {
+    const signed = { 'x-api-key': key, 'anthropic-version': API_VERSION, 'content-type': 'application/json' };
     for (let tries = 0; ; tries += 1) {
       let answer = null;
+      recheck();
       try {
-        answer = await post(url, request);
+        answer = await post(url, { headers: signed, body: JSON.stringify(body), signal });
       } catch (error) {
         if (error.code !== 'network') throw error;
       }

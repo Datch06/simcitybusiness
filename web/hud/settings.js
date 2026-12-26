@@ -2,11 +2,15 @@
 import { edition } from './api.js';
 import { h } from './dom.js';
 import { toControl } from './focus.js';
+import { createFolderBox } from './folders.js';
 import { LANGUAGES } from '../languages.js';
-import { locale, t, tn } from './i18n.js';
-import { check, choices, command, field, money, refusal, usualPrice, warning } from './forms.js';
+import { t } from './i18n.js';
+import { check, choices, command, field, money, readAmount, refusal, typedAmount, usualPrice, warning } from './forms.js';
+import { createKeyField } from './keyfield.js';
 import { takers } from './model.js';
+import { realNotice } from './real.js';
 import { createSaving } from './saving.js';
+import { KEY_PAUSES } from './steps.js';
 
 const ENGINES = ['demo', 'api'];
 const AMOUNTS = ['dailyBudgetUsd', 'missionBudgetUsd'];
@@ -16,6 +20,21 @@ export function createSettings(actions, redraw, options) {
   let drafts = {};
   let asking = false; // real work was chosen, and not confirmed yet
   const saving = edition.saves && createSaving(edition.saves, redraw);
+  const folders = createFolderBox(actions, redraw, options);
+  const keyField = createKeyField(actions, redraw);
+  let phone = null;
+  let fetching = false;
+
+  // Only a game with a phone link has this box, and only then is its file fetched.
+  const phoneBox = (state) => {
+    if (!state.phone || !edition.phone) return null;
+    if (phone) return phone.draw();
+    if (!fetching) {
+      fetching = true;
+      edition.phone().then((part) => { phone = part.createPhoneBox(redraw); redraw(); }).catch(() => { fetching = false; });
+    }
+    return null;
+  };
 
   async function save(name, value) {
     errors = {};
@@ -44,25 +63,10 @@ export function createSettings(actions, redraw, options) {
     toControl('engine-demo');
   };
 
-  function confirmReal(state) {
-    const tasks = state.rounds.filter((r) => r.active).length;
-    const open = state.missions.filter((m) => ['queued', 'working', 'question', 'review'].includes(m.status) && m.engine !== 'api').length;
-    const amounts = { usual: usualPrice(state.quote, takers(state)), max: money(state.settings.missionBudgetUsd), day: money(state.settings.dailyBudgetUsd) };
-    return h('div', { class: 'box confirm', id: 'start-real' },
-      h('h3', { text: t('real.title') }),
-      h('ul', {},
-        h('li', { text: t('real.sent') }),
-        h('li', { text: t('real.price', amounts) }),
-        h('li', { text: t('real.cap', amounts) }),
-        h('li', { text: t('real.limits') }),
-        h('li', { text: t('real.web') }),
-        open > 0 && h('li', { text: tn('real.demoJobs', open) }),
-        tasks > 0 && h('li', { text: tn('real.tasks', tasks) })),
-      !state.apiKeyPresent && h('p', { class: 'warning', text: t('real.keyFirst') }),
-      h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'primary', disabled: !state.apiKeyPresent, 'data-f': 'startReal', onclick: async () => { await save('engine', 'api'); toControl('engine-api'); }, text: t('real.start') }),
-        h('button', { type: 'button', class: 'soft', 'data-f': 'stayDemo', onclick: stay, text: t('real.stay') })));
-  }
+  const confirmReal = (state) => realNotice(state, {
+    start: async () => { await save('engine', 'api'); toControl('engine-api'); },
+    stay,
+  });
 
   const engineChoice = (state) => h('fieldset', {},
     h('legend', { text: t('settings.work') }),
@@ -72,13 +76,19 @@ export function createSettings(actions, redraw, options) {
     warning(errors.engine));
 
   const keyBox = (state) => {
-    const refused = ['key_refused', 'key_unsafe', 'key_invalid'].includes(state.pause?.reason);
+    const refused = KEY_PAUSES.includes(state.pause?.reason);
     if (state.apiKeyPresent && !refused) return h('p', { class: 'muted', text: t('key.present') });
-    const line = options.get(state)?.keyCommand;
+    const known = options.get(state);
+    const line = known?.keyCommand;
+    // A key of the environment comes first: one pasted here would change nothing.
+    const paste = edition.keys && !known?.keyFromEnv;
+    const why = refused ? 'replace' : state.settings.engine === 'api' ? 'missingActive' : 'missingDemo';
+    // No command: the program with its own window. Only the page takes the key there.
     return h('div', { class: 'box' },
-      h('p', { class: state.settings.engine === 'api' ? 'warning' : '', text: t(refused ? 'key.replace' : state.settings.engine === 'api' ? 'key.missingActive' : 'key.missingDemo') }),
+      h('p', { class: state.settings.engine === 'api' ? 'warning' : '', text: t(known && !line ? `key.${why}.paste` : `key.${why}`) }),
+      paste ? keyField.draw() : known?.keyFromEnv && h('p', { text: t('pause.env') }),
       line && command(line),
-      h('p', { class: 'muted', text: t('key.where') }),
+      line && h('p', { class: 'muted', text: t('key.where') }),
       h('button', { type: 'button', class: 'soft', 'data-f': 'recheck', onclick: actions.sync, text: t('key.check') }));
   };
 
@@ -92,19 +102,15 @@ export function createSettings(actions, redraw, options) {
       h('p', { class: 'muted', text: t('spend.estimate') }));
   };
 
-  // An amount as the player would type it: their decimal sign, no space between thousands.
-  const typed = (value) => new Intl.NumberFormat(locale(), { useGrouping: false, maximumFractionDigits: 6 }).format(value);
-
   const amount = (state, name) => {
     const input = h('input', {
       type: 'text', inputmode: 'decimal', id: name, 'data-f': name, autocomplete: 'off',
-      value: drafts[name] ?? typed(state.settings[name]), oninput: (e) => { drafts[name] = e.target.value; },
+      value: drafts[name] ?? typedAmount(state.settings[name]), oninput: (e) => { drafts[name] = e.target.value; },
     });
     return h('form', {
       onsubmit: (e) => {
         e.preventDefault();
-        const value = input.value.trim().replace(',', '.');
-        save(name, value && Number.isFinite(Number(value)) ? Number(value) : value);
+        save(name, readAmount(input.value));
       },
     }, field(t(`settings.${name}`), input, { error: errors[name] }),
     h('button', { type: 'submit', class: 'soft', 'data-f': `save-${name}`, 'aria-label': t('settings.saveNamed', { name: t(`settings.${name}`) }), text: t('settings.save') }));
@@ -121,8 +127,10 @@ export function createSettings(actions, redraw, options) {
   return {
     key: (state) => [state.settings, state.company.locale, state.apiKeyPresent, state.spend, state.pause?.reason, usualPrice(state.quote, takers(state)),
       state.rounds.filter((r) => r.active).length,
-      state.missions.filter((m) => m.costUsd > 0).map((m) => [m.id, m.costUsd]), options.version],
-    reset() { errors = {}; drafts = {}; asking = false; saving?.reset(); },
+      state.missions.filter((m) => m.costUsd > 0).map((m) => [m.id, m.costUsd]), options.version, state.folders, state.phone, fetching, phone?.version()],
+    // Nothing pasted stays behind when the settings are left.
+    leave() { keyField.clear(); phone?.reset(); },
+    reset() { errors = {}; drafts = {}; asking = false; folders.reset(); keyField.clear(); saving?.reset(); phone?.reset(); },
     draw({ state }) {
       const models = options.get(state)?.models ?? [state.settings.model];
       const real = state.settings.engine === 'api';
@@ -136,9 +144,15 @@ export function createSettings(actions, redraw, options) {
         !real && h('p', { class: 'muted', text: t('settings.moneyDemo') }),
         select('model', models.map((m) => [m, m]), state.settings.model),
         ...AMOUNTS.map((name) => amount(state, name)),
+        folders.draw(state, real),
       ];
       return [
+        h('h3', { text: t('guide.title') }),
+        h('div', { class: 'box' },
+          h('p', { class: 'muted', text: t('guide.about') }),
+          h('button', { type: 'button', class: 'soft', 'data-f': 'openGuide', onclick: () => actions.openGuide(), text: t('guide.openIt') })),
         work,
+        phoneBox(state),
         saving ? saving.draw(actions, state) : edition.keeping?.(actions, redraw),
         h('h3', { text: t('settings.game') }),
         select('concurrency', [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]), String(state.settings.concurrency), Number),

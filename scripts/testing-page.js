@@ -1,5 +1,6 @@
 // Just enough of a page to play the panels without a browser: elements, simple selectors, and where the keyboard is.
 import fs from 'node:fs';
+import { GameError } from '../src/core/errors.js';
 import { findRoute } from '../src/server/routes.js';
 
 const data = (name) => name.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase());
@@ -173,8 +174,14 @@ export function openPage(t, company) {
   globalThis.fetch = async (target, { method = 'GET', body } = {}) => {
     if (target instanceof URL) return { ok: true, json: async () => JSON.parse(fs.readFileSync(target, 'utf8')) };
     const found = findRoute(method, target);
-    const answer = JSON.parse(JSON.stringify(found.run(company, body ? JSON.parse(body) : {}, found.id) ?? {}));
-    return { ok: true, json: async () => answer };
+    try {
+      const answer = JSON.parse(JSON.stringify(await found.run(company, body ? JSON.parse(body) : {}, found.id) ?? {}));
+      return { ok: true, json: async () => answer };
+    } catch (error) {
+      // A refusal of the game reaches the page as the server would send it.
+      if (!(error instanceof GameError)) throw error;
+      return { ok: false, json: async () => ({ error: error.code, message: error.message }) };
+    }
   };
   return page;
 }

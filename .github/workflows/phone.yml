@@ -1,0 +1,118 @@
+name: phone
+
+# Run by hand, or by a branch whose name begins with "try-phone". It makes the applications of phones, opens them in an
+# emulator and a simulator, and keeps them with their pictures as files of the run. Nothing goes to any shop.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['try-phone**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GRADLE: '9.9.4'
+      GRADLE_SHA256: b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Get Gradle, and check it is the one expected
+        run: |
+          curl -fsSL -o gradle.zip "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip"
+          echo "$GRADLE_SHA256  gradle.zip" | sha256sum -c -
+          unzip -q gradle.zip -d "$RUNNER_TEMP"
+      # A second application, only for the try: its relay is this machine.
+      - name: Build an application linked to a relay of this machine
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          node phone/prepare.js android --relay http://127.0.0.1:4891
+          "$RUNNER_TEMP/gradle-$GRADLE/bin/gradle" -p phone/android --no-daemon assembleDebug
+          cp phone/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/linked.apk"
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump permissions "$RUNNER_TEMP/linked.apk" | tee linked-permissions.txt
+          test "$(grep -c uses-permission linked-permissions.txt)" = 1
+          grep -q "uses-permission: name='android.permission.INTERNET'" linked-permissions.txt
+      - name: Build the trial APK and the unsigned bundle
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          node phone/prepare.js android
+          gradle="$RUNNER_TEMP/gradle-$GRADLE/bin/gradle"
+          "$gradle" -p phone/android --no-daemon assembleDebug bundleRelease
+          "$gradle" -p phone/android --no-daemon -q app:dependencies --configuration releaseRuntimeClasspath | tee libraries.txt
+          grep -q 'No dependencies' libraries.txt
+      - name: Check no permission is asked
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump permissions phone/android/app/build/outputs/apk/debug/app-debug.apk | tee permissions.txt
+          ! grep -q uses-permission permissions.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: |
+            phone/android/app/build/outputs/apk/debug/app-debug.apk
+            phone/android/app/build/outputs/bundle/release/app-release.aab
+            dist-package/phone/store/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Try it in an emulator
+        run: |
+          id=$(sed -n 's/^id=//p' dist-package/phone/android/app.properties)
+          bash phone/try-android.sh phone/android/app/build/outputs/apk/debug/app-debug.apk "$id" pictures "$RUNNER_TEMP/linked.apk"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-pictures
+          path: pictures/*
+          retention-days: 14
+
+  ios:
+    # A branch named "try-phone-android" leaves the Mac alone.
+    if: ${{ !endsWith(github.ref, '-android') }}
+    runs-on: macos-latest
+    # A minute of a Mac counts for ten.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build for the simulator, linked to a relay of this machine then as it ships
+        run: |
+          xcodebuild -version
+          build() {
+            xcodebuild -project dist-package/phone/ios/App.xcodeproj -target App -sdk iphonesimulator -configuration Debug \
+              CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES SYMROOT="$1" OBJROOT="$1/obj" -quiet build
+            # Signed for this machine only. Without it the simulator refuses the keychain, and the link is forgotten.
+            codesign --verify --deep "$1/Debug-iphonesimulator/App.app"
+          }
+          node phone/prepare.js ios --relay http://127.0.0.1:4891
+          build "$RUNNER_TEMP/linked"
+          node phone/prepare.js ios
+          build "$RUNNER_TEMP/out"
+      - name: Try it in a simulator
+        run: |
+          app="$RUNNER_TEMP/out/Debug-iphonesimulator/App.app"
+          linked="$RUNNER_TEMP/linked/Debug-iphonesimulator/App.app"
+          bash phone/try-ios.sh "$app" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" pictures "$linked"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-pictures
+          path: pictures/*
+          retention-days: 14

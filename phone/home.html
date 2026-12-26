@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>{name}</title>
+<link rel="stylesheet" href="remote/phone/style.css">
+<script type="module" src="home.js"></script>
+</head>
+<body>
+<header><h1>{name}</h1></header>
+<main>
+  <div class="box">
+    <a class="button primary" id="link" href="remote/index.html" data-say="link"></a>
+    <a class="button" id="demo" href="index.html" data-say="demo"></a>
+    <p class="muted" data-say="linked"></p>
+  </div>
+</main>
+</body>
+</html>

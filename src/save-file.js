@@ -40,6 +40,9 @@ export function packSave(dir, now = new Date()) {
 
 // The reason lets the page say it in the language of the player.
 const bad = (reason, message, file) => Object.assign(new GameError('bad_save', message), { details: { reason, file } });
+const newer = () => bad('newer', 'This company was saved by a newer version of the game.');
+// The page that plays in the browser opens a save too: no Buffer there.
+const bytesOf = (text) => new TextEncoder().encode(text).length;
 const damaged = () => bad('damaged', 'This saved company is damaged.');
 const tooBig = () => bad('too_big', 'This saved company is too big.');
 // missions/m1001/plan.md, packs/bakery/roles/baker.md: plain names, nothing hidden, no way out of the folder.
@@ -55,10 +58,10 @@ function readSave(text) {
     throw text.startsWith(`{"format":"${FORMAT}"`) ? damaged() : notSave();
   }
   if (save?.format !== FORMAT || typeof save.files?.[LOG] !== 'string') throw notSave();
-  if (save.version !== VERSION) throw bad('newer', 'This company was saved by a newer version of the game.');
+  if (save.version !== VERSION) throw newer();
   const { [LOG]: log, ...rest } = save.files;
   const others = Object.entries(rest);
-  if (others.length > LIMITS.files || Buffer.byteLength(log) > LIMITS.logBytes) throw tooBig();
+  if (others.length > LIMITS.files || bytesOf(log) > LIMITS.logBytes) throw tooBig();
   const notAllowed = (name) => {
     const short = name.slice(0, 80);
     return bad('not_allowed', `This saved company holds a file that is not allowed: ${short}`, short);
@@ -68,7 +71,7 @@ function readSave(text) {
     const steps = name.split('/');
     // Refused on every system: the same file must open on all of them.
     if (!PLAIN.test(name) || name.includes('..') || !steps.every(isPortable)
-      || typeof body !== 'string' || Buffer.byteLength(body) > LIMITS.fileBytes) throw notAllowed(name);
+      || typeof body !== 'string' || bytesOf(body) > LIMITS.fileBytes) throw notAllowed(name);
     for (const [index, step] of steps.entries()) {
       const folder = steps.slice(0, index).join('/');
       const names = spelled.get(folder) ?? spelled.set(folder, []).get(folder);
@@ -88,7 +91,7 @@ function checkState({ company, settings, missions, packs, private: hidden }) {
   if (missions.some((m) => m.attached !== undefined && !(Array.isArray(m.attached) && m.attached.every(given)))) throw damaged();
   // A demonstration never spends. An amount in a file would move the limits of this computer, one below zero above all.
   const money = [hidden.spentByDay, hidden.holds].some((record) => Object.keys(record).length);
-  if (money || missions.some(isReal) || ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'].some((key) => settings[key] !== DEFAULT_SETTINGS[key])) {
+  if (money || missions.some((m) => isReal(m) || m.folders !== undefined) || ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'].some((key) => settings[key] !== DEFAULT_SETTINGS[key])) {
     throw bad('real_work', 'Only a demonstration can be opened from a file.');
   }
   checkSettings(settings);
@@ -99,7 +102,7 @@ export const holdsCompany = (dir) => PARTS.some((name) => fs.existsSync(path.joi
 // Writes the company of a file in a folder of its own, and replays it there. -> its name
 // Nothing else is touched. The folder is removed when the file is refused, else the caller empties it.
 export function stageSave(text, aside) {
-  if (Buffer.byteLength(text) > SAVE_BYTES) throw tooBig();
+  if (bytesOf(text) > SAVE_BYTES) throw tooBig();
   const { log, others } = readSave(text);
   remove(aside);
   try {
@@ -151,6 +154,7 @@ function replayed(dir) {
   try {
     company = openCompany({ dir });
   } catch (error) {
+    if (error.code === 'newer_journal') throw newer();
     throw diskReason(error) ? error : damaged();
   }
   try {

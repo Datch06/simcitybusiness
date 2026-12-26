@@ -56,12 +56,12 @@ export async function fakeApi(t, script = []) {
   return api;
 }
 
-export async function apiGame(t, script, { settings = {}, key = FAKE_KEY, env = {}, dir = tempDir(t), now, baseUrl, sleep } = {}) {
+export async function apiGame(t, script, { settings = {}, key = FAKE_KEY, env = {}, dir = tempDir(t), now, baseUrl, sleep, folders } = {}) {
   const api = await fakeApi(t, script);
   const waits = [];
   if (key) writeKey(dir, key);
   const engine = createApiEngine({ baseUrl: baseUrl ?? api.url, env, sleep: async (ms) => { waits.push(ms); await sleep?.(ms); } });
-  const game = setup(t, { engines: (id) => (id === 'api' ? engine : scriptedEngine()), dir, now });
+  const game = setup(t, { engines: (id) => (id === 'api' ? engine : scriptedEngine()), dir, now, folders });
   if (!game.company.state.company) foundCompany(game.company, { name: 'Test' });
   // The chief is asked for by the tests that are about it: each of its readings is a request.
   changeSettings(game.company, { engine: 'api', chiefAnswers: false, chiefReviews: false, ...settings });

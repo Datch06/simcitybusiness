@@ -17,11 +17,11 @@ export function format(template, params = {}, locale = current) {
 const glue = (text) => text.replace(/« /g, '«\u00a0').replace(/ (?=[»?!:;])/g, '\u00a0');
 export const glued = (table) => Object.fromEntries(Object.entries(table).map(([key, text]) => [key, glue(text)]));
 
-async function load(name) {
+async function load(name, code = name) {
   const answer = await fetch(new URL(`../i18n/${name}.json`, import.meta.url));
   if (answer.ok === false) throw new Error(`No texts in ${name}.`);
   const table = await answer.json();
-  return language(name).spaced ? glued(table) : table;
+  return language(code).spaced ? glued(table) : table;
 }
 
 export async function setLocale(locale) {
@@ -46,6 +46,18 @@ export const packName = (pack) => pack[current]?.name ?? pack.name;
 export const has = (key) => Boolean(tables[current]?.[key] ?? tables.en?.[key]);
 
 export const t = (key, params) => format(tables[current]?.[key] ?? tables.en?.[key] ?? key, params);
+
+// A part of the game that not every edition has keeps its texts apart, in web/i18n/<part>/: they join the others
+// when it opens.
+export async function addTexts(part) {
+  await Promise.all([...new Set(['en', current])].map(async (name) => {
+    try {
+      Object.assign(tables[name] ??= {}, await load(`${part}/${name}`, name));
+    } catch (error) {
+      if (name === 'en') throw error;
+    }
+  }));
+}
 
 // Plural forms are keys: "name.one" and "name.other", and whichever else a language needs ("name.few").
 // Which number takes which is the rule of the language: French counts 0 as one.

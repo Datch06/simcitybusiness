@@ -59,8 +59,14 @@ const speak = async (code) => {
 };
 
 const keep = await openKeep();
-const [, , , language = 'fr', kept] = process.argv;
+const [, , , language = 'fr', kept, scene] = process.argv;
 await speak(language);
+
+if (scene) {
+  const { trouble } = await import('./page-trouble.js');
+  const seen = await trouble(scene, { saved: fs.readFileSync(kept, 'utf8'), keep, load, language, page });
+  await new Promise(() => { process.stdout.write(JSON.stringify(seen), () => process.exit(0)); });
+}
 
 // With a saved file: somebody comes back to the company it holds, on a computer in this language. Nothing is played.
 if (kept) {

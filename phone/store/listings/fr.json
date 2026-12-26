@@ -1,0 +1,17 @@
+{
+  "name": "{app}",
+  "play": {
+    "title": "{app}",
+    "shortDescription": "Jeu de gestion : ton équipe travaille, tu dis oui ou non.",
+    "fullDescription": "Ton équipe fait le travail. Tu le lis, et tu dis oui ou non.\n\nTu diriges une petite entreprise dans un bureau en 3D. Tu donnes une mission, un collègue l’emporte à son poste, demande quand quelque chose n’est pas clair, et t’apporte le résultat.\n\n• Donne des missions avec tes mots\n• Réponds aux questions de l’équipe, une fois ou pour de bon\n• Lis chaque travail : valide, renvoie à corriger ou abandonne\n• Gagne des pièces, embauche, ouvre des salles et décore-les\n• Des équipes toutes prêtes : une boutique, un restaurant, le bâtiment, un studio de contenus\n• Se joue sans réseau. Pas de compte, pas de publicité, rien à acheter\n\nSur un téléphone, l’équipe et son travail sont simulés : aucune IA n’est utilisée. Le travail fait par de vrais agents IA a lieu dans le jeu installé sur un ordinateur."
+  },
+  "apple": {
+    "name": "{app}",
+    "subtitle": "Ton équipe bosse, tu décides",
+    "promotionalText": "Dirige une petite entreprise depuis ton téléphone : donne les missions, lis le travail, valide ou renvoie.",
+    "keywords": "gestion,bureau,entreprise,patron,équipe,business,tycoon,décisions,stratégie,hors ligne",
+    "description": "Ton équipe fait le travail. Tu le lis, et tu dis oui ou non.\n\nTu diriges une petite entreprise dans un bureau en 3D. Tu donnes une mission, un collègue l’emporte à son poste, demande quand quelque chose n’est pas clair, et t’apporte le résultat.\n\n• Donne des missions avec tes mots\n• Réponds aux questions de l’équipe, une fois ou pour de bon\n• Lis chaque travail : valide, renvoie à corriger ou abandonne\n• Gagne des pièces, embauche, ouvre des salles et décore-les\n• Des équipes toutes prêtes : une boutique, un restaurant, le bâtiment, un studio de contenus\n• Se joue sans réseau. Pas de compte, pas de publicité, rien à acheter\n\nSur un téléphone, l’équipe et son travail sont simulés : aucune IA n’est utilisée. Le travail fait par de vrais agents IA a lieu dans le jeu installé sur un ordinateur.",
+    "supportUrl": "https://simcitybusiness.com",
+    "marketingUrl": "https://simcitybusiness.com"
+  }
+}

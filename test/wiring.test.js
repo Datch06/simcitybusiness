@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { changeSettings } from '../src/core/commands-world.js';
 import { prepareDemo } from '../src/demo-setup.js';
 import { openPage } from '../scripts/testing-page.js';
 import { setup, until } from '../scripts/testing.js';
@@ -29,6 +30,8 @@ function browser(page, live) {
 test('a sheet closed gives the keyboard back to what opened it, and what arrives is said once', async (t) => {
   const { company } = setup(t);
   prepareDemo(company, 'en');
+  // Somebody who has been through the questions of the reception: the first visit is in test/guide-first.test.js.
+  changeSettings(company, { setup: { answered: [], closed: true, real: false } });
   const page = openPage(t, company);
   const live = {};
   const keys = {};

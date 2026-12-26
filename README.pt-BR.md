@@ -12,6 +12,36 @@ Duas coisas para saber antes de começar. **Ninguém jogou ainda em um computado
 
 ## Começar em dois minutos
 
+### O aplicativo, para Mac, Windows e Linux
+
+Ele tem a própria janela: sem Node.js, sem terminal e sem navegador para abrir. **Nenhum aplicativo foi publicado ainda.** [docs/DESKTOP.md](docs/DESKTOP.md) (em inglês) explica como gerar. Estes são os arquivos:
+
+| Seu computador | Arquivo |
+|---|---|
+| Mac com chip da Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
+| Mac com processador Intel | `SimCityBusiness-mac-intel.dmg` |
+| Windows (um computador com processador ARM usa o mesmo arquivo) | `SimCityBusiness-windows.exe` |
+| Linux, Intel ou AMD: Debian, Ubuntu e parecidos | `SimCityBusiness-linux.deb` |
+| Linux, Intel ou AMD: os outros sistemas | `SimCityBusiness-linux.tar.gz` |
+
+Nada está assinado ainda: o computador avisa você na primeira vez. Só aceite um arquivo obtido neste repositório.
+
+- **Mac:** abra o arquivo `.dmg`, arraste o jogo para **Aplicativos** e abra por lá. Uma mensagem diz que a Apple não pôde verificar o programa. Feche sem apertar o botão azul, que manda o jogo para o Lixo. Depois abra **Ajustes do Sistema**, **Privacidade e Segurança**, aperte **Abrir Mesmo Assim**, outra vez na janela seguinte, e confirme com o Touch ID ou a senha do seu Mac: isso é normal.
+- **Windows:** abra o arquivo. Espere “O Windows protegeu o computador”: aperte **Mais informações** e depois **Executar assim mesmo**. **Não fotografamos nem testamos esse aviso.** A instalação não pede administrador.
+- **Linux:** no caso do `.deb`, clique duas vezes, ou digite `sudo apt install ./SimCityBusiness-linux.deb` em um terminal aberto ao lado dele. No caso do `.tar.gz`, descompacte onde ele vai ficar e execute `start.sh`; `add-to-menu.sh` põe o jogo no seu menu. Em um Ubuntu recente, o `.tar.gz` pede uma vez dois comandos com senha de administrador, e diz quais são. Nada disso foi visto em um computador de verdade.
+
+Por enquanto só máquinas automáticas instalaram e abriram o aplicativo, em um Mac com chip da Apple e em um Windows com processador Intel ou AMD. O arquivo para Mac com Intel nunca foi aberto, e o do Windows nunca foi testado em um processador ARM. Uma máquina do GitHub, com Ubuntu e uma tela virtual, instalou, abriu e removeu os arquivos de Linux. **Ninguém os testou em um computador de verdade**, nem no Debian nem em outro sistema, e nenhum arquivo é publicado para Linux em ARM.
+
+**Uma versão nova:** escolha **Procurar uma nova versão** no menu (no Windows e no Linux, aperte Alt para vê-lo): abre a página das versões. Instale o arquivo novo por cima do antigo: a sua partida não está dentro do programa, então ela fica.
+
+**Onde fica a sua partida:** em `~/.simcitybusiness/demo` no Mac, `%USERPROFILE%\.simcitybusiness\demo` no Windows, com a sua chave de API, se você informou uma. O aplicativo fica nessa pasta, inclusive no trabalho real.
+
+**Para remover o jogo:** no Mac, mova `SimCityBusiness.app` de Aplicativos para o Lixo. No Windows, abra **Configurações**, **Aplicativos**, procure <!-- name -->SimCityBusiness<!-- /name --> e escolha **Desinstalar**. A sua partida fica. Para apagar também, exclua a pasta `.simcitybusiness` da sua pasta pessoal. A janela ainda guarda os próprios ajustes em `~/Library/Application Support/SimCityBusiness` ou `%APPDATA%\SimCityBusiness`. No Linux, com o `.deb`, `sudo apt remove simcitybusiness`; com o `.tar.gz`, execute `add-to-menu.sh --remove` e depois apague a pasta dele. Lá a partida também fica em `~/.simcitybusiness/demo`, e os ajustes da janela em `~/.config/SimCityBusiness`.
+
+**No celular:** a demonstração como página web ([no README em inglês](README.md#the-demo-as-a-web-page)) está no ar: [simcitybusiness.com/play](https://simcitybusiness.com/play/). O celular não roda os agentes.
+
+### Com Node.js, sem o aplicativo
+
 Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo. O jogo em si não tem nada para instalar.
 
 ### Sem git, com dois cliques
@@ -22,9 +52,11 @@ Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo. O jogo em si n�
 
 Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a janela de texto encerra o jogo. Se o Node.js faltar ou for antigo demais, a janela diz onde conseguir: nada é baixado nem instalado por você.
 
+O endereço que a janela mostra é a sua entrada: ele termina com um segredo do seu computador, não o compartilhe. Depois que ele deixa o seu navegador entrar, ali basta `http://127.0.0.1:4870/` (com a porta mostrada), mesmo depois de reiniciar. Outro navegador só recebe uma página que manda abrir o jogo pela janela dele. Se no Linux o seu navegador for um “snap” (Firefox no Ubuntu), copie você o endereço inteiro na primeira vez. Os limites dessa proteção estão (em inglês) em [SECURITY.md](SECURITY.md#known-limits).
+
 Seu computador pode avisar você, porque esses arquivos vêm da internet e não são assinados. **Este caminho dos dois cliques ainda não foi testado em um computador de verdade**, e no seu as palavras podem ser outras:
 
-- **Mac:** feche o aviso, abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, e aperte **Abrir Mesmo Assim**. O macOS então pede a senha do seu computador: é normal. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
+- **Mac:** feche o aviso sem apertar o botão azul, que manda o arquivo para o Lixo. Abra **Ajustes do Sistema**, depois **Privacidade e Segurança**, aperte **Abrir Mesmo Assim** e outra vez na janela seguinte. O macOS então pede o Touch ID ou a senha do seu computador: é normal. Em um macOS mais antigo, clique com o botão direito no arquivo, escolha **Abrir** e depois **Abrir** de novo.
 - **Windows:** em “O Windows protegeu o computador”, aperte **Mais informações** e depois **Executar assim mesmo**. Em “Abrir arquivo - Aviso de segurança”, aperte **Executar**.
 
 Só aceite para uma cópia que você mesmo baixou deste repositório.
@@ -39,7 +71,7 @@ cd simcitybusiness
 node bin/cli.js --demo --lang pt-BR
 ```
 
-Para parar, aperte Ctrl+C no terminal. Se o navegador não abrir, abra o endereço escrito no terminal. O idioma de uma empresa é trocado nos ajustes dela.
+Para parar, aperte Ctrl+C no terminal. Se o navegador não abrir, copie nele o endereço inteiro escrito no terminal. O idioma de uma empresa é trocado nos ajustes dela.
 
 ## O que ele não faz
 
@@ -48,7 +80,7 @@ Para parar, aperte Ctrl+C no terminal. Se o navegador não abrir, abra o endere�
 - Na demonstração, nada sai do seu computador. No trabalho real, o que a missão precisa é enviado à Anthropic.
 - Ele não funciona fechado.
 - Sem acesso pelo celular, sem contas, sem jogo em equipe.
-- Até agora só foi testado no macOS.
+- Uma pessoa só testou no Mac. No Windows, só máquinas automáticas abriram o jogo.
 
 ## Todo o resto
 

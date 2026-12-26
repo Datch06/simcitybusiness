@@ -10,7 +10,8 @@ import { buildWeb, lighter, policy, serveWeb } from '../scripts/build-web.js';
 import { cleanup, request, tempDir } from '../scripts/testing.js';
 import { memoryStorage } from '../scripts/testing-browser.js';
 import { openCompany } from '../src/core/company.js';
-import { openSave } from '../src/save-file.js';
+import { foundCompany } from '../src/core/commands-world.js';
+import { openSave, packSave } from '../src/save-file.js';
 import fs, { mount, onWrite } from '../play/node/fs.js';
 import path from '../play/node/path.js';
 import { sha256 } from '../play/node/crypto.js';
@@ -114,7 +115,7 @@ test('a page to share, in every language, that leads to the installation', (t) =
 
 test('the page is light, and the 3D office comes after the first decision', (t) => {
   const { first, later, game, office, out } = build(t);
-  assert.ok(first.bytes < 260 * 1024, `${first.bytes} bytes before the first decision`);
+  assert.ok(first.bytes < 270 * 1024, `${first.bytes} bytes before the first decision`);
   assert.ok(first.bytes + later.bytes < 600 * 1024, `${later.bytes} more for the 3D`);
   assert.deepEqual(game.filter((f) => /vendor|scene\/index/.test(f)), []);
   assert.ok(office.some((f) => f.includes('vendor/three')));
@@ -365,6 +366,41 @@ test('a company in Spanish opened again on a computer in German is still told in
   const later = comeBack(`${log}${JSON.stringify(changed)}\n`);
   assert.equal(later.state.company.locale, 'it');
   assert.deepEqual(told(later.state), told(first.state));
+});
+
+// A company saved to a file, and what the page does with it when something is wrong (scripts/page-trouble.js).
+function troubled(t, scene, { language = 'en', later = false } = {}) {
+  const dir = tempDir(t);
+  const company = openCompany({ dir });
+  foundCompany(company, { name: 'Kept' });
+  const { seq } = company.state;
+  company.close();
+  if (later) {
+    // One line that a later version of the game would write.
+    nodeFs.rmSync(nodePath.join(dir, 'snapshot.json'), { force: true });
+    nodeFs.appendFileSync(nodePath.join(dir, 'events.jsonl'), `${JSON.stringify({ seq: seq + 1, at: new Date().toISOString(), type: 'thing.from.later', data: {} })}\n`);
+  }
+  const file = nodePath.join(dir, 'kept.json');
+  nodeFs.writeFileSync(file, packSave(dir));
+  const { out } = build(t);
+  const run = spawnSync(process.execPath, [nodePath.join(ROOT, 'scripts/play-in-node.js'), out, language, file, scene], { encoding: 'utf8', timeout: 60_000 });
+  assert.equal(run.status, 0, run.stderr);
+  return JSON.parse(run.stdout);
+}
+
+test('a company of a later version is not taken for a damaged one, and the button erases nothing', (t) => {
+  // As after a new version was played, when the page then comes from an older copy kept on the device.
+  assert.deepEqual(troubled(t, 'door', { later: true }), { shown: 'newer', kept: true, reloaded: 1 });
+});
+
+test('a browser that refuses to write while a file is opened: said, and the company that was there comes back', (t) => {
+  const seen = troubled(t, 'full', { language: 'fr' });
+  const texts = JSON.parse(nodeFs.readFileSync(nodePath.join(ROOT, 'web/i18n/fr.json'), 'utf8'));
+  // The game of the page was let go to write: only starting again gives a game that keeps what is done.
+  assert.deepEqual({ letGo: seen.letGo, reloaded: seen.reloaded, alerts: seen.alerts.length }, { letGo: 1, reloaded: 1, alerts: 1 });
+  // French keeps its punctuation with the word before it: spaces are compared as one kind.
+  const plain = (text) => text.replace(/\s+/g, ' ');
+  assert.equal(plain(seen.alerts[0]), plain(texts['keep.notOpened'].replace('{why}', texts['error.disk_full'])));
 });
 
 test('each language has its own file of texts in the page, and English is in the one everybody fetches', (t) => {

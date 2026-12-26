@@ -1,0 +1,37 @@
+// The application is a window on the page of the game. No library: not even Kotlin.
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+// Written by node phone/prepare.js android, from src/config.js.
+def made = rootDir.toPath().resolve('../../dist-package/phone/android').normalize().toFile()
+def game = new Properties()
+new File(made, 'app.properties').withInputStream { game.load(it) }
+
+android {
+    namespace 'app.shell'
+    compileSdk 37
+    enableKotlin = false
+
+    defaultConfig {
+        applicationId game.id
+        minSdk 26
+        targetSdk 37
+        versionCode game.code as int
+        versionName game.version
+        manifestPlaceholders = [appName: game.name]
+    }
+    sourceSets {
+        main {
+            manifest.srcFile new File(made, 'AndroidManifest.xml')
+            assets.srcDir new File(made, 'assets')
+            res.srcDir new File(made, 'res')
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // Every file of the page is served, "_" and "." included.
+    androidResources { ignoreAssetsPattern = '.DS_Store' }
+}

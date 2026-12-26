@@ -24,6 +24,8 @@ html:not([data-unsaved]) #strip-unsaved { display: none; }
 #door .muted, #door .trouble { max-width: 34em; font-size: 14px; }
 #door .trouble { color: var(--bad); font-weight: 700; font-size: 16px; }
 #door label[hidden] { display: none; }
+/* Under 360 px the round corner ate the company's name, written in the corner of the picture. */
+@media (max-width: 359px) { #door img { border-radius: 12px; } }
 
 #moved { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 #moved .box { max-width: 420px; padding: 24px; box-shadow: var(--shadow); }
@@ -49,4 +51,17 @@ html:not([data-unsaved]) #strip-unsaved { display: none; }
   #door { gap: 8px; padding: 10px 16px; }
   #door img { width: 60vh; }
   #play { min-height: 48px; padding: 8px 30px; }
+}
+
+/* A phone or a tablet: what it can do, and how to install the page there. */
+#phone { max-width: 34em; display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
+#phone[hidden], #phone [hidden] { display: none; }
+#invite { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 16px; }
+#invite ol { margin: 8px 0; padding-left: 1.4em; text-align: left; }
+#invite li + li { margin-top: 6px; }
+#invite .muted { font-size: 16px; }
+#invite button { min-height: 44px; min-width: 44px; font-size: 16px; }
+/* Held sideways, a notch is on a side. */
+@media (min-width: 701px) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 }

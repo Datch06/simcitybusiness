@@ -1,0 +1,12 @@
+{
+  "write-message": {"title":"Escribir un mensaje","about":"Un correo o una carta que va al grano.","cues":["escrib* mensaje*","escrib* correo*","escrib* carta*","redact* mensaje*","redact* correo*","redact* carta*","envia* mensaje*","envia* correo*","mensaje a","mensaje para","correo a","correo para","carta a","responde* correo*","responde* mensaje*"]},
+  "unhappy-customer": {"title":"Responder a un cliente descontento","about":"Una respuesta serena a una queja o una mala reseña.","cues":["reclamacion*","queja*","cliente* enfadad*","cliente* descontent*","cliente* molest*","resena negativa","mala resena"]},
+  "summarize": {"title":"Resumir un documento","about":"Lo esencial de un texto largo, sin añadir nada.","cues":["resum*","sintesis","sintetiza*"]},
+  "proofread": {"title":"Revisar y corregir","about":"Sin errores, con la voz de quien escribió.","cues":["corregir","corrige*","correccion*","revisa texto","revisar texto","ortografia","erratas","faltas"]},
+  "translate": {"title":"Traducir","about":"El sentido y el tono, con nombres y cifras intactos.","cues":["traduc*","traduzc*"]},
+  "compare-offers": {"title":"Comparar ofertas","about":"Presupuestos lado a lado, para elegir.","cues":["compar*"]},
+  "make-table": {"title":"Hacer una tabla","about":"Una fila por elemento, un dato por casilla.","cues":["tabla*","hoja de calculo"]},
+  "prepare-quote": {"title":"Preparar un presupuesto","about":"Partida por partida, sin inventar nunca un precio.","cues":["prepar* presupuesto*","hacer presupuesto*","haz presupuesto*","presupuesto para"]},
+  "simple-web-page": {"title":"Hacer una página web sencilla","about":"Una página que se lee bien en el móvil.","cues":["pagina web","pagina de inicio","pagina html","sitio sencillo"]},
+  "meeting-minutes": {"title":"Preparar el acta de una reunión","about":"Las decisiones, quién hace qué y para cuándo.","cues":["acta reunion","actas reunion","minuta reunion","resumen reunion","resum* reunion"]}
+}

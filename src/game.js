@@ -1,21 +1,43 @@
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { openCompany } from './core/company.js';
 import { diskError, diskReason } from './core/disk.js';
 import { GameError } from './core/errors.js';
 import { discard } from './core/held.js';
 import { createRunner } from './core/runner.js';
+import { createFolders } from './folders.js';
+import { createMarket } from './market.js';
+import { PHONE_PAGE, RELAY } from './config.js';
+import { createRemote } from './remote/computer.js';
+import { removeKey, saveKey } from './key-page.js';
+import { privacyCommand } from './open-browser.js';
 import { stageSave } from './save-file.js';
 import { replaceCompany, writeSave } from './save-keeping.js';
+import { createDoor, readSecret } from './server/door.js';
 import { createServer } from './server/http.js';
 
 const PORT_TRIES = 30;
 
+// Failing to open a window of the system is harmless: the page says where to look.
+const start = ({ command, args, env }) => spawn(command, args, { stdio: 'ignore', detached: true, env }).on('error', () => {}).unref();
+
 // Wires the company, the runner and the server together, and takes the next free port if needed.
-export async function startGame({ dir, port, webRoot, runner: runnerOptions, prepare }) {
-  let company = openCompany({ dir });
+// `doorDir` holds the secret of the page: the demonstration and the company of the player share one.
+// `home`, `platform`, `peek` and `launch` exist for the tests only: the personal folder of the player, the system,
+// how a folder is tried, and how a program is started. And market and phone: the addresses of a fake market or relay.
+export async function startGame({ dir, doorDir = dir, port, webRoot, runner: runnerOptions, prepare, home, platform, peek, launch = start, market: marketOptions, phone: phoneOptions }) {
+  // First: nothing to close when it cannot be written.
+  const door = createDoor(readSecret(doorDir));
+  const folders = createFolders(dir, { home, platform, peek });
+  const market = createMarket(dir, marketOptions);
+  // Both addresses or no phone link at all.
+  const addresses = { relay: RELAY, page: PHONE_PAGE, ...phoneOptions };
+  const linkable = Boolean(addresses.relay && addresses.page);
+  let company = openCompany({ dir, folders, market, phone: linkable });
   let runner;
   let opening = false;
   let closed = false;
+  const phone = linkable ? createRemote({ dir, ...addresses, company: () => (opening || closed ? null : company) }) : null;
   const saves = {
     write: () => writeSave(company),
     // Another company takes the place of this one, without stopping the game. -> { name, copy }
@@ -34,7 +56,7 @@ export async function startGame({ dir, port, webRoot, runner: runnerOptions, pre
         try {
           copy = replaceCompany(dir, aside, company.state, company.now());
         } finally {
-          company = openCompany({ dir });
+          company = openCompany({ dir, folders, market, phone: linkable });
           runner = newRunner();
           server.replaced(company, copy && { name, copy });
           runner.start();
@@ -48,7 +70,9 @@ export async function startGame({ dir, port, webRoot, runner: runnerOptions, pre
       }
     },
   };
-  const server = createServer(company, { saves, ...(webRoot && { webRoot }) });
+  const keys = { save: (body) => saveKey(company.dir, body), remove: () => removeKey(company) };
+  const privacy = privacyCommand({ platform });
+  const server = createServer(company, { door, saves, keys, phone, ...(privacy && { openPrivacy: () => launch(privacy) }), ...(webRoot && { webRoot }) });
   const newRunner = () => createRunner(company, { ...runnerOptions, onActivity: server.activity });
   runner = newRunner();
   let actual;
@@ -62,21 +86,29 @@ export async function startGame({ dir, port, webRoot, runner: runnerOptions, pre
     }
     prepare?.(company);
     runner.start();
+    phone?.start();
   } catch (error) {
     await server.close();
     company.close();
     throw error;
   }
+  // Written for the browser to start from (open-browser.js). One per port: two games may be open.
+  const opener = path.join(doorDir, `open-${actual}.html`);
   return {
     get company() { return company; },
     token: server.token,
     port: actual,
     url: `http://127.0.0.1:${actual}/`,
+    link: door.link(actual),
+    cookie: door.cookie(actual),
+    opener,
     async close() {
       closed = true;
+      phone?.stop();
       runner.stop();
       await server.close();
       company.close();
+      discard(opener);
     },
   };
 }

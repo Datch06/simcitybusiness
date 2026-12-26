@@ -66,12 +66,12 @@ test('a finished page opened by its address is shown as text, and the live strea
   createMission(game.company, { title: 'Page', employeeId: 'e3' });
   const { id } = await until(() => game.company.state.deliveries[0], { label: 'delivery' });
   for (const name of ['index.html', 'drawing.svg']) {
-    const file = await request(game.port, { path: `/api/deliveries/${id}/file?path=${name}` });
+    const file = await request(game.port, { path: `/api/deliveries/${id}/file?path=${name}`, headers: { cookie: game.cookie } });
     assert.equal(file.headers['content-type'], 'text/plain; charset=utf-8', name);
     assert.match(file.headers['content-security-policy'], /^sandbox;/);
   }
   assert.equal(contentType('index.html'), 'text/html; charset=utf-8');
   for (const dest of ['image', 'iframe', 'style']) {
-    assert.equal((await request(game.port, { path: '/api/live', headers: { 'sec-fetch-dest': dest } })).status, 403, dest);
+    assert.equal((await request(game.port, { path: '/api/live', headers: { cookie: game.cookie, 'sec-fetch-dest': dest } })).status, 403, dest);
   }
 });

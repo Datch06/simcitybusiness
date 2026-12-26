@@ -14,9 +14,9 @@ It is a video game on the surface and a decision system underneath. The game is 
 
 ## Rules that never bend
 
-1. **Local first.** The server listens on `127.0.0.1` only. No account, no telemetry, no outgoing call except the ones the chosen engine makes.
+1. **Local first.** The server listens on `127.0.0.1` only. No account, no telemetry, no outgoing call except the ones the chosen engine makes, those to a market when an address is written for one ([MARKET.md](MARKET.md)), and those to the relay of the phone link when its addresses are written and the player switched it on ([PHONE.md](PHONE.md)). No address is.
 2. **Zero runtime dependency.** Node 20 or later, plain ES modules, no build step for the installed game. The only vendored library is three.js (MIT), which holds a copy of earcut (ISC).
-3. **Safe by default.** An employee works inside its own mission folder. No shell command, no access to the rest of the disk.
+3. **Safe by default.** An employee works inside its own mission folder. No shell command, and no access to the rest of the disk, except reading the folders the boss opened and gave to that mission ([ENGINES.md](ENGINES.md)).
 4. **The seal.** An approval is worth only for the exact version the boss saw: it carries the SHA-256 of the files. If anything changes, the approval is void and the piece comes back.
 5. **Nothing leaves without the boss.** No level, no trust score and no pack can ever unlock sending, publishing, paying or deleting outside the mission folder.
 6. **Try it for free.** The `demo` engine plays a whole company without any AI and without any key.
@@ -51,30 +51,57 @@ src/engines/api/        real work through the player's own API key (see ENGINES.
 src/core/budget.js      money left today and per mission, and what is put aside for requests on their way
 src/core/quote.js       what the next job will probably cost
 src/key-command.js      `node bin/cli.js key [--forget]`
+src/key-page.js         the key pasted in the page: written like the command does, never given back
+src/market.js           the market: what it offers, what was said yes to, the pack checked against its fingerprint
 src/open-browser.js     the command that opens the browser, on each system
 src/save-file.js        a demo company in one file: `node bin/cli.js open FILE`
 src/save-keeping.js     the same from the settings of the installed game, with a safety copy
+src/start-trouble.js    why the game cannot start, said in the player's language (window and start files)
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
 src/templates/          the starting team, the roles and the shop
+src/skills.js           the basic know-how: which sheet a job calls for, and the list of the office book
+skills/                 skills.json, one short sheet per kind of job in English and French, and per language its names and cues. Not in the web page
 src/i18n/               texts of the terminal and of the company journal
 src/server/http.js      static files, REST, Server-Sent Events
+src/server/door.js      the secret of the data folder, the cookie it is exchanged for, the page shown without it
 src/server/security.js  who may ask what, and how big
 src/server/routes.js    the table of commands, without a word about HTTP: the web page uses it too
+src/remote/             the phone link: what the two ends say, and the closed list of what a phone may ask (PHONE.md)
+relay/                  the blind relay between them, a Cloudflare Worker. Not deployed by the game
+phone/                  the page the phone opens, made into a folder by scripts/build-phone.js
 web/index.html          one page
 web/app.js              wires state, scene and HUD together
 web/scene/*.js          three.js office
 web/hud/*.js            panels, badges, sounds
 web/hud/api.js          the only door between the page and the game
+web/hud/guide.js        the questions of the reception, at the first launch and from the settings
+web/hud/phone.js        "Link my phone" in the settings, only when the game has a relay. Its texts: web/i18n/phone/
+web/hud/market.js       the market tab of the office book, only when the game has a market. Its texts: web/i18n/market/
+web/hud/steps.js        their list and where each one stands, also the places kept for what is not built yet
 web/languages.js        the only list of languages
 web/i18n/*.json         texts of the page
 web/vendor/three/       three.js, LICENSE, PROVENANCE.txt
 play/                   what the demo needs to run in a page without a server (see below)
 scripts/build-web.js    makes that page: dist-web/
+scripts/fake-market.js  a local stand-in for the market, for the tests and to try the screen
 scripts/leak-scan.js    refuses keys and personal data before they are published
 scripts/set-name.js     changes the name of the game and its public addresses
+scripts/package.js      makes the download with Node.js inside: dist-package/ (see below)
+scripts/archive.js      reads and writes the ZIP and tar.gz files of the package
+scripts/node-pinned.json   the Node.js a package carries: its version and the fingerprints
+scripts/check-package.js   starts the demo from an unpacked package and asks for the page
 packs/                  packs shipped with the game
 test/                   node --test
 ```
+
+## The package with Node.js inside
+
+`scripts/package.js <system>` puts in one folder the files git follows (without `test/` and the files of git), the start file of that system, and `runtime/`: the Node.js program and its license, taken from the official archive. The archive is checked against `node-pinned.json` before it is opened. To change the version of Node.js, change that file alone, with the fingerprints of the `SHASUMS256.txt` of the new version.
+
+- **No tool and no dependency.** `archive.js` writes the ZIP and tar.gz itself, and gives the right to run by name, so a package made on Windows still starts on a Mac.
+- **Start.** The start files try `runtime/` first, then the Node.js of the computer. The game shows `./runtime/node …` for its key command when it runs on the one it carries.
+- **Workflow.** `.github/workflows/package.yml`, started by hand, makes the six packages and starts the demo from one on Mac, Windows and Linux. It can only read the repository.
+- **Tools for a trade: a place kept, nothing built.** Some trades will need programs of their own (for video: ffmpeg and whisper). They would go in `tools/<trade>/`, next to `runtime/`, one set for each system, and be fetched only when the player takes that trade, with the same rule as Node.js: address and fingerprint written in the repository, checked before anything is opened. Their licenses have to be read first. Today nothing fetches or runs them, a pack never runs anything, and employees cannot run commands: that would be a decision of its own.
 
 ## The demo in a web page
 
@@ -91,6 +118,7 @@ test/                   node --test
 - **Weight.** The 3D library comes last. The simple view is played meanwhile, and stays if the browser asks to save data. The comments of three.js are left out, its license is not.
 - **Keeping the company.** Every write on the disk goes to IndexedDB (`play/keep.js`). The last tab opened owns the company, and each write checks the owner in the same transaction: an older tab can stop, never overwrite.
 - **No storage.** The game is played all the same, and the strip at the top says that nothing is kept.
+- **On a phone.** The build also writes `sw.js` next to the pages, and in the folder one manifest per language and the icons of `play/icons/`. The service worker keeps all of it, in a cache named after the version and the content: the demo then opens with no network, and a new version replaces the old one once no page of it is open. `play/install.js` registers it, says what a phone can do, and offers to install until refused. The installed game of a computer has none of this.
 - **Nothing leaves.** The page has a strict content security policy: scripts and data from its own address only, no form, no frame to elsewhere.
 - **Publishing.** All addresses are relative. Everything but the pages (`index.html`, then one per language: `fr.html`, `es.html`, `de.html`, `it.html`, `pt-br.html`) and their pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
 - **The save file.** The journal, the files of the missions and the packs, as text. `src/save-file.js` replays it aside before accepting it, and refuses anything that touches real work or its budgets.
@@ -107,7 +135,9 @@ test/                   node --test
              slots, nextPlot: level|null },      // rooms the land can hold, and the level that adds a plot
   settings: { engine: 'demo'|'api', energyMax: 20, concurrency: 2, chiefAnswers: true, chiefReviews: true, sound: true,
               model: 'claude-opus-5-6'|'claude-sonnet-5-6'|'claude-haiku-5-5',
-              dailyBudgetUsd: 2, missionBudgetUsd: 0.5 },
+              dailyBudgetUsd: 2, missionBudgetUsd: 0.5,
+              setup: null | { answered: [questionId], closed, real },   // the reception: put off, and real work asked for and not started
+              skillsOff: [id] },                      // sheets of know-how that no job receives
   spend: { todayUsd: 0 },                     // estimate; each mission also carries costUsd
   quote: { usualUsd, from: 'guess'|'jobs',    // what the next real job will probably cost,
            web: { usualUsd, from },           // and what it will if its trade searches the web
@@ -115,7 +145,9 @@ test/                   node --test
   pause: null | { reason, at, missionId, retryAt?, needUsd?, model? },   // real work stopped, for all jobs at once
   disk: null | 'disk_full' | 'disk_error',    // the disk refuses to write: the team waits, and goes on by itself
   repaired: null | { lost, copy },            // the journal was damaged and put right at this start; the old file is kept under that name
-  apiKeyPresent: false,                       // all the page ever learns about the key
+  apiKeyPresent: false,                       // all the page learns about the key, even when it sent it
+  market?: true,                              // an address is written for a market. No balance is ever in the state
+  folders?: [{ id, name, path }],             // opened to the team: kept in folders.json, not in the journal; not in the web page
   energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the game; money is bounded by the budgets
   rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1, theme? }],
   employees: [{
@@ -133,7 +165,8 @@ test/                   node --test
     web: false,                               // its trade searches the web: priced apart
     model?: 'claude-…',                       // real work: the model of its last start
     needsYou, costUsd, unsureUsd, extraUsd, needUsd,  // failed but can go on; spent; of which only an upper bound; money added; missing
-    attached?: [{ path: 'attached/notes.txt', bytes, sha256 }]   // files given with the job, in its folder
+    attached?: [{ path: 'attached/notes.txt', bytes, sha256 }],  // files given with the job, in its folder
+    folders?: [{ id, name }]                  // folders of the computer this job may read: then no web search
   }],
   questions: [{
     id, missionId, employeeId, text, options: [string], suggestion: string|null,
@@ -146,6 +179,7 @@ test/                   node --test
     seal,                                     // sha256 over the sorted list of path + sha256
     decision: null|'approve'|'fix'|'drop', note, submittedAt, decidedAt,
     checks?: [string],                        // what the employee could not verify, assumed, or left to fill in
+    read?: [{ path: 'Documents/prices.csv', bytes }],  // files read in opened folders
     review?: { by, verdict: 'ok'|'fixed'|'skipped', note },    // what the chief said before the boss
     reward?: { coins, xp, companyXp },        // once approved
     flaw?: 'short sentence'                   // a mistake the demo hid in this version, told only after the decision
@@ -166,7 +200,7 @@ test/                   node --test
 
 Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day` is the player's own calendar day; journals written by 0.1.0 do not have it and use the date of `at`. Types:
 
-`company.created` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
+`company.created` `company.renamed` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
 `mission.created` `mission.started` `mission.requeued` `mission.spent` `mission.failed` `mission.retried` `mission.closed`
 `spend.held` `spend.released` `work.paused` `work.resumed`
 `question.asked` `question.escalated` `question.answered`
@@ -187,6 +221,8 @@ Fine-grained activity (one line per tool used by an agent) is not stored in the 
 
 Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry the token header (`x-<id>-token`, from `src/config.js`) (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most, except a mission with its files.
 
+Every request must also carry the session cookie, named after the port (`<id>-<port>`), its value an HMAC of the port with the secret of the data folder (`page-secret`, `src/server/door.js`). Two addresses answer without it: `GET /enter/<secret>`, which sets the cookie and redirects (303) to `GET /enter`, a page that goes on to `/`. The extra step is there because a browser does not send a `SameSite=Strict` cookie at the end of a navigation begun elsewhere, such as the start file opened by `src/open-browser.js`. Without the cookie, a page is answered with a short text in every language and no script, and everything else with 401 `bad_token`. Every answer carries `Cross-Origin-Resource-Policy: same-origin`. The limits are in [SECURITY.md](../SECURITY.md#known-limits).
+
 | Method and path | Body | Answer |
 |---|---|---|
 | `GET /api/state` | | state |
@@ -195,8 +231,14 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `GET /api/save` | | the company as a file, `{name, text}`. 400 `{error:'bad_save', reason}` when it could not be opened again |
 | `POST /api/save` | the file itself, 100 MB at most | opens it in place of the company, `{name, copy}` |
 | `GET /api/ideas` | | jobs to give in one click, `{ideas: [{id, title, brief, roleId}]}`, with the examples of the installed packs. Empty when the work is real |
+| `GET /api/skills` | | the sheets of know-how, `{skills: [{id, title, about, enabled, closest: [name]}]}`. Turned off with `skillsOff` in the settings. Empty in the web page |
 | `POST /api/quests/:id/claim` | | collect a reward. `daily` is the goal of the day |
 | `POST /api/company` | `{name, locale, template}` | first launch |
+| `PATCH /api/company` | `{name}` | another name for the company |
+| `POST /api/key` `DELETE /api/key` | `{key}` | installed game only. `{ok}`, never the key. Refused with `key_invalid`, `key_twice` or `key_unsaved`. See ENGINES.md |
+| `GET /api/phone` `PATCH /api/phone` | `{on}` | only with a relay address, else 404: `{on, devices}`. See PHONE.md |
+| `POST /api/phone/devices` `DELETE /api/phone/devices/:id` | | a new code to scan, `{id, link}`, and removing a phone |
+| `POST /api/privacy` | | installed game on a Mac only: opens the settings where reading a folder is allowed |
 | `POST /api/missions` | `{title, brief, employeeId? , roomId?, files?: [{name, text}]}` | mission. Without a person, the reception picks the best role. Files: see ENGINES.md. Refused with `file_count`, `file_name`, `file_type`, `file_size` or `file_text`, and nothing is created |
 | `POST /api/missions/:id/stop` | | |
 | `POST /api/missions/:id/retry` | `{moreUsd?}` | a job that stopped goes on from where it was, with more money if given |
@@ -207,8 +249,11 @@ Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write mus
 | `POST /api/employees` | `{roleId, roomId, name?}` | hire (costs coins above the starting team) |
 | `POST /api/rooms` | `{name, color, kind?}` | needs a free plot. An `office` is free, a `lounge` or a `meeting` room costs coins and opens at a level |
 | `POST /api/rules` `DELETE /api/rules/:id` | | |
+| `POST /api/folders` `DELETE /api/folders/:id` | `{path}` | opens a folder of the computer to the team, for reading, `{id, name, path}`. Installed game, real work only. See ENGINES.md for what is refused |
 | `POST /api/rounds` `PATCH /api/rounds/:id` `DELETE …` | | |
 | `GET /api/shop` `POST /api/shop/buy` | `{itemId, roomId, x, z, r}` | decor bought with coins |
+| `GET /api/market` | | only with a market address, else 404: `{items, credits, owned}`, asked of the market each time, kept nowhere. See MARKET.md |
+| `POST /api/market/:id/take` | `{credits, sha256}` | what was said yes to: `{path, credits}`, a folder to check and install like any pack |
 | `GET /api/packs/shipped` | | the packs that come with the game: folder, team, examples, and whether their office has a plot |
 | `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path, openRooms?, addRounds?}` | check returns the full list of what the pack contains and asks for. Install opens its rooms with their team, and adds its tasks (paused), only when asked |
 | `PATCH /api/settings` | partial settings | |
@@ -223,10 +268,11 @@ export default {
   async probe() {},                        // -> { ok, label, detail }  can it run on this machine?
   // Runs one step of a mission until it delivers, asks, or fails.
   // ctx: { mission, employee, role, room, rules, packs, dir, locale, session, input, signal, onActivity(text, tool),
-  //        chief, dataDir, model, meter }     chief: who reads the piece first, or null
+  //        chief, dataDir, model, meter, skillsOff }     chief: who reads the piece first, or null
   //   meter   : { left(), shortOf(usd) -> 'budget_mission'|'budget_day', reserve(usd) -> { settle(usd, { estimated }) } | null, halted() }
   //             halted(): all real work is paused, send nothing more and fail the step with 'held' (it goes back to the queue)
   //   dir     : the mission folder, the only place it may write
+  //   folders : the folders of the computer opened to the team (src/folders.js), to be read only, by a mission that lists them
   //   session : opaque value returned by the previous step, to continue the same conversation
   //   input   : null at first, then { kind:'answer', text } or { kind:'fix', note }
   async run(ctx) {},
@@ -251,7 +297,7 @@ export default {
 - Each level from 1 to 10 brings something to see (`web/levels.js`): a plot of land at each even level, and in between a sign, a food truck, a pond, a balloon, a statue (`web/scene/landmarks.js`). The next one is announced in the office, near the goal and on the road of the book. Roles, rooms and decor open along the way.
 - There is always something to buy now and something to save for: `wishes` in `web/hud/model.js`, checked at every level by `test/progression.test.js`.
 - The demo knows more than fifty jobs. A role nobody holds shows none, so that a new trade brings its own. A new colleague's ideas come first.
-- Coins are earned, never bought. There is no real money inside the game loop.
+- Coins are earned, never bought. There is no real money inside the game loop. The credits of a market are another currency, held by its server alone ([MARKET.md](MARKET.md)).
 
 ## Scene API
 

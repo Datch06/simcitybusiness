@@ -59,7 +59,10 @@ export async function begin({ keep = null, saved = [], locale = 'en', moved = ()
       moved();
     },
   });
-  onWrite(keeper && (([kind, name, ...rest]) => keeper.add([kind, name.slice(DATA.length + 1), ...rest])));
+  // Only the company is kept: a file being checked before it is opened lies elsewhere on the disk.
+  onWrite(keeper && (([kind, name, ...rest]) => {
+    if (name.startsWith(`${DATA}/`)) keeper.add([kind, name.slice(DATA.length + 1), ...rest]);
+  }));
   company = openCompany({ dir: DATA });
   const runner = createRunner(company, { ...pace, onActivity: (data) => onActivity(data) });
   prepareDemo(company, locale);
@@ -82,7 +85,7 @@ export async function begin({ keep = null, saved = [], locale = 'en', moved = ()
       close();
     },
   };
-  edition.keeping = createKeeping({ game, keep, dir: DATA });
+  edition.keeping = createKeeping({ game, keep, dir: DATA, speakAll: () => Promise.all(CODES.map(speak)) });
   return game;
 }
 

@@ -3,11 +3,20 @@ rem Starts the demo. Nothing is downloaded or installed.
 rem Plain ASCII only: the Windows console would garble accented letters.
 setlocal
 if not exist "%~dp0bin\cli.js" goto need_unzip
+rem The Node.js of a package first, in runtime\, when there is one and it runs here. Then the one of the computer.
+if not exist "%~dp0runtime\node.exe" goto computer
+"%~dp0runtime\node.exe" --version >nul 2>nul || goto computer
+"%~dp0runtime\node.exe" "%~dp0bin\cli.js" --demo
+goto done
+
+:computer
 set "MAJOR="
 for /f "tokens=1 delims=v." %%v in ('node --version 2^>nul') do set "MAJOR=%%v"
 if not defined MAJOR goto need_node
 if %MAJOR% LSS 20 goto need_node
 call node "%~dp0bin\cli.js" --demo
+
+:done
 rem A window opened by a double-click closes at once: keep the error in sight.
 if errorlevel 1 pause
 exit /b

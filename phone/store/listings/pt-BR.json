@@ -1,0 +1,17 @@
+{
+  "name": "{app}",
+  "play": {
+    "title": "{app}",
+    "shortDescription": "Jogo de gestão: sua equipe trabalha, você diz sim ou não.",
+    "fullDescription": "Sua equipe faz o trabalho. Você lê e diz sim ou não.\n\nVocê comanda uma pequena empresa em um escritório 3D. Passa uma tarefa, um colega leva para a mesa, pergunta quando algo não está claro e traz o resultado.\n\n• Passe tarefas com as suas palavras\n• Responda às perguntas da equipe, uma vez ou para sempre\n• Leia cada trabalho: aprove, devolva para corrigir ou descarte\n• Ganhe moedas, contrate, abra salas e decore\n• Equipes prontas: uma loja, um restaurante, a construção, um estúdio de conteúdo\n• Funciona sem rede. Sem conta, sem anúncios, nada para comprar\n\nNo telefone, a equipe e o trabalho dela são simulados: nenhuma IA é usada. O trabalho de agentes de IA de verdade acontece no jogo instalado em um computador."
+  },
+  "apple": {
+    "name": "{app}",
+    "subtitle": "Sua equipe faz, você decide",
+    "promotionalText": "Comande uma pequena empresa pelo celular: passe as tarefas, leia o trabalho, aprove ou devolva.",
+    "keywords": "gestão,escritório,empresa,chefe,equipe,negócios,tycoon,decisões,estratégia,offline",
+    "description": "Sua equipe faz o trabalho. Você lê e diz sim ou não.\n\nVocê comanda uma pequena empresa em um escritório 3D. Passa uma tarefa, um colega leva para a mesa, pergunta quando algo não está claro e traz o resultado.\n\n• Passe tarefas com as suas palavras\n• Responda às perguntas da equipe, uma vez ou para sempre\n• Leia cada trabalho: aprove, devolva para corrigir ou descarte\n• Ganhe moedas, contrate, abra salas e decore\n• Equipes prontas: uma loja, um restaurante, a construção, um estúdio de conteúdo\n• Funciona sem rede. Sem conta, sem anúncios, nada para comprar\n\nNo telefone, a equipe e o trabalho dela são simulados: nenhuma IA é usada. O trabalho de agentes de IA de verdade acontece no jogo instalado em um computador.",
+    "supportUrl": "https://simcitybusiness.com",
+    "marketingUrl": "https://simcitybusiness.com"
+  }
+}

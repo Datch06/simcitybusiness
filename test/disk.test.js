@@ -89,6 +89,20 @@ test('a snapshot that cannot be written stops nothing', (t) => {
   assert.equal(again.state.rules.length, 120);
 });
 
+test('a disk too full to write the lock leaves none behind: the game starts as soon as there is room', (t) => {
+  const dir = tempDir(t);
+  const real = fs.writeFileSync;
+  cleanup(t, () => { fs.writeFileSync = real; });
+  // As a full disk does: the file is made, and nothing goes into it.
+  fs.writeFileSync = (file, data, options) => {
+    real(file, '', options);
+    throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
+  };
+  assert.throws(() => openCompany({ dir }), { code: 'ENOSPC' });
+  fs.writeFileSync = real;
+  openCompany({ dir }).close();
+});
+
 test('the team stops while the disk is full, and goes on by itself when there is room', async (t) => {
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
@@ -163,9 +177,9 @@ test('the page gets a plain refusal, and the notice', async (t) => {
   foundCompany(game.company, { name: 'Test' });
   const makeRoom = fill(t);
   const answer = await request(game.port, { method: 'POST', path: '/api/rules', body: JSON.stringify({ text: 'x' }),
-    headers: { origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' } });
+    headers: { cookie: game.cookie, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' } });
   assert.deepEqual([answer.status, JSON.parse(answer.text).error], [507, 'disk_full']);
-  assert.equal(JSON.parse((await request(game.port, { path: '/api/state' })).text).disk, 'disk_full');
+  assert.equal(JSON.parse((await request(game.port, { path: '/api/state', headers: { cookie: game.cookie } })).text).disk, 'disk_full');
   makeRoom();
   for (const locale of ['en', 'fr']) {
     const table = JSON.parse(fs.readFileSync(new URL(`../web/i18n/${locale}.json`, import.meta.url), 'utf8'));

@@ -9,8 +9,8 @@ import { PRIVATE_DIR } from './core/store.js';
 import { readKey } from './engines/api/key.js';
 import { LOG, PARTS, packSave, stageSave } from './save-file.js';
 
-// How the work is done and what it may cost belong to this computer: they are not put in a file.
-const MONEY = ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd'];
+// How the work is done, what it may cost and what the reception was told belong to this computer: not put in a file.
+const OWN = ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd', 'setup'];
 const BACKUPS = 'backups';
 
 function withoutMoney(log) {
@@ -19,7 +19,7 @@ function withoutMoney(log) {
     if (!line.includes('"settings.changed"')) return line;
     const event = JSON.parse(line);
     if (event.type !== 'settings.changed') return line;
-    for (const key of MONEY) delete event.data.patch[key];
+    for (const key of OWN) delete event.data.patch[key];
     return JSON.stringify(event);
   }).join('\n');
 }
@@ -87,7 +87,7 @@ function put(from, to) {
 function keepMoney(aside, { settings, private: { spentByDay } }, now) {
   const company = openCompany({ dir: aside, now: () => now });
   try {
-    const patch = Object.fromEntries(MONEY.filter((key) => key !== 'engine').map((key) => [key, settings[key]]));
+    const patch = Object.fromEntries(OWN.filter((key) => key !== 'engine').map((key) => [key, settings[key]]));
     company.emit('settings.changed', { patch });
     for (const [day, usd] of Object.entries(spentByDay)) company.emit('mission.spent', { id: null, day, usd });
   } finally {

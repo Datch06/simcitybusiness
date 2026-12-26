@@ -10,10 +10,10 @@ const TYPES = {
   '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain',
   '.csv': 'text/csv', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary',
+  '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary',
   '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
 };
-const TEXTUAL = /^(text\/|application\/json|image\/svg)/;
+const TEXTUAL = /^(text\/|application\/(manifest\+)?json|image\/svg)/;
 
 export function contentType(file) {
   const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
@@ -68,7 +68,7 @@ function pagePolicy(html) {
   ].join('; ');
 }
 
-const attribute = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const attribute = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // The page learns the token, the name of the game and the token header from here, and nowhere else.
 function fillPage(html, token) {

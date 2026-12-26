@@ -1,9 +1,11 @@
 name: checks
 
+# Also on a branch named "try-checks...", and called by release.yml before anything is made.
 on:
   push:
-    branches: [main]
+    branches: [main, 'try-checks**']
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read

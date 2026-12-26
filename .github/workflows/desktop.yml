@@ -1,0 +1,87 @@
+name: desktop
+
+# Run by hand, or by a branch whose name begins with "try-desktop". It makes the programs with their own window, installs them
+# as a player does, starts them, and keeps them with their pictures as files of the run. Nothing goes anywhere else.
+# release.yml calls it to make the files of a release.
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: ['try-desktop**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # A branch named "try-desktop...-linux" tries Linux alone. A release is started by hand: it always has all three.
+        include: >-
+          ${{ fromJSON(github.event_name == 'push' && endsWith(github.ref, '-linux')
+          && '[{"system":"linux-x64","os":"ubuntu-latest","stem":"linux","end":"deb","more":"linux-arm64","more_stem":"linux-arm"}]'
+          || '[{"system":"mac-arm64","os":"macos-latest","stem":"mac-apple-silicon","end":"dmg","more":"mac-x64","more_stem":"mac-intel"},
+          {"system":"windows-x64","os":"windows-latest","stem":"windows","end":"exe","msix":true},
+          {"system":"linux-x64","os":"ubuntu-latest","stem":"linux","end":"deb","more":"linux-arm64","more_stem":"linux-arm"}]') }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # What the notary tool of this Mac takes: scripts/sign.js asks it for an answer in JSON.
+      - if: runner.os == 'macOS'
+        run: xcrun notarytool submit --help
+      - run: node scripts/desktop.js ${{ matrix.system }}
+      - if: matrix.more
+        run: node scripts/desktop.js ${{ matrix.more }}
+      # The package of the Microsoft Store: made, so that Windows judges its paper. It cannot be installed unsigned.
+      - if: matrix.msix
+        run: node scripts/desktop.js ${{ matrix.system }} msix
+      - if: runner.os != 'Linux'
+        shell: bash
+        run: node scripts/check-desktop.js dist-package/*-${{ matrix.stem }}.${{ matrix.end }} pictures
+      # A virtual screen and what looks at it. A recent Ubuntu keeps a program from making its own sandbox: that is
+      # switched on here whatever the machine had, so that the game is tried where it is hardest.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth x11-utils imagemagick desktop-file-utils binutils
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1; fi
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/check-desktop.js dist-package/*-${{ matrix.stem }}.${{ matrix.end }} pictures
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.system }}-pictures
+          path: pictures/*
+          retention-days: 14
+          overwrite: true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.system }}
+          path: dist-package/*-${{ matrix.stem }}.*
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+          compression-level: 0
+      - if: matrix.more
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.more }}
+          path: dist-package/*-${{ matrix.more_stem }}.*
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+          compression-level: 0

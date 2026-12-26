@@ -50,7 +50,8 @@ function questionCard(entry, actions) {
       h('form', { class: 'free', onsubmit: (e) => { e.preventDefault(); send(free.value); } },
         h('label', { for: 'free', text: t('question.free') }), free,
         h('button', { type: 'submit', class: 'soft', 'data-f': 'freeSend', text: t('question.send') }))),
-    h('footer', {},
+    // Not offered for a job that reads folders: its question may quote them.
+    !entry.mission?.folders && h('footer', {},
       h('label', { class: 'check' }, remember, h('span', {}, h('b', { text: t('question.remember') }), h('small', { text: t('question.rememberHint') })))),
   ];
 }
@@ -71,9 +72,12 @@ function reading(state, { mission, data: d }) {
     list.focus({ preventScroll: true });
   };
   const unread = d.review?.verdict === 'skipped';
+  const files = mission.folders && h('div', { class: 'checks' }, h('b', { text: t('folders.readTitle') }),
+    d.read?.length ? h('ul', {}, d.read.map((f) => h('li', { text: f.path }))) : h('p', { text: t('folders.readNone') }),
+    h('p', { class: 'muted', text: t('folders.hadNoWeb') }));
   return {
     before: [unread && told, d.checks?.length > 0 && h('button', { type: 'button', class: 'link tochecks', 'data-f': 'toChecks', onclick: go, text: tn('checks.jump', d.checks.length) })],
-    after: [!unread && told, list],
+    after: [!unread && told, list, files],
   };
 }
 

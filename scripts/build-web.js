@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import zlib from 'node:zlib';
-import { APP_NAME, REPOSITORY, SITE } from '../src/config.js';
+import { APP_NAME, REPOSITORY, SITE, SLUG, VERSION } from '../src/config.js';
 import { contentType, resolveInside, send } from '../src/server/static.js';
 import { glued } from '../web/hud/i18n.js';
 import { CODES, TRANSLATIONS, language } from '../web/languages.js';
@@ -26,6 +26,9 @@ export const STAND_INS = {
   'node:url': 'play/node/url.js',
   'web/hud/api.js': 'play/api.js',
   'src/engines/index.js': 'play/engines.js',
+  'src/skills.js': 'play/no-skills.js',
+  'web/hud/skills.js': 'play/no-skills.js',
+  'web/hud/market.js': 'play/no-skills.js',
 };
 const GAME = ['play/start.js', 'play/api.js', 'web/app.js'];
 const OFFICE = 'web/scene/index.js';
@@ -36,6 +39,12 @@ const cover = (code) => own((c) => `play/cover.${c}.webp`, code);
 const EXTRAS = [...new Set(['web/hud/style.css', ...CODES.map((c) => own((l) => `web/i18n/${l}.json`, c)), 'play/style.css', ...CODES.map(cover),
   'web/vendor/three/LICENSE', 'web/vendor/three/LICENSE-earcut', 'LICENSE'])];
 const PAGES = Object.fromEntries(CODES.map((c) => [c, c === 'en' ? 'index.html' : `${c.toLowerCase()}.html`]));
+// A phone installs the page from these. One sheet of information per language: its name, and the page it opens.
+const ICONS = ['play/icons/icon-192.png', 'play/icons/icon-512.png', 'play/icons/maskable-512.png', 'play/icons/apple-touch.png'];
+const MANIFESTS = Object.fromEntries(CODES.map((c) => [c, c === 'en' ? 'manifest.webmanifest' : `manifest.${c.toLowerCase()}.webmanifest`]));
+const WORKER = 'sw.js';
+// The background of the page, in web/hud/style.css.
+const PAPER = '#e9d9bf';
 const PICTURES = Object.fromEntries(CODES.map((c) => [c, path.posix.basename(own((l) => `play/share.${l}.jpg`, c))]));
 // The language of a file that only that language reads, or null.
 export const onlyFor = (name) => TRANSLATIONS.find((c) => name.endsWith(`/${c}.json`) || new RegExp(`\\.${c}\\.(json|md|webp)$`).test(name)) ?? null;
@@ -105,7 +114,7 @@ function gameFiles() {
 export const policy = (inline) => [
   "default-src 'none'", `script-src 'self' ${inline.map((text) => `'sha256-${sha(text)}'`).join(' ')}`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "connect-src 'self'",
-  "base-uri 'none'", "form-action 'none'", "object-src 'none'", "worker-src 'none'",
+  "base-uri 'none'", "form-action 'none'", "object-src 'none'", "worker-src 'self'", "manifest-src 'self'",
 ].join('; ');
 
 function drawPage({ lang, folder, game, office, repo, site }) {
@@ -129,7 +138,7 @@ function drawPage({ lang, folder, game, office, repo, site }) {
   const address = site && new URL(site.endsWith('/') ? site : `${site}/`).href;
   const here = address + (lang === 'en' ? '' : PAGES[lang]);
   const blanks = {
-    lang, folder, first, imports, name: escape(APP_NAME),
+    lang, folder, first, imports, name: escape(APP_NAME), manifest: MANIFESTS[lang],
     auto: lang === 'en' ? ` data-lang="auto" data-langs="${CODES.join(' ')}"` : '',
     // Every language is written in the page before any code: one is shown.
     shown: CODES.map((c) => `html[lang="${c}"] :is(.both, #strip) > [lang]:not([lang="${c}"]) { display: none; }`).join(' '),
@@ -159,6 +168,26 @@ function drawPage({ lang, folder, game, office, repo, site }) {
   }).replace(/\n(?:[ \t]*\n)+/g, '\n');
 }
 
+// Everything is relative to the folder the sheet sits in: the site may be published anywhere.
+function manifest(lang) {
+  const table = JSON.parse(read(own((l) => `web/i18n/${l}.json`, lang)));
+  const icon = (file, size, purpose) => ({ src: file, sizes: `${size}x${size}`, type: 'image/png', purpose });
+  return Buffer.from(JSON.stringify({
+    name: APP_NAME, short_name: APP_NAME, description: table['play.about'].replaceAll('{app}', APP_NAME), lang,
+    start_url: lang === 'en' ? '../' : `../${PAGES[lang]}`, scope: '../', display: 'standalone',
+    background_color: PAPER, theme_color: PAPER,
+    icons: [icon(ICONS[0], 192, 'any'), icon(ICONS[1], 512, 'any'), icon(ICONS[2], 512, 'maskable')],
+  }));
+}
+
+// The service worker keeps the pages and all they ask for. Another page or another file gives another cache.
+function worker(pages, folder, files) {
+  const print = sha(Object.entries(pages).map(([name, body]) => `${name} ${sha(body, 'hex')}`).join('\n') + folder, 'hex').slice(0, 10);
+  const kept = [...Object.keys(pages), ...[...files.keys()].map((name) => `${folder}/${name}`)].map((name) => `./${name}`);
+  const blanks = { prefix: `${SLUG}-play-`, version: `${VERSION}-${print}`, files: JSON.stringify(kept) };
+  return read('play/sw.js').replace(/\{\{(\w+)\}\}/g, (_, name) => blanks[name]);
+}
+
 const weigh = (list) => list.reduce((sum, body) => sum + zlib.gzipSync(body).length, 0);
 
 export function buildWeb({ out = path.join(ROOT, 'dist-web'), repo = REPOSITORY, site = SITE } = {}) {
@@ -171,6 +200,8 @@ export function buildWeb({ out = path.join(ROOT, 'dist-web'), repo = REPOSITORY,
   for (const file of [...game, ...office, ...EXTRAS]) {
     files.set(file, file.includes('/three/three.') ? Buffer.from(lighter(read(file))) : fs.readFileSync(path.join(ROOT, file)));
   }
+  for (const file of ICONS) files.set(file, fs.readFileSync(path.join(ROOT, file)));
+  for (const code of CODES) files.set(MANIFESTS[code], manifest(code));
   // A new version has a new folder: a browser never mixes the files of two versions.
   const print = [...files].map(([name, body]) => `${name} ${sha(body, 'hex')}`).sort().join('\n');
   const folder = `v-${sha(print, 'hex').slice(0, 10)}`;
@@ -185,6 +216,7 @@ export function buildWeb({ out = path.join(ROOT, 'dist-web'), repo = REPOSITORY,
   };
   for (const [name, body] of files) write(`${folder}/${name}`, body);
   for (const name of new Set(Object.values(PICTURES))) write(name, fs.readFileSync(path.join(ROOT, 'play', name)));
+  write(WORKER, worker(pages, folder, files));
   // The page itself comes last.
   for (const [name, body] of Object.entries(pages)) write(name, body);
 
@@ -196,7 +228,7 @@ export function buildWeb({ out = path.join(ROOT, 'dist-web'), repo = REPOSITORY,
 // Only what an earlier build made may be removed: a wrong --out must not empty somebody's folder.
 function clear(out) {
   if (!fs.existsSync(out)) return;
-  const strange = fs.readdirSync(out).filter((name) => ![...Object.values(PAGES), ...Object.values(PICTURES), '.DS_Store'].includes(name) && !/^v-[0-9a-f]{10}$/.test(name));
+  const strange = fs.readdirSync(out).filter((name) => ![...Object.values(PAGES), ...Object.values(PICTURES), WORKER, '.DS_Store'].includes(name) && !/^v-[0-9a-f]{10}$/.test(name));
   if (strange.length) throw new Error(`${out} holds something else (${strange[0]}). Choose another folder.`);
   fs.rmSync(out, { recursive: true, force: true });
 }

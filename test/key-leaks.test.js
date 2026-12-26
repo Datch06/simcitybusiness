@@ -45,7 +45,7 @@ test('the key is in no file, no page, no live message and no line of the termina
   cleanup(t, () => Object.assign(console, real));
   const port = await server.listen(0);
   cleanup(t, () => server.close());
-  const headers = { host: `127.0.0.1:${port}` };
+  const headers = { host: `127.0.0.1:${port}`, cookie: server.cookie };
   let live = '';
   await new Promise((resolve) => {
     http.get({ host: '127.0.0.1', port, path: '/api/live', headers }, (res) => { res.on('data', (c) => { live += c; }); res.on('error', () => {}); resolve(); });
@@ -86,9 +86,17 @@ test('the key is in no file, no page, no live message and no line of the termina
 
 test('even a careless search in the page cannot find the key', () => {
   const web = new URL('../web/', import.meta.url);
-  for (const file of fs.readdirSync(web, { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('vendor'))) {
-    assert.doesNotMatch(fs.readFileSync(new URL(file, web), 'utf8'), /x-api-key|ANTHROPIC_API_KEY|type: 'password'/, file);
+  const masked = [];
+  for (const name of fs.readdirSync(web, { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('vendor'))) {
+    const file = name.replaceAll('\\', '/');
+    const source = fs.readFileSync(new URL(file, web), 'utf8');
+    assert.doesNotMatch(source, /x-api-key|ANTHROPIC_API_KEY/, file);
+    if (/password/.test(source.replaceAll('data-1p-ignore', ''))) masked.push(file);
   }
+  // One field takes the key, and that file keeps nothing and shows nothing of it.
+  assert.deepEqual(masked, ['hud/keyfield.js']);
+  assert.doesNotMatch(fs.readFileSync(new URL('hud/keyfield.js', web), 'utf8'),
+    /localStorage|sessionStorage|indexedDB|cookie|console\.|textContent|innerHTML|drafts|text: (key|input)/);
 });
 
 test('the program that opens the browser never receives the key', { skip: process.platform === 'win32' }, async (t) => {

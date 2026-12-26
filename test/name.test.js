@@ -11,8 +11,8 @@ import { setName } from '../scripts/set-name.js';
 import { tempDir } from '../scripts/testing.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SKIP = new Set(['.git', 'node_modules', 'vendor', 'dist-web']);
-const BINARY = /\.(png|jpe?g|webp|gif)$/;
+const SKIP = new Set(['.git', 'node_modules', 'vendor', 'dist-web', 'dist-package']);
+const BINARY = /\.(png|jpe?g|webp|gif|ico)$/;
 
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -38,7 +38,7 @@ const traces = () => [
 
 function copy(t) {
   const dir = tempDir(t);
-  fs.cpSync(ROOT, dir, { recursive: true, filter: (from) => !['.git', 'node_modules', 'dist-web'].includes(path.basename(from)) });
+  fs.cpSync(ROOT, dir, { recursive: true, filter: (from) => !['.git', 'node_modules', 'dist-web', 'dist-package'].includes(path.basename(from)) });
   return dir;
 }
 
@@ -64,6 +64,11 @@ test('one command renames everything and leaves no old name behind', async (t) =
   assert.equal(config.DATA_ENV, 'ZORBLAX_TOWN_DATA');
   assert.equal(path.basename(config.dataDir(undefined, {})), '.zorblax-town');
   assert.match(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'), /^# <!-- name -->Zorblax Town<!-- \/name -->\n/);
+  // The names of the files to download, between backticks, follow too.
+  assert.ok(fs.readFileSync(path.join(dir, 'README.md'), 'utf8').includes('`Zorblax-Town-mac-apple-silicon.dmg`'));
+  for (const said of ['`Zorblax-Town-linux.tar.gz`', '`sudo apt remove zorblax-town`', '`%USERPROFILE%\\.zorblax-town\\demo`', '`~/.config/Zorblax Town`']) {
+    assert.ok(fs.readFileSync(path.join(dir, 'README.md'), 'utf8').includes(said), said);
+  }
 
   // A made-up word can only be the name: after a second rename, not one is left anywhere.
   setName(dir, "Quibble's Desk", 'quibble');

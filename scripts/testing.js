@@ -55,8 +55,8 @@ export function scriptedEngine(script = {}) {
 
 export const demoAt = (speed, seed = 1) => createDemoEngine({ speed, seed });
 
-export function setup(t, { engine = scriptedEngine(), engines = () => engine, dir = tempDir(t), now, chiefDelayMs = 1 } = {}) {
-  const company = openCompany({ dir, now });
+export function setup(t, { engine = scriptedEngine(), engines = () => engine, dir = tempDir(t), now, chiefDelayMs = 1, folders } = {}) {
+  const company = openCompany({ dir, now, folders });
   const runner = createRunner(company, { engines, chiefDelayMs, tickMs: 20 });
   cleanup(t, () => { runner.stop(); company.close(); });
   return { company, runner, dir };

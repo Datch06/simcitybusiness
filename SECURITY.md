@@ -9,16 +9,58 @@ Say what you did, what happened, and what an attacker could get. Never include a
 
 ## What we care about most
 
-- Another web page, or another machine, reaching the game.
-- The API key leaving the data folder, except towards the API provider.
+- Another web page, another machine, or another account of the computer reaching the game.
+- The API key leaving the data folder, except towards the API provider. It may come in from the page, once; nothing gives it back.
 - An agent, a pack or a mission file reading or writing outside its folder, or running something.
+- A job reading a folder of the computer it was not given, a hidden file, or anything through a link; writing there; or searching the web while it can read one.
 - A saved company file writing outside its folder, or making the game spend money.
 - Text written by an agent becoming markup or script in the page.
+- The phone link ([docs/PHONE.md](docs/PHONE.md), off unless addresses are written and it is switched on): anything read or done without a linked phone, or a linked phone doing more than the closed list allows.
+- A market ([docs/MARKET.md](docs/MARKET.md), off unless an address is written) spending without a yes, writing outside its folder, or getting a pack past the safety check.
 
-## Known limit
+## Folders opened to the team
 
-The game answers on this computer only, but it does not ask who is there. While it runs, somebody signed in to another
-account of the same computer can open its page, and spend with your key up to the limits you set. On a shared computer,
-stop the game when you leave.
+By default the team reads nothing of your computer but its mission folders. You can open up to three folders, for reading only, and give them job by job. What is read there is sent to Anthropic with your key, and a job with a folder has no web search. What is refused, and what removing a folder cannot undo, is in [docs/ENGINES.md](docs/ENGINES.md).
+
+This protects against what a model asks for, including when a file tells it to. It is no wall against another program that already runs on your computer under your account. A file can still try to mislead the employee about the work itself: read the piece before you approve it. Open only folders whose content you accept to send.
+
+## The package with Node.js inside
+
+No package is published yet. When one is made (`scripts/package.js`), it holds the game without its tests, the official Node.js for one system in `runtime/` with its license, and the start file of that system. It installs nothing on your computer.
+
+- The Node.js archive is asked from `https://nodejs.org/dist/` only, and its SHA-256 is compared with [scripts/node-pinned.json](scripts/node-pinned.json) before it is opened. A different fingerprint stops everything.
+- Each package has a `.sha256` file next to it. [README.md](README.md#one-file-with-nodejs-inside) says how to check it. It shows that the file is whole, not who made it: the packages are not signed.
+- The Node.js in a package does not update itself. After a security fix in Node.js, take a new package.
+
+## Who can open the page
+
+The game answers on this computer only, and only to a browser it has let in. The page, its state, the live stream, the
+files of a piece and every command ask for a cookie. Without it there is only a short page that says to open the game
+from its window.
+
+- At the first start the game writes a random secret in the file `page-secret` of your data folder, readable by you
+  only on Mac and Linux. The demonstration and your own company share it.
+- The address the game prints and opens carries that secret. The game exchanges it for a cookie (`HttpOnly`,
+  `SameSite=Strict`, one for each port), then goes on to the bare address. The browser is asked to keep the cookie for
+  400 days after the page was last opened.
+- On Mac and Linux other accounts can read the command line of a program, so the game does not put the address there:
+  the browser is given a file of your data folder, `open-<port>.html`, removed when the game stops.
+- To shut out every browser that was let in: stop the game, delete `page-secret`, start again.
+
+## Known limits
+
+- **Cookies do not tell ports apart.** If your browser shows a page that another account serves on this computer (any
+  port of `127.0.0.1`, or the port of your game while it is stopped), that server receives your cookie. It can then get
+  into your game on the port the cookie was made for, until you delete `page-secret`. On a computer shared with people
+  you do not trust, open no address of this computer that you do not know, and delete `page-secret` if your bookmark
+  ever shows something else than your game.
+- **Windows:** the game does not set or check who can read `page-secret`, nor `key`: the rights of the folder decide.
+  Keep the data in your user folder, where it goes by default, not on a shared disk. There the address is handed to the
+  browser on its command line, counting on Windows not to show it to another account; we have not checked this.
+- If you click the address in a terminal instead of copying it, the program that opens it may show it on its command
+  line.
+- An administrator of the computer, or a program running under your account, can read all of this.
+- On a disk that keeps no file rights, a new secret is made at each start: the bare address then stops working.
+- None of this has been tried in a real browser yet, nor that the address with the secret stays out of its history.
 
 This is an early version with no guaranteed response time.

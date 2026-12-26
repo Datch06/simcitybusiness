@@ -222,10 +222,10 @@ test('the page is shut in however its name is written', async (t) => {
   const server = createServer(company, { webRoot });
   cleanup(t, () => server.close());
   const port = await server.listen(0);
-  const page = await request(port, { path: '/PAGE.HTML' });
+  const page = await request(port, { path: '/PAGE.HTML', headers: { cookie: server.cookie } });
   assert.match(page.headers['content-security-policy'], /default-src 'self'/);
   assert.ok(page.text.includes(server.token));
-  for (const target of ['/key.', '/PAGE.HTML.', '/PAGE.HTML%20']) assert.equal((await request(port, { path: target })).status, 404, target);
+  for (const target of ['/key.', '/PAGE.HTML.', '/PAGE.HTML%20']) assert.equal((await request(port, { path: target, headers: { cookie: server.cookie } })).status, 404, target);
 });
 
 test('the browser is opened by the program of the system, which never receives the key', () => {

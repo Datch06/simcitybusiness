@@ -2,6 +2,8 @@
 
 The game has no dependency to install. One component is copied into the repository, and it holds a copy of another one.
 
+A package made by `scripts/package.js` also carries the official Node.js, unchanged, in `runtime/`. It is not in the repository. Its license, which covers the components it is built with, is copied next to it: `runtime/LICENSE`.
+
 ## three.js r187
 
 - Files: `web/vendor/three/three.module.js` and `three.core.js`, unchanged. The page made by `scripts/build-web.js` carries the same code without its comments, and with its license.

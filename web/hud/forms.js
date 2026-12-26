@@ -8,6 +8,15 @@ export const money = (usd) => new Intl.NumberFormat(locale(), {
   style: 'currency', currency: 'USD', maximumFractionDigits: usd > 0 && usd < 0.01 ? 4 : 2,
 }).format(usd);
 
+// An amount as the player would type it: their decimal sign, no space between thousands.
+export const typedAmount = (value) => new Intl.NumberFormat(locale(), { useGrouping: false, maximumFractionDigits: 6 }).format(value);
+
+// What was typed, as a number. Anything else goes as it is, for the game to refuse.
+export function readAmount(typed) {
+  const value = typed.trim().replace(',', '.');
+  return value && Number.isFinite(Number(value)) ? Number(value) : value;
+}
+
 // The lowest and the highest usual price among those who may take a job: a trade that searches the web costs more.
 export function priceSpan(quote, people = []) {
   const prices = people.map((p) => (quote.searchers?.includes(p.id) ? quote.web.usualUsd : quote.usualUsd));

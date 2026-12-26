@@ -13,6 +13,36 @@ Two things to know before you start. **Nobody has played it on a real Windows co
 
 ## Start in two minutes
 
+### The application, for Mac, Windows and Linux
+
+It has its own window: no Node.js, no terminal, no browser to open. **No application is published yet.** [docs/DESKTOP.md](docs/DESKTOP.md) says how to make them. These are the files:
+
+| Your computer | File |
+|---|---|
+| Mac with an Apple chip | `SimCityBusiness-mac-apple-silicon.dmg` |
+| Mac with an Intel processor | `SimCityBusiness-mac-intel.dmg` |
+| Windows (a computer with an ARM processor takes the same file) | `SimCityBusiness-windows.exe` |
+| Linux, Intel or AMD: Debian, Ubuntu and alike | `SimCityBusiness-linux.deb` |
+| Linux, Intel or AMD: the other systems | `SimCityBusiness-linux.tar.gz` |
+
+Nothing is signed yet, so your computer warns you the first time. Accept only a file you got from this repository.
+
+- **Mac:** open the `.dmg`, drag the game to **Applications** and open it there. A message says "Apple could not verify" the program. Press **Done**, not the blue button: it moves the game to the Trash. Then open **System Settings**, **Privacy & Security**, press **Open Anyway**, then **Open Anyway** again in the next window, and confirm with Touch ID or the password of your Mac: that is normal.
+- **Windows:** open the file. Expect "Windows protected your PC": press **More info**, then **Run anyway**. **We have not photographed or tried this warning.** The installation asks for no administrator.
+- **Linux:** for the `.deb`, double-click it, or type `sudo apt install ./SimCityBusiness-linux.deb` in a terminal opened next to it. For the `.tar.gz`, unpack it where it will stay and run `start.sh`; `add-to-menu.sh` adds the game to your menu. On a recent Ubuntu, the `.tar.gz` asks once for two commands with an administrator password, and says which. None of this has been seen on a real computer.
+
+So far only automatic machines have installed and started the application, on a Mac with an Apple chip and on Windows with an Intel or AMD processor. The file for Intel Macs has never been started, and the Windows file has never been tried on a processor of the ARM kind. A machine of GitHub, with Ubuntu and a virtual screen, has installed, started and removed the Linux files. **Nobody has tried them on a real computer**, neither on Debian nor on another system, and no file is published for Linux on ARM.
+
+**A newer version:** choose **Check for a New Version** in the menu (on Windows and Linux, press Alt to see it): it opens the page of the releases. Install the new file over the old one: your company is not inside the program, so it stays.
+
+**Where your company is kept:** in `~/.simcitybusiness/demo` on a Mac, `%USERPROFILE%\.simcitybusiness\demo` on Windows, with your API key if you gave one. The application stays on that folder, also for real work.
+
+**To remove the game:** on a Mac, move `SimCityBusiness.app` from Applications to the Trash. On Windows, open **Settings**, **Apps**, find <!-- name -->SimCityBusiness<!-- /name --> and choose **Uninstall**. Your company stays. To erase it too, delete the folder `.simcitybusiness` of your personal folder. The window also keeps its own settings in `~/Library/Application Support/SimCityBusiness` or `%APPDATA%\SimCityBusiness`. On Linux, with the `.deb`, `sudo apt remove simcitybusiness`; with the `.tar.gz`, run `add-to-menu.sh --remove`, then delete its folder. The company is kept in `~/.simcitybusiness/demo` there too, and the window settings in `~/.config/SimCityBusiness`.
+
+**On a phone:** the demonstration in a web page ([below](#the-demo-as-a-web-page)) is online: [simcitybusiness.com/play](https://simcitybusiness.com/play/). A phone does not run the agents.
+
+### With Node.js, without the application
+
 You need [Node.js](https://nodejs.org/) 20 or later. The game itself has nothing to install.
 
 ### Without git, by double-click
@@ -25,10 +55,38 @@ A text window opens, then your browser, on the demonstration. Closing the text w
 
 Your computer may warn you, because these files come from the internet and are not signed. **This double-click path has not been tried on a real computer yet**, and the words may differ on yours:
 
-- **Mac:** close the warning, open **System Settings**, then **Privacy & Security**, and press **Open Anyway**. macOS then asks for the password of your computer: this is normal. On an older macOS, right-click the file, choose **Open**, then **Open** again.
+- **Mac:** close the warning with **Done**, not the blue button: it moves the file to the Trash. Open **System Settings**, then **Privacy & Security**, press **Open Anyway**, then **Open Anyway** again in the next window. macOS then asks for Touch ID or the password of your computer: this is normal. On an older macOS, right-click the file, choose **Open**, then **Open** again.
 - **Windows:** on "Windows protected your PC", press **More info**, then **Run anyway**. On "Open File - Security Warning", press **Run**.
 
 Accept this only for a copy you downloaded from this repository yourself.
+
+### One file with Node.js inside
+
+**No such package is published yet.** The repository can make one for each system, to be unzipped and started with a double-click, with no Node.js to install and no Docker:
+
+```
+node scripts/package.js mac-arm64
+```
+
+The systems are `mac-arm64` (Apple chip), `mac-x64` (Intel Mac), `windows-x64`, `windows-arm64`, `linux-x64` and `linux-arm64`. The command downloads Node.js from [nodejs.org/dist](https://nodejs.org/dist/) and writes a folder and a ZIP (`tar.gz` for Linux) in `dist-package/`. The **package** workflow, started by hand in the Actions tab, makes all six and keeps them as files of the run.
+
+**What is in it:**
+
+- the game, without its tests;
+- the official Node.js, unchanged, in `runtime/`, with its license in `runtime/LICENSE` and the address it came from in `runtime/ORIGIN.txt`;
+- the start file of that system. It takes the Node.js in `runtime/` first, then the one of your computer, and says what to install when neither works.
+
+For real work, type `./runtime/node` (Mac and Linux) or `.\runtime\node.exe` (Windows) where this page says `node`, in a terminal opened in the folder of the game: `./runtime/node bin/cli.js key`.
+
+**Check the file you got.** Each package comes with a second file, the same name ending in `.sha256`. With both in one folder:
+
+- Mac: `shasum -a 256 -c NAME.zip.sha256`
+- Linux: `sha256sum -c NAME.tar.gz.sha256`
+- Windows, in PowerShell: `Get-FileHash NAME.zip`, then compare with the letters and digits in `NAME.zip.sha256` (capitals do not matter).
+
+This shows that the file arrived whole, not who made it: take both from a place you trust. The Node.js inside is checked when the package is made: its archive must have the fingerprint written in [scripts/node-pinned.json](scripts/node-pinned.json), or nothing is made. You can compare that file with the `SHASUMS256.txt` that nodejs.org publishes for the same version.
+
+The packages are not signed, so your computer may warn you as above. **No package has been made with the real Node.js or tried on a real computer yet.**
 
 ### With git
 
@@ -46,7 +104,9 @@ Press Ctrl+C in the terminal to stop. Add `--lang fr`, `--lang es`, `--lang de`,
 
 ### Then
 
-Your browser opens on a small company that is already at work. If it does not, open the address printed in the text window or the terminal.
+Your browser opens on a small company that is already at work. If it does not, copy into it the whole address printed in the text window or the terminal.
+
+**That address is your way in.** It ends with a secret of your computer: do not share it. It lets your browser in, then leaves the address bar. From then on `http://127.0.0.1:4870/` (with the port printed) is enough in that browser: bookmark it if you like, it still works after a restart. A browser that was never let in only gets a page that says to open the game from its window. A browser that forgets cookies when it closes, or a private window, needs the whole address again. On Linux, when your browser is a "snap" (Firefox on Ubuntu), copy the whole address the first time: the game cannot let it in by itself. What this does not protect against is in [SECURITY.md](SECURITY.md#known-limits).
 
 **The demo needs no AI, no key, no account and no network.** Its work is sample text, made to show how the game plays.
 
@@ -81,7 +141,7 @@ The game can call the Anthropic API with **your** API key. Anthropic then bills 
 
 | Job | Counted by the game | Time |
 |---|---|---|
-| A short product page, then one fix | 0.10 $ | 18 s, then 10 s |
+| A short product page, then one fix | 0.11 $ | 18 s, then 10 s |
 | A one-page site for a market stall | 0.15 $ | 41 s |
 | A price table, with web searches | 0.39 $ | 55 s |
 | A Christmas card, with one question to the boss | 0.06 $ | 21 s, without the wait for the answer |
@@ -96,7 +156,10 @@ node bin/cli.js
 ```
 
 The first command asks for the key and does not show it. The second starts your own company, apart from the demo. Its page takes the language of your browser.
-In the game, open **Office book**, then **Settings**, and choose **Real work**. The game says what is sent, what a job usually costs and where it stops, then waits for your yes.
+
+You can also skip the first command and paste the key in the page, in a masked field. At the first launch, the person at the reception asks you, one question at a time: demonstration or real work, the name of your company, your key, what the team may read, and your spending limit. Each question can be skipped, answered again or taken back. It is a fixed list written in the game: no AI is called and no key is needed to go through it. To come back to it: **Office book**, **Settings**, **Access and tools**.
+
+In the settings, you can also choose **Real work** directly. The game says what is sent, what a job usually costs and where it stops, then waits for your yes. These questions have not been tried in a real browser yet.
 
 **What you get.** A finished file, with the list of what the employee could not check. When the room has a lead, they read the work of their team before you (you can turn this off), and the page says so when they could not. The employee is told to mark a fact nobody gave as `[to fill in]`, not to invent it. It is still an AI: check figures and facts.
 
@@ -114,13 +177,23 @@ Attached files cost money to read, and a large one can stop a job: with the defa
 
 A web search costs 0.01 $. Prices read on 2026-12-24 on the [official page](https://platform.claude.com/docs/en/about-claude/pricing); they can change. Details in [docs/ENGINES.md](docs/ENGINES.md).
 
+### Folders opened to the team
+
+With real work only. In **Settings**, under **Folders opened to the team**, write the path of a folder, or press **Documents**, **Desktop** or **Downloads**. The game says that what the team reads there is sent to Anthropic with your key, then waits for your yes. Three folders at most.
+On a Mac, the system can refuse the game a folder. The game then says where to allow it, offers to open those settings, and checks again when you ask. This has not been tried on a Mac yet.
+
+A folder is not read by every job: when you write one, tick **Can read** under the box. Such a job **has no web search**. It can list the folder and read its `.txt`, `.md`, `.csv`, `.json` and `.html` files, 200 KB each. It cannot change anything there, and hidden files and links are refused. The finished piece lists the files that were read. Reading costs money, like attached files.
+
+**Remove** closes a folder at once, in mid-job too. What was already sent cannot be taken back, and goes again with each request of that job until you stop it. The demonstration and the web page do not have this, and it has not been tried with a real key yet.
+
 ## Where your data stays
 
 - Everything is written in `~/.simcitybusiness`, in your home folder. The demo uses `~/.simcitybusiness/demo`. Use `--data DIR`, or the `SIMCITYBUSINESS_DATA` variable, to choose another folder: the demo is then in `demo` inside it.
-- Your key is in the file `key` of that folder. On Mac and Linux it is readable by you only; on Windows the game does not set or check who can read it. The page never receives it.
+- Your key is in the file `key` of that folder. On Mac and Linux it is readable by you only; on Windows the game does not set or check who can read it. If you paste it in the page, it is sent once to the game on your computer and written in that file: the game never sends it back to the page, and keeps it out of its state, its journal, its messages and its saved files. A password manager or your browser might still offer to keep what you paste.
+- The file `page-secret` of that folder is what lets a browser into your game. Do not share it.
 - When the `ANTHROPIC_API_KEY` variable is set, it is used instead of that file. `node bin/cli.js key --forget` removes the file.
 - With the demo, nothing leaves your computer.
-- With real work, what the employee needs (the mission, its files, those you attached, your house rules) is sent to Anthropic.
+- With real work, what the employee needs (the mission, its files, those you attached, your house rules, and what it reads in a folder you gave to that job) is sent to Anthropic.
 - The files you attach are copied into the folder of the mission, under `attached`. They are not part of the finished work unless the employee changed them.
 - The game sends nothing to its authors. There is no telemetry.
 - To start over, stop the game and delete the folder.
@@ -144,15 +217,16 @@ node bin/cli.js open FILE
 
 This command never replaces a company you already have: add `--data DIR` to open the other one next to it. To come back to that company later, run `node bin/cli.js` (with the same `--data` if you gave one): a double-click opens the demonstration, which is kept apart.
 
-The installed game has both in its settings: "Save to a file" and "Open a saved game". Opening there copies your company to the `backups` folder of your data first. Only a demonstration goes into a file: after real work, close the game and copy its folder instead, without the file `key`, which holds your API key.
+The installed game has both in its settings: "Save to a file" and "Open a saved game". Opening there copies your company to the `backups` folder of your data first. Only a demonstration goes into a file: after real work, close the game and copy its folder instead, without the files `key`, which holds your API key, and `page-secret`, which opens your game.
 
 ## What it does not do
 
 - It does not send, publish or pay anything. Employees only write files in their mission folder.
 - They cannot run commands on your computer.
+- They read nothing else on it, unless you open a folder to them and give it to a job.
 - It does not work when closed. A regular task whose time passed runs if you open the game later the same day; missed days are not made up.
 - No phone access, no accounts, no team play.
-- So far it has only been tried on macOS.
+- A person has only tried it on a Mac. On Windows, only automatic machines have started it.
 
 ## Write a pack
 

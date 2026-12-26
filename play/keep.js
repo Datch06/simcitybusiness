@@ -19,19 +19,20 @@ function together(parts) {
   return all;
 }
 
-function open() {
+function open(patience) {
   const request = indexedDB.open(NAME, 1);
   request.onupgradeneeded = () => { for (const store of ['files', 'about']) request.result.createObjectStore(store); };
   // Some browsers neither open nor refuse.
-  return Promise.race([done(request), new Promise((_, reject) => { setTimeout(() => reject(new Error('no answer')), OPEN_MS); })]);
+  return Promise.race([done(request), new Promise((_, reject) => { setTimeout(() => reject(new Error('no answer')), patience); })]);
 }
 
 // null when this browser keeps nothing: storage refused or missing. The game is then played without it.
-export async function openKeep() {
+export async function openKeep(patience = OPEN_MS) {
   let base;
   try {
-    base = await open();
-  } catch {
+    base = await open(patience);
+  } catch (error) {
+    console.warn(error);
     return null;
   }
   // The last tab that opened the company owns it. The check and the writing are one step for the browser:

@@ -10,7 +10,7 @@ import { packContents } from './packview.js';
 export function createPacks(actions, redraw) {
   let shipped = null;
   let loaded = '';
-  let preview = null; // { path, report }
+  let preview = null; // { path, report, bought }
   let path = '';
   let wanted = { openRooms: false, addRounds: false };
   let error = '';
@@ -48,9 +48,9 @@ export function createPacks(actions, redraw) {
     toControl(id ? `keep-${id}` : `remove-${before}`);
   };
 
-  const look = (folder, opener) => send('POST', '/api/packs/check', { path: folder }, (report) => {
+  const look = (folder, opener, bought = false) => send('POST', '/api/packs/check', { path: folder }, (report) => {
     from = opener;
-    preview = { path: folder, report };
+    preview = { path: folder, report, bought };
     wanted = { openRooms: false, addRounds: false };
     queueMicrotask(() => { redraw(); focus('#pack-name'); });
   });
@@ -116,6 +116,8 @@ export function createPacks(actions, redraw) {
   return {
     key: (state) => [state.company.locale, state.company.level, state.rooms.length, state.packs],
     reset() { preview = null; error = ''; doomed = null; loaded = ''; },
+    // A pack just taken at the market is looked at like any other.
+    preset(params) { if (params?.path) look(params.path, 'tabpacks', true); },
     escape() {
       if (preview) close();
       else if (doomed) ask(null);
@@ -127,6 +129,7 @@ export function createPacks(actions, redraw) {
         return [
           h('button', { type: 'button', class: 'link', 'data-f': 'packBack', onclick: close, text: t('packs.back') }),
           packContents(preview.report),
+          preview.bought && !preview.report.ok && warning(t('market.refused')),
           extras(preview),
           warning(error),
           h('div', { class: 'row' },

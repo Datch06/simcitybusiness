@@ -1,0 +1,17 @@
+{
+  "name": "{app}",
+  "play": {
+    "title": "{app}",
+    "shortDescription": "A management game: your team does the work, you say yes or no.",
+    "fullDescription": "Your team does the work. You read it, and you say yes or no.\n\nYou run a small company in a 3D office. You give a job, a colleague takes it to their desk, asks when something is unclear, and brings you the result.\n\n• Give jobs in your own words\n• Answer the questions of the team, once or for good\n• Read each piece of work: approve it, send it back or drop it\n• Earn coins, hire colleagues, open new rooms and decorate them\n• Choose ready made teams: a small shop, a restaurant, a building firm, a content studio\n• Plays without a network. No account, no ads, nothing to buy\n\nOn a phone the team and its work are simulated: no AI is used. Work done by real AI agents happens in the game installed on a computer."
+  },
+  "apple": {
+    "name": "{app}",
+    "subtitle": "Your team works, you decide",
+    "promotionalText": "Run a small company from your phone: give the jobs, read the work, approve it or send it back.",
+    "keywords": "management,office,company,boss,team,business,tycoon,decisions,strategy,offline",
+    "description": "Your team does the work. You read it, and you say yes or no.\n\nYou run a small company in a 3D office. You give a job, a colleague takes it to their desk, asks when something is unclear, and brings you the result.\n\n• Give jobs in your own words\n• Answer the questions of the team, once or for good\n• Read each piece of work: approve it, send it back or drop it\n• Earn coins, hire colleagues, open new rooms and decorate them\n• Choose ready made teams: a small shop, a restaurant, a building firm, a content studio\n• Plays without a network. No account, no ads, nothing to buy\n\nOn a phone the team and its work are simulated: no AI is used. Work done by real AI agents happens in the game installed on a computer.",
+    "supportUrl": "https://simcitybusiness.com",
+    "marketingUrl": "https://simcitybusiness.com"
+  }
+}

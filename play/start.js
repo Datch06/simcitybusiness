@@ -1,5 +1,6 @@
 // The start screen, then the game. Nothing of the game runs before the click.
 import './node/process.js';
+import { setUpPhone, whereAmI } from './install.js';
 import { mount } from './node/fs.js';
 import { openKeep } from './keep.js';
 import { TRANSLATIONS } from '../web/languages.js';
@@ -10,12 +11,15 @@ const door = $('door');
 const button = $('play');
 let state = 'start';
 
+// Early: the browser says only once that the page can be installed.
+setUpPhone();
+
 function show(next) {
   state = next;
   for (const part of door.querySelectorAll('[data-when]')) part.hidden = part.dataset.when !== next;
   button.disabled = next === 'opening';
   // It was off while the game opened, and let the keyboard go.
-  if (next === 'failed' || next === 'damaged') button.focus();
+  if (['failed', 'damaged', 'newer'].includes(next)) button.focus();
 }
 
 // The texts, the pieces of work and the packs the local game reads from its folder, in one file.
@@ -44,7 +48,7 @@ function speak(code) {
 const choice = $('language');
 choice.value = root.lang;
 choice.addEventListener('change', () => { root.lang = choice.value; });
-const kept = openKeep();
+const kept = openKeep(whereAmI(navigator, location).packaged ? 30_000 : undefined);
 
 // Open again without going through the start screen, once.
 function again() {
@@ -85,7 +89,8 @@ async function play() {
     } catch (error) {
       if (!saved.length) throw error;
       console.error(error);
-      return show('damaged');
+      // A company written by a later version is whole: nothing here may offer to erase it.
+      return show(error.code === 'newer_journal' ? 'newer' : 'damaged');
     }
     tellOtherTabs(game);
     const { ready } = await import('../web/app.js');
@@ -110,7 +115,7 @@ function tellOtherTabs(game) {
 
 button.addEventListener('click', async () => {
   if (state === 'opening') return;
-  if (state === 'failed') again();
+  if (state === 'failed' || state === 'newer') again();
   else if (state === 'damaged') {
     await (await kept).erase();
     again();

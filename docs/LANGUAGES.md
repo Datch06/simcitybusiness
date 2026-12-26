@@ -23,6 +23,7 @@ Copy each English file, translate the values, keep the keys and every `{blank}`.
 | File | What it holds |
 |---|---|
 | `web/i18n/<code>.json` | the page |
+| `web/i18n/market/<code>.json` | the market, fetched only when it is opened |
 | `src/i18n/<code>.json` | the terminal and the company journal |
 | `src/templates/i18n/<code>.json` | trades, rooms and decorations; the words that send a job to a trade, without accents |
 | `src/engines/demo/<code>.json` | what the simulated team says and writes |

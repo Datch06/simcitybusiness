@@ -19,7 +19,9 @@ const onWindows = { skip: !windows && 'cmd.exe' };
 function fakeNode(t, version) {
   const dir = tempDir(t);
   if (windows) {
-    fs.writeFileSync(path.join(dir, 'node.cmd'), `@echo off\r\nif "%1"=="--version" (echo ${version}) else echo RAN %*\r\n`);
+    // It ends well, as Node does: "echo" alone would leave the failure of the Node before it.
+    // "%~1": the first word without its own quotes. A path with a space, quoted twice, would break the line.
+    fs.writeFileSync(path.join(dir, 'node.cmd'), `@echo off\r\nif "%~1"=="--version" (echo ${version}) else echo RAN %*\r\nexit /b 0\r\n`);
   } else {
     fs.writeFileSync(path.join(dir, 'node'), `#!/bin/sh\nif [ "$1" = --version ]; then echo ${version}; else echo "RAN $*"; fi\n`, { mode: 0o755 });
   }
@@ -104,4 +106,58 @@ test('on Windows, a file taken alone out of the ZIP asks for the whole ZIP', onW
   assert.equal(status, 1, stdout);
   assert.match(stdout, /Extract the whole ZIP first/);
   assert.match(stdout, /Extrais d'abord tout le ZIP/);
+});
+
+// The launchers in a folder as a package makes it, with a space and accents in its name.
+function packaged(t) {
+  const dir = path.join(tempDir(t), "Jeu d’été l'ami (1)");
+  for (const folder of ['bin', 'runtime']) fs.mkdirSync(path.join(dir, folder), { recursive: true });
+  for (const file of [MAC, LINUX, WINDOWS]) fs.copyFileSync(file, path.join(dir, path.basename(file)));
+  // Only the real Node.js of the Windows test reads this.
+  fs.writeFileSync(path.join(dir, 'bin', 'cli.js'), "console.log('PACKAGED', ...process.argv.slice(2));\n");
+  return dir;
+}
+
+// What is in runtime/: a Node.js that works, one that does not run here, or nothing.
+function carry(dir, kind) {
+  const file = path.join(dir, 'runtime', windows ? 'node.exe' : 'node');
+  fs.rmSync(file, { force: true });
+  if (kind === 'none') return;
+  if (windows) {
+    // It has to be a real program: the one running this test, or one that refuses --version.
+    const where = path.join(process.env.SystemRoot, 'System32', 'where.exe');
+    fs.copyFileSync(kind === 'works' ? process.execPath : where, file);
+    return;
+  }
+  const works = 'if [ "$1" = --version ]; then echo v24.0.0; else shift; echo "PACKAGED $*"; fi';
+  fs.writeFileSync(file, ['#!/bin/sh', kind === 'works' ? works : 'exit 126', ''].join('\n'), { mode: 0o755 });
+}
+
+test('the Node.js of a package comes first, then the one of the computer, then the words to install one', (t) => {
+  const dir = packaged(t);
+  for (const file of (windows ? [WINDOWS] : [MAC, LINUX]).map((from) => path.join(dir, path.basename(from)))) {
+    const [recent, old] = [fakeNode(t, 'v20.0.0'), fakeNode(t, 'v8.17.0')];
+    carry(dir, 'works');
+    for (const bin of [recent, old]) {
+      const { status, stdout, stderr } = start(t, file, bin);
+      assert.equal(status, 0, stderr);
+      assert.match(stdout, /^PACKAGED --demo\r?\n$/);
+    }
+    for (const kind of ['broken', 'none']) {
+      carry(dir, kind);
+      assertStarted(start(t, file, recent));
+      assertRefused(start(t, file, old));
+    }
+  }
+});
+
+// No stand-in here: a player who has installed Node.js, and the game in a folder named as people name theirs.
+test('the real Node.js of the computer starts the game from a folder with apostrophes and brackets', (t) => {
+  const dir = packaged(t);
+  assert.match(path.basename(dir), /’.*'.*\(1\)$/);
+  for (const file of (windows ? [WINDOWS] : [MAC, LINUX]).map((from) => path.join(dir, path.basename(from)))) {
+    const { status, stdout, stderr } = start(t, file, path.dirname(process.execPath));
+    assert.equal(status, 0, `${stdout}${stderr}`);
+    assert.match(stdout, /^PACKAGED --demo\r?\n$/);
+  }
 });

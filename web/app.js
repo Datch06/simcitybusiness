@@ -7,6 +7,7 @@ import { h, swap } from './hud/dom.js';
 import { createDrawer } from './hud/drawer.js';
 import { createFlat } from './hud/flat.js';
 import { bookmark, toControl, toDesk } from './hud/focus.js';
+import { createGuide } from './hud/guide.js';
 import { failureText } from './hud/forms.js';
 import { locale, packName, setLocale, t } from './hud/i18n.js';
 import { followKeyboard } from './hud/keyboard.js';
@@ -36,6 +37,8 @@ let closeTour = () => false;
 let chip = null;
 // The way back to the control that led from the desk to a sheet.
 let back = null;
+// The visit waits for the questions of the reception to be over.
+let tourDue = false;
 
 const say = createSaid($('said'));
 
@@ -97,14 +100,28 @@ function show(mode, personId = null) {
   if (view.mode === 'queue' && mode !== 'queue') back = bookmark();
   // A piece shown in full covers the desk: it is folded before anything else takes its place.
   if (mode !== 'queue') ui.queue.closeFull();
+  const left = view.mode === 'setup' && mode !== 'setup';
   view.mode = mode;
   view.personId = personId;
   ui.person.reset();
   ui.drawer.reset();
+  ui.guide.reset();
   scene?.focus(personId ? `employee:${personId}` : null);
   render();
   if (mode === 'queue') toDesk();
   else $('desk').querySelector('.person-panel h2, [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  if (left) putOff();
+  if (mode === 'queue' && tourDue) {
+    tourDue = false;
+    closeTour = startTour($('overlay'));
+  }
+}
+
+// Left once, by any way: the reception does not come forward by itself again.
+function putOff() {
+  const { setup } = state.settings;
+  if (setup?.closed) return;
+  write('PATCH', '/api/settings', { setup: { answered: setup?.answered ?? [], real: setup?.real ?? false, closed: true } });
 }
 
 // A sheet closed by the player: the keyboard goes back where it came from.
@@ -121,6 +138,13 @@ const actions = {
   say,
   close,
   openPerson: (id) => show('person', id),
+  // The person at the reception asks the questions of the setting up.
+  openGuide() {
+    show('setup');
+    ui.guide.open();
+    const host = state.employees.find((e) => e.roleId === 'receptionist');
+    if (host) scene?.focus(`employee:${host.id}`);
+  },
   showItem(missionId) {
     cardKey = waiting(state).find((i) => i.data.missionId === missionId)?.key ?? cardKey;
     show('queue');
@@ -245,7 +269,7 @@ function render() {
     $('keys').setAttribute('aria-label', t('scene.people'));
     ui.keys(ctx);
   }
-  const part = view.mode === 'person' ? ui.person : view.mode === 'drawer' ? ui.drawer : ui.queue;
+  const part = { person: ui.person, drawer: ui.drawer, setup: ui.guide }[view.mode] ?? ui.queue;
   const desk = $('desk');
   if (desk.firstChild !== part.el) desk.replaceChildren(part.el);
   part.update(ctx);
@@ -310,16 +334,18 @@ function receive(next) {
 }
 
 // The simple view, with one line saying why it is there, and the way to the office:
-// 'slow' too slow on this device, 'light' not fetched to spare the connection, 'coming' on its way, null no 3D at all.
+// 'slow' too slow on this device, 'light' not fetched to spare the connection, 'coming' on its way, 'late' built and
+// not drawn yet, null no 3D at all.
 function showFlat(why) {
-  // An office on its way is built behind the simple view, at its real size.
-  $('view').hidden = why !== 'coming';
+  // An office on its way, or late to draw, stays behind the simple view, at its real size.
+  const behind = why === 'coming' || why === 'late';
+  $('view').hidden = !behind;
   $('flat').hidden = false;
-  const note = why && h('div', { class: 'box slow', role: 'status' }, h('p', { text: t(`flat.${why}`) }),
+  const note = why && h('div', { class: 'box slow', role: 'status' }, h('p', { text: t(`flat.${why === 'late' ? 'coming' : why}`) }),
     why !== 'coming' && h('button', {
       type: 'button', class: 'soft', 'data-f': 'back3d', text: t(why === 'slow' ? 'flat.back' : 'flat.open'),
       // Asked for by the player: it stays, however slow.
-      onclick: () => { leaveFlat(); startScene(why === 'slow' ? { watched: false, quality: 'low' } : {}); },
+      onclick: why === 'late' ? reopen : () => { leaveFlat(); startScene(why === 'slow' ? { watched: false, quality: 'low' } : {}); },
     }));
   ui.flat = createFlat($('flat'), actions, note || null);
   render();
@@ -339,6 +365,7 @@ function leaveFlat() {
 
 // First a lighter office, without shadows and less sharp. The simple view only if that is not enough.
 function onSlow() {
+  stopWaiting();
   const { quality } = scene.stats();
   scene.dispose();
   scene = null;
@@ -346,17 +373,57 @@ function onSlow() {
   else startScene({ quality: 'low', arrival: false });
 }
 
+// An office that was built and has drawn nothing after this long, with the window shown, leaves its place to the
+// simple view. Counted in turns of the timer, not on the clock: a machine that is only slow holds the turns back too.
+const PICTURE_TURNS = 10;
+const TURN_MS = 500;
+let pictureWait = null;
+
+function stopWaiting() {
+  clearInterval(pictureWait);
+  pictureWait = null;
+}
+
+// The office stays behind the simple view, and takes its place back if it ends by drawing.
+function awaitPicture() {
+  stopWaiting();
+  let turns = 0;
+  pictureWait = setInterval(() => {
+    if (document.hidden) return;
+    turns += 1;
+    if (turns < PICTURE_TURNS) return;
+    stopWaiting();
+    if (ui.flat) leaveFlat();
+    showFlat('late');
+  }, TURN_MS);
+}
+
+// Asked for again by the player: the office that drew nothing is thrown away.
+function reopen() {
+  stopWaiting();
+  scene?.dispose();
+  scene = null;
+  leaveFlat();
+  startScene();
+}
+
 async function startScene({ watched = true, quality, arrival } = {}) {
   const empty = setTimeout(() => showFlat('coming'), EMPTY_MS);
   try {
     if (new URLSearchParams(location.search).has('flat')) throw new Error('flat view asked');
     const { createScene } = await import('./scene/index.js');
+    let drawn = false;
     scene = await createScene($('view'), {
       locale: locale(),
       t,
       quality,
       arrival,
       onSlow: watched ? onSlow : undefined,
+      onDraw() {
+        drawn = true;
+        stopWaiting();
+        if (ui.flat) leaveFlat();
+      },
       onPick(hit) {
         if (hit.type === 'employee') actions.openPerson(hit.id);
         else if (hit.type === 'boss') show('queue');
@@ -366,9 +433,10 @@ async function startScene({ watched = true, quality, arrival } = {}) {
       },
     });
     scene.update(state);
-    if (ui.flat) leaveFlat();
+    if (!drawn) awaitPicture();
   } catch (error) {
     console.warn(error);
+    stopWaiting();
     showFlat(null);
   } finally {
     clearTimeout(empty);
@@ -379,7 +447,8 @@ async function startScene({ watched = true, quality, arrival } = {}) {
 async function openOffice() {
   if (edition.light) showFlat('light');
   else await Promise.race([startScene(), new Promise((next) => { setTimeout(next, EMPTY_MS); })]);
-  closeTour = startTour($('overlay'));
+  if (view.mode === 'setup') tourDue = true;
+  else closeTour = startTour($('overlay'));
 }
 
 let welcoming = false;
@@ -409,6 +478,8 @@ function drawWelcome(typed) {
       if (!name.value.trim()) return;
       try {
         await api('POST', '/api/company', { name: name.value.trim(), locale: locale(), template: 'starter' });
+        // The name was just asked: the reception does not ask it again, unless this is refused.
+        if (edition.keys) await api('PATCH', '/api/settings', { setup: { answered: ['name'], closed: false, real: false } }).catch(() => {});
         location.reload();
       } catch (error) {
         fail(error);
@@ -448,6 +519,7 @@ async function start() {
     queue: createQueue(actions),
     person: createPerson(actions),
     drawer: createDrawer(actions),
+    guide: createGuide(actions),
     flat: null,
     keys: createFlat($('keys'), actions),
   };
@@ -463,6 +535,9 @@ async function start() {
   });
   const opened = justOpened();
   if (opened) toast(t('keep.opened', opened), 'good', 15_000);
+  // The first visit of the installed game starts with the questions of the reception. A company the boss
+  // already gave work to is not new, and the page that plays in the browser has nothing to set up.
+  else if (edition.keys && !state.settings.setup?.closed && !state.missions.some((m) => m.from === 'boss')) actions.openGuide();
   openOffice();
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
@@ -472,6 +547,7 @@ async function start() {
     if (ui.queue.closeFull()) return;
     if (chip.close()) return;
     if (view.mode === 'drawer' && ui.drawer.escape()) return;
+    if (view.mode === 'setup' && ui.guide.escape()) return;
     if (view.mode !== 'queue') close();
   });
   // "Working for N minutes" moves on its own. Past midnight, the jobs and the goal of the day are new.

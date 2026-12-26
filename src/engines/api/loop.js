@@ -13,7 +13,7 @@ const failed = (reason, more = {}) => ({ kind: 'failed', reason, ...more });
 // `save` writes the conversation, `review` has the chief read a delivery.
 // -> { kind: 'question' | 'delivery', ... } (session.pending then waits for the reply) or { kind: 'failed' }
 // `halt: { reason, waitMs }` with a question or a delivery: a request made on the way met a wall.
-export async function converse({ session, send, key, meter, dir, attached, signal, onStep, onWait, save, review }) {
+export async function converse({ session, send, key, meter, dir, attached, opened, signal, onStep, onWait, save, review }) {
   let nudged = false;
   let cut = false;
   // A search that meets a wall does not throw away the answer that asked for it, already paid: the step stops after it.
@@ -73,7 +73,9 @@ export async function converse({ session, send, key, meter, dir, attached, signa
       output_config: { effort: session.effort },
       cache_control: { type: 'ephemeral' },
     };
-    const { message, capped, short, needUsd } = await paidRequest({ send, key, meter, signal, onWait, body, tokens: session.tokens });
+    // A folder closed since it was read: what was not sent yet stays here, at the first try as after a wait.
+    const recheck = () => opened?.shut(session.messages.at(-1).content);
+    const { message, capped, short, needUsd } = await paidRequest({ send, key, meter, signal, onWait, recheck, body, tokens: session.tokens });
     if (short) return failed(short, { needUsd });
 
     const stop = message.stop_reason;
@@ -99,7 +101,7 @@ export async function converse({ session, send, key, meter, dir, attached, signa
 
     const calls = message.content.filter((b) => b.type === 'tool_use');
     if (calls.length) {
-      const { results, end } = await runTools(dir, calls, onStep, { search, asked: session.asked, attached });
+      const { results, end } = await runTools(dir, calls, onStep, { search, asked: session.asked, attached, opened });
       if (end) {
         const done = await finish({ id: end.id, results, outcome: end.outcome });
         if (done) return done;

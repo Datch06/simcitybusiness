@@ -19,6 +19,8 @@ export const newSession = (mission, fields) => ({
   seen: '', // what the web searches brought
   said: '', // what the boss replied
   gave: '', // what the files given with the mission said, as they were
+  read: [], // the files read in folders the boss opened
+  fromFolder: {}, // tool call -> the folder its result came from
   warned: false, tokens: null, ...fields,
 });
 

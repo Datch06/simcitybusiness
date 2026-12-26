@@ -11,7 +11,7 @@ const ID_BASE = 1000;
 export { apply, replay };
 
 // The only place events are born: a command validates, then emits.
-export function openCompany({ dir, now = () => new Date() }) {
+export function openCompany({ dir, now = () => new Date(), folders, market, phone }) {
   const store = openStore(dir);
   let state;
   // Told to the player: a journal put right at this start { lost, copy }, and a disk that refuses to write.
@@ -45,6 +45,10 @@ export function openCompany({ dir, now = () => new Date() }) {
     dir,
     now,
     activities,
+    // The folders of the computer opened to the team (src/folders.js). The page in the browser has none.
+    folders,
+    // The market (src/market.js), only when an address is written for it. The page in the browser has none.
+    market,
     get state() {
       return state;
     },
@@ -55,7 +59,7 @@ export function openCompany({ dir, now = () => new Date() }) {
       return disk;
     },
     // Whether a key exists is all the page ever learns about it.
-    view: () => ({ ...publicState(state, now(), activities, searchers()), apiKeyPresent: hasKey(dir), disk, repaired }),
+    view: () => ({ ...publicState(state, now(), activities, searchers()), apiKeyPresent: hasKey(dir), disk, repaired, ...(folders && { folders: folders.shown() }), ...(market && { market: true }), ...(phone && { phone: true }) }),
     // The event number only grows, so an id is never given twice.
     newId: (prefix) => `${prefix}${ID_BASE + state.seq + 1}`,
     emit(type, data) {

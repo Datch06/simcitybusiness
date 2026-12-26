@@ -1,6 +1,7 @@
 // Giving a mission: write it, send it. The service is optional, and so are the files that go with it.
 import { h, s, swap } from './dom.js';
-import { priceNote } from './forms.js';
+import { toControl } from './focus.js';
+import { check, priceNote } from './forms.js';
 import { t } from './i18n.js';
 import { ATTACH, attachRefusal, decodeText, splitMission, takers } from './model.js';
 
@@ -45,6 +46,16 @@ export function createComposer(box, actions) {
   const redraw = () => {
     signature = '';
     if (ctx) update(ctx);
+  };
+
+  // The folders the job being written may read: none unless ticked, and ticked for this job only.
+  let granted = new Set();
+  const shelf = h('div', { class: 'shelf', hidden: true });
+  const tick = (id, on, control) => {
+    if (on) granted.add(id);
+    else granted.delete(id);
+    redraw();
+    toControl(control, shelf);
   };
 
   // One batch after the other: the count stays right, and sending waits for what is still being read.
@@ -119,7 +130,9 @@ export function createComposer(box, actions) {
     else if (select.value) mission.roomId = select.value;
     const sent = [...files];
     if (sent.length) mission.files = sent;
+    if (granted.size) mission.folders = [...granted];
     if (await actions.create(mission)) {
+      granted = new Set();
       if (replaces) await actions.stop(replaces);
       // What was added while this one was leaving stays for the next.
       files = files.filter((file) => !sent.includes(file));
@@ -158,9 +171,15 @@ export function createComposer(box, actions) {
     const out = state.energy.used >= state.energy.max;
     const rooms = state.rooms.filter((r) => r.kind === 'office' && state.employees.some((e) => e.roomId === r.id));
     const roomId = rooms.some((r) => r.id === select.value) ? select.value : '';
-    const usual = state.settings.engine === 'api' ? priceNote(state, takers(state, { employeeId: someone?.id, roomId })) : '';
-    const price = usual && files.length ? `${usual} ${t('attach.cost')}` : usual;
-    const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out, price, files.map((f) => f.name)]);
+    const folders = state.settings.engine === 'api' ? state.folders ?? [] : [];
+    // A folder closed meanwhile is ticked no more.
+    granted = new Set(folders.map((f) => f.id).filter((id) => granted.has(id)));
+    // With a folder, nobody searches the web: the job is priced as the others.
+    const priced = granted.size ? { ...state, quote: { ...state.quote, searchers: [] } } : state;
+    const usual = state.settings.engine === 'api' ? priceNote(priced, takers(state, { employeeId: someone?.id, roomId })) : '';
+    const price = usual && (files.length || granted.size) ? `${usual} ${t('attach.cost')}` : usual;
+    const key = JSON.stringify([ctx.locale, rooms.map((r) => [r.id, r.name]), someone?.id, out, price, files.map((f) => f.name),
+      folders.map((f) => [f.id, f.path]), [...granted]]);
     if (key === signature) return;
     signature = key;
     const chosen = select.value;
@@ -182,11 +201,15 @@ export function createComposer(box, actions) {
       type: 'button', class: 'chip', 'data-f': `file${i}`, 'aria-label': t('attach.remove', { name: file.name }),
       onclick: () => { files = files.filter((other) => other !== file); redraw(); input.focus(); },
     }, file.name, h('span', { 'aria-hidden': 'true', text: ' ×' })))));
+    shelf.hidden = !folders.length;
+    shelf.replaceChildren(...folders.map((folder, i) => check({
+      checked: granted.has(folder.id), 'data-f': `folder${i}`, onchange: (e) => tick(folder.id, e.target.checked, `folder${i}`),
+    }, t('folders.canRead', { folder: folder.path }))), ...(granted.size ? [h('p', { text: t('folders.jobNote') })] : []));
     note.hidden = !out && !price;
     note.classList.toggle('price', !out);
     note.textContent = out ? t('compose.noEnergy') : price;
   }
 
-  swap(box, note, list, h('form', { onsubmit: submit }, label, input, attach, serviceLabel, select, chip, send), picker);
+  swap(box, note, list, shelf, h('form', { onsubmit: submit }, label, input, attach, serviceLabel, select, chip, send), picker);
   return { update, giveTo, write };
 }

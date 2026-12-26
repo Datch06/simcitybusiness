@@ -13,22 +13,38 @@ The game does not use, look for or ask for a Claude subscription login. Only an 
 
 **The key**
 - Read from `ANTHROPIC_API_KEY`, else from the file `key` in the data folder (mode 0600, refused if others can read it; Windows has no such check).
-- Written only by `node bin/cli.js key`, which reads it from the terminal without echo. `node bin/cli.js key --forget` removes it.
-- It never goes to the browser, the event journal, the state, a log, an error message or a mission folder. The page only knows whether a key is present.
+- Written by `node bin/cli.js key`, which reads it from the terminal without echo, or by the page of the installed game (`src/key-page.js`). `node bin/cli.js key --forget` removes it, with the one of the demonstration that the start files run (`demo/key`), and so does the page, for its own game.
+- **Pasted in the page**: a masked field (`web/hud/keyfield.js`), emptied as soon as it is sent. One `POST /api/key` to the game on this computer, with the token of the page and 4 KB at most, writes the same file. Removing it (`DELETE /api/key`) first goes back to the demonstration. The page in the browser, without a server, has no such field.
+- It is never sent back: not to the page, the live stream, the event journal, the state, a log, an error message, a saved file or a mission folder. No address reads it. Afterwards the page only knows whether a key is present. What the browser or a password manager does with what is pasted is not in the hands of the game. `test/guide-key.test.js` and `test/key-leaks.test.js` look for it.
 - It is sent to `https://api.anthropic.com` and nowhere else. The address is not configurable by a setting, a pack or an environment variable; tests inject it in code.
 
 **The tools given to an employee**
 - `list_files`, `read_file`, `write_file`: the mission folder only. Paths are resolved, links and hidden files are refused, and so are names Windows cannot keep or takes for one another. Sizes are limited: 200 KB to write, 100 KB to read, 200 KB to read a file given with the mission. A folder takes no new file beyond 30, paths are 5 names deep at most, and a delivery holds 50 files of 5 MB at most.
 - `ask_boss` ends the step with a question: text, up to four options, a suggestion. One question per mission: a second one is refused.
 - `deliver` ends the step with a title, a summary and `to_check`, the list of what was not verified, assumed or left to fill in. An empty folder is not a delivery.
-- Web search, only when the role lists `web`: three searches per mission, each one in a request of its own. In the starting team, the lab has it.
+- Web search, only when the role lists `web` and the mission reads no folder: three searches per mission, each one in a request of its own. In the starting team, the lab has it.
+- `list_folder`, `read_folder_file`: only for a mission the boss gave a folder of the computer to. See below.
 - No shell, no code execution, no sending, no publishing.
-- The list depends on the role alone. Nothing written in a pack, a mission, a file, a web page or an answer can change it.
+- The list depends on the role, and on the folders the boss ticked for the mission. Nothing written in a pack, a mission, a file, a web page or an answer can change it.
+
+**Folders of the computer** (`src/folders.js`, `src/engines/api/opened.js`)
+- Off until the boss opens one, in the settings, after being told that what the team reads there is sent to Anthropic. Three at most. Their list is `folders.json` in the data folder: it is not in the journal and never goes into a saved file. The demonstration and the web page do not have this.
+- Opening a folder gives nothing by itself: each mission is given it, or not, when the boss writes it. A regular task never is. A folder removed and opened again is a new access: earlier missions do not get it back.
+- Never opened: the root of a disk, the personal folder or anything that holds it, a folder with a hidden name or inside one (also `Library` on Mac and `AppData` on Windows), the folders of the game and of its data, or anything that holds the data folder. A folder of the game found inside an opened folder is not listed or read.
+- `list_folder` shows one level, 200 names at most. `read_folder_file` reads `.txt`, `.md`, `.csv`, `.json` and `.html`, 200 KB at most. The real path is checked at every call: no `..`, no hidden name, no link, no file with a second name (hard link), and the opened folder must still be where it was. A file hidden only by an attribute of Windows or Mac is not recognised as hidden.
+- A folder the system refuses to list (`EPERM`, `EACCES`) is not opened, and one refused later is shown as such. On a Mac the page says where to allow it and can ask the game to open that page of the System Settings, at a fixed address. Not tried on a Mac yet.
+- Nothing writes there: these two tools only read, and `write_file` stays in the mission folder.
+- **A mission with a folder has no web search**, so that nothing read on the computer can leave in a query. Its questions cannot be kept as house rules, which go to every mission.
+- What a file says is information, as the result of a tool: it gives no tool, folder, right or budget. Anything that looks like an API key is taken out before it is sent. `test/folders.test.js` tries.
+- Removing a folder takes effect at once, in mid-mission too: the next call is refused, and what was read but not sent yet is withheld. What was already sent cannot be taken back: the conversation holds it, sends it again with each request of that mission, and stays in `sessions/` in the data folder. Stopping the mission ends the sending.
+- The delivery lists the files read. The chief is told their names, not their text.
+- The words of the mission, the piece and the questions of the employee may quote what was read, like any work of theirs.
 
 **What the model is told**
 - The system prompt (`src/engines/api/prompt.js`) holds the rules of the game, the house rules the boss wrote and the language, and nothing else. An answer the boss wants to give every time comes with the question of an agent: both go in the first message, as information. It is the same whatever the pack.
 - Its rules: finished work and not a plan of it, no invented number, source, name or test result, a mark such as `[to fill in: opening hours]` where a fact is missing, one question at most, and what could not be checked goes in `to_check`.
 - The job, the trade notes of the role and the notes of a pack come in the first message as JSON, named as information, with their author. They describe the work. They give no tool, no folder and no budget. `test/given-text.test.js` tries.
+- At most one sheet of know-how (`skills/`) comes in that same message, when the job calls for it: the title is read first, the details only if it says nothing. A sheet is never longer than `SKILL_LIMIT` characters (`src/skills.js`), passes the safety check of packs, and gives no tool and no right either. The player turns one off in the office book.
 - The form of the piece depends on the `output` of the role (`src/engines/api/trades.js`): one Markdown file, one table, one page, a small program or a report.
 
 **Files given with a mission** (`src/core/attach.js`)

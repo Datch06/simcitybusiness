@@ -1,0 +1,12 @@
+[
+  { "id": "translate", "trades": ["translator"] },
+  { "id": "proofread", "trades": ["editor"] },
+  { "id": "meeting-minutes", "trades": ["receptionist", "planner", "event-planner"] },
+  { "id": "summarize", "trades": ["analyst", "research-lead", "editor"] },
+  { "id": "compare-offers", "trades": ["analyst", "research-lead"] },
+  { "id": "unhappy-customer", "trades": ["receptionist", "writer"] },
+  { "id": "simple-web-page", "trades": ["web-designer", "developer"] },
+  { "id": "write-message", "trades": ["writer", "receptionist", "content-lead"] },
+  { "id": "prepare-quote", "trades": ["planner", "analyst"] },
+  { "id": "make-table", "trades": ["analyst", "planner"] }
+]

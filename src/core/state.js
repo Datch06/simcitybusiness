@@ -5,6 +5,10 @@ import { DEFAULT_MODEL } from '../engines/api/pricing.js';
 export const DEFAULT_SETTINGS = {
   engine: 'demo', energyMax: 20, concurrency: 2, chiefAnswers: true, chiefReviews: true, sound: true,
   model: DEFAULT_MODEL, dailyBudgetUsd: 2, missionBudgetUsd: 0.5,
+  // The questions of the reception (web/hud/steps.js): null until one of them was answered or all were put off.
+  setup: null,
+  // Sheets of know-how (skills/) that no job receives.
+  skillsOff: [],
 };
 
 export function initialState() {

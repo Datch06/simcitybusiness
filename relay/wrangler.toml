@@ -1,0 +1,15 @@
+# The relay of the phone link, docs/PHONE.md. Nothing deploys it by itself.
+name = "phone-relay"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "LINKS"
+class_name = "Link"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Link"]
+
+[observability]
+enabled = false

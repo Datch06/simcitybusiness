@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { diskError } from './disk.js';
+import { diskError, diskReason } from './disk.js';
 import { GameError } from './errors.js';
 import { discard, patiently, remove, rename } from './held.js';
 
 const SNAPSHOT_EVERY = 100;
 // Raise it whenever the reducer computes something new: old snapshots are then dropped and the log replayed.
-const SNAPSHOT_FORMAT = 7;
+const SNAPSHOT_FORMAT = 8;
 const ROOM = 10 * 1024 * 1024;
 
 // What the company says and makes is for its owner only, whoever else has an account on the computer.
@@ -16,14 +16,22 @@ const PRIVATE_FILE = 0o600;
 const LEFT_BEHIND_MS = 10_000;
 const opened = new Set(); // the locks this very program holds
 
-const inUse = (dir, pid) => new GameError('locked', `Another game${pid ? ` (process ${pid})` : ''} is using ${dir}. `
-  + 'Close it or use --data. If no game is open, delete the file "lock" in that folder.', 409);
+const inUse = (dir, pid) => Object.assign(new GameError('locked', `Another game${pid ? ` (process ${pid})` : ''} is using ${dir}. `
+  + 'Close it or use --data. If no game is open, delete the file "lock" in that folder.', 409), { dir });
 
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {
   const file = path.join(dir, 'lock');
   const mine = `${process.pid} ${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
-  const take = () => patiently(() => fs.writeFileSync(file, mine, { flag: 'wx' }));
+  const take = () => {
+    try {
+      patiently(() => fs.writeFileSync(file, mine, { flag: 'wx' }));
+    } catch (error) {
+      // A full disk leaves the file made and empty: the next start would take it for a game that is starting.
+      if (diskReason(error)) discard(file);
+      throw error;
+    }
+  };
   try {
     take();
   } catch (error) {

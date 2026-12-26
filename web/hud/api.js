@@ -4,8 +4,10 @@ const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content ?
 
 // What this edition can do. `light`: the 3D office waits to be asked for. `keeping`: how the company is kept, drawn in the settings.
 // `saves`: the company goes into a file and another one takes its place. -> { name, text } and { name, copy }
+// `keys`: the game can take a key pasted in the page. It never gives one back.
+// `phone`: the screen of the phone link, fetched only by a game that has one (docs/PHONE.md).
 export const edition = {
-  realWork: true, ownPacks: true, light: false, keeping: null,
+  realWork: true, ownPacks: true, light: false, keeping: null, keys: true, phone: () => import('./phone.js'),
   saves: { write: () => api('GET', '/api/save'), open: (text) => api('POST', '/api/save', text) },
 };
 

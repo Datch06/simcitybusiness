@@ -6,6 +6,8 @@ import { catalogue, roleFor, roles, SPARE_NAMES, starterCompany } from '../templ
 import { LOCALES } from '../i18n/index.js';
 import { ENGINE_IDS } from '../engines/index.js';
 import { MODELS } from '../engines/api/pricing.js';
+import { ID } from '../packs/role.js';
+import { QUESTIONS } from '../../web/hud/steps.js';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -35,7 +37,24 @@ export function foundCompany(company, { name, locale = 'en', template = 'starter
   });
 }
 
+export function renameCompany(company, { name }) {
+  const state = requireCompany(company);
+  const next = text(name, 'name', { max: 60 });
+  if (next !== state.company.name) company.emit('company.renamed', { name: next });
+}
+
+// What the reception remembers: the questions answered, whether it was sent away, and real work asked for and not started.
+function guide(value) {
+  if (value === null) return value;
+  const { answered, closed, real } = value;
+  if (!Array.isArray(answered) || !answered.every((id) => QUESTIONS.includes(id)) || Object.keys(value).length !== 3) {
+    throw invalid(`"setup" is { answered, closed, real }, and "answered" lists ${QUESTIONS.join(', ')}.`);
+  }
+  return { answered: [...new Set(answered)], closed: flag(closed, 'closed'), real: flag(real, 'real') };
+}
+
 const SETTING_CHECKS = {
+  setup: (v) => guide(v),
   engine: (v) => oneOf(v, ENGINE_IDS, 'engine'),
   locale: (v) => oneOf(v, LOCALES, 'locale'),
   energyMax: (v) => whole(v, 'energyMax', 0, 500),
@@ -46,7 +65,15 @@ const SETTING_CHECKS = {
   model: (v) => oneOf(v, MODELS, 'model'),
   dailyBudgetUsd: (v) => dollars(v, 'dailyBudgetUsd'),
   missionBudgetUsd: (v) => dollars(v, 'missionBudgetUsd'),
+  skillsOff: (v) => sheetIds(v),
 };
+// By their shape only: a company that turned off a sheet of another version still opens.
+function sheetIds(value) {
+  if (!Array.isArray(value) || value.length > 100 || !value.every((id) => typeof id === 'string' && ID.test(id))) {
+    throw invalid('"skillsOff" lists the sheets to turn off.');
+  }
+  return [...new Set(value)];
+}
 function dollars(value, name) {
   if (typeof value !== 'number' || !(value >= 0 && value <= 1000)) throw invalid(`"${name}" is an amount from 0 to 1000.`);
   return value;
@@ -237,6 +264,19 @@ export function buy(company, { itemId, roomId, x = 0, z = 0, r = 0 }) {
   const decor = { id: company.newId('decor'), itemId, roomId, x, z, r };
   company.emit('decor.bought', { decor, price: item.price });
   return decor;
+}
+
+// Read only, and for real work only: the demonstration and the page in the browser read nothing of the computer.
+export function openFolder(company, input) {
+  const state = requireCompany(company);
+  if (!company.folders || state.settings.engine !== 'api') throw new GameError('folder_demo', 'Only real work can read a folder.', 409);
+  return company.folders.open(text(input.path, 'path', { max: 1000 }));
+}
+
+// Always possible, and at once.
+export function closeFolder(company, id) {
+  requireCompany(company);
+  company.folders?.close(id);
 }
 
 export function claimQuest(company, id) {

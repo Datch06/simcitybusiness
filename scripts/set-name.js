@@ -7,9 +7,13 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const SKIP = new Set(['.git', 'node_modules', 'vendor', 'dist-web']);
+const SKIP = new Set(['.git', 'node_modules', 'vendor', 'dist-web', 'dist-package']);
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .'’-]{0,39}$/u;
 const ID = /^[a-z][a-z0-9-]{1,39}$/;
+
+// The name as it is written in the files a player downloads: no space and no apostrophe, so that their address stays
+// the one that was said.
+export const fileStem = (name) => name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 
 const envPrefix = (id) => id.toUpperCase().replaceAll('-', '_');
 const quoted = (value) => `'${value.replaceAll("'", "\\'")}'`;
@@ -59,14 +63,20 @@ export function setName(root, name, id, { repo, site } = {}) {
     [new RegExp(`(?<="name": ")${was}(?=")`), id],
     [new RegExp(`(?<="bin": \\{ ")${was}(?=")`), id]);
   edit(path.join(root, '.gitignore'), [new RegExp(`(?<=^/\\.)${was}(?=/$)`, 'm'), id]);
-  // In documents the displayed name sits between two comments, invisible once rendered.
+  const called = /export const APP_NAME = '((?:\\.|[^'\\])*)';/.exec(settings)?.[1].replaceAll("\\'", "'");
+  // In documents the displayed name sits between two comments, invisible once rendered. Between backticks, where
+  // a comment would show, it is the name of a file or a folder of the program.
   // The identifier is only replaced where it can be nothing else: the word alone may mean something.
   for (const file of markdownFiles(root)) {
     edit(file,
       [/(?<=<!-- name -->).*?(?=<!-- \/name -->)/g, name],
       [/ ?<!-- working -->.*?<!-- \/working -->/g, ''],
+      ...(called ? [
+        [new RegExp(`(?<=\`[^\`\n]*)${escaped(fileStem(called))}(?=-(?:mac|windows|linux)\\b[^\`\n]*\`)`, 'g'), fileStem(name)],
+        [new RegExp(`(?<=\`[^\`\n]*)${escaped(called)}(?!-(?:mac|windows|linux)\\b)(?=[^\`\n]*\`)`, 'g'), name],
+      ] : []),
       ...(repo && published ? [[new RegExp(`${escaped(published)}(?=\\.git\\b)`, 'g'), webAddress(repo)]] : []),
-      [new RegExp(`(?<=~/\\.|\\bcd )${was}(?![\\w-])`, 'g'), id],
+      [new RegExp(`(?<=~/\\.|\\bcd |[\`\\\\]\\.|\\bapt remove )${was}(?![\\w-])`, 'g'), id],
       [new RegExp(`(?<![A-Z0-9_])${envPrefix(old)}(?=_(DATA|PRIVATE_WORDS)\\b)`, 'g'), envPrefix(id)],
       [new RegExp(`x-${was}-token`, 'g'), `x-${id}-token`]);
   }

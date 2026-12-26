@@ -12,6 +12,36 @@ Zwei Dinge vorab. **Auf einem echten Windows-Computer hat es noch niemand gespie
 
 ## In zwei Minuten starten
 
+### Die App für Mac, Windows und Linux
+
+Sie hat ihr eigenes Fenster: kein Node.js, kein Terminal, kein Browser zu öffnen. **Noch ist keine App veröffentlicht.** [docs/DESKTOP.md](docs/DESKTOP.md) (auf Englisch) sagt, wie man sie baut. Das sind die Dateien:
+
+| Dein Computer | Datei |
+|---|---|
+| Mac mit Apple-Chip | `SimCityBusiness-mac-apple-silicon.dmg` |
+| Mac mit Intel-Prozessor | `SimCityBusiness-mac-intel.dmg` |
+| Windows (ein Computer mit ARM-Prozessor nimmt dieselbe Datei) | `SimCityBusiness-windows.exe` |
+| Linux, Intel oder AMD: Debian, Ubuntu und Verwandte | `SimCityBusiness-linux.deb` |
+| Linux, Intel oder AMD: die anderen Systeme | `SimCityBusiness-linux.tar.gz` |
+
+Noch ist nichts signiert, deshalb warnt dich dein Computer beim ersten Mal. Nimm nur eine Datei aus diesem Repository an.
+
+- **Mac:** Öffne die `.dmg`-Datei, zieh das Spiel in **Programme** und öffne es dort. Eine Meldung sagt, dass Apple das Programm nicht überprüfen konnte. Schließ sie, ohne den blauen Knopf zu drücken: Er legt das Spiel in den Papierkorb. Öffne dann **Systemeinstellungen**, **Datenschutz & Sicherheit**, drück **Dennoch öffnen**, im nächsten Fenster noch einmal, und bestätige mit Touch ID oder dem Passwort deines Macs: Das ist normal.
+- **Windows:** Öffne die Datei. Rechne mit „Der Computer wurde durch Windows geschützt“: Drück **Weitere Informationen** und dann **Trotzdem ausführen**. **Diese Warnung haben wir weder fotografiert noch ausprobiert.** Die Installation verlangt keinen Administrator.
+- **Linux:** Die `.deb`-Datei öffnest du per Doppelklick, oder du gibst `sudo apt install ./SimCityBusiness-linux.deb` in ein Terminal ein, das daneben geöffnet ist. Die `.tar.gz`-Datei entpackst du dort, wo sie bleiben soll, und startest `start.sh`; `add-to-menu.sh` trägt das Spiel in dein Menü ein. Auf einem neueren Ubuntu verlangt die `.tar.gz`-Fassung einmal zwei Befehle mit Administratorpasswort und nennt sie. Nichts davon wurde auf einem echten Computer gesehen.
+
+Bisher haben nur automatische Rechner die App installiert und gestartet, auf einem Mac mit Apple-Chip und auf Windows mit einem Prozessor von Intel oder AMD. Die Datei für Intel-Macs wurde noch nie gestartet, und die Windows-Datei noch nie auf einem ARM-Prozessor ausprobiert. Ein Rechner von GitHub mit Ubuntu und einem virtuellen Bildschirm hat die Linux-Dateien installiert, gestartet und entfernt. **Auf einem echten Computer hat sie noch niemand ausprobiert**, weder unter Debian noch unter einem anderen System, und für Linux auf ARM wird keine Datei veröffentlicht.
+
+**Eine neue Version:** Wähle im Menü **Nach neuer Version suchen** (unter Windows und Linux drückst du Alt, um es zu sehen): Die Seite mit den Versionen öffnet sich. Installiere die neue Datei über die alte: Dein Spielstand liegt nicht im Programm, er bleibt.
+
+**Wo dein Spielstand liegt:** in `~/.simcitybusiness/demo` auf dem Mac, `%USERPROFILE%\.simcitybusiness\demo` unter Windows, mit deinem API-Schlüssel, falls du einen eingegeben hast. Die App bleibt in diesem Ordner, auch bei echter Arbeit.
+
+**Das Spiel entfernen:** Auf dem Mac ziehst du `SimCityBusiness.app` aus Programme in den Papierkorb. Unter Windows öffnest du **Einstellungen**, **Apps**, suchst <!-- name -->SimCityBusiness<!-- /name --> und wählst **Deinstallieren**. Dein Spielstand bleibt. Um auch ihn zu löschen, lösch den Ordner `.simcitybusiness` in deinem persönlichen Ordner. Das Fenster speichert außerdem eigene Einstellungen in `~/Library/Application Support/SimCityBusiness` oder `%APPDATA%\SimCityBusiness`. Unter Linux: bei der `.deb` `sudo apt remove simcitybusiness`; bei der `.tar.gz` `add-to-menu.sh --remove` ausführen und dann den Ordner löschen. Der Spielstand liegt auch dort in `~/.simcitybusiness/demo`, die Fenstereinstellungen in `~/.config/SimCityBusiness`.
+
+**Auf dem Handy:** Die Demo als Webseite ([im englischen README](README.md#the-demo-as-a-web-page)) ist online: [simcitybusiness.com/play](https://simcitybusiness.com/play/). Ein Handy lässt die Agenten nicht laufen.
+
+### Mit Node.js, ohne die App
+
 Du brauchst [Node.js](https://nodejs.org/) 20 oder neuer. Das Spiel selbst muss nichts installieren.
 
 ### Ohne git, per Doppelklick
@@ -22,9 +52,11 @@ Du brauchst [Node.js](https://nodejs.org/) 20 oder neuer. Das Spiel selbst muss 
 
 Ein Textfenster geht auf, dann dein Browser mit der Demo. Wenn du das Textfenster schließt, endet das Spiel. Fehlt Node.js oder ist es zu alt, sagt das Fenster, wo du es bekommst: Nichts wird für dich heruntergeladen oder installiert.
 
+Die Adresse, die das Fenster zeigt, ist dein Eingang: Sie endet mit einem Geheimnis deines Computers, gib sie nicht weiter. Hat sie deinen Browser einmal eingelassen, genügt dort `http://127.0.0.1:4870/` (mit dem angezeigten Port), auch nach einem Neustart. Ein anderer Browser bekommt nur eine Seite, die sagt, das Spiel aus seinem Fenster zu öffnen. Ist dein Browser unter Linux ein „Snap“ (Firefox unter Ubuntu), kopier die ganze Adresse beim ersten Mal selbst. Die Grenzen dieses Schutzes stehen (auf Englisch) in [SECURITY.md](SECURITY.md#known-limits).
+
 Dein Computer warnt dich vielleicht, weil diese Dateien aus dem Internet kommen und nicht signiert sind. **Dieser Weg per Doppelklick wurde noch nicht auf einem echten Computer ausprobiert**, und die Wörter können bei dir anders lauten:
 
-- **Mac:** Schließ die Warnung, öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, und drück **Dennoch öffnen**. macOS fragt dann nach dem Passwort deines Computers: Das ist normal. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
+- **Mac:** Schließ die Warnung, ohne den blauen Knopf zu drücken: Er legt die Datei in den Papierkorb. Öffne **Systemeinstellungen**, dann **Datenschutz & Sicherheit**, drück **Dennoch öffnen** und im nächsten Fenster noch einmal. macOS fragt dann nach Touch ID oder dem Passwort deines Computers: Das ist normal. Unter einem älteren macOS: Rechtsklick auf die Datei, **Öffnen** und dann noch einmal **Öffnen**.
 - **Windows:** Bei „Der Computer wurde durch Windows geschützt“ drück **Weitere Informationen** und dann **Trotzdem ausführen**. Bei „Datei öffnen - Sicherheitswarnung“ drück **Ausführen**.
 
 Tu das nur bei einer Kopie, die du selbst aus diesem Repository geladen hast.
@@ -39,7 +71,7 @@ cd simcitybusiness
 node bin/cli.js --demo --lang de
 ```
 
-Mit Strg+C im Terminal hörst du auf. Öffnet sich der Browser nicht, ruf die Adresse aus dem Terminal auf. Die Sprache einer Firma änderst du in ihren Optionen.
+Mit Strg+C im Terminal hörst du auf. Öffnet sich der Browser nicht, kopier die ganze Adresse aus dem Terminal hinein. Die Sprache einer Firma änderst du in ihren Optionen.
 
 ## Was es nicht tut
 
@@ -48,7 +80,7 @@ Mit Strg+C im Terminal hörst du auf. Öffnet sich der Browser nicht, ruf die Ad
 - In der Demo verlässt nichts deinen Computer. Bei echter Arbeit geht an Anthropic, was für den Auftrag gebraucht wird.
 - Es läuft nicht, wenn es geschlossen ist.
 - Kein Zugriff vom Handy, keine Konten, kein Spielen im Team.
-- Bisher wurde es nur unter macOS ausprobiert.
+- Ein Mensch hat es bisher nur auf dem Mac ausprobiert. Unter Windows haben es nur automatische Rechner gestartet.
 
 ## Alles Weitere
 

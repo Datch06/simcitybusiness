@@ -32,7 +32,7 @@ for (const [shop, { title, dir, height, line, text }] of Object.entries(SHOPS)) 
     const listing = JSON.parse(fs.readFileSync(path.join(ROOT, `phone/store/listings/${lang}.json`), 'utf8').replaceAll('{app}', name));
     const shots = ['1-question', '2-piece', '3-approved'].map((n) => `<img class="shot" src="${picture(path.join(pictures, dir, lang, `${n}.jpg`))}">`).join('');
     return `<section><header><img src="${picture(path.join(ROOT, 'desktop/icon.png'))}"><div><h2>${escape(name)}</h2><p>${escape(line(listing))}</p></div></header>
-      <div class="shots">${shots}</div><p class="text">${escape(`${text(listing).split('\n\n').slice(0, 2).join(' ').slice(0, 230)}…`)}</p></section>`;
+      <div class="shots">${shots}</div><p class="text">${escape(`${text(listing).split('\n\n').slice(0, 2).join(' ').slice(0, 230).replace(/\s+\S*$/, '')} …`)}</p></section>`;
   };
   const shot = Math.round(236 * height);
   const size = { width: 1600, height: 110 + 2 * (shot + 250) };

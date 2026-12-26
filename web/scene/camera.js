@@ -5,12 +5,18 @@ const FOV = 28;
 const HOME_POL = 0.78;
 // Share of the view the building may take: a little air is left for the trees around it.
 const FILL = 0.95;
+// A tablet held upright gives the office a tall stage: seen from the side and from higher up, its long side
+// goes up the screen and it fills the stage. A phone and a computer keep their view.
+const UPRIGHT = '(min-width: 821px) and (orientation: portrait) and (pointer: coarse)';
+// The ground around the rooms (see island.js): on a tall stage it is the whole island that must show.
+const ISLAND = { side: 2.3, back: 2.3, front: 1.6, fill: 0.98 };
+const TALL = { az: 1.45, pol: 0.43 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function createCamera(element, { reducedMotion }) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 600);
-  let HOME_AZ = 0.3;
-  const now = { x: 0, z: 0, dist: 40, az: HOME_AZ, pol: HOME_POL };
+  let HOME_AZ = 0.3, homePol = HOME_POL, tall = false, seen = null;
+  const now = { x: 0, z: 0, dist: 40, az: HOME_AZ, pol: homePol };
   const goal = { ...now };
   let bounds = { minX: 0, maxX: 10, minZ: 0, maxZ: 10 }, home = 40, intro = null, fly = 0, overview = true;
 
@@ -33,29 +39,56 @@ export function createCamera(element, { reducedMotion }) {
     return hi;
   }
 
+  // Where to look from, on a tall stage, for the whole island to be in the middle and as large as it can be.
+  function whole(box, az, pol) {
+    const xs = [box.minX - ISLAND.side, box.maxX + ISLAND.side], zs = [box.minZ - ISLAND.back, box.maxZ + ISLAND.front];
+    const test = camera.clone(), v = new THREE.Vector3(), half = Math.tan((FOV * Math.PI) / 360);
+    let x = (xs[0] + xs[1]) / 2, z = (zs[0] + zs[1]) / 2, dist = home;
+    for (let i = 0; i < 24; i++) {
+      place(test, x, z, dist, az, pol);
+      test.updateMatrixWorld(true);
+      let left = 9, right = -9, low = 9, high = -9;
+      for (const cx of xs) for (const cz of zs) for (const y of [0, 1.7]) {
+        v.set(cx, y, cz).project(test);
+        left = Math.min(left, v.x); right = Math.max(right, v.x); low = Math.min(low, v.y); high = Math.max(high, v.y);
+      }
+      const across = ((left + right) / 2) * dist * half * camera.aspect, up = (((low + high) / 2) * dist * half) / Math.cos(pol);
+      x += across * Math.cos(az) - up * Math.sin(az);
+      z += -across * Math.sin(az) - up * Math.cos(az);
+      dist *= Math.max((right - left) / 2, (high - low) / 2) / ISLAND.fill;
+    }
+    return { x, z, dist };
+  }
+
   function place(cam, x, z, dist, az, pol) {
     cam.position.set(x + Math.sin(az) * Math.sin(pol) * dist, Math.cos(pol) * dist, z + Math.cos(az) * Math.sin(pol) * dist);
     cam.lookAt(x, 0.4, z);
   }
 
   function limit() {
-    goal.az = clamp(goal.az, -1.15, 1.15);
+    goal.az = clamp(goal.az, -1.15, Math.max(1.15, HOME_AZ));
     goal.pol = clamp(goal.pol, 0.4, 1.13);
     goal.dist = clamp(goal.dist, 5, home * 1.3);
     goal.x = clamp(goal.x, bounds.minX, bounds.maxX);
     goal.z = clamp(goal.z, bounds.minZ, bounds.maxZ);
   }
 
+  function measure() {
+    seen = tall ? whole(bounds, HOME_AZ, homePol) : null;
+    home = seen ? seen.dist : fitDistance(bounds, HOME_AZ, homePol, FILL);
+  }
+
   function frame(box) {
     bounds = box;
-    home = fitDistance(box, HOME_AZ, HOME_POL, FILL);
+    measure();
     if (overview) showAll();
     limit();
   }
 
   function showAll() {
     overview = true;
-    Object.assign(goal, { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 + (bounds.maxZ - bounds.minZ) * 0.06, dist: home, az: HOME_AZ, pol: HOME_POL });
+    const at = seen ?? { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 + (bounds.maxZ - bounds.minZ) * 0.06 };
+    Object.assign(goal, { x: at.x, z: at.z, dist: home, az: HOME_AZ, pol: homePol });
   }
 
   // With arrival, the camera flies in. Without, it is already there.
@@ -150,7 +183,7 @@ export function createCamera(element, { reducedMotion }) {
 
   return {
     camera, frame, focus, update, open,
-    resize: (aspect) => { camera.aspect = aspect; camera.updateProjectionMatrix(); HOME_AZ = aspect < 0.8 ? 1.05 : 0.3; home = fitDistance(bounds, HOME_AZ, HOME_POL, FILL); if (overview) { showAll(); Object.assign(now, goal); } },
+    resize: (aspect) => { camera.aspect = aspect; camera.updateProjectionMatrix(); tall = aspect < 0.8 && Boolean(globalThis.matchMedia?.(UPRIGHT).matches); HOME_AZ = tall ? TALL.az : aspect < 0.8 ? 1.05 : 0.3; homePol = tall ? TALL.pol : HOME_POL; measure(); if (overview) { showAll(); Object.assign(now, goal); } },
     get dragged() { return moved >= 5; },
     get moving() { return Boolean(intro) || Object.keys(now).some((key) => Math.abs(goal[key] - now[key]) > 0.004); },
     get distance() { return now.dist; },

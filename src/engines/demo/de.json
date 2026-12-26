@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "sample": "Beispiel aus der Demo: Es wurde keine KI benutzt, und nichts hier wurde recherchiert oder geprüft.",
+ "sample": "Beispiel: Es wurde keine KI benutzt, und nichts hier wurde recherchiert oder geprüft.",
  "summary": "Beispieldateien, die die Demo aus dem Titel und der Beschreibung des Auftrags erstellt hat.",
  "noBrief": "Es gab keine Beschreibung.",
  "received": "Erhaltene Dateien: {files}. Die Demo liest sie nicht.",

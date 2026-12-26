@@ -1,6 +1,6 @@
 {
  "lang": "it",
- "sample": "Esempio prodotto dalla dimostrazione: non è stata usata nessuna IA e qui nulla è stato cercato o verificato.",
+ "sample": "Esempio: non è stata usata nessuna IA, e qui nulla è stato cercato o verificato.",
  "summary": "File di esempio creati dalla dimostrazione a partire dal titolo e dalla descrizione dell’incarico.",
  "noBrief": "Non è stata data nessuna descrizione.",
  "received": "File ricevuti: {files}. La dimostrazione non li legge.",

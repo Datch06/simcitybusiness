@@ -1,6 +1,6 @@
 {
  "lang": "es",
- "sample": "Ejemplo generado por el motor de demostración: no se ha usado ninguna IA y aquí no se ha investigado ni comprobado nada.",
+ "sample": "Ejemplo: no se ha usado ninguna IA, y aquí no se ha investigado ni comprobado nada.",
  "summary": "Archivos de ejemplo creados por el motor de demostración a partir del título y las instrucciones.",
  "noBrief": "No se dieron instrucciones.",
  "received": "Archivos recibidos: {files}. La demostración no los lee.",

@@ -30,7 +30,7 @@ async function play(t, locale) {
   return { company, dir };
 }
 
-for (const [locale, sample] of [['en', /Sample (produced by the demo engine|written in advance)/], ['fr', /Exemple (produit par le moteur|écrit d’avance)/]]) {
+for (const [locale, sample] of [['en', /Sample(: no AI was used| written in advance)/], ['fr', /Exemple( : aucune IA utilisée| écrit d’avance)/]]) {
   test(`the demo plays from start to end in ${locale}`, async (t) => {
     const { company, dir } = await play(t, locale);
     const { state } = company;

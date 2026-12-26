@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "sample": "Exemple produit par le moteur de démonstration : aucune IA n’a été utilisée et rien ici n’a été recherché ni vérifié.",
+ "sample": "Exemple : aucune IA utilisée, rien n’a été recherché ni vérifié.",
  "summary": "Fichiers d’exemple construits par le moteur de démonstration à partir du titre et du brief.",
  "noBrief": "Aucun brief n’a été donné.",
  "received": "Fichiers bien reçus : {files}. La démonstration ne les lit pas.",

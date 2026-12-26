@@ -29,7 +29,7 @@ for (const locale of ['en', 'fr']) {
       const build = (fix) => buildPiece(piece, { answer: piece.ask?.options.at(-1), fix, author: 'Mateo' });
       const [first, second] = [build(''), build('Read it again')];
       const text = Object.values(first).join('\n');
-      assert.match(text, /Sample produced by the demo engine|Exemple produit par le moteur/, piece.id);
+      assert.match(text, /Sample written in advance|Exemple écrit d’avance/, piece.id);
       assert.doesNotMatch(`${text}${piece.title}${piece.brief}${piece.summary}${piece.flaw ?? ''}`, /\{(\w+)\}|[—–]|undefined/, piece.id);
       // A mistake is really there the first time, and really gone the second.
       for (const { file, right, wrong } of piece.mistakes ?? []) {

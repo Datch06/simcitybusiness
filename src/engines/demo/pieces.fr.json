@@ -1,5 +1,5 @@
 {
-  "sample": "Exemple produit par le moteur de démonstration : écrit d’avance, aucune IA utilisée.",
+  "sample": "Exemple écrit d’avance, aucune IA utilisée.",
   "after": "Changé après ta remarque : « {fix} »",
   "starters": ["lemonade-page", "lemon-suppliers"],
   "pieces": [

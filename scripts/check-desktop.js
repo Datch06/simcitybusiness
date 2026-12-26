@@ -103,6 +103,32 @@ async function onWindows() {
   check('removed, with its two links', true);
 }
 
+// Finder may write the names of the icons in white when the Mac is dark: the second picture of the disk shows it.
+async function inTheDark(where) {
+  const quietly = (command, ...args) => spawnSync(command, args, { encoding: 'utf8', timeout: 30000 });
+  const dark = (on) => {
+    const asked = quietly('osascript', '-e', `tell application "System Events" to tell appearance preferences to set dark mode to ${on}`);
+    if (asked.status !== 0) {
+      say(`     System Events did not change the appearance: ${asked.stderr?.trim() || asked.signal}`);
+      if (on) quietly('defaults', 'write', '-g', 'AppleInterfaceStyle', 'Dark');
+      else quietly('defaults', 'delete', '-g', 'AppleInterfaceStyle');
+    }
+  };
+  // Finder is started again, so that its window is drawn anew.
+  const shownAgain = async () => {
+    quietly('killall', 'Finder');
+    await wait(5000);
+    quietly('open', where);
+    await wait(5000);
+  };
+  dark(true);
+  await shownAgain();
+  say(`     appearance for the second picture of the disk: ${quietly('defaults', 'read', '-g', 'AppleInterfaceStyle').stdout?.trim() || 'Light'}`);
+  picture('the-disk-dark');
+  dark(false);
+  await shownAgain();
+}
+
 async function onMac() {
   const bundle = `/Applications/${APP_NAME}.app`;
   // As a player who drags the program to Applications, and says "Replace" when one is there.
@@ -113,6 +139,8 @@ async function onMac() {
         spawnSync('open', [where]);
         await wait(4000);
         picture('the-disk');
+        // Only on a machine of GitHub: the look of a person's own Mac is never touched.
+        if (process.env.GITHUB_ACTIONS === 'true') await inTheDark(where);
       }
       fs.rmSync(bundle, { recursive: true, force: true });
       execFileSync('ditto', [path.join(where, `${APP_NAME}.app`), bundle]);

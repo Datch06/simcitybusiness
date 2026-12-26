@@ -101,6 +101,9 @@ async function picture(page, file) {
     await wait(1500);
     await page.until(STILL);
   }
+  // The first capture can leave a framed web page painted in one corner only: it is thrown away, the next one is whole.
+  await page.tab('Page.captureScreenshot', { format: 'jpeg', quality: 20 });
+  await wait(1500);
   const { data } = await page.tab('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, Buffer.from(data, 'base64'));
@@ -148,7 +151,7 @@ async function banner(lang, listing) {
   const html = `<body style="margin:0;width:1024px;height:500px;overflow:hidden;background:#e9d9bf;color:#3d281b;font-family:'Nunito',system-ui,sans-serif">
     <div style="position:absolute;left:48px;top:96px;width:400px"><img src="${icon}" width="112" alt="">
     <h1 style="font-size:42px;margin:14px 0 10px">${NAME}</h1><p style="font-size:26px;margin:0;line-height:1.3">${listing.apple.subtitle}</p></div>
-    <img src="${cover}" style="position:absolute;left:484px;top:80px;width:600px;border-radius:18px;box-shadow:0 12px 40px rgba(61,40,27,.3)" alt=""></body>`;
+    <img src="${cover}" style="position:absolute;left:484px;top:109px;width:500px;border-radius:18px;box-shadow:0 12px 40px rgba(61,40,27,.3)" alt=""></body>`;
   const { frameTree } = await page.tab('Page.getFrameTree');
   await page.tab('Page.setDocumentContent', { frameId: frameTree.frame.id, html });
   await picture(page, path.join(out, 'play/banner', `${lang}.jpg`));

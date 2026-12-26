@@ -75,7 +75,8 @@ by a company may refuse altogether. Seen on macOS 26.6.2, in French, up to the p
 publisher. The player presses **More info**, then **Run anyway**. The installer asks for no administrator. Where Smart
 App Control is on (some new Windows 11 computers), an unsigned program is blocked with no way through for that program.
 
-Not seen yet: a person doing this on a real Windows computer. The machines of GitHub install without the warnings.
+Seen on a machine of GitHub (Windows Server 2025), in English: the first warning, on an installer marked as downloaded.
+Not seen yet: a person doing this on a real Windows computer.
 
 ## Linux
 

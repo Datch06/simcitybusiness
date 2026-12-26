@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileName } from '../scripts/desktop.js';
 import { tempDir } from '../scripts/testing.js';
+import { REPOSITORY } from '../src/config.js';
+import { CODES } from '../web/languages.js';
 
 const read = (name) => fs.readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const FLOW = read('release.yml');
@@ -77,4 +79,15 @@ test('the checks run on the very code of the release, before anything is made', 
   // A system run again after a failure replaces its files.
   const uploads = read('desktop.yml').match(/uses: actions\/upload-artifact/g).length;
   assert.equal(read('desktop.yml').match(/overwrite: true/g).length, uploads);
+});
+
+test('each README links every file of the last release, under its own name', () => {
+  const files = FILES.slice().sort();
+  for (const code of CODES) {
+    const readme = fs.readFileSync(new URL(`../README${code === 'en' ? '' : `.${code}`}.md`, import.meta.url), 'utf8');
+    const links = [...readme.matchAll(/\[`([^`]+)`\]\((\S+?)\/releases\/latest\/download\/([^)]+)\)/g)];
+    assert.deepEqual(links.map((link) => link[1]).sort(), files, code);
+    for (const [, shown, repository, asked] of links) assert.deepEqual([repository, asked], [REPOSITORY, shown], code);
+    assert.ok(readme.includes(`](${REPOSITORY}/releases).`), code);
+  }
 });

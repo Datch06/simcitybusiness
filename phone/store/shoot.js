@@ -186,6 +186,10 @@ try {
   fs.copyFileSync(path.join(ROOT, 'dist-package/phone/store/play-icon-512.png'), path.join(out, 'play/icon-512.png'));
 } finally {
   socket.close();
+  const gone = new Promise((done) => { chrome.once('exit', done); });
   chrome.kill();
+  await gone;
+  // Its profile weighs more than the pictures.
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   server.close();
 }

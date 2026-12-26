@@ -54,3 +54,4 @@ for (const [shop, { title, dir, height, line, text }] of Object.entries(SHOPS)) 
   { stdio: 'ignore', timeout: 120_000 });
   console.log(file);
 }
+fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

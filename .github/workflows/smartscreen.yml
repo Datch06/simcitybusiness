@@ -1,8 +1,9 @@
 name: smartscreen
 
 # Run by hand, or by a branch whose name begins with "try-desktop-smartscreen". It makes the Windows installer, marks it as
-# coming from the internet, opens it as a double-click does, and photographs what Windows says. Nothing is accepted.
-# Red: the SmartScreen warning was not seen. The log and the files of the run say what was seen instead.
+# coming from the internet, opens it as a double-click does, and photographs what Windows says, then what "More info" and
+# "Run anyway" lead to. The installer is stopped as soon as it is open: nothing is installed.
+# Red: the warning or the installer was not seen. The log and the files of the run say what was seen instead.
 on:
   workflow_dispatch:
   push:

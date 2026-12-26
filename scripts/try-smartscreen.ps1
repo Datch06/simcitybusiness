@@ -1,7 +1,9 @@
 # What Windows says when a player opens the installer they downloaded. For a throwaway machine: it may switch SmartScreen on.
 #   try-smartscreen.ps1 -Folder <where the installer is> -Pictures <folder>
-# Marks a copy as coming from the internet, opens it through Explorer as a double-click does, reads the windows on screen,
-# takes a picture and stops. It presses nothing. Exit 0: the SmartScreen warning was seen. Exit 1: it was not.
+# Marks a copy as coming from the internet, opens it through Explorer as a double-click does, reads the windows on screen and
+# takes pictures. It then does what the README tells a player: "More info", "Run anyway", a picture of the installer that
+# opens, and stops it before anything is installed. It presses these two words and nothing else.
+# Exit 0: the warning was seen and the installer opened this way. Exit 1: not so.
 # Windows PowerShell 5.1, plain ASCII.
 param([Parameter(Mandatory)][string]$Folder, [Parameter(Mandatory)][string]$Pictures)
 $ErrorActionPreference = 'Stop'
@@ -69,7 +71,7 @@ function Windows-OnScreen {
       foreach ($e in $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, $everything)) {
         if ($e.Current.Name) { $words += "[$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.','')] $($e.Current.Name)" }
       }
-      [pscustomobject]@{ Owner = $owner; Title = $w.Current.Name; Words = $words }
+      [pscustomobject]@{ Owner = $owner; Title = $w.Current.Name; Words = $words; Element = $w }
     } catch {}
   }
 }
@@ -106,6 +108,55 @@ Say '--- every window on screen'
 Windows-OnScreen | ForEach-Object { Say "  $($_.Owner): $($_.Title)" }
 Say "smartscreen process: $([bool](Get-Process smartscreen -ErrorAction SilentlyContinue))"
 Say "VERDICT: $verdict"
-# Nothing is pressed. An installer that started is stopped.
+
+# The window of the warning, asked for again each time: pressing "More info" draws it anew.
+function Warning-Window {
+  Windows-OnScreen | Where-Object { ($_.Words -join ' ') -match 'Windows protected your PC' } | Select-Object -First 1
+}
+function Press([string]$name) {
+  foreach ($turn in 1..10) {
+    $warning = Warning-Window
+    if ($warning) {
+      $named = New-Object System.Windows.Automation.PropertyCondition($automation::NameProperty, $name)
+      foreach ($e in $warning.Element.FindAll([System.Windows.Automation.TreeScope]::Descendants, $named)) {
+        try {
+          $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          Say "pressed: $name"
+          return $true
+        } catch { Say "cannot press $name : $($_.Exception.Message)" }
+      }
+    }
+    Start-Sleep -Seconds 2
+  }
+  Say "not found: $name"
+  return $false
+}
+
+$through = $false
+if ($verdict -eq 'SMARTSCREEN' -and (Press 'More info')) {
+  Start-Sleep -Seconds 3
+  Picture '3-more-info'
+  $warning = Warning-Window
+  if ($warning) {
+    Say '--- words read after More info'
+    $warning.Words | ForEach-Object { Say "  $_" }
+  }
+  if (Press 'Run anyway') {
+    foreach ($turn in 1..30) {
+      Start-Sleep -Seconds 2
+      $installer = Windows-OnScreen | Where-Object { $_.Owner -like "$setup*" -and $_.Title } | Select-Object -First 1
+      if ($installer) { break }
+    }
+    Start-Sleep -Seconds 3
+    Picture '4-the-installer'
+    if ($installer) {
+      $through = $true
+      Say "--- the installer that opened: $($installer.Title)"
+      $installer.Words | ForEach-Object { Say "  $_" }
+    } else { Say 'no window of the installer after Run anyway' }
+  }
+}
+Say "RUN ANYWAY LEADS TO THE INSTALLER: $through"
+# Stopped before anything is installed.
 Get-Process | Where-Object { $_.ProcessName -like "$setup*" } | Stop-Process -Force -ErrorAction SilentlyContinue
-if ($verdict -ne 'SMARTSCREEN') { exit 1 }
+if (-not $through) { exit 1 }

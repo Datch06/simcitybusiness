@@ -95,6 +95,11 @@ test('a page to share, in every language, that leads to the installation', (t) =
     for (const wanted of ['name="description"', 'property="og:title"', 'property="og:description"', 'twitter:card']) assert.ok(html.includes(wanted), wanted);
     assert.ok(html.includes('Demo: nobody uses AI here.') && html.includes('Démonstration'));
   }
+  // The addresses given to search engines are those a host serves: with .html, it sends elsewhere.
+  assert.ok(en.includes('<link rel="canonical" href="https://play.example.org/office/">'));
+  assert.ok(fr.includes('<link rel="canonical" href="https://play.example.org/office/fr">'));
+  assert.ok(en.includes('hreflang="pt-BR" href="https://play.example.org/office/pt-br">'));
+  assert.doesNotMatch(en + fr, /https:\/\/play\.example\.org[^"]*\.html/);
   // The links lead to a title that exists.
   const slug = (title) => title.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
   for (const [file, link] of [['README.md', `${REPO}#`], ['README.fr.md', `${REPO}/blob/main/README.fr.md#`], ['README.es.md', `${REPO}/blob/main/README.es.md#`], ['README.de.md', `${REPO}/blob/main/README.de.md#`], ['README.it.md', `${REPO}/blob/main/README.it.md#`], ['README.pt-BR.md', `${REPO}/blob/main/README.pt-BR.md#`]]) {

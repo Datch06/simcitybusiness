@@ -136,7 +136,9 @@ function drawPage({ lang, folder, game, office, repo, site }) {
     ].map(([name, file]) => [name.includes('/') && !name.startsWith('node:') ? `./${folder}/${name}` : name, `./${folder}/${file}`])),
   });
   const address = site && new URL(site.endsWith('/') ? site : `${site}/`).href;
-  const here = address + (lang === 'en' ? '' : PAGES[lang]);
+  // As a host serves it, without .html: an address that sends elsewhere is ignored by search engines.
+  const at = (l) => address + (l === 'en' ? '' : PAGES[l].replace(/\.html$/, ''));
+  const here = at(lang);
   const blanks = {
     lang, folder, first, imports, name: escape(APP_NAME), manifest: MANIFESTS[lang],
     auto: lang === 'en' ? ` data-lang="auto" data-langs="${CODES.join(' ')}"` : '',
@@ -151,7 +153,7 @@ function drawPage({ lang, folder, game, office, repo, site }) {
     shell: /<body>\n([\s\S]*?)\s*<\/body>/.exec(local)[1].replace(/\n\s*<noscript>.*<\/noscript>/, ''),
     addresses: address ? [
       `<link rel="canonical" href="${escape(here)}">`,
-      ...Object.keys(PAGES).map((l) => `<link rel="alternate" hreflang="${l === 'en' ? 'x-default' : l}" href="${escape(address + (l === 'en' ? '' : PAGES[l]))}">`),
+      ...Object.keys(PAGES).map((l) => `<link rel="alternate" hreflang="${l === 'en' ? 'x-default' : l}" href="${escape(at(l))}">`),
       `<meta property="og:url" content="${escape(here)}">`,
       `<meta property="og:image" content="${escape(address)}${PICTURES[lang]}">`,
       '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',

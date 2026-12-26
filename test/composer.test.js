@@ -149,3 +149,29 @@ test("a file let go beside the box is not shown by the browser in place of the g
   assert.equal(page.fire("drop", { dataTransfer: { types: ["text/plain"] } }), false, "words are left to the browser");
   assert.match(fs.readFileSync(new URL("../web/app.js", import.meta.url), "utf8"), /holdFiles\(window\);/);
 });
+
+test('the empty box takes the whole width when its words do not fit, and is measured again in another language', async (t) => {
+  const before = [globalThis.document, globalThis.Node, globalThis.fetch, globalThis.getComputedStyle];
+  t.after(() => { [globalThis.document, globalThis.Node, globalThis.fetch, globalThis.getComputedStyle] = before; });
+  globalThis.Node = Element;
+  globalThis.document = {
+    documentElement: {}, activeElement: null, createElementNS: (_, tag) => new Element(tag),
+    // A pen that counts ten points a letter.
+    createElement: (tag) => Object.assign(new Element(tag), tag === 'canvas' ? { getContext: () => ({ measureText: (text) => ({ width: text.length * 10 }) }) } : {}),
+  };
+  globalThis.getComputedStyle = () => ({ paddingLeft: '8px', paddingRight: '8px' });
+  globalThis.fetch = async (url) => ({ json: async () => JSON.parse(fs.readFileSync(url, 'utf8')) });
+  const words = (code) => table(code)['compose.placeholder'].length * 10;
+  assert.ok(words('en') < words('fr'), 'French is the longer one');
+
+  const box = new Element('div');
+  const composer = createComposer(box, {});
+  const input = box.all().find((e) => e.attrs.id === 'mission');
+  input.clientWidth = words('en') + 16;
+  const long = async (locale) => {
+    await setLocale(locale);
+    composer.update({ locale, state: { employees: [], rooms: [], energy: { used: 0, max: 20 }, settings: { engine: 'demo' } } });
+    return input.form.classList.contains('long');
+  };
+  assert.deepEqual([await long('en'), await long('fr'), await long('en')], [false, true, false]);
+});

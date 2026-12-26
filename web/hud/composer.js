@@ -219,10 +219,11 @@ export function createComposer(box, actions) {
     note.hidden = !out && !price;
     note.classList.toggle('price', !out);
     note.textContent = out ? t('compose.noEnergy') : price;
+    // Another language says it with other words, longer or shorter.
+    if (!input.value) fit();
   }
 
   swap(box, note, list, shelf, h('form', { onsubmit: submit }, label, input, attach, serviceLabel, select, chip, send), picker);
-    if (!input.value) fit();
   // The room left to the box changes with the screen, and with the letters once they have come.
   let wide = 0;
   if (typeof ResizeObserver === 'function') {

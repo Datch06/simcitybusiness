@@ -502,7 +502,9 @@ details .plain { margin-top: 6px; max-height: 40vh; }
   #composer textarea { flex: 1 1 7em; }
   /* The empty box is narrow: what it says stays on one line, cut cleanly. */
   #composer textarea:placeholder-shown, #composer textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #composer select { max-width: 5.5em; }
+  #composer select { max-width: 4.8em; }
+  #composer textarea { padding-inline: 8px; }
+  #composer form button[type="submit"] { padding-inline: 8px; }
   /* Money spent is a button, as high as a finger needs: the pills beside it are as high. */
   #top:has(button.stat) .stat { min-height: 44px; }
   .chip { white-space: normal; min-width: 0; }

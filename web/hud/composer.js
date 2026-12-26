@@ -95,6 +95,17 @@ export function createComposer(box, actions) {
     input.focus();
   });
 
+  // What the empty box says must be read whole: a narrow screen gives it the whole width.
+  let pen = null;
+  const cramped = () => {
+    if (input.value || typeof getComputedStyle !== 'function') return false;
+    pen ??= document.createElement('canvas').getContext?.('2d') ?? null;
+    if (!pen || !input.clientWidth) return false;
+    const style = getComputedStyle(input);
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return pen.measureText(input.placeholder).width > input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  };
+
   // One line until more is written: a job worth paying for deserves a few details.
   const grow = () => {
     input.style.height = 'auto';
@@ -104,7 +115,7 @@ export function createComposer(box, actions) {
   const fit = () => {
     // On a phone, a text of several lines gets the whole width.
     input.form.classList.remove('long');
-    if (grow() > 60) {
+    if (grow() > 60 || cramped()) {
       input.form.classList.add('long');
       grow();
     }
@@ -211,5 +222,16 @@ export function createComposer(box, actions) {
   }
 
   swap(box, note, list, shelf, h('form', { onsubmit: submit }, label, input, attach, serviceLabel, select, chip, send), picker);
+    if (!input.value) fit();
+  // The room left to the box changes with the screen, and with the letters once they have come.
+  let wide = 0;
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === wide) return;
+      wide = entry.contentRect.width;
+      requestAnimationFrame(fit);
+    }).observe(box);
+  }
+  globalThis.document?.fonts?.ready.then(fit);
   return { update, giveTo, write };
 }

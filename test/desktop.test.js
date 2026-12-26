@@ -92,7 +92,7 @@ test('the name of the game is written nowhere in the program', () => {
   const spelled = new RegExp(`${APP_NAME}|${SLUG}`, 'i');
   const files = [
     ...fs.readdirSync(path.join(ROOT, 'desktop')).filter((name) => !/\.(png|ico)$/.test(name)).map((name) => `desktop/${name}`),
-    'scripts/desktop.js', 'scripts/sign.js', 'scripts/msix.js', 'scripts/linux.js', 'scripts/check-desktop.js', 'scripts/electron-pinned.json', '.github/workflows/desktop.yml', '.github/workflows/release.yml',
+    'scripts/desktop.js', 'scripts/dmg.js', 'scripts/sign.js', 'scripts/msix.js', 'scripts/linux.js', 'scripts/check-desktop.js', 'scripts/electron-pinned.json', '.github/workflows/desktop.yml', '.github/workflows/release.yml',
   ];
   for (const file of files) assert.doesNotMatch(read(file), spelled, file);
 });

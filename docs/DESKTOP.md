@@ -23,6 +23,9 @@ is written in the properties of the program.
 
 On Linux nothing else is needed: the script opens the archive and writes the two files by itself.
 
+The window of the Mac disk image (the program, an arrow, Applications, on cream) is drawn and laid out by
+`scripts/dmg.js`, without Finder and without any other tool. The pictures `the-disk` and `the-disk-dark` (dark appearance) of the workflow show it.
+
 The workflow `desktop` does it on the machines of GitHub, by hand or on a branch named `try-desktop...`
 (one ending in `-linux` tries Linux alone). It can read the
 repository and nothing else, and publishes nothing.

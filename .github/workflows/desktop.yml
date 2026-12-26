@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
   workflow_call:
   push:
-    branches: ['try-desktop**']
+    # "try-desktop-smartscreen..." is Windows alone, in smartscreen.yml.
+    branches: ['try-desktop**', '!try-desktop-smartscreen**']
 
 permissions:
   contents: read

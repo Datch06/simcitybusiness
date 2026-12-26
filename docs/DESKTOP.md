@@ -23,6 +23,9 @@ is written in the properties of the program.
 
 On Linux nothing else is needed: the script opens the archive and writes the two files by itself.
 
+The workflow `smartscreen` (by hand, or on a branch named `try-desktop-smartscreen...`, Windows alone) tries to show the
+warning of Windows on an installer marked as downloaded.
+
 The workflow `desktop` does it on the machines of GitHub, by hand or on a branch named `try-desktop...`
 (one ending in `-linux` tries Linux alone). It can read the
 repository and nothing else, and publishes nothing.

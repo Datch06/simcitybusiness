@@ -4,7 +4,7 @@ import path from 'node:path';
 // The name of the game lives in these two lines only. Change it with scripts/set-name.js.
 export const APP_NAME = 'SimCityBusiness';
 export const SLUG = 'simcitybusiness';
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 // Where the source code and the page to play in the browser are published. Empty until they are: nothing links to them.
 export const REPOSITORY = 'https://github.com/Datch06/simcitybusiness';
 export const SITE = 'https://simcitybusiness.com/play';

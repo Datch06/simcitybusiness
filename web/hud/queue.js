@@ -61,7 +61,7 @@ function questionCard(entry, actions) {
 // it warns the player, who has to know that before reading.
 function reading(state, { mission, data: d }) {
   if (mission?.engine !== 'api') {
-    return { before: state.settings.engine === 'api' && h('p', { class: 'advice', text: t('delivery.simulated') }) };
+    return { before: h('p', { class: 'advice', text: t('delivery.simulated') }) };
   }
   const told = d.review && h('p', { class: 'advice' }, h('b', { text: t(`review.${d.review.verdict}`, { name: d.review.by }) }), ' ', h('span', { text: d.review.note }));
   const list = h('div', { class: 'checks', tabindex: -1 }, h('b', { text: t('checks.title') }),

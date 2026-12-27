@@ -168,6 +168,14 @@ test('on the card the piece comes before the lists, and one line leads to the po
   assert.deepEqual(names(card({ brief: 'A poster' })), ['muted', 'piece', 'advice', 'checks']);
   // That a piece is simulated is still said before it is read.
   assert.deepEqual(names(card({ engine: 'demo', brief: '' })), ['muted', 'advice', 'piece']);
+  // In the demonstration too, where nothing else on the card says it. Real work says nothing of the kind.
+  const simulated = (engine, mission) => deliveryCard({ settings: { engine }, deliveries: [] }, {
+    mission: { title: 'A poster', brief: '', engine: mission },
+    data: { id: 'd1', missionId: 'm1', version: 1, summary: 'Done.' },
+  }, {}, piece, () => {})[0].children.some((n) => n?.textContent === 'delivery.simulated');
+  assert.equal(simulated('demo', 'demo'), true);
+  assert.equal(simulated('api', 'demo'), true);
+  assert.equal(simulated('api', 'api'), false);
 });
 
 test('a chief who could not read the piece says so before it, any other word of theirs comes after', async (t) => {

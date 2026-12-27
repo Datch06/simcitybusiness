@@ -5,7 +5,7 @@ Figures marked **read** were read on the official page on 25 December 2026. The 
 
 ## What the applications are
 
-The demonstration of the software, with every file inside. A phone does not run the agents: it plays the demonstration, or drives the office running on a computer. The application says so on its first screen, and the listings must say it too.
+The demonstration of the software, with every file inside. A phone does not run the agents: it shows the demonstration, or drives the office running on a computer. The application says so on its first screen, and the listings must say it too.
 
 There are two states, decided by `RELAY` in `src/config.js` when the applications are built:
 
@@ -50,7 +50,7 @@ Apple takes no demonstration and no trial (guideline 2.2): neither word is in th
 
 `node phone/store/shoot.js DIR` writes in one folder, outside the repository, everything to send: texts, privacy pages, the icon, the banner and the pictures. Take them again when the software changes.
 
-Also asked: category (Google: Business, or Productivity; App Store: Productivity first, Business second; never Games), a support address, an age rating questionnaire (no violence, no purchase, no chat), price: free.
+Also asked: category (Google: Business, or Productivity; App Store: Productivity first, Business second; no entertainment category), a support address, an age rating questionnaire (no violence, no purchase, no chat), price: free.
 
 ## Pictures
 

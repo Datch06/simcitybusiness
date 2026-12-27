@@ -11,9 +11,9 @@ In [web/languages.js](../web/languages.js), the only list of languages:
 ```
 
 - `code` names the files. A system set to `nl-BE` or `nl_NL` gets `nl`. A code with a region, such as `pt-BR`, is taken for the whole language (`pt`, `pt-PT`); its files keep the code as written, and its web page is in lower case (`pt-br.html`).
-- `name` is how the language calls itself: it is what the player picks.
+- `name` is how the language calls itself: it is what the user picks.
 - `english` is what the agents are told to write in.
-- `address` is optional: how the people of a company speak to the player.
+- `address` is optional: how the people of a company speak to the user.
 - `spaced` and `hour` are only for a language with habits of its own, as French has.
 
 ## 2. Its files of text

@@ -2,16 +2,45 @@
 
 [English](README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md)
 
-**Un jeu de gestion où tes employés sont des agents IA : ils font le travail, et tu dis oui ou non.**
+**Organise tes agents IA et gère ton entreprise de A à Z.**
 
-![Une courte partie : un chef apporte une question, deux travaux sont validés, puis une erreur est repérée et renvoyée](docs/images/play.gif)
+Un logiciel gratuit, à code ouvert, installé sur ton ordinateur. Tes agents IA ont chacun leur poste et leur bureau, ils se passent le travail, ils préparent, et rien ne part sans ton oui. Tu vois toute l’entreprise d’un coup d’œil, comme un immeuble vu de haut.
+
+Les messages, les réseaux sociaux et les factures sont en route : ils n’y sont pas encore.
+
+![Une courte séquence : un chef apporte une question, deux travaux sont validés, puis une erreur est repérée et renvoyée](docs/images/play.gif)
 
 
 Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA marche aussi, mais n'a été essayé que sur quatre petites missions.
 Les images viennent de la version anglaise.
 
-Deux choses à savoir avant de commencer. **Personne n'y a encore joué sur un vrai ordinateur Windows** : seuls nos essais automatiques y tournent. Et les textes en espagnol, en allemand, en italien et en portugais du Brésil n'ont été relus par personne dont c'est la langue. Si quelque chose casse ou sonne faux, ouvre un ticket (« issue »).
+Deux choses à savoir avant de commencer. **Personne ne l'a encore utilisé sur un vrai ordinateur Windows** : seuls nos essais automatiques y tournent. Et les textes en espagnol, en allemand, en italien et en portugais du Brésil n'ont été relus par personne dont c'est la langue. Si quelque chose casse ou sonne faux, ouvre un ticket (« issue »).
 
+## À quoi il sert
+
+1. **Donner une mission.** Choisis une idée, ou écris une phrase dans la case du bas. Tu peux y joindre jusqu'à cinq fichiers texte (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 Ko chacun) : avec le trombone, ou en les déposant sur la case. Le travail réel les lit ; la démonstration dit seulement qu'elle les a reçus.
+2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
+3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
+4. **Juger la pièce finie.** Elle est montrée avec ce que tu avais demandé ; un fichier très long est coupé à l'écran et peut s'enregistrer en entier. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
+5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Chacun des dix premiers niveaux ajoute quelque chose qui se voit : une enseigne, un terrain à bâtir, un food truck, un étang. Les pièces servent à embaucher, à construire et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
+6. **Faire venir une équipe.** Un pack, c'est une équipe toute prête avec son bureau. Tu vois qui arrive et un travail fini avant de dire oui.
+7. **Régler les choses une fois.** Coche « Toujours répondre ça » pour garder une réponse comme règle maison. Une tâche régulière revient les jours et à l'heure que tu choisis.
+
+Dans ta propre entreprise, deux personnes travaillent en même temps (de 1 à 8, dans les réglages) et 20 nouvelles missions peuvent démarrer chaque jour. L'entreprise de démonstration en a trois à la fois et 100 missions.
+
+Le logiciel s’utilise au clavier et nomme ses boutons pour les lecteurs d'écran ; il n'a pas été vérifié avec un vrai lecteur d'écran. Si ton système demande moins d'animations, personne ne marche dans le bureau et il n'y a pas de confettis.
+
+![Un travail fini, avec les trois choix](docs/images/review.png)
+
+![Embaucher un employé](docs/images/hire.png)
+
+![L'écran des packs : qui arrive, ce qu'ils savent faire, et un travail fini](docs/images/packs.png)
+
+![La mise en page des petits écrans](docs/images/phone.png)
+
+La dernière image est la mise en page des écrans étroits. On ne peut pas encore ouvrir le logiciel depuis un téléphone : il n'écoute que sur ton ordinateur.
+
+<!-- install -->
 ## Lancer en deux minutes
 
 ### L’application, pour Mac, Windows et Linux
@@ -28,31 +57,31 @@ Elle a sa propre fenêtre : pas de Node.js, pas de terminal, pas de navigateur �
 
 Rien n’est encore signé : ton ordinateur t’avertit la première fois. N’accepte qu’un fichier pris dans ce dépôt.
 
-- **Mac :** ouvre le fichier `.dmg`, glisse le jeu dans **Applications** et ouvre-le de là. Un message dit « Apple n’a pas pu confirmer » que le programme est sans danger. Ferme avec **Terminé**, pas avec le bouton bleu : il met le jeu à la corbeille. Ouvre ensuite **Réglages Système**, **Confidentialité et sécurité**, appuie sur **Ouvrir quand même**, puis encore sur **Ouvrir quand même** dans la fenêtre suivante, et confirme avec Touch ID ou le mot de passe de ton Mac : c’est normal.
+- **Mac :** ouvre le fichier `.dmg`, glisse le logiciel dans **Applications** et ouvre-le de là. Un message dit « Apple n’a pas pu confirmer » que le programme est sans danger. Ferme avec **Terminé**, pas avec le bouton bleu : il met le logiciel à la corbeille. Ouvre ensuite **Réglages Système**, **Confidentialité et sécurité**, appuie sur **Ouvrir quand même**, puis encore sur **Ouvrir quand même** dans la fenêtre suivante, et confirme avec Touch ID ou le mot de passe de ton Mac : c’est normal.
 - **Windows :** ouvre le fichier. Attends-toi à « Windows a protégé votre ordinateur » : appuie sur **Informations complémentaires**, puis sur **Exécuter quand même**. **Nous avons vu cet avertissement sur une machine de GitHub, en anglais, pas encore sur un vrai PC.** L’installation ne demande pas d’administrateur.
-- **Linux :** pour le `.deb`, double-clique dessus, ou tape `sudo apt install ./SimCityBusiness-linux.deb` dans un terminal ouvert à côté. Pour le `.tar.gz`, décompresse-le là où il restera et lance `start.sh` ; `add-to-menu.sh` ajoute le jeu à ton menu. Sur un Ubuntu récent, le `.tar.gz` demande une fois deux commandes avec un mot de passe administrateur, et dit lesquelles. Rien de cela n’a été vu sur un vrai ordinateur.
+- **Linux :** pour le `.deb`, double-clique dessus, ou tape `sudo apt install ./SimCityBusiness-linux.deb` dans un terminal ouvert à côté. Pour le `.tar.gz`, décompresse-le là où il restera et lance `start.sh` ; `add-to-menu.sh` ajoute le logiciel à ton menu. Sur un Ubuntu récent, le `.tar.gz` demande une fois deux commandes avec un mot de passe administrateur, et dit lesquelles. Rien de cela n’a été vu sur un vrai ordinateur.
 
 Pour l’instant, seules des machines automatiques ont installé et lancé l’application, sur un Mac à puce Apple et sur un Windows à processeur Intel ou AMD. Le fichier pour Mac Intel n’a jamais été lancé, et celui de Windows n’a jamais été essayé sur un processeur ARM. Une machine de GitHub, sous Ubuntu avec un écran virtuel, a installé, lancé et retiré les fichiers Linux. **Personne ne les a essayés sur un vrai ordinateur**, ni sur Debian ni sur un autre système, et aucun fichier n’est publié pour Linux sur ARM.
 
-**Une nouvelle version :** choisis **Chercher une nouvelle version** dans le menu (sous Windows et Linux, appuie sur Alt pour le voir) : la page des versions s’ouvre. Installe le nouveau fichier par-dessus l’ancien : ta partie n’est pas dans le programme, elle reste.
+**Une nouvelle version :** choisis **Chercher une nouvelle version** dans le menu (sous Windows et Linux, appuie sur Alt pour le voir) : la page des versions s’ouvre. Installe le nouveau fichier par-dessus l’ancien : ton entreprise n’est pas dans le programme, elle reste.
 
-**Où est rangée ta partie :** dans `~/.simcitybusiness/demo` sur Mac, `%USERPROFILE%\.simcitybusiness\demo` sous Windows, avec ta clé d’API si tu en as donné une. L’application reste sur ce dossier, même pour le vrai travail.
+**Où est rangée ton entreprise :** dans `~/.simcitybusiness/demo` sur Mac, `%USERPROFILE%\.simcitybusiness\demo` sous Windows, avec ta clé d’API si tu en as donné une. L’application reste sur ce dossier, même pour le vrai travail.
 
-**Pour enlever le jeu :** sur Mac, mets `SimCityBusiness.app` à la corbeille depuis Applications. Sous Windows, ouvre **Paramètres**, **Applications**, cherche <!-- name -->SimCityBusiness<!-- /name --> et choisis **Désinstaller**. Ta partie reste. Pour l’effacer aussi, supprime le dossier `.simcitybusiness` de ton dossier personnel. La fenêtre garde aussi ses propres réglages dans `~/Library/Application Support/SimCityBusiness` ou `%APPDATA%\SimCityBusiness`. Sous Linux, avec le `.deb`, `sudo apt remove simcitybusiness` ; avec le `.tar.gz`, lance `add-to-menu.sh --remove`, puis supprime son dossier. La partie est là aussi dans `~/.simcitybusiness/demo`, et les réglages de la fenêtre dans `~/.config/SimCityBusiness`.
+**Pour enlever le logiciel :** sur Mac, mets `SimCityBusiness.app` à la corbeille depuis Applications. Sous Windows, ouvre **Paramètres**, **Applications**, cherche <!-- name -->SimCityBusiness<!-- /name --> et choisis **Désinstaller**. Ton entreprise reste. Pour l’effacer aussi, supprime le dossier `.simcitybusiness` de ton dossier personnel. La fenêtre garde aussi ses propres réglages dans `~/Library/Application Support/SimCityBusiness` ou `%APPDATA%\SimCityBusiness`. Sous Linux, avec le `.deb`, `sudo apt remove simcitybusiness` ; avec le `.tar.gz`, lance `add-to-menu.sh --remove`, puis supprime son dossier. L’entreprise est là aussi dans `~/.simcitybusiness/demo`, et les réglages de la fenêtre dans `~/.config/SimCityBusiness`.
 
 **Sur un téléphone :** la démonstration en page web ([plus bas](#la-démonstration-en-page-web)) est en ligne : [simcitybusiness.com/play](https://simcitybusiness.com/play/). Un téléphone ne fait pas tourner les agents.
 
 ### Avec Node.js, sans l’application
 
-Il te faut [Node.js](https://nodejs.org/) 20 ou plus. Le jeu lui-même n'a rien à installer.
+Il te faut [Node.js](https://nodejs.org/) 20 ou plus. Le logiciel lui-même n'a rien à installer.
 
 ### Sans git, par double-clic
 
 1. Sur la page de ce dépôt, appuie sur le bouton vert **Code**, puis sur **Download ZIP**.
-2. Décompresse le fichier. Sous Windows, fais un clic droit dessus et choisis **Extraire tout** : le jeu ne démarre pas depuis l'intérieur du ZIP.
+2. Décompresse le fichier. Sous Windows, fais un clic droit dessus et choisis **Extraire tout** : le logiciel ne démarre pas depuis l'intérieur du ZIP.
 3. Dans le dossier, double-clique sur `Start on Mac.command` ou `Start on Windows.bat`. Sous Linux, fais un clic droit sur `start.sh` et choisis **Exécuter comme un programme** si ton gestionnaire de fichiers le propose, ou tape `sh start.sh` dans un terminal ouvert dans ce dossier.
 
-Une fenêtre de texte s'ouvre, puis ton navigateur, sur la démonstration. Fermer la fenêtre de texte arrête le jeu. Si Node.js manque ou est trop ancien, la fenêtre dit où le prendre : rien n'est téléchargé ni installé à ta place.
+Une fenêtre de texte s'ouvre, puis ton navigateur, sur la démonstration. Fermer la fenêtre de texte arrête le logiciel. Si Node.js manque ou est trop ancien, la fenêtre dit où le prendre : rien n'est téléchargé ni installé à ta place.
 
 Ton ordinateur peut t'avertir, parce que ces fichiers viennent d'internet et ne sont pas signés. **Ce chemin par double-clic n'a pas encore été essayé sur un vrai ordinateur**, et les mots peuvent être différents chez toi :
 
@@ -73,11 +102,11 @@ Les systèmes sont `mac-arm64` (puce Apple), `mac-x64` (Mac Intel), `windows-x64
 
 **Ce qu'il y a dedans :**
 
-- le jeu, sans ses essais ;
+- le logiciel, sans ses essais ;
 - le Node.js officiel, sans changement, dans `runtime/`, avec sa licence dans `runtime/LICENSE` et son adresse d'origine dans `runtime/ORIGIN.txt` ;
 - le fichier de démarrage de ce système. Il prend d'abord le Node.js de `runtime/`, puis celui de ton ordinateur, et dit quoi installer quand aucun des deux ne marche.
 
-Pour le travail réel, écris `./runtime/node` (Mac et Linux) ou `.\runtime\node.exe` (Windows) là où cette page écrit `node`, dans un terminal ouvert dans le dossier du jeu : `./runtime/node bin/cli.js key`.
+Pour le travail réel, écris `./runtime/node` (Mac et Linux) ou `.\runtime\node.exe` (Windows) là où cette page écrit `node`, dans un terminal ouvert dans le dossier du logiciel : `./runtime/node bin/cli.js key`.
 
 **Vérifie le fichier que tu as.** Chaque paquet arrive avec un second fichier, du même nom terminé par `.sha256`. Les deux dans un même dossier :
 
@@ -99,48 +128,24 @@ cd simcitybusiness
 node bin/cli.js --demo --lang fr
 ```
 
-Ctrl+C dans le terminal arrête le jeu. `--lang fr` crée une nouvelle entreprise de démonstration en français. La langue d'une entreprise se change dans ses réglages.
+Ctrl+C dans le terminal arrête le logiciel. `--lang fr` crée une nouvelle entreprise de démonstration en français. La langue d'une entreprise se change dans ses réglages.
 
-`node bin/cli.js --help` liste les options. Le jeu prend le port 4870, ou le suivant qui est libre ; `--port` en choisit un autre, `--no-open` laisse le navigateur fermé, et `--speed 2` fait travailler l'équipe de démonstration deux fois plus vite.
+`node bin/cli.js --help` liste les options. Le logiciel prend le port 4870, ou le suivant qui est libre ; `--port` en choisit un autre, `--no-open` laisse le navigateur fermé, et `--speed 2` fait travailler l'équipe de démonstration deux fois plus vite.
 
 ### Ensuite
 
 Ton navigateur s'ouvre sur une petite entreprise déjà au travail. Sinon, copies-y l'adresse entière écrite dans la fenêtre de texte ou dans le terminal.
 
-**Cette adresse est ton entrée.** Elle finit par un secret de ton ordinateur : ne la partage pas. Elle fait entrer ton navigateur, puis quitte la barre d'adresse. Ensuite `http://127.0.0.1:4870/` (avec le port affiché) suffit dans ce navigateur : mets-la en favori si tu veux, elle marche encore après un redémarrage. Un navigateur qui n'est jamais entré ne reçoit qu'une page qui dit d'ouvrir le jeu depuis sa fenêtre. Un navigateur qui oublie les cookies en se fermant, ou une fenêtre privée, redemande l'adresse entière. Sous Linux, si ton navigateur est un « snap » (Firefox sous Ubuntu), copie l'adresse entière la première fois : le jeu ne peut pas l'y faire entrer lui-même. Ce que cela ne protège pas est dit dans [SECURITY.md](SECURITY.md#known-limits) (en anglais).
+**Cette adresse est ton entrée.** Elle finit par un secret de ton ordinateur : ne la partage pas. Elle fait entrer ton navigateur, puis quitte la barre d'adresse. Ensuite `http://127.0.0.1:4870/` (avec le port affiché) suffit dans ce navigateur : mets-la en favori si tu veux, elle marche encore après un redémarrage. Un navigateur qui n'est jamais entré ne reçoit qu'une page qui dit d'ouvrir le logiciel depuis sa fenêtre. Un navigateur qui oublie les cookies en se fermant, ou une fenêtre privée, redemande l'adresse entière. Sous Linux, si ton navigateur est un « snap » (Firefox sous Ubuntu), copie l'adresse entière la première fois : le logiciel ne peut pas l'y faire entrer lui-même. Ce que cela ne protège pas est dit dans [SECURITY.md](SECURITY.md#known-limits) (en anglais).
 
-**La démonstration ne demande ni IA, ni clé, ni compte, ni réseau.** Son travail est un texte d'exemple, fait pour montrer le jeu.
-
-## Ce qu'on y fait
-
-1. **Donner une mission.** Choisis une idée, ou écris une phrase dans la case du bas. Tu peux y joindre jusqu'à cinq fichiers texte (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 Ko chacun) : avec le trombone, ou en les déposant sur la case. Le travail réel les lit ; la démonstration dit seulement qu'elle les a reçus.
-2. **Voir qui la prend.** Clique sur une personne pour voir ce qu'elle fait.
-3. **Répondre aux questions qui montent jusqu'à toi.** Les employés demandent d'abord à leur chef.
-4. **Juger la pièce finie.** Elle est montrée avec ce que tu avais demandé ; un fichier très long est coupé à l'écran et peut s'enregistrer en entier. Valide, demande une correction, ou abandonne. Dans la démonstration, certaines pièces cachent une erreur : la repérer rapporte.
-5. **Grandir.** Le travail validé rapporte des pièces et des niveaux. Chacun des dix premiers niveaux ajoute quelque chose qui se voit : une enseigne, un terrain à bâtir, un food truck, un étang. Les pièces servent à embaucher, à construire et à décorer. Elles ne s'achètent pas. Ton prochain objectif est toujours en haut du bureau, et un petit objectif revient chaque jour.
-6. **Faire venir une équipe.** Un pack, c'est une équipe toute prête avec son bureau. Tu vois qui arrive et un travail fini avant de dire oui.
-7. **Régler les choses une fois.** Coche « Toujours répondre ça » pour garder une réponse comme règle maison. Une tâche régulière revient les jours et à l'heure que tu choisis.
-
-Dans ta propre entreprise, deux personnes travaillent en même temps (de 1 à 8, dans les réglages) et 20 nouvelles missions peuvent démarrer chaque jour. L'entreprise de démonstration en a trois à la fois et 100 missions.
-
-Le jeu se joue au clavier et nomme ses boutons pour les lecteurs d'écran ; il n'a pas été vérifié avec un vrai lecteur d'écran. Si ton système demande moins d'animations, personne ne marche dans le bureau et il n'y a pas de confettis.
-
-![Un travail fini, avec les trois choix](docs/images/review.png)
-
-![Embaucher un employé](docs/images/hire.png)
-
-![L'écran des packs : qui arrive, ce qu'ils savent faire, et un travail fini](docs/images/packs.png)
-
-![La mise en page des petits écrans](docs/images/phone.png)
-
-La dernière image est la mise en page des écrans étroits. On ne peut pas encore ouvrir le jeu depuis un téléphone : il n'écoute que sur ton ordinateur.
+**La démonstration ne demande ni IA, ni clé, ni compte, ni réseau.** Son travail est un texte d'exemple, fait pour montrer le logiciel.
 
 ## Le travail réel avec ta clé
 
-Le jeu sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'Anthropic facture.
+Le logiciel sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'Anthropic facture.
 **L'essai avec une vraie clé n'a duré qu'un jour**, le 24 décembre 2026, fait par ses auteurs, sur un Mac, avec le modèle par défaut. Quatre petites missions inventées ont toutes été rendues :
 
-| Mission | Compté par le jeu | Durée |
+| Mission | Compté par le logiciel | Durée |
 |---|---|---|
 | Une courte fiche produit, puis une correction | 0,11 $ | 18 s, puis 10 s |
 | Une page web pour un stand de marché | 0,15 $ | 41 s |
@@ -149,7 +154,7 @@ Le jeu sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'A
 
 Ces montants n'ont pas été comparés à la facture d'Anthropic, et aucune mission n'a atteint une limite avec une vraie clé. Surveille donc ta première facture.
 
-Tape ces deux commandes dans un terminal ouvert dans le dossier du jeu (sans git : le dossier décompressé) :
+Tape ces deux commandes dans un terminal ouvert dans le dossier du logiciel (sans git : le dossier décompressé) :
 
 ```
 node bin/cli.js key
@@ -158,16 +163,16 @@ node bin/cli.js
 
 La première commande demande la clé sans l'afficher. La seconde ouvre ta propre entreprise, à part de la démonstration. Sa page prend la langue de ton navigateur.
 
-Tu peux aussi te passer de la première commande et coller la clé dans la page, dans un champ masqué. Au premier lancement, la personne de l'accueil te demande, une question à la fois : démonstration ou vrai travail, le nom de ton entreprise, ta clé, ce que l'équipe peut lire et ton plafond de dépense. Chaque question se passe, se refait ou se retire. C'est une liste écrite dans le jeu : aucune IA n'est appelée et aucune clé n'est nécessaire pour la parcourir. Pour y revenir : **Le carnet**, **Réglages**, **Accès et outils**.
+Tu peux aussi te passer de la première commande et coller la clé dans la page, dans un champ masqué. Au premier lancement, la personne de l'accueil te demande, une question à la fois : démonstration ou vrai travail, le nom de ton entreprise, ta clé, ce que l'équipe peut lire et ton plafond de dépense. Chaque question se passe, se refait ou se retire. C'est une liste écrite dans le logiciel : aucune IA n'est appelée et aucune clé n'est nécessaire pour la parcourir. Pour y revenir : **Le carnet**, **Réglages**, **Accès et outils**.
 
-Dans les réglages, tu peux aussi choisir **Vrai travail** directement. Le jeu dit ce qui est envoyé, ce que coûte souvent une mission et où il s'arrête, puis il attend ton oui. Ces questions n'ont pas encore été essayées dans un vrai navigateur.
+Dans les réglages, tu peux aussi choisir **Vrai travail** directement. Le logiciel dit ce qui est envoyé, ce que coûte souvent une mission et où il s'arrête, puis il attend ton oui. Ces questions n'ont pas encore été essayées dans un vrai navigateur.
 
 **Ce que tu reçois.** Un fichier fini, avec la liste de ce que l'employé n'a pas pu vérifier. Quand le service a un chef, il relit le travail de son équipe avant toi (tu peux l'enlever), et la page le dit quand il n'a pas pu. L'employé a pour consigne de marquer `[à compléter]` un fait que personne n'a donné, pas de l'inventer. Cela reste une IA : vérifie les chiffres et les faits.
 
-**Quand ça s'arrête** (pas de réseau, clé refusée, limite atteinte), rien n'est perdu. Le jeu dit pourquoi en une phrase, et le travail reprend là où il en était. Si la ligne est coupée après le départ d'une demande, elle peut quand même être facturée : la mission s'arrête et c'est toi qui décides de continuer.
+**Quand ça s'arrête** (pas de réseau, clé refusée, limite atteinte), rien n'est perdu. Le logiciel dit pourquoi en une phrase, et le travail reprend là où il en était. Si la ligne est coupée après le départ d'une demande, elle peut quand même être facturée : la mission s'arrête et c'est toi qui décides de continuer.
 
-**Ce que ça peut coûter.** Au départ, le jeu s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission. Une seule chose peut dépasser ces limites : une recherche web, car personne ne sait d'avance combien elle rapporte. Elle est comptée, puis le jeu s'arrête.
-Ce sont des estimations faites par le jeu : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
+**Ce que ça peut coûter.** Au départ, le logiciel s'arrête avant de dépasser 0,50 dollar pour une mission ou 2 dollars dans la journée. Les deux se changent. Le prix s'affiche avant, pendant et après chaque mission. Une seule chose peut dépasser ces limites : une recherche web, car personne ne sait d'avance combien elle rapporte. Elle est comptée, puis le logiciel s'arrête.
+Ce sont des estimations faites par le logiciel : seule la facture d'Anthropic compte. Mets aussi une limite de dépense dans ton compte Anthropic.
 Lire un fichier joint coûte de l'argent, et un gros fichier peut arrêter une mission : avec le modèle par défaut, envoyer un fichier de 200 Ko à l'IA demande de mettre de côté plus que la limite par défaut d'une mission : elle s'arrête et te demande davantage.
 
 | Modèle | Entrée, par million de jetons | Sortie, par million de jetons |
@@ -180,8 +185,8 @@ Une recherche sur le web coûte 0,01 $. Prix lus le 24/12/2026 sur la [page offi
 
 ### Dossiers ouverts à l'équipe
 
-Avec le vrai travail seulement. Dans **Réglages**, sous **Dossiers ouverts à l'équipe**, écris le chemin d'un dossier, ou appuie sur **Documents**, **Bureau** ou **Téléchargements**. Le jeu dit que ce que l'équipe y lit est envoyé à Anthropic avec ta clé, puis il attend ton oui. Trois dossiers au plus.
-Sur un Mac, le système peut refuser un dossier au jeu. Le jeu dit alors où l'autoriser, propose d'ouvrir ces réglages et revérifie quand tu le demandes. Cela n'a pas encore été essayé sur un Mac.
+Avec le vrai travail seulement. Dans **Réglages**, sous **Dossiers ouverts à l'équipe**, écris le chemin d'un dossier, ou appuie sur **Documents**, **Bureau** ou **Téléchargements**. Le logiciel dit que ce que l'équipe y lit est envoyé à Anthropic avec ta clé, puis il attend ton oui. Trois dossiers au plus.
+Sur un Mac, le système peut refuser un dossier au logiciel. Le logiciel dit alors où l'autoriser, propose d'ouvrir ces réglages et revérifie quand tu le demandes. Cela n'a pas encore été essayé sur un Mac.
 
 Un dossier n'est pas lu par toutes les missions : quand tu en écris une, coche **Peut lire** sous la case. Une telle mission **n'a pas la recherche sur le web**. Elle peut lister le dossier et lire ses fichiers `.txt`, `.md`, `.csv`, `.json` et `.html`, 200 Ko chacun. Elle ne peut rien y changer, et les fichiers cachés et les liens sont refusés. La pièce rendue donne la liste des fichiers lus. Lire coûte de l'argent, comme les fichiers joints.
 
@@ -190,14 +195,14 @@ Un dossier n'est pas lu par toutes les missions : quand tu en écris une, coche 
 ## Où restent les données
 
 - Tout s'écrit dans `~/.simcitybusiness`, dans ton dossier personnel. La démonstration utilise `~/.simcitybusiness/demo`. `--data DOSSIER`, ou la variable `SIMCITYBUSINESS_DATA`, en choisit un autre : la démonstration est alors dans son sous-dossier `demo`.
-- Ta clé est dans le fichier `key` de ce dossier. Sur Mac et Linux, il n'est lisible que par toi ; sous Windows, le jeu ne règle ni ne vérifie qui peut le lire. Si tu la colles dans la page, elle part une seule fois vers le jeu sur ton ordinateur, qui l'écrit dans ce fichier : le jeu ne la renvoie jamais à la page et ne la met ni dans son état, ni dans son journal, ni dans ses messages, ni dans ses fichiers enregistrés. Un gestionnaire de mots de passe ou ton navigateur peut quand même proposer de garder ce que tu colles.
-- Le fichier `page-secret` de ce dossier est ce qui fait entrer un navigateur dans ton jeu. Ne le partage pas.
+- Ta clé est dans le fichier `key` de ce dossier. Sur Mac et Linux, il n'est lisible que par toi ; sous Windows, le logiciel ne règle ni ne vérifie qui peut le lire. Si tu la colles dans la page, elle part une seule fois vers le logiciel sur ton ordinateur, qui l'écrit dans ce fichier : le logiciel ne la renvoie jamais à la page et ne la met ni dans son état, ni dans son journal, ni dans ses messages, ni dans ses fichiers enregistrés. Un gestionnaire de mots de passe ou ton navigateur peut quand même proposer de garder ce que tu colles.
+- Le fichier `page-secret` de ce dossier est ce qui fait entrer un navigateur dans ton entreprise. Ne le partage pas.
 - Quand la variable `ANTHROPIC_API_KEY` est définie, elle sert à la place de ce fichier. `node bin/cli.js key --forget` efface le fichier.
 - Avec la démonstration, rien ne sort de ton ordinateur.
 - Avec le travail réel, ce dont l'employé a besoin (la mission, ses fichiers, ceux que tu as joints, tes règles maison, et ce qu'il lit dans un dossier donné à cette mission) est envoyé à Anthropic.
 - Les fichiers joints sont copiés dans le dossier de la mission, sous `attached`. Ils ne font partie du travail rendu que si l'employé les a modifiés.
-- Le jeu n'envoie rien à ses auteurs. Aucune mesure d'usage.
-- Pour repartir de zéro, arrête le jeu et efface le dossier.
+- Le logiciel n'envoie rien à ses auteurs. Aucune mesure d'usage.
+- Pour repartir de zéro, arrête le logiciel et efface le dossier.
 
 ## La démonstration en page web
 
@@ -208,9 +213,9 @@ node scripts/build-web.js --serve
 ```
 
 Elle s'ouvre à l'adresse écrite dans le terminal, et les fichiers sont dans `dist-web/`. Pose-les chez n'importe quel hébergeur de fichiers, dans un sous-dossier si tu veux. Il n'y a aucun serveur à faire tourner.
-L'entreprise de chaque joueur reste dans son navigateur. La page n'envoie rien, et le travail réel n'y est pas.
+L'entreprise de chaque personne reste dans son navigateur. La page n'envoie rien, et le travail réel n'y est pas.
 
-Dans les réglages de cette page, « Enregistrer dans un fichier » donne un fichier que le jeu installé sait ouvrir :
+Dans les réglages de cette page, « Enregistrer dans un fichier » donne un fichier que le logiciel installé sait ouvrir :
 
 ```
 node bin/cli.js open FICHIER
@@ -218,15 +223,15 @@ node bin/cli.js open FICHIER
 
 Cette commande ne remplace jamais une entreprise que tu as déjà : ajoute `--data DOSSIER` pour ouvrir l'autre à côté. Pour retrouver cette entreprise plus tard, lance `node bin/cli.js` (avec le même `--data` si tu en as donné un) : le double-clic ouvre la démonstration, qui est à part.
 
-Le jeu installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une partie ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le jeu et copie plutôt son dossier, sans les fichiers `key`, qui contient ta clé d’API, et `page-secret`, qui ouvre ton jeu.
+Le logiciel installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une sauvegarde ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le logiciel et copie plutôt son dossier, sans les fichiers `key`, qui contient ta clé d’API, et `page-secret`, qui ouvre ton entreprise.
 
 ## Ce qu'il ne fait pas
 
 - Il n'envoie, ne publie et ne paie rien. Les employés écrivent seulement des fichiers dans le dossier de leur mission.
 - Ils ne peuvent lancer aucune commande sur ton ordinateur.
 - Ils n'y lisent rien d'autre, sauf si tu leur ouvres un dossier et le donnes à une mission.
-- Fermé, il ne travaille pas. Une tâche régulière dont l'heure est passée part si tu ouvres le jeu plus tard le même jour ; les jours manqués ne sont pas rattrapés.
-- Pas d'accès depuis le téléphone, pas de compte, pas de jeu à plusieurs.
+- Fermé, il ne travaille pas. Une tâche régulière dont l'heure est passée part si tu ouvres le logiciel plus tard le même jour ; les jours manqués ne sont pas rattrapés.
+- Pas d'accès depuis le téléphone, pas de compte, pas d’usage à plusieurs.
 - Une personne ne l’a essayé que sur Mac. Sous Windows, seules des machines automatiques l’ont lancé.
 
 ## Écrire un pack
@@ -243,13 +248,13 @@ boulangerie/
 
 ## Gratuit et payant
 
-Le jeu sur ton ordinateur est gratuit et le reste. Plus tard, nous pensons vendre ce qui nous coûte à faire tourner ou à tenir à jour : décider depuis son téléphone, et des packs métiers entretenus. Ni l'un ni l'autre n'existe aujourd'hui.
+Le logiciel sur ton ordinateur est gratuit et le reste. Plus tard, nous pensons vendre ce qui nous coûte à faire tourner ou à tenir à jour : décider depuis son téléphone, et des packs métiers entretenus. Ni l'un ni l'autre n'existe aujourd'hui.
 
 ## Aider
 
-[CONTRIBUTING.md](CONTRIBUTING.md) pour changer le jeu, [docs/LANGUAGES.md](docs/LANGUAGES.md) (en anglais) pour ajouter une langue, [SECURITY.md](SECURITY.md) pour signaler un défaut de sécurité.
+[CONTRIBUTING.md](CONTRIBUTING.md) pour changer le logiciel, [docs/LANGUAGES.md](docs/LANGUAGES.md) (en anglais) pour ajouter une langue, [SECURITY.md](SECURITY.md) pour signaler un défaut de sécurité.
 
-Ce jeu est un projet indépendant. Il n’est ni fait, ni parrainé, ni approuvé par Electronic Arts, propriétaire de la marque SimCity.
+C’est un projet indépendant, ni fait, ni parrainé, ni approuvé par Electronic Arts, propriétaire de la marque SimCity.
 
 ## Licence
 

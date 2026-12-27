@@ -2,14 +2,23 @@
 
 [English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
-**Um jogo de gestão em que seus funcionários são agentes de IA: eles fazem o trabalho, e você diz sim ou não.**
+**Organize seus agentes de IA e cuide da sua empresa de A a Z.**
 
-![Uma partida curta: uma liderança traz uma pergunta, dois trabalhos são aprovados, depois um erro é encontrado e devolvido](docs/images/play.gif)
+Um programa gratuito e de código aberto, instalado no seu computador. Cada um dos seus agentes de IA tem seu posto e sua mesa, eles passam o trabalho entre si, preparam tudo, e nada sai sem o seu sim. Você vê a empresa inteira de uma vez, como um prédio visto de cima.
+
+Mensagens, redes sociais e faturas estão a caminho: ainda não existem.
+
+![Uma sequência curta: uma liderança traz uma pergunta, dois trabalhos são aprovados, depois um erro é encontrado e devolvido](docs/images/play.gif)
 
 Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível; nesse caso a Anthropic cobra de você. As imagens são da versão em inglês.
 
-Duas coisas para saber antes de começar. **Ninguém jogou ainda em um computador Windows de verdade**: lá só rodam nossos testes automáticos. E nenhum falante nativo revisou os textos em espanhol, alemão, italiano e português do Brasil. Se algo quebrar ou soar errado, abra uma issue.
+Duas coisas para saber antes de começar. **Ninguém usou ainda em um computador Windows de verdade**: lá só rodam nossos testes automáticos. E nenhum falante nativo revisou os textos em espanhol, alemão, italiano e português do Brasil. Se algo quebrar ou soar errado, abra uma issue.
 
+## Para que serve
+
+Você passa uma missão, um colega da equipe assume, pergunta quando algo não está claro e traz o resultado. Você lê e aprova, pede correção ou descarta.
+
+<!-- install -->
 ## Começar em dois minutos
 
 ### O aplicativo, para Mac, Windows e Linux
@@ -26,33 +35,33 @@ Ele tem a própria janela: sem Node.js, sem terminal e sem navegador para abrir.
 
 Nada está assinado ainda: o computador avisa você na primeira vez. Só aceite um arquivo obtido neste repositório.
 
-- **Mac:** abra o arquivo `.dmg`, arraste o jogo para **Aplicativos** e abra por lá. Uma mensagem diz que a Apple não pôde verificar o programa. Feche sem apertar o botão azul, que manda o jogo para o Lixo. Depois abra **Ajustes do Sistema**, **Privacidade e Segurança**, aperte **Abrir Mesmo Assim**, outra vez na janela seguinte, e confirme com o Touch ID ou a senha do seu Mac: isso é normal.
+- **Mac:** abra o arquivo `.dmg`, arraste o programa para **Aplicativos** e abra por lá. Uma mensagem diz que a Apple não pôde verificar o programa. Feche sem apertar o botão azul, que manda o programa para o Lixo. Depois abra **Ajustes do Sistema**, **Privacidade e Segurança**, aperte **Abrir Mesmo Assim**, outra vez na janela seguinte, e confirme com o Touch ID ou a senha do seu Mac: isso é normal.
 - **Windows:** abra o arquivo. Espere “O Windows protegeu o computador”: aperte **Mais informações** e depois **Executar assim mesmo**. **Vimos esse aviso em uma máquina do GitHub, em inglês, ainda não em um PC de verdade.** A instalação não pede administrador.
-- **Linux:** no caso do `.deb`, clique duas vezes, ou digite `sudo apt install ./SimCityBusiness-linux.deb` em um terminal aberto ao lado dele. No caso do `.tar.gz`, descompacte onde ele vai ficar e execute `start.sh`; `add-to-menu.sh` põe o jogo no seu menu. Em um Ubuntu recente, o `.tar.gz` pede uma vez dois comandos com senha de administrador, e diz quais são. Nada disso foi visto em um computador de verdade.
+- **Linux:** no caso do `.deb`, clique duas vezes, ou digite `sudo apt install ./SimCityBusiness-linux.deb` em um terminal aberto ao lado dele. No caso do `.tar.gz`, descompacte onde ele vai ficar e execute `start.sh`; `add-to-menu.sh` põe o programa no seu menu. Em um Ubuntu recente, o `.tar.gz` pede uma vez dois comandos com senha de administrador, e diz quais são. Nada disso foi visto em um computador de verdade.
 
 Por enquanto só máquinas automáticas instalaram e abriram o aplicativo, em um Mac com chip da Apple e em um Windows com processador Intel ou AMD. O arquivo para Mac com Intel nunca foi aberto, e o do Windows nunca foi testado em um processador ARM. Uma máquina do GitHub, com Ubuntu e uma tela virtual, instalou, abriu e removeu os arquivos de Linux. **Ninguém os testou em um computador de verdade**, nem no Debian nem em outro sistema, e nenhum arquivo é publicado para Linux em ARM.
 
-**Uma versão nova:** escolha **Procurar uma nova versão** no menu (no Windows e no Linux, aperte Alt para vê-lo): abre a página das versões. Instale o arquivo novo por cima do antigo: a sua partida não está dentro do programa, então ela fica.
+**Uma versão nova:** escolha **Procurar uma nova versão** no menu (no Windows e no Linux, aperte Alt para vê-lo): abre a página das versões. Instale o arquivo novo por cima do antigo: a sua empresa não está dentro do programa, então ela fica.
 
-**Onde fica a sua partida:** em `~/.simcitybusiness/demo` no Mac, `%USERPROFILE%\.simcitybusiness\demo` no Windows, com a sua chave de API, se você informou uma. O aplicativo fica nessa pasta, inclusive no trabalho real.
+**Onde fica a sua empresa:** em `~/.simcitybusiness/demo` no Mac, `%USERPROFILE%\.simcitybusiness\demo` no Windows, com a sua chave de API, se você informou uma. O aplicativo fica nessa pasta, inclusive no trabalho real.
 
-**Para remover o jogo:** no Mac, mova `SimCityBusiness.app` de Aplicativos para o Lixo. No Windows, abra **Configurações**, **Aplicativos**, procure <!-- name -->SimCityBusiness<!-- /name --> e escolha **Desinstalar**. A sua partida fica. Para apagar também, exclua a pasta `.simcitybusiness` da sua pasta pessoal. A janela ainda guarda os próprios ajustes em `~/Library/Application Support/SimCityBusiness` ou `%APPDATA%\SimCityBusiness`. No Linux, com o `.deb`, `sudo apt remove simcitybusiness`; com o `.tar.gz`, execute `add-to-menu.sh --remove` e depois apague a pasta dele. Lá a partida também fica em `~/.simcitybusiness/demo`, e os ajustes da janela em `~/.config/SimCityBusiness`.
+**Para remover o programa:** no Mac, mova `SimCityBusiness.app` de Aplicativos para o Lixo. No Windows, abra **Configurações**, **Aplicativos**, procure <!-- name -->SimCityBusiness<!-- /name --> e escolha **Desinstalar**. A sua empresa fica. Para apagar também, exclua a pasta `.simcitybusiness` da sua pasta pessoal. A janela ainda guarda os próprios ajustes em `~/Library/Application Support/SimCityBusiness` ou `%APPDATA%\SimCityBusiness`. No Linux, com o `.deb`, `sudo apt remove simcitybusiness`; com o `.tar.gz`, execute `add-to-menu.sh --remove` e depois apague a pasta dele. Lá a empresa também fica em `~/.simcitybusiness/demo`, e os ajustes da janela em `~/.config/SimCityBusiness`.
 
 **No celular:** a demonstração como página web ([no README em inglês](README.md#the-demo-as-a-web-page)) está no ar: [simcitybusiness.com/play](https://simcitybusiness.com/play/). O celular não roda os agentes.
 
 ### Com Node.js, sem o aplicativo
 
-Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo. O jogo em si não tem nada para instalar.
+Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo. O programa em si não tem nada para instalar.
 
 ### Sem git, com dois cliques
 
 1. Na página deste repositório, aperte o botão verde **Code** e depois **Download ZIP**.
-2. Descompacte o arquivo. No Windows, clique com o botão direito e escolha **Extrair Tudo**: o jogo não abre de dentro do ZIP.
+2. Descompacte o arquivo. No Windows, clique com o botão direito e escolha **Extrair Tudo**: o programa não abre de dentro do ZIP.
 3. Na pasta, clique duas vezes em `Start on Mac.command` ou em `Start on Windows.bat`. No Linux, clique com o botão direito em `start.sh` e escolha **Executar como um programa**, se o seu gerenciador de arquivos oferecer, ou digite `sh start.sh` em um terminal aberto nessa pasta.
 
-Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a janela de texto encerra o jogo. Se o Node.js faltar ou for antigo demais, a janela diz onde conseguir: nada é baixado nem instalado por você.
+Abre uma janela de texto e depois o navegador, com a demonstração. Fechar a janela de texto encerra o programa. Se o Node.js faltar ou for antigo demais, a janela diz onde conseguir: nada é baixado nem instalado por você.
 
-O endereço que a janela mostra é a sua entrada: ele termina com um segredo do seu computador, não o compartilhe. Depois que ele deixa o seu navegador entrar, ali basta `http://127.0.0.1:4870/` (com a porta mostrada), mesmo depois de reiniciar. Outro navegador só recebe uma página que manda abrir o jogo pela janela dele. Se no Linux o seu navegador for um “snap” (Firefox no Ubuntu), copie você o endereço inteiro na primeira vez. Os limites dessa proteção estão (em inglês) em [SECURITY.md](SECURITY.md#known-limits).
+O endereço que a janela mostra é a sua entrada: ele termina com um segredo do seu computador, não o compartilhe. Depois que ele deixa o seu navegador entrar, ali basta `http://127.0.0.1:4870/` (com a porta mostrada), mesmo depois de reiniciar. Outro navegador só recebe uma página que manda abrir o programa pela janela dele. Se no Linux o seu navegador for um “snap” (Firefox no Ubuntu), copie você o endereço inteiro na primeira vez. Os limites dessa proteção estão (em inglês) em [SECURITY.md](SECURITY.md#known-limits).
 
 Seu computador pode avisar você, porque esses arquivos vêm da internet e não são assinados. **Este caminho dos dois cliques ainda não foi testado em um computador de verdade**, e no seu as palavras podem ser outras:
 
@@ -79,13 +88,13 @@ Para parar, aperte Ctrl+C no terminal. Se o navegador não abrir, copie nele o e
 - Eles não podem executar comandos no seu computador.
 - Na demonstração, nada sai do seu computador. No trabalho real, o que a missão precisa é enviado à Anthropic.
 - Ele não funciona fechado.
-- Sem acesso pelo celular, sem contas, sem jogo em equipe.
-- Uma pessoa só testou no Mac. No Windows, só máquinas automáticas abriram o jogo.
+- Sem acesso pelo celular, sem contas, sem uso por várias pessoas.
+- Uma pessoa só testou no Mac. No Windows, só máquinas automáticas abriram o programa.
 
 ## Todo o resto
 
-O que se faz no jogo, quanto o trabalho real pode custar, onde ficam os seus dados e como escrever um pacote está no [README em inglês](README.md).
+O que se faz no programa, quanto o trabalho real pode custar, onde ficam os seus dados e como escrever um pacote está no [README em inglês](README.md).
 
-Este jogo é um projeto independente. Não é feito, patrocinado nem aprovado pela Electronic Arts, dona da marca SimCity.
+Este é um projeto independente, não feito, patrocinado nem aprovado pela Electronic Arts, dona da marca SimCity.
 
 Licença: [Apache 2.0](LICENSE).

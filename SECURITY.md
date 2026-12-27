@@ -9,11 +9,11 @@ Say what you did, what happened, and what an attacker could get. Never include a
 
 ## What we care about most
 
-- Another web page, another machine, or another account of the computer reaching the game.
+- Another web page, another machine, or another account of the computer reaching the app.
 - The API key leaving the data folder, except towards the API provider. It may come in from the page, once; nothing gives it back.
 - An agent, a pack or a mission file reading or writing outside its folder, or running something.
 - A job reading a folder of the computer it was not given, a hidden file, or anything through a link; writing there; or searching the web while it can read one.
-- A saved company file writing outside its folder, or making the game spend money.
+- A saved company file writing outside its folder, or making the app spend money.
 - Text written by an agent becoming markup or script in the page.
 - The phone link ([docs/PHONE.md](docs/PHONE.md), off unless addresses are written and it is switched on): anything read or done without a linked phone, or a linked phone doing more than the closed list allows.
 - A market ([docs/MARKET.md](docs/MARKET.md), off unless an address is written) spending without a yes, writing outside its folder, or getting a pack past the safety check.
@@ -26,7 +26,7 @@ This protects against what a model asks for, including when a file tells it to. 
 
 ## The package with Node.js inside
 
-No package is published yet. When one is made (`scripts/package.js`), it holds the game without its tests, the official Node.js for one system in `runtime/` with its license, and the start file of that system. It installs nothing on your computer.
+No package is published yet. When one is made (`scripts/package.js`), it holds the app without its tests, the official Node.js for one system in `runtime/` with its license, and the start file of that system. It installs nothing on your computer.
 
 - The Node.js archive is asked from `https://nodejs.org/dist/` only, and its SHA-256 is compared with [scripts/node-pinned.json](scripts/node-pinned.json) before it is opened. A different fingerprint stops everything.
 - Each package has a `.sha256` file next to it. [README.md](README.md#one-file-with-nodejs-inside) says how to check it. It shows that the file is whole, not who made it: the packages are not signed.
@@ -34,27 +34,27 @@ No package is published yet. When one is made (`scripts/package.js`), it holds t
 
 ## Who can open the page
 
-The game answers on this computer only, and only to a browser it has let in. The page, its state, the live stream, the
-files of a piece and every command ask for a cookie. Without it there is only a short page that says to open the game
+The app answers on this computer only, and only to a browser it has let in. The page, its state, the live stream, the
+files of a piece and every command ask for a cookie. Without it there is only a short page that says to open the app
 from its window.
 
-- At the first start the game writes a random secret in the file `page-secret` of your data folder, readable by you
+- At the first start the app writes a random secret in the file `page-secret` of your data folder, readable by you
   only on Mac and Linux. The demonstration and your own company share it.
-- The address the game prints and opens carries that secret. The game exchanges it for a cookie (`HttpOnly`,
+- The address the app prints and opens carries that secret. The app exchanges it for a cookie (`HttpOnly`,
   `SameSite=Strict`, one for each port), then goes on to the bare address. The browser is asked to keep the cookie for
   400 days after the page was last opened.
-- On Mac and Linux other accounts can read the command line of a program, so the game does not put the address there:
-  the browser is given a file of your data folder, `open-<port>.html`, removed when the game stops.
-- To shut out every browser that was let in: stop the game, delete `page-secret`, start again.
+- On Mac and Linux other accounts can read the command line of a program, so the app does not put the address there:
+  the browser is given a file of your data folder, `open-<port>.html`, removed when the app stops.
+- To shut out every browser that was let in: stop the app, delete `page-secret`, start again.
 
 ## Known limits
 
 - **Cookies do not tell ports apart.** If your browser shows a page that another account serves on this computer (any
-  port of `127.0.0.1`, or the port of your game while it is stopped), that server receives your cookie. It can then get
-  into your game on the port the cookie was made for, until you delete `page-secret`. On a computer shared with people
+  port of `127.0.0.1`, or the port of your app while it is stopped), that server receives your cookie. It can then get
+  into your app on the port the cookie was made for, until you delete `page-secret`. On a computer shared with people
   you do not trust, open no address of this computer that you do not know, and delete `page-secret` if your bookmark
-  ever shows something else than your game.
-- **Windows:** the game does not set or check who can read `page-secret`, nor `key`: the rights of the folder decide.
+  ever shows something else than your company.
+- **Windows:** the app does not set or check who can read `page-secret`, nor `key`: the rights of the folder decide.
   Keep the data in your user folder, where it goes by default, not on a shared disk. There the address is handed to the
   browser on its command line, counting on Windows not to show it to another account; we have not checked this.
 - If you click the address in a terminal instead of copying it, the program that opens it may show it on its command

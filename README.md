@@ -2,15 +2,44 @@
 
 [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md)
 
-**A management game where your employees are AI agents: they do the work, and you say yes or no.**
+**Organize your AI agents and run your business from A to Z.**
 
-![A short game: a lead brings a question to the boss, two pieces of work are approved, then a mistake is spotted and sent back](docs/images/play.gif)
+A free, open source program, installed on your computer. Your AI agents each have their post and their desk, they hand work to one another, they prepare it, and nothing goes out without your yes. You see the whole company at a glance, like a building seen from above.
+
+Messages, social networks and invoices are on the way: they are not there yet.
+
+![A short sequence: a lead brings a question to the boss, two pieces of work are approved, then a mistake is spotted and sent back](docs/images/play.gif)
 
 
 Early version. The demo company works from start to finish. Real work with an AI key works too, but has only been tried on four short jobs so far.
 
-Two things to know before you start. **Nobody has played it on a real Windows computer yet**: only our automatic tests run there. And no native speaker has read the Spanish, German, Italian and Brazilian Portuguese texts. If something breaks or reads wrong, please open an issue.
+Two things to know before you start. **Nobody has used it on a real Windows computer yet**: only our automatic tests run there. And no native speaker has read the Spanish, German, Italian and Brazilian Portuguese texts. If something breaks or reads wrong, please open an issue.
 
+## What you do with it
+
+1. **Give a mission.** Pick an idea, or write one sentence in the box at the bottom. You can attach up to five text files to it (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each): use the paper clip, or drop them on the box. Real work reads them; the demonstration only says it received them.
+2. **Watch who takes it.** Click a person to see what they are doing.
+3. **Answer the questions that reach you.** Employees ask their lead first.
+4. **Judge the finished piece.** It is shown next to what you asked for; a very long file is cut on screen and can be saved whole. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
+5. **Grow.** Approved work pays coins and levels. Each of the first ten levels adds something you can see: a sign, land to build on, a food truck, a pond. Coins hire people and buy rooms and decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
+6. **Bring in a team.** A pack is a ready-made team with its office. You see who comes and a piece of their work before you say yes.
+7. **Settle things once.** Tick "Always answer this" to keep an answer as a house rule. A regular task comes back on the days and at the time you choose.
+
+In your own company, two people work at once (1 to 8, in the settings) and 20 new jobs can start each day. The demo company has three at once and 100 jobs.
+
+The app can be used with the keyboard and names its controls for screen readers; it has not been checked with a real screen reader. If your system asks for less motion, nobody walks in the office and there is no confetti.
+
+![A finished piece of work, with the three choices](docs/images/review.png)
+
+![Hiring a new employee](docs/images/hire.png)
+
+![The packs screen: who comes, what they do, and a finished piece](docs/images/packs.png)
+
+![The narrow layout for small screens](docs/images/phone.png)
+
+The last picture is the layout for narrow screens. You cannot open the app from your phone yet: it only listens on your own computer.
+
+<!-- install -->
 ## Start in two minutes
 
 ### The application, for Mac, Windows and Linux
@@ -27,9 +56,9 @@ It has its own window: no Node.js, no terminal, no browser to open. **No applica
 
 Nothing is signed yet, so your computer warns you the first time. Accept only a file you got from this repository.
 
-- **Mac:** open the `.dmg`, drag the game to **Applications** and open it there. A message says "Apple could not verify" the program. Press **Done**, not the blue button: it moves the game to the Trash. Then open **System Settings**, **Privacy & Security**, press **Open Anyway**, then **Open Anyway** again in the next window, and confirm with Touch ID or the password of your Mac: that is normal.
+- **Mac:** open the `.dmg`, drag the app to **Applications** and open it there. A message says "Apple could not verify" the program. Press **Done**, not the blue button: it moves the app to the Trash. Then open **System Settings**, **Privacy & Security**, press **Open Anyway**, then **Open Anyway** again in the next window, and confirm with Touch ID or the password of your Mac: that is normal.
 - **Windows:** open the file. Expect "Windows protected your PC": press **More info**, then **Run anyway**. **We have seen this warning on a GitHub machine, in English, not yet on a real PC.** The installation asks for no administrator.
-- **Linux:** for the `.deb`, double-click it, or type `sudo apt install ./SimCityBusiness-linux.deb` in a terminal opened next to it. For the `.tar.gz`, unpack it where it will stay and run `start.sh`; `add-to-menu.sh` adds the game to your menu. On a recent Ubuntu, the `.tar.gz` asks once for two commands with an administrator password, and says which. None of this has been seen on a real computer.
+- **Linux:** for the `.deb`, double-click it, or type `sudo apt install ./SimCityBusiness-linux.deb` in a terminal opened next to it. For the `.tar.gz`, unpack it where it will stay and run `start.sh`; `add-to-menu.sh` adds the app to your menu. On a recent Ubuntu, the `.tar.gz` asks once for two commands with an administrator password, and says which. None of this has been seen on a real computer.
 
 So far only automatic machines have installed and started the application, on a Mac with an Apple chip and on Windows with an Intel or AMD processor. The file for Intel Macs has never been started, and the Windows file has never been tried on a processor of the ARM kind. A machine of GitHub, with Ubuntu and a virtual screen, has installed, started and removed the Linux files. **Nobody has tried them on a real computer**, neither on Debian nor on another system, and no file is published for Linux on ARM.
 
@@ -37,21 +66,21 @@ So far only automatic machines have installed and started the application, on a 
 
 **Where your company is kept:** in `~/.simcitybusiness/demo` on a Mac, `%USERPROFILE%\.simcitybusiness\demo` on Windows, with your API key if you gave one. The application stays on that folder, also for real work.
 
-**To remove the game:** on a Mac, move `SimCityBusiness.app` from Applications to the Trash. On Windows, open **Settings**, **Apps**, find <!-- name -->SimCityBusiness<!-- /name --> and choose **Uninstall**. Your company stays. To erase it too, delete the folder `.simcitybusiness` of your personal folder. The window also keeps its own settings in `~/Library/Application Support/SimCityBusiness` or `%APPDATA%\SimCityBusiness`. On Linux, with the `.deb`, `sudo apt remove simcitybusiness`; with the `.tar.gz`, run `add-to-menu.sh --remove`, then delete its folder. The company is kept in `~/.simcitybusiness/demo` there too, and the window settings in `~/.config/SimCityBusiness`.
+**To remove the app:** on a Mac, move `SimCityBusiness.app` from Applications to the Trash. On Windows, open **Settings**, **Apps**, find <!-- name -->SimCityBusiness<!-- /name --> and choose **Uninstall**. Your company stays. To erase it too, delete the folder `.simcitybusiness` of your personal folder. The window also keeps its own settings in `~/Library/Application Support/SimCityBusiness` or `%APPDATA%\SimCityBusiness`. On Linux, with the `.deb`, `sudo apt remove simcitybusiness`; with the `.tar.gz`, run `add-to-menu.sh --remove`, then delete its folder. The company is kept in `~/.simcitybusiness/demo` there too, and the window settings in `~/.config/SimCityBusiness`.
 
 **On a phone:** the demonstration in a web page ([below](#the-demo-as-a-web-page)) is online: [simcitybusiness.com/play](https://simcitybusiness.com/play/). A phone does not run the agents.
 
 ### With Node.js, without the application
 
-You need [Node.js](https://nodejs.org/) 20 or later. The game itself has nothing to install.
+You need [Node.js](https://nodejs.org/) 20 or later. The app itself has nothing to install.
 
 ### Without git, by double-click
 
 1. On the page of this repository, press the green **Code** button, then **Download ZIP**.
-2. Unzip the file. On Windows, right-click it and choose **Extract All**: the game does not start from inside the ZIP.
+2. Unzip the file. On Windows, right-click it and choose **Extract All**: the app does not start from inside the ZIP.
 3. In the folder, double-click `Start on Mac.command` or `Start on Windows.bat`. On Linux, right-click `start.sh` and choose **Run as a program** if your file manager offers it, or type `sh start.sh` in a terminal opened in that folder.
 
-A text window opens, then your browser, on the demonstration. Closing the text window stops the game. If Node.js is missing or too old, the window says where to get it: nothing is downloaded or installed for you.
+A text window opens, then your browser, on the demonstration. Closing the text window stops the app. If Node.js is missing or too old, the window says where to get it: nothing is downloaded or installed for you.
 
 Your computer may warn you, because these files come from the internet and are not signed. **This double-click path has not been tried on a real computer yet**, and the words may differ on yours:
 
@@ -72,11 +101,11 @@ The systems are `mac-arm64` (Apple chip), `mac-x64` (Intel Mac), `windows-x64`, 
 
 **What is in it:**
 
-- the game, without its tests;
+- the app, without its tests;
 - the official Node.js, unchanged, in `runtime/`, with its license in `runtime/LICENSE` and the address it came from in `runtime/ORIGIN.txt`;
 - the start file of that system. It takes the Node.js in `runtime/` first, then the one of your computer, and says what to install when neither works.
 
-For real work, type `./runtime/node` (Mac and Linux) or `.\runtime\node.exe` (Windows) where this page says `node`, in a terminal opened in the folder of the game: `./runtime/node bin/cli.js key`.
+For real work, type `./runtime/node` (Mac and Linux) or `.\runtime\node.exe` (Windows) where this page says `node`, in a terminal opened in the folder of the app: `./runtime/node bin/cli.js key`.
 
 **Check the file you got.** Each package comes with a second file, the same name ending in `.sha256`. With both in one folder:
 
@@ -100,46 +129,22 @@ node bin/cli.js --demo
 
 Press Ctrl+C in the terminal to stop. Add `--lang fr`, `--lang es`, `--lang de`, `--lang it` or `--lang pt-BR` to start a new demo company in French, Spanish, German, Italian or Brazilian Portuguese. The language of a company is changed in its settings.
 
-`node bin/cli.js --help` lists the options. The game uses port 4870, or the next free one; `--port` chooses another, `--no-open` leaves the browser closed, and `--speed 2` makes the demo team work twice as fast.
+`node bin/cli.js --help` lists the options. The app uses port 4870, or the next free one; `--port` chooses another, `--no-open` leaves the browser closed, and `--speed 2` makes the demo team work twice as fast.
 
 ### Then
 
 Your browser opens on a small company that is already at work. If it does not, copy into it the whole address printed in the text window or the terminal.
 
-**That address is your way in.** It ends with a secret of your computer: do not share it. It lets your browser in, then leaves the address bar. From then on `http://127.0.0.1:4870/` (with the port printed) is enough in that browser: bookmark it if you like, it still works after a restart. A browser that was never let in only gets a page that says to open the game from its window. A browser that forgets cookies when it closes, or a private window, needs the whole address again. On Linux, when your browser is a "snap" (Firefox on Ubuntu), copy the whole address the first time: the game cannot let it in by itself. What this does not protect against is in [SECURITY.md](SECURITY.md#known-limits).
+**That address is your way in.** It ends with a secret of your computer: do not share it. It lets your browser in, then leaves the address bar. From then on `http://127.0.0.1:4870/` (with the port printed) is enough in that browser: bookmark it if you like, it still works after a restart. A browser that was never let in only gets a page that says to open the app from its window. A browser that forgets cookies when it closes, or a private window, needs the whole address again. On Linux, when your browser is a "snap" (Firefox on Ubuntu), copy the whole address the first time: the app cannot let it in by itself. What this does not protect against is in [SECURITY.md](SECURITY.md#known-limits).
 
-**The demo needs no AI, no key, no account and no network.** Its work is sample text, made to show how the game plays.
-
-## What you do
-
-1. **Give a mission.** Pick an idea, or write one sentence in the box at the bottom. You can attach up to five text files to it (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each): use the paper clip, or drop them on the box. Real work reads them; the demonstration only says it received them.
-2. **Watch who takes it.** Click a person to see what they are doing.
-3. **Answer the questions that reach you.** Employees ask their lead first.
-4. **Judge the finished piece.** It is shown next to what you asked for; a very long file is cut on screen and can be saved whole. Approve it, ask for a fix, or drop it. In the demo, some pieces hide a mistake: spotting it pays.
-5. **Grow.** Approved work pays coins and levels. Each of the first ten levels adds something you can see: a sign, land to build on, a food truck, a pond. Coins hire people and buy rooms and decor. They cannot be bought. Your next goal is always at the top of the desk, and a small one comes back every day.
-6. **Bring in a team.** A pack is a ready-made team with its office. You see who comes and a piece of their work before you say yes.
-7. **Settle things once.** Tick "Always answer this" to keep an answer as a house rule. A regular task comes back on the days and at the time you choose.
-
-In your own company, two people work at once (1 to 8, in the settings) and 20 new jobs can start each day. The demo company has three at once and 100 jobs.
-
-The game can be played with the keyboard and names its controls for screen readers; it has not been checked with a real screen reader. If your system asks for less motion, nobody walks in the office and there is no confetti.
-
-![A finished piece of work, with the three choices](docs/images/review.png)
-
-![Hiring a new employee](docs/images/hire.png)
-
-![The packs screen: who comes, what they do, and a finished piece](docs/images/packs.png)
-
-![The narrow layout for small screens](docs/images/phone.png)
-
-The last picture is the layout for narrow screens. You cannot open the game from your phone yet: it only listens on your own computer.
+**The demo needs no AI, no key, no account and no network.** Its work is sample text, made to show how the app works.
 
 ## Real work with your own key
 
-The game can call the Anthropic API with **your** API key. Anthropic then bills **you**.
+The app can call the Anthropic API with **your** API key. Anthropic then bills **you**.
 **It has been tried with a real key on one day only**, December 24, 2026, by its authors, on a Mac, with the default model. Four short made-up jobs were all handed in:
 
-| Job | Counted by the game | Time |
+| Job | Counted by the app | Time |
 |---|---|---|
 | A short product page, then one fix | 0.11 $ | 18 s, then 10 s |
 | A one-page site for a market stall | 0.15 $ | 41 s |
@@ -148,7 +153,7 @@ The game can call the Anthropic API with **your** API key. Anthropic then bills 
 
 These amounts have not been compared with Anthropic's bill, and no job has hit a limit with a real key. So check your first bill.
 
-Type these two commands in a terminal opened in the folder of the game (without git: the folder you unzipped):
+Type these two commands in a terminal opened in the folder of the app (without git: the folder you unzipped):
 
 ```
 node bin/cli.js key
@@ -157,16 +162,16 @@ node bin/cli.js
 
 The first command asks for the key and does not show it. The second starts your own company, apart from the demo. Its page takes the language of your browser.
 
-You can also skip the first command and paste the key in the page, in a masked field. At the first launch, the person at the reception asks you, one question at a time: demonstration or real work, the name of your company, your key, what the team may read, and your spending limit. Each question can be skipped, answered again or taken back. It is a fixed list written in the game: no AI is called and no key is needed to go through it. To come back to it: **Office book**, **Settings**, **Access and tools**.
+You can also skip the first command and paste the key in the page, in a masked field. At the first launch, the person at the reception asks you, one question at a time: demonstration or real work, the name of your company, your key, what the team may read, and your spending limit. Each question can be skipped, answered again or taken back. It is a fixed list written in the app: no AI is called and no key is needed to go through it. To come back to it: **Office book**, **Settings**, **Access and tools**.
 
-In the settings, you can also choose **Real work** directly. The game says what is sent, what a job usually costs and where it stops, then waits for your yes. These questions have not been tried in a real browser yet.
+In the settings, you can also choose **Real work** directly. The app says what is sent, what a job usually costs and where it stops, then waits for your yes. These questions have not been tried in a real browser yet.
 
 **What you get.** A finished file, with the list of what the employee could not check. When the room has a lead, they read the work of their team before you (you can turn this off), and the page says so when they could not. The employee is told to mark a fact nobody gave as `[to fill in]`, not to invent it. It is still an AI: check figures and facts.
 
-**When something stops** (no network, key refused, limit reached), nothing is lost. The game says why in one sentence, and the work goes on from where it was. If the line is cut after a request has left, it may still be billed: the job stops and you decide whether to go on.
+**When something stops** (no network, key refused, limit reached), nothing is lost. The app says why in one sentence, and the work goes on from where it was. If the line is cut after a request has left, it may still be billed: the job stops and you decide whether to go on.
 
-**What it can cost.** By default the game stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job. One thing can go past these limits: a web search, because nobody knows beforehand how much it brings back. It is counted, then the game stops.
-These are estimates computed by the game: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
+**What it can cost.** By default the app stops before passing 0.50 US dollar for one job or 2 dollars in a day. You can change both. The price is shown before, during and after each job. One thing can go past these limits: a web search, because nobody knows beforehand how much it brings back. It is counted, then the app stops.
+These are estimates computed by the app: only Anthropic's invoice counts. Set a spending limit in your Anthropic account too.
 Attached files cost money to read, and a large one can stop a job: with the default model, sending a 200 KB file to the AI needs more set aside than the default limit of a job, so the job stops and asks you for more.
 
 | Model | Input, per million tokens | Output, per million tokens |
@@ -179,8 +184,8 @@ A web search costs 0.01 $. Prices read on 2026-12-24 on the [official page](http
 
 ### Folders opened to the team
 
-With real work only. In **Settings**, under **Folders opened to the team**, write the path of a folder, or press **Documents**, **Desktop** or **Downloads**. The game says that what the team reads there is sent to Anthropic with your key, then waits for your yes. Three folders at most.
-On a Mac, the system can refuse the game a folder. The game then says where to allow it, offers to open those settings, and checks again when you ask. This has not been tried on a Mac yet.
+With real work only. In **Settings**, under **Folders opened to the team**, write the path of a folder, or press **Documents**, **Desktop** or **Downloads**. The app says that what the team reads there is sent to Anthropic with your key, then waits for your yes. Three folders at most.
+On a Mac, the system can refuse the app a folder. The app then says where to allow it, offers to open those settings, and checks again when you ask. This has not been tried on a Mac yet.
 
 A folder is not read by every job: when you write one, tick **Can read** under the box. Such a job **has no web search**. It can list the folder and read its `.txt`, `.md`, `.csv`, `.json` and `.html` files, 200 KB each. It cannot change anything there, and hidden files and links are refused. The finished piece lists the files that were read. Reading costs money, like attached files.
 
@@ -189,14 +194,14 @@ A folder is not read by every job: when you write one, tick **Can read** under t
 ## Where your data stays
 
 - Everything is written in `~/.simcitybusiness`, in your home folder. The demo uses `~/.simcitybusiness/demo`. Use `--data DIR`, or the `SIMCITYBUSINESS_DATA` variable, to choose another folder: the demo is then in `demo` inside it.
-- Your key is in the file `key` of that folder. On Mac and Linux it is readable by you only; on Windows the game does not set or check who can read it. If you paste it in the page, it is sent once to the game on your computer and written in that file: the game never sends it back to the page, and keeps it out of its state, its journal, its messages and its saved files. A password manager or your browser might still offer to keep what you paste.
-- The file `page-secret` of that folder is what lets a browser into your game. Do not share it.
+- Your key is in the file `key` of that folder. On Mac and Linux it is readable by you only; on Windows the app does not set or check who can read it. If you paste it in the page, it is sent once to the app on your computer and written in that file: the app never sends it back to the page, and keeps it out of its state, its journal, its messages and its saved files. A password manager or your browser might still offer to keep what you paste.
+- The file `page-secret` of that folder is what lets a browser into your company. Do not share it.
 - When the `ANTHROPIC_API_KEY` variable is set, it is used instead of that file. `node bin/cli.js key --forget` removes the file.
 - With the demo, nothing leaves your computer.
 - With real work, what the employee needs (the mission, its files, those you attached, your house rules, and what it reads in a folder you gave to that job) is sent to Anthropic.
 - The files you attach are copied into the folder of the mission, under `attached`. They are not part of the finished work unless the employee changed them.
-- The game sends nothing to its authors. There is no telemetry.
-- To start over, stop the game and delete the folder.
+- The app sends nothing to its authors. There is no telemetry.
+- To start over, stop the app and delete the folder.
 
 ## The demo as a web page
 
@@ -207,9 +212,9 @@ node scripts/build-web.js --serve
 ```
 
 It opens at the address printed in the terminal, and the files are in `dist-web/`. Put them on any host for static files, in a sub folder if you like. There is no server to run.
-The company of each player stays in their own browser. The page sends nothing, and real work is not in it.
+Each person’s company stays in their own browser. The page sends nothing, and real work is not in it.
 
-In the settings of that page, "Save to a file" gives a file that the installed game opens:
+In the settings of that page, "Save to a file" gives a file that the installed app opens:
 
 ```
 node bin/cli.js open FILE
@@ -217,15 +222,15 @@ node bin/cli.js open FILE
 
 This command never replaces a company you already have: add `--data DIR` to open the other one next to it. To come back to that company later, run `node bin/cli.js` (with the same `--data` if you gave one): a double-click opens the demonstration, which is kept apart.
 
-The installed game has both in its settings: "Save to a file" and "Open a saved game". Opening there copies your company to the `backups` folder of your data first. Only a demonstration goes into a file: after real work, close the game and copy its folder instead, without the files `key`, which holds your API key, and `page-secret`, which opens your game.
+The installed app has both in its settings: "Save to a file" and "Open a saved file". Opening there copies your company to the `backups` folder of your data first. Only a demonstration goes into a file: after real work, close the app and copy its folder instead, without the files `key`, which holds your API key, and `page-secret`, which opens your company.
 
 ## What it does not do
 
 - It does not send, publish or pay anything. Employees only write files in their mission folder.
 - They cannot run commands on your computer.
 - They read nothing else on it, unless you open a folder to them and give it to a job.
-- It does not work when closed. A regular task whose time passed runs if you open the game later the same day; missed days are not made up.
-- No phone access, no accounts, no team play.
+- It does not work when closed. A regular task whose time passed runs if you open the app later the same day; missed days are not made up.
+- No phone access, no accounts, no shared use by several people.
 - A person has only tried it on a Mac. On Windows, only automatic machines have started it.
 
 ## Write a pack
@@ -238,17 +243,17 @@ bakery/
   roles/baker-notes.md
 ```
 
-[docs/PACKS.md](docs/PACKS.md) gives a complete example and the safety check. Four packs come with the game, free: a small shop, a small restaurant, a content studio and the building trades. They are in `packs/`.
+[docs/PACKS.md](docs/PACKS.md) gives a complete example and the safety check. Four packs come with the app, free: a small shop, a small restaurant, a content studio and the building trades. They are in `packs/`.
 
 ## Free and paid
 
-The game on your computer is free and stays free. Later we plan to sell what costs us something to run or keep up to date: deciding from your phone, and maintained trade packs. Neither exists today.
+The app on your computer is free and stays free. Later we plan to sell what costs us something to run or keep up to date: deciding from your phone, and maintained trade packs. Neither exists today.
 
 ## Help and contribute
 
-[CONTRIBUTING.md](CONTRIBUTING.md) to change the game, [docs/LANGUAGES.md](docs/LANGUAGES.md) to add a language, [SECURITY.md](SECURITY.md) to report a security flaw.
+[CONTRIBUTING.md](CONTRIBUTING.md) to change the app, [docs/LANGUAGES.md](docs/LANGUAGES.md) to add a language, [SECURITY.md](SECURITY.md) to report a security flaw.
 
-This game is an independent project. It is not made, sponsored or approved by Electronic Arts, the owner of the SimCity trademark.
+This is an independent project. It is not made, sponsored or approved by Electronic Arts, the owner of the SimCity trademark.
 
 ## License
 

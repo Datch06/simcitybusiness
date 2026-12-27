@@ -1,6 +1,6 @@
 # Architecture
 
-> The name of the game lives in one place only: `src/config.js` (`APP_NAME`, `SLUG`). Never hard-code it elsewhere; `scripts/set-name.js` changes it.
+> The name of the app lives in one place only: `src/config.js` (`APP_NAME`, `SLUG`). Never hard-code it elsewhere; `scripts/set-name.js` changes it.
 
 ## The idea in five lines
 
@@ -9,23 +9,23 @@ You hand out missions, people walk to their desk and get to work, and when they 
 interrupt you: they ask their chief first. Only what a chief cannot settle reaches your office.
 Finished work is brought to you, you look at it and you decide. Approved work makes the company grow.
 
-It is a video game on the surface and a decision system underneath. The game is never decorative:
+It is a 3D office on the surface and a decision system underneath. The app is never decorative:
 **every animation, badge and coin is caused by something that really happened.**
 
 ## Rules that never bend
 
-1. **Local first.** The server listens on `127.0.0.1` only. No account, no telemetry, no outgoing call except the ones the chosen engine makes, those to a market when an address is written for one ([MARKET.md](MARKET.md)), and those to the relay of the phone link when its addresses are written and the player switched it on ([PHONE.md](PHONE.md)). No address is.
-2. **Zero runtime dependency.** Node 20 or later, plain ES modules, no build step for the installed game. The only vendored library is three.js (MIT), which holds a copy of earcut (ISC).
+1. **Local first.** The server listens on `127.0.0.1` only. No account, no telemetry, no outgoing call except the ones the chosen engine makes, those to a market when an address is written for one ([MARKET.md](MARKET.md)), and those to the relay of the phone link when its addresses are written and the user switched it on ([PHONE.md](PHONE.md)). No address is.
+2. **Zero runtime dependency.** Node 20 or later, plain ES modules, no build step for the installed app. The only vendored library is three.js (MIT), which holds a copy of earcut (ISC).
 3. **Safe by default.** An employee works inside its own mission folder. No shell command, and no access to the rest of the disk, except reading the folders the boss opened and gave to that mission ([ENGINES.md](ENGINES.md)).
 4. **The seal.** An approval is worth only for the exact version the boss saw: it carries the SHA-256 of the files. If anything changes, the approval is void and the piece comes back.
 5. **Nothing leaves without the boss.** No level, no trust score and no pack can ever unlock sending, publishing, paying or deleting outside the mission folder.
-6. **Try it for free.** The `demo` engine plays a whole company without any AI and without any key.
+6. **Try it for free.** The `demo` engine runs a whole company without any AI and without any key.
 7. **Several languages**, listed in `web/languages.js` alone; English takes over wherever one says nothing ([LANGUAGES.md](LANGUAGES.md)). No user-facing string in the code: the page reads `web/i18n/*.json`, the terminal and the company journal `src/i18n/*.json`. The start files, which run before Node, hold their own lines.
 
 ## Layout
 
 ```
-bin/cli.js              start the game: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr|es|de|it|pt-BR] [--speed N] [--no-open]
+bin/cli.js              start the app: node bin/cli.js [--demo] [--port 4870] [--data DIR] [--lang en|fr|es|de|it|pt-BR] [--speed N] [--no-open]
                         also: key [--forget], open FILE
 Start on Mac.command, Start on Windows.bat, start.sh   the demo by double-click
 src/config.js           name, slug, version, public addresses, data folder
@@ -33,7 +33,7 @@ src/game.js             wires the company, the runner and the server
 src/demo-setup.js       the demo company of a first launch
 src/core/store.js       append-only event log (events.jsonl) + snapshot, crash safe
 src/core/company.js     opens a company: the only place events are born
-src/core/commands-*.js  what the player can ask: each one checks, then emits events
+src/core/commands-*.js  what the user can ask: each one checks, then emits events
 src/core/reducer.js, reduce-*.js   the pure reducer apply(state, event)
 src/core/state.js, derive.js       initial and public state, what each employee is doing
 src/core/delivery.js    the files handed in, and their seal
@@ -47,7 +47,7 @@ src/core/progress.js    XP, levels, coins, trust, achievements, quests (pure fun
 src/core/runner.js      gives missions to the engine, respects energy and concurrency
 src/engines/index.js    engine interface and registry
 src/engines/demo.js     simulated company, deterministic with a seed
-src/engines/api/        real work through the player's own API key (see ENGINES.md)
+src/engines/api/        real work through the user's own API key (see ENGINES.md)
 src/core/budget.js      money left today and per mission, and what is put aside for requests on their way
 src/core/quote.js       what the next job will probably cost
 src/key-command.js      `node bin/cli.js key [--forget]`
@@ -55,8 +55,8 @@ src/key-page.js         the key pasted in the page: written like the command doe
 src/market.js           the market: what it offers, what was said yes to, the pack checked against its fingerprint
 src/open-browser.js     the command that opens the browser, on each system
 src/save-file.js        a demo company in one file: `node bin/cli.js open FILE`
-src/save-keeping.js     the same from the settings of the installed game, with a safety copy
-src/start-trouble.js    why the game cannot start, said in the player's language (window and start files)
+src/save-keeping.js     the same from the settings of the installed app, with a safety copy
+src/start-trouble.js    why the app cannot start, said in the user's language (window and start files)
 src/packs/*.js          manifest validation, safety scan, install, remove, translations (format: PACKS.md)
 src/templates/          the starting team, the roles and the shop
 src/skills.js           the basic know-how: which sheet a job calls for, and the list of the office book
@@ -67,16 +67,16 @@ src/server/door.js      the secret of the data folder, the cookie it is exchange
 src/server/security.js  who may ask what, and how big
 src/server/routes.js    the table of commands, without a word about HTTP: the web page uses it too
 src/remote/             the phone link: what the two ends say, and the closed list of what a phone may ask (PHONE.md)
-relay/                  the blind relay between them, a Cloudflare Worker. Not deployed by the game
+relay/                  the blind relay between them, a Cloudflare Worker. Not deployed by the app
 phone/                  the page the phone opens, made into a folder by scripts/build-phone.js
 web/index.html          one page
 web/app.js              wires state, scene and HUD together
 web/scene/*.js          three.js office
 web/hud/*.js            panels, badges, sounds
-web/hud/api.js          the only door between the page and the game
+web/hud/api.js          the only door between the page and the app
 web/hud/guide.js        the questions of the reception, at the first launch and from the settings
-web/hud/phone.js        "Link my phone" in the settings, only when the game has a relay. Its texts: web/i18n/phone/
-web/hud/market.js       the market tab of the office book, only when the game has a market. Its texts: web/i18n/market/
+web/hud/phone.js        "Link my phone" in the settings, only when the app has a relay. Its texts: web/i18n/phone/
+web/hud/market.js       the market tab of the office book, only when the app has a market. Its texts: web/i18n/market/
 web/hud/steps.js        their list and where each one stands, also the places kept for what is not built yet
 web/languages.js        the only list of languages
 web/i18n/*.json         texts of the page
@@ -85,12 +85,12 @@ play/                   what the demo needs to run in a page without a server (s
 scripts/build-web.js    makes that page: dist-web/
 scripts/fake-market.js  a local stand-in for the market, for the tests and to try the screen
 scripts/leak-scan.js    refuses keys and personal data before they are published
-scripts/set-name.js     changes the name of the game and its public addresses
+scripts/set-name.js     changes the name of the app and its public addresses
 scripts/package.js      makes the download with Node.js inside: dist-package/ (see below)
 scripts/archive.js      reads and writes the ZIP and tar.gz files of the package
 scripts/node-pinned.json   the Node.js a package carries: its version and the fingerprints
 scripts/check-package.js   starts the demo from an unpacked package and asks for the page
-packs/                  packs shipped with the game
+packs/                  packs shipped with the app
 test/                   node --test
 ```
 
@@ -99,30 +99,30 @@ test/                   node --test
 `scripts/package.js <system>` puts in one folder the files git follows (without `test/` and the files of git), the start file of that system, and `runtime/`: the Node.js program and its license, taken from the official archive. The archive is checked against `node-pinned.json` before it is opened. To change the version of Node.js, change that file alone, with the fingerprints of the `SHASUMS256.txt` of the new version.
 
 - **No tool and no dependency.** `archive.js` writes the ZIP and tar.gz itself, and gives the right to run by name, so a package made on Windows still starts on a Mac.
-- **Start.** The start files try `runtime/` first, then the Node.js of the computer. The game shows `./runtime/node …` for its key command when it runs on the one it carries.
+- **Start.** The start files try `runtime/` first, then the Node.js of the computer. The app shows `./runtime/node …` for its key command when it runs on the one it carries.
 - **Workflow.** `.github/workflows/package.yml`, started by hand, makes the six packages and starts the demo from one on Mac, Windows and Linux. It can only read the repository.
-- **Tools for a trade: a place kept, nothing built.** Some trades will need programs of their own (for video: ffmpeg and whisper). They would go in `tools/<trade>/`, next to `runtime/`, one set for each system, and be fetched only when the player takes that trade, with the same rule as Node.js: address and fingerprint written in the repository, checked before anything is opened. Their licenses have to be read first. Today nothing fetches or runs them, a pack never runs anything, and employees cannot run commands: that would be a decision of its own.
+- **Tools for a trade: a place kept, nothing built.** Some trades will need programs of their own (for video: ffmpeg and whisper). They would go in `tools/<trade>/`, next to `runtime/`, one set for each system, and be fetched only when the user takes that trade, with the same rule as Node.js: address and fingerprint written in the repository, checked before anything is opened. Their licenses have to be read first. Today nothing fetches or runs them, a pack never runs anything, and employees cannot run commands: that would be a decision of its own.
 
 ## The demo in a web page
 
-`scripts/build-web.js` copies the files of the game, unchanged, next to a page. There is no second game to maintain: only two thin borders are replaced, by the import map of the page.
+`scripts/build-web.js` copies the files of the app, unchanged, next to a page. There is no second app to maintain: only two thin borders are replaced, by the import map of the page.
 
 | Border | On the computer | In the page |
 | --- | --- | --- |
-| between the page and the game | `web/hud/api.js`: HTTP and Server-Sent Events | `play/api.js`: calls the same table of commands directly |
-| between the game and the machine | `node:fs`, `node:crypto`, `node:path`… | `play/node/`: a disk in memory, SHA-256, paths |
+| between the page and the app | `web/hud/api.js`: HTTP and Server-Sent Events | `play/api.js`: calls the same table of commands directly |
+| between the app and the machine | `node:fs`, `node:crypto`, `node:path`… | `play/node/`: a disk in memory, SHA-256, paths |
 
 `src/engines/index.js` is replaced too, by a list with the demo engine alone: the code that does real work is not in the folder.
 
-- **Start.** `play/start.js` puts the texts and the packs on the disk in memory (`game-files.json`), then the company kept in the browser, and only then loads the game. `game-files.json` holds English; each other language has its `game-files.<code>.json`, fetched when a player takes it, and all of them before a pack is installed, so that it is copied whole.
-- **Weight.** The 3D library comes last. The simple view is played meanwhile, and stays if the browser asks to save data. The comments of three.js are left out, its license is not.
+- **Start.** `play/start.js` puts the texts and the packs on the disk in memory (`game-files.json`), then the company kept in the browser, and only then loads the app. `game-files.json` holds English; each other language has its `game-files.<code>.json`, fetched when a user takes it, and all of them before a pack is installed, so that it is copied whole.
+- **Weight.** The 3D library comes last. The simple view is used meanwhile, and stays if the browser asks to save data. The comments of three.js are left out, its license is not.
 - **Keeping the company.** Every write on the disk goes to IndexedDB (`play/keep.js`). The last tab opened owns the company, and each write checks the owner in the same transaction: an older tab can stop, never overwrite.
-- **No storage.** The game is played all the same, and the strip at the top says that nothing is kept.
-- **On a phone.** The build also writes `sw.js` next to the pages, and in the folder one manifest per language and the icons of `play/icons/`. The service worker keeps all of it, in a cache named after the version and the content: the demo then opens with no network, and a new version replaces the old one once no page of it is open. `play/install.js` registers it, says what a phone can do, and offers to install until refused. The installed game of a computer has none of this.
+- **No storage.** The app works all the same, and the strip at the top says that nothing is kept.
+- **On a phone.** The build also writes `sw.js` next to the pages, and in the folder one manifest per language and the icons of `play/icons/`. The service worker keeps all of it, in a cache named after the version and the content: the demo then opens with no network, and a new version replaces the old one once no page of it is open. `play/install.js` registers it, says what a phone can do, and offers to install until refused. The installed app of a computer has none of this.
 - **Nothing leaves.** The page has a strict content security policy: scripts and data from its own address only, no form, no frame to elsewhere.
 - **Publishing.** All addresses are relative. Everything but the pages (`index.html`, then one per language: `fr.html`, `es.html`, `de.html`, `it.html`, `pt-br.html`) and their pictures sits in a folder named after its content (`v-…`): that folder may be cached for ever, the pages should not. Set the public addresses with `scripts/set-name.js … --repo URL --site URL`, then build again: without them the page has no link to the installation and no picture for networks.
 - **The save file.** The journal, the files of the missions and the packs, as text. `src/save-file.js` replays it aside before accepting it, and refuses anything that touches real work or its budgets.
-- **Saving and opening in the installed game** (`src/save-keeping.js`). The file is read back before it is given. The engine, the model and the budgets are left out, and anything that looks like an API key is taken out. Opening checks the file first, waits for the work under way to stop, gives the new company the model, the budgets and the spending of this computer, copies the company and its conversations to `backups/<date>/` (a data folder like any other, for `--data`), then puts the new one in its place. A company that did real work is not saved to a file.
+- **Saving and opening in the installed app** (`src/save-keeping.js`). The file is read back before it is given. The engine, the model and the budgets are left out, and anything that looks like an API key is taken out. Opening checks the file first, waits for the work under way to stop, gives the new company the model, the budgets and the spending of this computer, copies the company and its conversations to `backups/<date>/` (a data folder like any other, for `--data`), then puts the new one in its place. A company that did real work is not saved to a file.
 
 ## State
 
@@ -148,7 +148,7 @@ test/                   node --test
   apiKeyPresent: false,                       // all the page learns about the key, even when it sent it
   market?: true,                              // an address is written for a market. No balance is ever in the state
   folders?: [{ id, name, path }],             // opened to the team: kept in folders.json, not in the journal; not in the web page
-  energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the game; money is bounded by the budgets
+  energy: { used: 4, max: 20, resetsAt },     // missions allowed per day: keeps the pace of the app; money is bounded by the budgets
   rooms: [{ id, name, kind: 'office'|'reception'|'boss'|'meeting'|'lounge', color, slot: 0, level: 1, theme? }],
   employees: [{
     id, name, roleId, title, roomId, isChief,
@@ -198,7 +198,7 @@ test/                   node --test
 
 ## Events
 
-Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day` is the player's own calendar day; journals written by 0.1.0 do not have it and use the date of `at`. Types:
+Every change is one line of `events.jsonl`: `{ seq, at, day, type, data }`. `day` is the user's own calendar day; journals written by 0.1.0 do not have it and use the date of `at`. Types:
 
 `company.created` `company.renamed` `settings.changed` `room.added` `room.renamed` `employee.hired` `employee.moved` `employee.renamed` `employee.left`
 `mission.created` `mission.started` `mission.requeued` `mission.spent` `mission.failed` `mission.retried` `mission.closed`
@@ -235,10 +235,10 @@ Every request must also carry the session cookie, named after the port (`<id>-<p
 | `POST /api/quests/:id/claim` | | collect a reward. `daily` is the goal of the day |
 | `POST /api/company` | `{name, locale, template}` | first launch |
 | `PATCH /api/company` | `{name}` | another name for the company |
-| `POST /api/key` `DELETE /api/key` | `{key}` | installed game only. `{ok}`, never the key. Refused with `key_invalid`, `key_twice` or `key_unsaved`. See ENGINES.md |
+| `POST /api/key` `DELETE /api/key` | `{key}` | installed app only. `{ok}`, never the key. Refused with `key_invalid`, `key_twice` or `key_unsaved`. See ENGINES.md |
 | `GET /api/phone` `PATCH /api/phone` | `{on}` | only with a relay address, else 404: `{on, devices}`. See PHONE.md |
 | `POST /api/phone/devices` `DELETE /api/phone/devices/:id` | | a new code to scan, `{id, link}`, and removing a phone |
-| `POST /api/privacy` | | installed game on a Mac only: opens the settings where reading a folder is allowed |
+| `POST /api/privacy` | | installed app on a Mac only: opens the settings where reading a folder is allowed |
 | `POST /api/missions` | `{title, brief, employeeId? , roomId?, files?: [{name, text}]}` | mission. Without a person, the reception picks the best role. Files: see ENGINES.md. Refused with `file_count`, `file_name`, `file_type`, `file_size` or `file_text`, and nothing is created |
 | `POST /api/missions/:id/stop` | | |
 | `POST /api/missions/:id/retry` | `{moreUsd?}` | a job that stopped goes on from where it was, with more money if given |
@@ -249,12 +249,12 @@ Every request must also carry the session cookie, named after the port (`<id>-<p
 | `POST /api/employees` | `{roleId, roomId, name?}` | hire (costs coins above the starting team) |
 | `POST /api/rooms` | `{name, color, kind?}` | needs a free plot. An `office` is free, a `lounge` or a `meeting` room costs coins and opens at a level |
 | `POST /api/rules` `DELETE /api/rules/:id` | | |
-| `POST /api/folders` `DELETE /api/folders/:id` | `{path}` | opens a folder of the computer to the team, for reading, `{id, name, path}`. Installed game, real work only. See ENGINES.md for what is refused |
+| `POST /api/folders` `DELETE /api/folders/:id` | `{path}` | opens a folder of the computer to the team, for reading, `{id, name, path}`. Installed app, real work only. See ENGINES.md for what is refused |
 | `POST /api/rounds` `PATCH /api/rounds/:id` `DELETE …` | | |
 | `GET /api/shop` `POST /api/shop/buy` | `{itemId, roomId, x, z, r}` | decor bought with coins |
 | `GET /api/market` | | only with a market address, else 404: `{items, credits, owned}`, asked of the market each time, kept nowhere. See MARKET.md |
 | `POST /api/market/:id/take` | `{credits, sha256}` | what was said yes to: `{path, credits}`, a folder to check and install like any pack |
-| `GET /api/packs/shipped` | | the packs that come with the game: folder, team, examples, and whether their office has a plot |
+| `GET /api/packs/shipped` | | the packs that come with the app: folder, team, examples, and whether their office has a plot |
 | `GET /api/packs` `POST /api/packs/check` `POST /api/packs/install` `DELETE /api/packs/:id` | `{path, openRooms?, addRounds?}` | check returns the full list of what the pack contains and asks for. Install opens its rooms with their team, and adds its tasks (paused), only when asked |
 | `PATCH /api/settings` | partial settings | |
 
@@ -297,7 +297,7 @@ export default {
 - Each level from 1 to 10 brings something to see (`web/levels.js`): a plot of land at each even level, and in between a sign, a food truck, a pond, a balloon, a statue (`web/scene/landmarks.js`). The next one is announced in the office, near the goal and on the road of the book. Roles, rooms and decor open along the way.
 - There is always something to buy now and something to save for: `wishes` in `web/hud/model.js`, checked at every level by `test/progression.test.js`.
 - The demo knows more than fifty jobs. A role nobody holds shows none, so that a new trade brings its own. A new colleague's ideas come first.
-- Coins are earned, never bought. There is no real money inside the game loop. The credits of a market are another currency, held by its server alone ([MARKET.md](MARKET.md)).
+- Coins are earned, never bought. There is no real money inside the app loop. The credits of a market are another currency, held by its server alone ([MARKET.md](MARKET.md)).
 
 ## Scene API
 

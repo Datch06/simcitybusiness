@@ -3,19 +3,19 @@
 The phone does not run the team. It drives the office that runs on your computer: it shows what is waiting, lets you
 read a piece, approve it, send it back or drop it, answer a question and give a job.
 
-**Off by default, twice.** The two addresses in `src/config.js` (`RELAY`, `PHONE_PAGE`) are empty: the game then shows
+**Off by default, twice.** The two addresses in `src/config.js` (`RELAY`, `PHONE_PAGE`) are empty: the app then shows
 nothing about phones and sends nothing. Once they are written, you still have to switch the link on in the settings.
 
 ## Why a relay
 
-The game listens on `127.0.0.1` only, and a page served over HTTPS cannot call a computer of the local network. So both
+The app listens on `127.0.0.1` only, and a page served over HTTPS cannot call a computer of the local network. So both
 sides call out to a small server in the middle, which passes sealed messages from one to the other.
 
 ```
 computer  --out-->  relay  <--out--  phone
 ```
 
-- **Long polling with `fetch`**, not WebSocket: Node 20, the oldest version of the game, has no WebSocket without a flag.
+- **Long polling with `fetch`**, not WebSocket: Node 20, the oldest version of the app, has no WebSocket without a flag.
 - **The relay** is `relay/`: a Cloudflare Worker with one Durable Object per link, without any dependency.
   `scripts/fake-relay.js` runs the same code on your computer, for the tests.
 - **The phone page** is `phone/`, made into a folder of plain files by `scripts/build-phone.js`.
@@ -85,7 +85,7 @@ own request logs).
 - The address that opens the application is not reserved to it: another application of the phone could claim it and
   receive the code. It works once and for 10 minutes; the list of phones on the computer shows who took it. An address of
   a domain (App Links, Universal Links) would close this, and needs the domain to serve a file.
-- Somebody who already runs a program on your computer, or is signed in to another account of it, can reach the game
+- Somebody who already runs a program on your computer, or is signed in to another account of it, can reach the app
   ([SECURITY.md](../SECURITY.md)): with this link switched on, they could also link their own phone. Look at the list of
   phones now and then.
 - Somebody who sees the QR code and uses it before you do links their phone instead of yours. Yours then does not

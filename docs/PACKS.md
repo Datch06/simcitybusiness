@@ -87,7 +87,7 @@ Try it: open the Packs tab, paste the full path of the folder, and click "Look i
 
 ## Make people want it
 
-The Packs tab shows, for a pack that comes with the game: `about`, the people, and the first example. That is all a player reads before saying yes.
+The Packs tab shows, for a pack that comes with the app: `about`, the people, and the first example. That is all a user reads before saying yes.
 
 - `person` gives a role a first name. Its owner walks into the office when the pack arrives.
 - `theme` furnishes the office of the pack for its trade: `kitchen`, `workshop`, `counter` or `studio`.
@@ -96,7 +96,7 @@ The Packs tab shows, for a pack that comes with the game: `about`, the people, a
 
 ## The rules
 
-- `id`, role ids and entry ids: lower case letters, digits and dashes, 2 to 49 characters. Ids are unique in their list. A role id that the game or another installed pack already has is refused: put your trade in it, as in `baker-notes`.
+- `id`, role ids and entry ids: lower case letters, digits and dashes, 2 to 49 characters. Ids are unique in their list. A role id that the app or another installed pack already has is refused: put your trade in it, as in `baker-notes`.
 - `version` is `1.2.3`. `name` is 60 characters at most, `author` 80, `license` 40.
 - `about` is optional, 200 characters at most.
 - `kinds` names exactly the lists that are present: `roles`, `rooms`, `decor`, `rounds`, `samples` (1 to 50 entries each). Unknown keys are refused.
@@ -105,21 +105,21 @@ The Packs tab shows, for a pack that comes with the game: `about`, the people, a
 - Decor: `itemId`, `name` (40), `price` (1 to 10000).
 - Task: `id`, `title` (140), `brief` (2000), `roleId` (a role of this pack), `days` (`mon` to `sun`, no repeat), `at` (`09:00`).
 - Example front matter: `id`, `role` (a role of this pack), `title` (140), `brief` (2000), `summary` (300), `file` (a plain name in `.md` or `.csv`). All required. `flaw` (300), `right` and `wrong` go together, and `right` is found in the text.
-- Other languages of the game ([LANGUAGES.md](LANGUAGES.md)): `"fr"`, `"es"` blocks in `pack.json`, `roles/<name>.<code>.md` and `samples/<name>.<code>.md`. An example translation holds `title`, `brief`, `summary`, `file`, the mistake and the text. Everything is optional and falls back to English. A translation may only name entries that exist.
+- Other languages of the app ([LANGUAGES.md](LANGUAGES.md)): `"fr"`, `"es"` blocks in `pack.json`, `roles/<name>.<code>.md` and `samples/<name>.<code>.md`. An example translation holds `title`, `brief`, `summary`, `file`, the mistake and the text. Everything is optional and falls back to English. A translation may only name entries that exist.
 
 ## With real work
 
-When the player uses their own key, the text of a role goes to the AI as trade notes, marked as coming from your pack. Write what a good colleague would tell a new one: what a good piece looks like, the usual traps, the order of the parts.
+When the user uses their own key, the text of a role goes to the AI as trade notes, marked as coming from your pack. Write what a good colleague would tell a new one: what a good piece looks like, the usual traps, the order of the parts.
 
-- Notes are information. They cannot give a tool, a folder, more budget or a right, and the rules of the game stay above them.
+- Notes are information. They cannot give a tool, a folder, more budget or a right, and the rules of the app stay above them.
 - The employee does not invent facts. Say which ones matter (prices, opening hours, allergens): a missing one is marked in the piece, or asked for once.
-- The player can attach up to five text files to a job (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each) or paste what the work needs in it. A regular task takes no file. Say in the task or the notes what to give.
-- Ask for `web` only if the trade must look things up: it costs the player money, and the player is told.
+- The user can attach up to five text files to a job (`.txt`, `.md`, `.csv`, `.json`, `.html`, 200 KB each) or paste what the work needs in it. A regular task takes no file. Say in the task or the notes what to give.
+- Ask for `web` only if the trade must look things up: it costs the user money, and the user is told.
 
-## What the player decides
+## What the user decides
 
 Installing adds the roles and the decor. An office needs free land. When it opens, its team moves in: one person per role, for free, the first one leading the others. A role somebody already holds is not doubled.
-For a pack that comes with the game, one button brings the team, its office and its tasks. For a folder of yours, the player ticks the office and the tasks after a look inside.
+For a pack that comes with the app, one button brings the team, its office and its tasks. For a folder of yours, the user ticks the office and the tasks after a look inside.
 Tasks arrive paused. Removing the pack leaves people, offices and tasks in place, and pauses the tasks whose role is gone.
 
 ## What the safety check refuses

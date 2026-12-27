@@ -1,6 +1,6 @@
 # The program with its own window
 
-For Mac, Windows and Linux: the official Electron with the game inside. Nothing else to install, no terminal.
+For Mac, Windows and Linux: the official Electron with the app inside. Nothing else to install, no terminal.
 It is not published yet.
 
 ## Make it
@@ -46,10 +46,10 @@ person opens the draft and presses the button.
 A release that exists already, or a tag of the version on another commit, stops everything. When one system fails, no
 draft is made: run the failed jobs again, or take that system out of the release.
 
-The entry **Check for a New Version** of the menu opens the page of the releases in the browser. The game calls nothing
+The entry **Check for a New Version** of the menu opens the page of the releases in the browser. The app calls nothing
 by itself.
 
-Installing a newer file over an older one keeps the company: it is in the personal folder of the player, and the
+Installing a newer file over an older one keeps the company: it is in the personal folder of the user, and the
 installer writes and removes only in the folder of the program.
 
 ## Check it
@@ -57,22 +57,22 @@ installer writes and removes only in the folder of the program.
 - That the file is whole: `sha256sum <file>` on Linux, `shasum -a 256 <file>` on a Mac, `Get-FileHash <file>` on Windows, and
   compare with its line in `SHA256SUMS.txt` (or the `.sha256` file next to a file you made). It does not say who made the
   file: only a signature does.
-- That it starts: `scripts/check-desktop.js` installs it as a player does, starts it, asks for its page, takes pictures
+- That it starts: `scripts/check-desktop.js` installs it as a person does, starts it, asks for its page, takes pictures
   and removes it. It runs on the machines of GitHub only. What it does on Linux is said below.
 - That the code still holds: `node --test`, `node scripts/build-web.js`, `node scripts/leak-scan.js`.
 - After signing, on a Mac: `codesign --verify --deep --strict <app>` and `spctl --assess --type execute -v <app>`.
   On Windows: `Get-AuthenticodeSignature <file>` says `Valid`.
 
-## What a player sees the first time, while nothing is signed
+## What a user sees the first time, while nothing is signed
 
-**Mac.** The disk image opens, the game is dragged to Applications. On the first double-click macOS says it could not
-confirm the program is free of malware. The player presses **Done**, never the blue button (it moves the game to the
+**Mac.** The disk image opens, the app is dragged to Applications. On the first double-click macOS says it could not
+confirm the program is free of malware. The user presses **Done**, never the blue button (it moves the app to the
 Trash), opens **System Settings**, **Privacy & Security**, presses **Open Anyway**, then **Open Anyway** again in a
 second window, and gives Touch ID or the password of an administrator. Once only, for each new version. A Mac managed
 by a company may refuse altogether. Seen on macOS 26.6.2, in French, up to the password, on a copy marked as downloaded.
 
 **Windows.** The browser may first ask to keep the file. On the double-click: "Windows protected your PC", unknown
-publisher. The player presses **More info**, then **Run anyway**. The installer asks for no administrator. Where Smart
+publisher. The user presses **More info**, then **Run anyway**. The installer asks for no administrator. Where Smart
 App Control is on (some new Windows 11 computers), an unsigned program is blocked with no way through for that program.
 
 Seen on a machine of GitHub (Windows Server 2025), in English, on an installer marked as downloaded: the warning, then
@@ -82,18 +82,18 @@ Not seen yet: a person doing this on a real Windows computer.
 
 ## Linux
 
-### What a player does
+### What a user does
 
 **Debian, Ubuntu and the systems made from them: the `.deb`.** A double-click opens it in the software centre of the
-system, which asks for the password of an administrator. The game is then in the applications menu. Removing it, from the
+system, which asks for the password of an administrator. The app is then in the applications menu. Removing it, from the
 same place or with `sudo apt remove <package>`, takes out the program, the menu entry and the icon. The company of the
-player is in their own folder and stays. No script of the package runs as root.
+user is in their own folder and stays. No script of the package runs as root.
 
 Not seen yet: the double-click. Some software centres refuse a file that does not come from their shop, or show a
 warning: `sudo apt install ./<file>.deb` does the same from a terminal.
 
-**The other systems: the `.tar.gz`.** Unpack it where it will stay, then run `start.sh`. `add-to-menu.sh` adds the game to the
-menu of this player, with no administrator. `add-to-menu.sh --remove` takes it out, then the folder can be deleted.
+**The other systems: the `.tar.gz`.** Unpack it where it will stay, then run `start.sh`. `add-to-menu.sh` adds the app to the
+menu of this user, with no administrator. `add-to-menu.sh --remove` takes it out, then the folder can be deleted.
 Many file managers open a script instead of running it on a double-click: choose **Run as a program**, or type
 `./add-to-menu.sh` in a terminal opened in the folder. The system needs the libraries listed below.
 
@@ -101,7 +101,7 @@ Many file managers open a script instead of running it on a double-click: choose
 
 The engine locks its pages away from the computer, and this is never switched off. Recent Ubuntu keeps a program from
 doing so by itself. The `.deb` installs `chrome-sandbox` as root with the rights 4755, which is what the engine needs
-there. A `.tar.gz` cannot: the engine then refuses to start, and `start.sh` says so in the language of the player, with
+there. A `.tar.gz` cannot: the engine then refuses to start, and `start.sh` says so in the language of the user, with
 the two commands that give that right once (an administrator password), or the advice to take the `.deb`. From the menu,
 these words come in a window of `zenity` or `kdialog`, or a notification; with none of the three, nothing shows.
 
@@ -118,7 +118,7 @@ not see what the engine only loads when it needs it. Nothing was tried on Debian
 ### What the machine of GitHub tries
 
 `check-desktop.js`, under a virtual screen, with the restriction of recent Ubuntu switched on: it installs the `.deb`,
-starts the game from the line of its menu entry, asks for its page, takes a picture, looks that the page runs in the
+starts the app from the line of its menu entry, asks for its page, takes a picture, looks that the page runs in the
 sandbox, closes it, installs it again over itself and looks that the company is the same, tries the shut doors, unpacks the `.tar.gz`, adds and removes its menu entry, sees it refuse
 and say what to do, gives the right as told and starts it, then removes the package and looks that the company is
 still there. The ARM files are made there and never started. No menu, dock or file manager is looked at: the virtual
@@ -144,7 +144,7 @@ Needs a paid account of the Apple Developer Program.
 
 The program is signed from the inside out, with the hardened runtime and one right only,
 `com.apple.security.cs.allow-jit` (`desktop/entitlements.mac.plist`), for the program and its helpers. Then the disk
-image is signed, sent to `notarytool`, and the ticket stapled to it. The player is then only asked to confirm that the
+image is signed, sent to `notarytool`, and the ticket stapled to it. The user is then only asked to confirm that the
 program comes from the internet.
 
 The ticket is on the disk image, not on the program inside: the first start of a copy asks Apple, so it needs the
@@ -167,7 +167,7 @@ The options of `notarytool`, read at Apple on 25 December 2026:
 | `AZURE_SIGN_DLIB` | the path of `Azure.CodeSigning.Dlib.dll`, from the package `Microsoft.ArtifactSigning.Client` |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | read by that library itself |
 
-The program, the installer and what removes the game are signed and timestamped. The library also needs the .NET 8
+The program, the installer and what removes the app are signed and timestamped. The library also needs the .NET 8
 runtime. Check first that the account can be opened from your country. A signature does not remove the warning of
 SmartScreen at once: it fades as the file gets known.
 
@@ -203,10 +203,10 @@ Center shows under the identity of the product, after the name is reserved:
 Empty: the package is made with a stand-in identity, to try the making. The Store refuses it, and Windows does not
 install an unsigned package by a double-click.
 
-The Store wants versions whose first number is not 0: the package of the game `0.1.0` starts with 1, and so on, one more
-than the game. The fourth number is 0.
+The Store wants versions whose first number is not 0: the package of the app `0.1.0` starts with 1, and so on, one more
+than the app. The fourth number is 0.
 
 The package asks for one right, `runFullTrust`, as every desktop program in the Store: the Store asks why when it is
-submitted. The company of the player stays in the same folder as with the installer.
+submitted. The company of the user stays in the same folder as with the installer.
 
 Not tried: installing this package, and the judgement of the Store.

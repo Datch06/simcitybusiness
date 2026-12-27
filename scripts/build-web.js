@@ -56,7 +56,8 @@ const escape = (value) => value.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': 
 // The first section of a README says how to start: the page leads there.
 function installLink(code) {
   const file = path.posix.basename(own((l) => (l === 'en' ? 'README.md' : `README.${l}.md`), code));
-  const anchor = /^## +(.+)$/m.exec(read(file))[1].trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-');
+  // The part that says how to install is marked: what the software is for comes before it.
+  const anchor = /^<!-- install -->\n## +(.+)$/m.exec(read(file))[1].trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-');
   return file === 'README.md' ? `#${anchor}` : `/blob/main/${file}#${anchor}`;
 }
 

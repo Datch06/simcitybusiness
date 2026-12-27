@@ -8,7 +8,7 @@ Un programa gratuito y de código abierto, instalado en tu ordenador. Cada uno d
 
 Los mensajes, las redes sociales y las facturas están en camino: todavía no están.
 
-![Una secuencia corta: un responsable trae una pregunta, se aprueban dos trabajos y luego se caza un error y se devuelve](docs/images/play.gif)
+![Una secuencia corta: se lee y se aprueba un trabajo terminado, un jefe trae una pregunta y una página web vuelve para corregir](docs/images/play.gif)
 
 
 Versión temprana. La empresa de demostración funciona de principio a fin. El trabajo real con una clave de IA también funciona, pero solo se ha probado con cuatro encargos pequeños.

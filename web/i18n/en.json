@@ -39,6 +39,7 @@
   "piece.loading": "Opening…",
   "piece.unreadable": "This file cannot be shown here.",
   "piece.missing": "This file cannot be opened.",
+  "piece.before": "Version before:",
   "piece.changed": "This file has changed since it was handed in. Approving will bring you the new version.",
   "piece.cut": "This file is too long to be shown whole: here is the beginning.",
   "piece.whole": "Save the whole file",

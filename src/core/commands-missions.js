@@ -1,6 +1,6 @@
 import { GameError, notFound, text } from './errors.js';
 import { checkFiles, dropFiles, writeFiles } from './attach.js';
-import { collectFiles, missionDir, sealOf } from './delivery.js';
+import { collectFiles, keepVersion, missionDir, sealOf } from './delivery.js';
 import { ruleText } from './chain.js';
 import { roleFor, roles, searchesWeb } from '../templates/index.js';
 
@@ -152,6 +152,8 @@ export function decideDelivery(company, id, { version, seal, decision, note }) {
       throw changed('The files changed after they were handed in. Nothing was approved: look at the new version.');
     }
   }
+  // Before the decision is written down: from then on, the next version may be written at any moment.
+  if (decision === 'fix') keepVersion(company.dir, delivery);
   company.emit('delivery.decided', { id, decision, note: comment });
   if (decision !== 'fix') {
     company.emit('mission.closed', { id: mission.id, status: decision === 'approve' ? 'approved' : 'dropped' });

@@ -39,6 +39,7 @@
   "piece.loading": "Wird geöffnet…",
   "piece.unreadable": "Diese Datei kann hier nicht angezeigt werden.",
   "piece.missing": "Diese Datei lässt sich nicht öffnen.",
+  "piece.before": "Fassung davor:",
   "piece.changed": "Diese Datei wurde seit der Abgabe geändert. Beim Freigeben bekommst du die neue Version zu sehen.",
   "piece.cut": "Diese Datei ist zu lang, um sie ganz anzuzeigen: Hier ist der Anfang.",
   "piece.whole": "Ganze Datei speichern",

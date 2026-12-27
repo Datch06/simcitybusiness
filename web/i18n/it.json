@@ -39,6 +39,7 @@
   "piece.loading": "Apertura…",
   "piece.unreadable": "Questo file non si può mostrare qui.",
   "piece.missing": "Impossibile aprire questo file.",
+  "piece.before": "Versione precedente:",
   "piece.changed": "Questo file è cambiato da quando è stato consegnato. Se approvi, ti verrà mostrata la nuova versione.",
   "piece.cut": "Questo file è troppo lungo per mostrarlo intero: ecco l’inizio.",
   "piece.whole": "Salva il file intero",

@@ -90,6 +90,23 @@ const label = (file) => {
 // Pages and documents first, side notes last.
 const ORDER = { html: 0, image: 1, markdown: 2, text: 3, code: 4, other: 5 };
 
+// The files of the version sent back, to be saved: what is on screen is the new one.
+export function earlierFiles(delivery) {
+  if (!delivery) return null;
+  const line = h('p', { class: 'muted' }, t('piece.before'));
+  line.append(...delivery.files.flatMap((file, i) => [' ', h('button', {
+    type: 'button', class: 'link', 'data-f': `before${i}`, text: nameOf(file),
+    onclick: async () => {
+      try {
+        handOver(nameOf(file), await readPiece(delivery.id, file.path));
+      } catch {
+        line.append(h('span', { class: 'warning', role: 'alert', text: ` ${t('piece.missing')}` }));
+      }
+    },
+  })]));
+  return line;
+}
+
 // `approved`: the piece is read again afterwards, with nothing left to decide.
 export function createPiece(delivery, { approved = false } = {}) {
   const urls = [];

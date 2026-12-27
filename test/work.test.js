@@ -10,6 +10,9 @@ import { setLocale } from '../web/hud/i18n.js';
 import { currentItem, waiting } from '../web/hud/model.js';
 import { createPerson } from '../web/hud/person.js';
 import { createResult } from '../web/hud/result.js';
+import { createPiece } from '../web/hud/piece.js';
+import { deliveryCard } from '../web/hud/queue.js';
+import { listFiles, readText } from '../src/engines/api/files.js';
 import { openPage } from '../scripts/testing-page.js';
 import { setup, until } from '../scripts/testing.js';
 
@@ -113,4 +116,43 @@ test('the box of a decision and the page of an employee lead to the piece', asyn
   person.update(context({ mode: 'person', personId: 'e3' }));
   await press(desk, `past${piece.missionId}`).click();
   assert.deepEqual(opened, [piece.id, piece.id]);
+});
+
+test('after "Needs a fix", the version handed in before is kept and saved from the card, and is no part of the new one', async (t) => {
+  const { company, runner } = setup(t);
+  foundCompany(company, { name: 'Test' });
+  runner.start();
+  const { id } = createMission(company, { title: 'A poster', employeeId: 'e3' });
+  const handed = (version) => until(() => company.state.deliveries.find((d) => d.missionId === id && d.version === version), { label: `version ${version}` });
+  const first = await handed(1);
+  const file = path.join(company.dir, 'missions', id, 'result.md');
+  fs.appendFileSync(file, '\nTHE FIRST ONE\n');
+  const before = fs.readFileSync(file, 'utf8');
+  decideDelivery(company, first.id, { version: 1, seal: first.seal, decision: 'fix', note: 'Shorter' });
+  const second = await handed(2);
+  assert.notEqual(fs.readFileSync(file, 'utf8'), before, 'written over');
+  assert.deepEqual(second.files.map((f) => f.path), first.files.map((f) => f.path), 'not handed in with the new one');
+  assert.deepEqual(listFiles(path.join(company.dir, 'missions', id)).map((f) => f.path), ['result.md'], 'nor shown to the agent');
+  assert.throws(() => readText(path.join(company.dir, 'missions', id), `.before/${first.id}/result.md`), /Refused/);
+
+  const page = openPage(t, company);
+  await setLocale('en');
+  const desk = page.box('desk');
+  const saved = [];
+  const { createElement } = page;
+  page.createElement = (tag) => Object.assign(createElement(tag), tag === 'a' && { click() { saved.push(this.attrs.download); } });
+  const blobs = [];
+  t.mock.method(URL, 'createObjectURL', (blob) => { blobs.push(blob); return 'blob:1'; });
+  t.mock.method(URL, 'revokeObjectURL', () => {});
+  const state = JSON.parse(JSON.stringify(company.view()));
+  const entry = currentItem(waiting(state), null);
+  const piece = createPiece(entry.data);
+  desk.append(...deliveryCard(state, entry, {}, piece, () => {}).filter(Boolean));
+  await piece.ready;
+  blobs.length = 0;
+  await press(desk, 'before0').click();
+  await until(() => saved.length, { label: 'saved' });
+  assert.deepEqual(saved, ['result.md']);
+  assert.equal(await blobs.at(-1).text(), before);
+  assert.match(desk.textContent, /Version before:/);
 });

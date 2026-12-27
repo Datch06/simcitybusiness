@@ -29,45 +29,66 @@ fs.writeFileSync(named, `${NAME}\n`);
 
 // width and height as the page sees them, times the scale: the pixels the shop asks for.
 const SIZES = [
-  { dir: 'apple/iphone', width: 393, height: 852, scale: 3, mobile: true }, // 1179 x 2556
-  { dir: 'apple/iphone-6.9', width: 440, height: 956, scale: 3, mobile: true }, // 1320 x 2868
-  { dir: 'apple/ipad-13', width: 1032, height: 1376, scale: 2, mobile: true }, // 2064 x 2752
-  { dir: 'play/phone', width: 432, height: 768, scale: 2.5, mobile: true }, // 1080 x 1920
-  { dir: 'play/tablet-10', width: 1280, height: 720, scale: 1.5, mobile: true }, // 1920 x 1080, 16:9 as Play asks
+  { dir: 'apple/iphone', width: 393, height: 852, scale: 3 }, // 1179 x 2556
+  { dir: 'apple/iphone-6.9', width: 440, height: 956, scale: 3 }, // 1320 x 2868
+  { dir: 'apple/ipad-13', width: 1032, height: 1376, scale: 2 }, // 2064 x 2752
+  { dir: 'play/phone', width: 432, height: 768, scale: 2.5 }, // 1080 x 1920
+  { dir: 'play/tablet-10', width: 1280, height: 720, scale: 1.5 }, // 1920 x 1080, 16:9 as Play asks
 ];
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 prepare(['ios'], { relay: '', shopName: NAME });
 const web = path.join(ROOT, 'dist-package/phone/ios/web');
 const { server, url } = await serveWeb(web, 0);
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'shoot-'));
-const chrome = spawn(values.chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-  '--no-first-run', '--mute-audio', '--hide-scrollbars',
-  // The graphics card draws the 3D office: in software it is slow enough for the game to fall back to its flat view.
-  '--use-angle=metal', '--enable-gpu'], { stdio: ['ignore', 'ignore', 'pipe'] });
-const socket = new WebSocket(await new Promise((resolve, reject) => {
-  let said = '';
-  chrome.stderr.on('data', (data) => { said += data; const found = /ws:\/\/\S+/.exec(said); if (found) resolve(found[0]); });
-  chrome.on('exit', () => reject(new Error(`Chrome stopped: ${said.slice(-400)}`)));
-}));
-await new Promise((resolve) => { socket.onopen = resolve; });
+// The scale of the screen is given when Chrome starts, and the page is not declared a phone: otherwise a web page shut
+// in a frame of its own (a piece of work) is painted in one corner only. So one Chrome per scale, one at a time.
+let browser = null;
+async function close() {
+  if (!browser) return;
+  const { chrome, socket, profile } = browser;
+  browser = null;
+  socket.close();
+  const gone = new Promise((done) => { chrome.once('exit', done); });
+  chrome.kill();
+  await gone;
+  // Its profile weighs more than the pictures.
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
 
 let next = 0;
 const waiting = new Map();
-socket.onmessage = ({ data }) => {
-  const { id, result, error } = JSON.parse(data);
-  if (!waiting.has(id)) return;
-  const [resolve, reject] = waiting.get(id);
-  waiting.delete(id);
-  if (error) reject(new Error(error.message));
-  else resolve(result);
-};
 const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
   waiting.set(next += 1, [resolve, reject]);
-  socket.send(JSON.stringify({ id: next, method, params, sessionId }));
+  browser.socket.send(JSON.stringify({ id: next, method, params, sessionId }));
 });
 
+async function launch(scale) {
+  if (browser?.scale === scale) return;
+  await close();
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'shoot-'));
+  const chrome = spawn(values.chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    '--no-first-run', '--mute-audio', '--hide-scrollbars', `--force-device-scale-factor=${scale}`,
+    // The graphics card draws the 3D office: in software it is slow enough for the game to fall back to its flat view.
+    '--use-angle=metal', '--enable-gpu'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const socket = new WebSocket(await new Promise((resolve, reject) => {
+    let said = '';
+    chrome.stderr.on('data', (data) => { said += data; const found = /ws:\/\/\S+/.exec(said); if (found) resolve(found[0]); });
+    chrome.on('exit', () => reject(new Error(`Chrome stopped: ${said.slice(-400)}`)));
+  }));
+  await new Promise((resolve) => { socket.onopen = resolve; });
+  socket.onmessage = ({ data }) => {
+    const { id, result, error } = JSON.parse(data);
+    if (!waiting.has(id)) return;
+    const [resolve, reject] = waiting.get(id);
+    waiting.delete(id);
+    if (error) reject(new Error(error.message));
+    else resolve(result);
+  };
+  browser = { scale, chrome, socket, profile };
+}
+
 async function open(size) {
+  await launch(size.scale);
   // A context of its own: a new company each time, nothing kept from the one before.
   const { browserContextId } = await send('Target.createBrowserContext');
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -86,7 +107,7 @@ async function open(size) {
   await tab('Page.enable');
   const off = ((11 - new Date().getUTCHours() + 36) % 24) - 12;
   await tab('Emulation.setTimezoneOverride', { timezoneId: off ? `Etc/GMT${off > 0 ? '-' : '+'}${Math.abs(off)}` : 'UTC' });
-  await tab('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: size.scale, mobile: size.mobile });
+  await tab('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: size.scale, mobile: false });
   await tab('Emulation.setTouchEmulationEnabled', { enabled: true });
   return { tab, run, until, close: () => send('Target.disposeBrowserContext', { browserContextId }) };
 }
@@ -141,14 +162,14 @@ async function office(size, lang) {
 
 // The banner of Google Play, 1024 x 500: the icon, the name, the line of the listing and the office.
 async function banner(lang, listing) {
-  const page = await open({ width: 1024, height: 500, scale: 1, mobile: false });
+  const page = await open({ width: 1024, height: 500, scale: 1 });
   const jpeg = (file) => `data:image/jpeg;base64,${fs.readFileSync(file).toString('base64')}`;
   const icon = `data:image/png;base64,${fs.readFileSync(path.join(ROOT, 'desktop/icon.png')).toString('base64')}`;
   const cover = `data:image/webp;base64,${fs.readFileSync(path.join(ROOT, `play/cover.${lang}.webp`)).toString('base64')}`;
   const html = `<body style="margin:0;width:1024px;height:500px;overflow:hidden;background:#e9d9bf;color:#3d281b;font-family:'Nunito',system-ui,sans-serif">
     <div style="position:absolute;left:48px;top:96px;width:400px"><img src="${icon}" width="112" alt="">
     <h1 style="font-size:42px;margin:14px 0 10px">${NAME}</h1><p style="font-size:26px;margin:0;line-height:1.3">${listing.apple.subtitle}</p></div>
-    <img src="${cover}" style="position:absolute;left:484px;top:80px;width:600px;border-radius:18px;box-shadow:0 12px 40px rgba(61,40,27,.3)" alt=""></body>`;
+    <img src="${cover}" style="position:absolute;left:484px;top:109px;width:500px;border-radius:18px;box-shadow:0 12px 40px rgba(61,40,27,.3)" alt=""></body>`;
   const { frameTree } = await page.tab('Page.getFrameTree');
   await page.tab('Page.setDocumentContent', { frameId: frameTree.frame.id, html });
   await picture(page, path.join(out, 'play/banner', `${lang}.jpg`));
@@ -182,7 +203,6 @@ try {
   prepare(['android'], { relay: '', shopName: NAME });
   fs.copyFileSync(path.join(ROOT, 'dist-package/phone/store/play-icon-512.png'), path.join(out, 'play/icon-512.png'));
 } finally {
-  socket.close();
-  chrome.kill();
+  await close();
   server.close();
 }

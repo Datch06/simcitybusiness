@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import nodeCrypto from 'node:crypto';
 import nodeFs from 'node:fs';
 import nodePath from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { buildWeb, lighter, policy, serveWeb } from '../scripts/build-web.js';
 import { cleanup, request, tempDir } from '../scripts/testing.js';
@@ -416,4 +417,11 @@ test('each language has its own file of texts in the page, and English is in the
     assert.ok(names(`game-files.${code}.json`).includes(`packs/small-shop/roles/shop-numbers.${code}.md`), code);
     assert.deepEqual(names('game-files.json').filter((name) => name.endsWith(`/${code}.json`) || name.includes(`.${code}.`)), [], code);
   }
+});
+
+// The page has no process of its own: what the code asks of one has to be there, or the lists of the office never come.
+test('the process the page stands in for answers what the lists of the office ask', () => {
+  const page = {};
+  vm.runInNewContext(nodeFs.readFileSync(new URL('../play/node/process.js', import.meta.url), 'utf8'), page);
+  assert.equal(page.process.versions.electron, undefined);
 });

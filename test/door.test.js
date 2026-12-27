@@ -135,6 +135,18 @@ test('after a restart, the key kept by the browser still opens', async (t) => {
   }
 });
 
+test('the program proves it knows the key of the page, without being given it', async (t) => {
+  const { game, get } = await play(t);
+  const nonce = '1'.repeat(64);
+  const answer = await get(`/api/proof?n=${nonce}`);
+  assert.equal(answer.status, 200);
+  assert.deepEqual(JSON.parse(answer.text), { proof: crypto.createHmac('sha256', game.token).update(`proof ${nonce}`).digest('hex') });
+  // What it says is good for nothing else.
+  assert.equal((await get('/api/state', { [TOKEN_HEADER]: JSON.parse(answer.text).proof })).status, 401);
+  for (const bad of ['', 'x'.repeat(64), '1'.repeat(65)]) assert.equal((await get(`/api/proof?n=${bad}`)).status, 400, bad);
+  assert.equal((await get(`/api/proof?n=${nonce}`, { host: `evil.invalid:${game.port}` })).status, 403);
+});
+
 test('a page of another site gets nothing', async (t) => {
   const { game, writing, get, send, origin } = await play(t);
   // Its own name pointed at this computer, even with the secret.
@@ -168,6 +180,8 @@ test('the closed door says in six languages what to do, without a script', async
     assert.ok(door.text.includes(`lang="${code}"`), code);
   }
   assert.ok(!door.text.includes('<script'));
+  // A tab that ended up here goes back in by itself once the address with the secret was opened.
+  assert.equal(door.text.match(/<a href="\/">/g)?.length, CODES.length);
   assert.ok(!door.text.includes(secret()) && !door.text.includes(game.token));
 });
 

@@ -81,6 +81,9 @@ for (const line of log.split('\n')) {
   else inspect(line, `history ${commit} ${file || '(message)'}`, VENDOR.test(file));
 }
 
+// The words of a tag are public too.
+for (const line of git('for-each-ref', 'refs/tags', '--format=%(refname) %(taggername) %(taggeremail)%0a%(contents)').split('\n')) inspect(line, 'a tag', false);
+
 if (hits.size) {
   console.error([...hits].join('\n'));
   console.error(`${hits.size} problem(s) found.`);

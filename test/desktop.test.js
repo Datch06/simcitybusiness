@@ -104,7 +104,7 @@ function play(t, script, { locale = 'en', data = tempDir(t) } = {}) {
   const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(hooks)}`)});`;
   const run = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(register)}`, path.join(ROOT, 'scripts/play-desktop.js'), script], {
     encoding: 'utf8', timeout: 30000,
-    env: { ...process.env, [`${SLUG.toUpperCase().replaceAll('-', '_')}_DATA`]: data, STAND_IN_LOCALE: locale },
+    env: { ...process.env, ANTHROPIC_API_KEY: 'stand-in', [`${SLUG.toUpperCase().replaceAll('-', '_')}_DATA`]: data, STAND_IN_LOCALE: locale },
   });
   const said = run.stdout.split('\n').find((line) => line.startsWith('SEEN '));
   assert.ok(said, `${run.stderr}\n${run.stdout}`);
@@ -116,6 +116,8 @@ test('the window is closed to the computer, and opens the web in the browser onl
   assert.deepEqual(seen.web, { sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false });
   assert.match(seen.loaded, /^http:\/\/127\.0\.0\.1:\d+\/enter\/[0-9a-f]{64}$/);
   assert.deepEqual(seen.outside, ['https://example.org/a']);
+  // The browser starts without the API key of the environment, and the app still has it afterwards.
+  assert.deepEqual(seen.key, { given: [false, false], after: 'stand-in' });
   // Nothing was opened before the player asked, and the entry opens the page of the releases.
   assert.equal(seen.atStart, 0);
   assert.deepEqual(seen.looked, [`${REPOSITORY}/releases`]);

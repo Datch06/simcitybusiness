@@ -1,7 +1,7 @@
 // What desktop/main.js takes from Electron, noting what it is asked. Read by test/desktop.test.js only.
 import { EventEmitter } from 'node:events';
 
-export const seen = { outside: [], errors: [], exit: null, windows: [], menu: null, permission: null };
+export const seen = { outside: [], given: [], errors: [], exit: null, windows: [], menu: null, permission: null };
 
 class Contents extends EventEmitter {
   setWindowOpenHandler(handler) { this.opener = handler; }
@@ -49,5 +49,5 @@ export const Menu = {
   setApplicationMenu: (menu) => { seen.menu = menu; },
 };
 export const dialog = { showErrorBox: (title, text) => seen.errors.push({ title, text }) };
-export const shell = { openExternal: async (url) => { seen.outside.push(url); } };
+export const shell = { openExternal: async (url) => { seen.outside.push(url); seen.given.push('ANTHROPIC_API_KEY' in process.env); } };
 export const session = { defaultSession: { setPermissionRequestHandler: (handler) => { seen.permission = handler; } } };

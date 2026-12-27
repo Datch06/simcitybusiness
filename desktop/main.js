@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP_NAME, DEFAULT_PORT, dataDir } from '../src/config.js';
 import { prepareDemo } from '../src/demo-setup.js';
+import { KEY_ENV } from '../src/engines/api/key.js';
 import { startGame } from '../src/game.js';
 import { DEMO_DIR } from '../src/key-command.js';
 import { startTrouble } from '../src/start-trouble.js';
@@ -17,8 +18,12 @@ let window = null;
 let locale = 'en';
 
 // Only the pages of the web, in the browser of the player. Never a file, never another program.
+// That browser starts with our environment: an API key set there is put away until it has started.
 function outside(url) {
-  if (/^https:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+  if (!/^https:\/\//i.test(url)) return;
+  const key = process.env[KEY_ENV];
+  delete process.env[KEY_ENV];
+  shell.openExternal(url).catch(() => {}).finally(() => { if (key !== undefined) process.env[KEY_ENV] = key; });
 }
 
 function openWindow() {

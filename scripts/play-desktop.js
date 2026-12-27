@@ -32,9 +32,12 @@ if (scene === 'window') {
   const answered = [...seen.outside];
   seen.menu.template.flatMap((entry) => entry.submenu).find((item) => item.click).click();
   const looked = seen.outside.slice(answered.length);
+  // Two turns of the clock: the key is put back once the browser has started.
+  await new Promise((resolve) => { setTimeout(resolve, 20); });
+  const key = { given: seen.given, after: process.env.ANTHROPIC_API_KEY };
   app.quit();
   await ended;
-  tell({ atStart, looked, web: window.options.webPreferences, loaded: window.url, outside: answered, moved, permissions, menu, lock: fs.existsSync(path.join(dataDir(), DEMO_DIR, 'lock')) });
+  tell({ atStart, looked, key, web: window.options.webPreferences, loaded: window.url, outside: answered, moved, permissions, menu, lock: fs.existsSync(path.join(dataDir(), DEMO_DIR, 'lock')) });
 } else if (scene === 'twice') {
   app.emit('second-instance');
   tell({ windows: seen.windows.length, restored: window.restored, focused: window.focused });

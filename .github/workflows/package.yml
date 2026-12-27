@@ -51,8 +51,7 @@ jobs:
           Expand-Archive -Path (Resolve-Path dist-package/*.zip) -DestinationPath $there
           $folder = (Get-ChildItem $there -Directory)[0].FullName
           node scripts/check-package.js $folder
-      # To be pinned to a commit, like the two above.
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.system }}
           path: |

@@ -1,7 +1,7 @@
 # The program with its own window
 
 For Mac, Windows and Linux: the official Electron with the app inside. Nothing else to install, no terminal.
-It is not published yet.
+The files of each version are on the page of the releases.
 
 ## Make it
 
@@ -124,8 +124,8 @@ and say what to do, gives the right as told and starts it, then removes the pack
 still there. The ARM files are made there and never started. No menu, dock or file manager is looked at: the virtual
 screen has none.
 
-Nothing is signed for Linux. The `Maintainer` of the package is a stand-in address ending in `.invalid`, to be replaced
-before publishing.
+Nothing is signed for Linux. The `Maintainer` of the package is a stand-in address ending in `.invalid`: write
+to us through the issues of the repository.
 
 ## Sign it
 

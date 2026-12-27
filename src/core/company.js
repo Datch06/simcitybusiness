@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import { missionDir } from './delivery.js';
 import { GameError } from './errors.js';
 import { openStore } from './store.js';
 import { replay, replayWhatHolds, apply } from './reducer.js';
@@ -60,8 +62,13 @@ export function openCompany({ dir, now = () => new Date(), folders, market, phon
     },
     // Whether a key exists is all the page ever learns about it.
     view: () => ({ ...publicState(state, now(), activities, searchers()), apiKeyPresent: hasKey(dir), disk, repaired, ...(folders && { folders: folders.shown() }), ...(market && { market: true }), ...(phone && { phone: true }) }),
-    // The event number only grows, so an id is never given twice.
-    newId: (prefix) => `${prefix}${ID_BASE + state.seq + 1}`,
+    // The event number only grows, so an id is never given twice. A mission also has a folder: after an older copy
+    // of the journal is put back, its number skips those that are taken, by a job or by a folder.
+    newId(prefix) {
+      let n = ID_BASE + state.seq + 1;
+      if (prefix === 'm') while (state.missions.some((m) => m.id === `m${n}`) || fs.existsSync(missionDir(dir, `m${n}`))) n += 1;
+      return `${prefix}${n}`;
+    },
     emit(type, data) {
       if (closed) return null;
       const time = now();

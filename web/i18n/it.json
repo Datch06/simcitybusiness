@@ -602,6 +602,7 @@
   "key.replace.paste": "Questa chiave non funziona. Aggiungila di nuovo: incollala qui.",
   "settings.chiefReviews": "I responsabili leggono ogni lavoro prima di te",
   "settings.chiefReviewsHint": "Nel lavoro vero, aggiunge un po’ al costo di un incarico.",
+  "settings.privacy": "Informativa sulla privacy",
   "spend.missionUnsure": "Costo di questo incarico: circa {amount}. Fino a {unsure} riguardano una richiesta interrotta: il costo reale può essere più basso.",
   "disk_full.title": "Il disco di questo computer è pieno",
   "disk_full.text": "Niente di ciò che avevi è perso. La squadra aspetta. Libera spazio e il lavoro riparte da solo.",

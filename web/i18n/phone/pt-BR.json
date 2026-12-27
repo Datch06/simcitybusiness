@@ -76,5 +76,6 @@
   "phone.pasteLink": "Conectar",
   "phone.ask": "Conectar este telefone ao computador que mostrou este código? Só se for o seu.",
   "phone.home": "Voltar à primeira tela",
-  "phone.notKept": "Seu telefone se recusa a guardar esta ligação: você terá que refazê-la na próxima vez que abrir o aplicativo."
+  "phone.notKept": "Seu telefone se recusa a guardar esta ligação: você terá que refazê-la na próxima vez que abrir o aplicativo.",
+  "phone.privacy": "Privacidade"
 }

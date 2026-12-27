@@ -602,6 +602,7 @@
   "key.replace.paste": "Esta clave no funciona. Vuelve a añadirla: pégala aquí.",
   "settings.chiefReviews": "Los responsables leen cada trabajo antes que tú",
   "settings.chiefReviewsHint": "En trabajo real, esto añade un poco al coste de cada encargo.",
+  "settings.privacy": "Privacidad",
   "spend.missionUnsure": "Coste de este encargo: unos {amount}. Hasta {unsure} son de una petición que se cortó: el coste real puede ser menor.",
   "disk_full.title": "El disco de este ordenador está lleno",
   "disk_full.text": "No se ha perdido nada de lo que tenías. El equipo espera. Libera espacio y el trabajo seguirá solo.",

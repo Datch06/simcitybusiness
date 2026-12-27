@@ -76,5 +76,6 @@
   "phone.pasteLink": "Verbinden",
   "phone.ask": "Dieses Telefon mit dem Computer verbinden, der diesen Code gezeigt hat? Nur, wenn es deiner ist.",
   "phone.home": "Zurück zum ersten Bildschirm",
-  "phone.notKept": "Dein Telefon will diese Verbindung nicht speichern: Beim nächsten Öffnen der App musst du sie neu herstellen."
+  "phone.notKept": "Dein Telefon will diese Verbindung nicht speichern: Beim nächsten Öffnen der App musst du sie neu herstellen.",
+  "phone.privacy": "Datenschutz"
 }

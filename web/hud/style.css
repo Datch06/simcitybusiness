@@ -47,6 +47,7 @@ button:disabled { cursor: default; opacity: .5; }
 .primary { background: var(--primary); color: var(--on-primary); }
 .soft { border-color: var(--line); background: var(--card); }
 .link { background: none; color: var(--link); padding: 6px 8px; min-height: 34px; text-decoration: underline; text-underline-offset: 3px; }
+a.link { display: inline-flex; align-items: center; }
 .icon { padding: 8px; background: var(--card); border-color: var(--line); }
 .approve { background: var(--ok); color: var(--on-ok); }
 .fix { background: var(--warn); color: var(--on-warn); }

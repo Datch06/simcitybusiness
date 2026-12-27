@@ -7,7 +7,7 @@ import { h, swap } from '../web/hud/dom.js';
 import { enclosedDrawing, enclosedPage } from '../web/hud/enclose.js';
 import { addTexts, setLocale, t } from '../web/hud/i18n.js';
 import { inline, parseCsv, parseMarkdown, roomFor } from '../web/hud/text.js';
-import { languageOfSystem } from '../web/languages.js';
+import { languageOfSystem, privacyPage } from '../web/languages.js';
 
 const LOOK_MS = 8000;
 const PARTS = 4000;
@@ -93,10 +93,13 @@ function show(name, ...content) {
   window.scrollTo(0, 0);
 }
 
+// The privacy page of the site, in the browser of the phone.
+const privacy = () => h('a', { class: 'quiet', 'data-f': 'privacy', href: privacyPage(language), target: '_blank', rel: 'noopener noreferrer', text: t('phone.privacy') });
+
 const unlinked = (text) => {
   clearTimeout(timer);
   state = null;
-  show('start', h('div', { class: 'box' }, h('p', { text: t(vault ? 'phone.appIntro' : 'phone.intro') })), vault && [pasteForm(), firstScreen()]);
+  show('start', h('div', { class: 'box' }, h('p', { text: t(vault ? 'phone.appIntro' : 'phone.intro') })), vault && [pasteForm(), firstScreen()], privacy());
   if (text) say(text, true);
 };
 
@@ -244,7 +247,7 @@ function twice(label, sure, kind, key, run) {
 const foot = () => h('div', { class: 'list' },
   h('button', { type: 'button', class: 'quiet', 'data-f': 'refresh', text: t('phone.refresh'), onclick: () => { state = null; refresh(); } }),
   twice(t('phone.unlink'), t('phone.unlinkSure'), 'quiet', 'unlink', () => { phone.forget(); unlinked(); say(''); }),
-  vault && firstScreen());
+  vault && firstScreen(), privacy());
 
 async function bytesOf(delivery, file) {
   const out = new Uint8Array(file.bytes);

@@ -602,6 +602,7 @@
   "key.replace.paste": "This key does not work. Add it again: paste it here.",
   "settings.chiefReviews": "Leads read each piece before you",
   "settings.chiefReviewsHint": "In real work, this adds a little to the cost of a job.",
+  "settings.privacy": "Privacy",
   "spend.missionUnsure": "Cost of this job: about {amount}. Up to {unsure} of it is for a request that was cut: the real cost may be lower.",
   "disk_full.title": "The disk of this computer is full",
   "disk_full.text": "Nothing you had is lost. The team waits. Free some space, and the work goes on by itself.",

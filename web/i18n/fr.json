@@ -602,6 +602,7 @@
   "key.replace.paste": "Cette clé ne marche pas. Ajoute-la à nouveau : colle-la ici.",
   "settings.chiefReviews": "Les chefs relisent chaque travail avant toi",
   "settings.chiefReviewsHint": "En vrai travail, ça ajoute un petit peu au coût d’une mission.",
+  "settings.privacy": "Confidentialité",
   "spend.missionUnsure": "Coût de cette mission : environ {amount}. Jusqu’à {unsure} viennent d’une demande coupée en route : le vrai coût est peut-être plus bas.",
   "disk_full.title": "Le disque de cet ordinateur est plein",
   "disk_full.text": "Rien de ce que tu avais n’est perdu. L’équipe attend. Libère de la place, et le travail reprend tout seul.",

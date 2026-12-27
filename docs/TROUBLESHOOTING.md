@@ -24,8 +24,6 @@ Find what you see, then do what is written under it. If nothing here helps, open
 
 **"Extract the whole ZIP first".** You started a file from inside the ZIP. Right-click the ZIP, choose **Extract All**, then start the file in the new folder.
 
-**An update says "Setup was unable to automatically close all applications".** <!-- name -->SimCityBusiness<!-- /name --> is still open. Close its window with the cross, then choose **Try again**. Do not choose to ignore the error. Your company is kept.
-
 **Files are missing, or the start file is not there.** The folder is too deep for Windows, which can leave files out without saying so. Delete that copy and extract the ZIP again in **Downloads**.
 
 **"Cannot find module" with the start file.** Rename the folders that have a `%` in their name, or move the folder to **Downloads**.

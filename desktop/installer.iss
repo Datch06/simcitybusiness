@@ -22,7 +22,8 @@ ArchitecturesInstallIn64BitMode={#Kind}
 MinVersion=10.0
 Compression=lzma2/max
 SolidCompression=yes
-CloseApplications=yes
+; A program left open does not close when the installer asks: it is closed, or the update stops on an error.
+CloseApplications=force
 SetupIconFile=icon.ico
 #ifdef Sign
 ; Given by scripts/desktop.js when there is a certificate: the installer and what removes the game are signed.

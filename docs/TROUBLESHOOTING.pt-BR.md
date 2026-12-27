@@ -24,8 +24,6 @@ Procure o que aparece para você e faça o que está escrito embaixo. Se nada re
 
 **“Primeiro extraia o ZIP inteiro”.** Você abriu um arquivo de dentro do ZIP. Clique no ZIP com o botão direito, escolha **Extrair Tudo** e abra o arquivo na pasta nova.
 
-**A atualização diz que não conseguiu fechar todos os aplicativos.** O <!-- name -->SimCityBusiness<!-- /name --> ainda está aberto. Feche a janela dele no X e escolha tentar de novo. Não ignore o erro. A sua empresa fica guardada.
-
 **Faltam arquivos, ou o arquivo de início não está lá.** A pasta está funda demais para o Windows, que pode deixar arquivos de fora sem avisar. Apague essa cópia e extraia o ZIP de novo em **Downloads**.
 
 **“Cannot find module” com o arquivo de início.** Renomeie as pastas que têm `%` no nome, ou mova a pasta para **Downloads**.

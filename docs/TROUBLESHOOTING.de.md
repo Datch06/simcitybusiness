@@ -24,8 +24,6 @@ Such, was du siehst, und mach, was darunter steht. Hilft nichts davon, eröffne 
 
 **„Entpacke zuerst das ganze ZIP“.** Du hast eine Datei aus dem ZIP heraus gestartet. Rechtsklick auf das ZIP, **Alle extrahieren** wählen und dann die Datei im neuen Ordner starten.
 
-**Das Update meldet, dass es nicht alle Anwendungen schließen konnte.** <!-- name -->SimCityBusiness<!-- /name --> ist noch offen. Schließ das Fenster mit dem Kreuz und lass es dann noch einmal versuchen. Ignoriere den Fehler nicht. Deine Firma bleibt erhalten.
-
 **Es fehlen Dateien, oder die Startdatei ist nicht da.** Der Ordner liegt zu tief für Windows, das dann Dateien auslassen kann, ohne es zu sagen. Lösch diese Kopie und entpacke das ZIP noch einmal unter **Downloads**.
 
 **„Cannot find module“ mit der Startdatei.** Benenne die Ordner um, die ein `%` im Namen haben, oder verschieb den Ordner nach **Downloads**.

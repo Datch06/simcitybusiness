@@ -252,3 +252,8 @@ test('a word too long for the card is broken, not scrolled to', () => {
 test('a very long request is read in its own box, and leaves the piece its place', () => {
   assert.match(sheet(), /\.asked \{[^}]*max-height: 30vh; overflow: auto;/);
 });
+
+test('on a phone, the jobs not started leave the room to the piece that is read', () => {
+  const narrow = sheet().slice(sheet().indexOf('@media (max-width: 700px)'));
+  assert.match(narrow, /body\[data-card="delivery"\] \.held \{ display: none; \}/);
+});

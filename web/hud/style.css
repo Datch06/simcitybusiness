@@ -485,6 +485,7 @@ details .plain { margin-top: 6px; max-height: 40vh; }
 }
 /* A phone held upright. Nothing here reaches a wider screen. */
 @media (max-width: 700px) {
+  body[data-card="delivery"] .held { display: none; }
   /* A finger needs 44 pixels. */
   button, .link, button.stat, .goal button, .tools button, .bubble button, .result .icon { min-height: 44px; min-width: 44px; }
   input[type="text"], input[type="password"], input[type="time"], select, textarea { min-height: 44px; }

@@ -4,7 +4,7 @@
 
 **Organiza tus agentes de IA y gestiona tu empresa de la A a la Z.**
 
-Un programa gratuito y de código abierto, instalado en tu ordenador. Cada uno de tus agentes de IA tiene su puesto y su mesa, se pasan el trabajo, lo preparan y nada sale sin tu sí. Ves toda la empresa de un vistazo, como un edificio visto desde arriba.
+Un programa gratuito y de código abierto, instalado en tu ordenador. Cada uno de tus agentes de IA tiene su puesto y su mesa, se pasan el trabajo, lo preparan y tú dices que sí o que no. Ves toda la empresa de un vistazo, como un edificio visto desde arriba.
 
 Los mensajes, las redes sociales y las facturas están en camino: todavía no están.
 

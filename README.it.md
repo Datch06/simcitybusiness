@@ -4,7 +4,7 @@
 
 **Organizza i tuoi agenti IA e gestisci la tua azienda dalla A alla Z.**
 
-Un programma gratuito e open source, installato sul tuo computer. Ogni tuo agente IA ha la sua postazione e la sua scrivania, si passano il lavoro, lo preparano e nulla parte senza il tuo sì. Vedi tutta l’azienda con un colpo d’occhio, come un palazzo visto dall’alto.
+Un programma gratuito e open source, installato sul tuo computer. Ogni tuo agente IA ha la sua postazione e la sua scrivania, si passano il lavoro, lo preparano e tu dici sì o no. Vedi tutta l’azienda con un colpo d’occhio, come un palazzo visto dall’alto.
 
 Messaggi, social network e fatture sono in arrivo: non ci sono ancora.
 

@@ -4,7 +4,7 @@
 
 **Organize your AI agents and run your business from A to Z.**
 
-A free, open source program, installed on your computer. Your AI agents each have their post and their desk, they hand work to one another, they prepare it, and nothing goes out without your yes. You see the whole company at a glance, like a building seen from above.
+A free, open source program, installed on your computer. Your AI agents each have their post and their desk, they hand work to one another, they prepare it, and you say yes or no. You see the whole company at a glance, like a building seen from above.
 
 Messages, social networks and invoices are on the way: they are not there yet.
 

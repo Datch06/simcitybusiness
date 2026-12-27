@@ -94,7 +94,7 @@ async function onWindows() {
   const left = path.join(home, 'resources', 'app', 'from-an-older-version.txt');
   fs.writeFileSync(left, '');
   install('installer-again.txt');
-  check('nothing of the older game is left', !fs.existsSync(left));
+  check('nothing of the older app is left', !fs.existsSync(left));
   await playOnce();
   kept(before);
   shut(program);
@@ -325,7 +325,7 @@ try {
   if (!process.env.CI) throw new Error('This installs and opens windows: it runs on the machines of GitHub only.');
   fs.mkdirSync(pictures, { recursive: true });
   await (windows ? onWindows() : linux ? onLinux() : onMac());
-  check('the company of the player is still there', fs.existsSync(company));
+  check('the company of the person is still there', fs.existsSync(company));
 } catch (error) {
   try { picture('when-it-failed'); } catch { /* the reason is said below */ }
   console.error(error.message);

@@ -4,7 +4,7 @@
 
 **Organisiere deine KI-Agenten und führe dein Unternehmen von A bis Z.**
 
-Eine kostenlose Open-Source-Software, auf deinem Computer installiert. Jeder deiner KI-Agenten hat seinen Platz und seinen Schreibtisch, sie geben die Arbeit weiter, bereiten sie vor, und nichts geht ohne dein Ja hinaus. Du siehst die ganze Firma auf einen Blick, wie ein Gebäude von oben.
+Eine kostenlose Open-Source-Software, auf deinem Computer installiert. Jeder deiner KI-Agenten hat seinen Platz und seinen Schreibtisch, sie geben die Arbeit weiter, bereiten sie vor, und du sagst Ja oder Nein. Du siehst die ganze Firma auf einen Blick, wie ein Gebäude von oben.
 
 Nachrichten, soziale Netzwerke und Rechnungen sind unterwegs: Es gibt sie noch nicht.
 

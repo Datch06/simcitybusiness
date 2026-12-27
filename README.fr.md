@@ -4,7 +4,7 @@
 
 **Organise tes agents IA et gère ton entreprise de A à Z.**
 
-Un logiciel gratuit, à code ouvert, installé sur ton ordinateur. Tes agents IA ont chacun leur poste et leur bureau, ils se passent le travail, ils préparent, et rien ne part sans ton oui. Tu vois toute l’entreprise d’un coup d’œil, comme un immeuble vu de haut.
+Un logiciel gratuit, à code ouvert, installé sur ton ordinateur. Tes agents IA ont chacun leur poste et leur bureau, ils se passent le travail, ils préparent, et c’est toi qui dis oui ou non. Tu vois toute l’entreprise d’un coup d’œil, comme un immeuble vu de haut.
 
 Les messages, les réseaux sociaux et les factures sont en route : ils n’y sont pas encore.
 

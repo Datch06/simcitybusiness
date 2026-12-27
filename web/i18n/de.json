@@ -38,6 +38,7 @@
   "back": "← Zurück zum Schreibtisch",
   "piece.loading": "Wird geöffnet…",
   "piece.unreadable": "Diese Datei kann hier nicht angezeigt werden.",
+  "piece.empty": "Diese Datei ist leer.",
   "piece.missing": "Diese Datei lässt sich nicht öffnen.",
   "piece.before": "Fassung davor:",
   "piece.changed": "Diese Datei wurde seit der Abgabe geändert. Beim Freigeben bekommst du die neue Version zu sehen.",

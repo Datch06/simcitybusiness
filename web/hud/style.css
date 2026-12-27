@@ -139,7 +139,7 @@ button.stat.empty { background: var(--note); }
 .card { flex: 0 1 auto; max-height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; animation: arrive .35s ease-out; }
 .card.delivery { flex: 1; }
 .card { position: relative; }
-.asked { background: var(--note); border-radius: 12px; padding: 8px 12px; }
+.asked { background: var(--note); border-radius: 12px; padding: 8px 12px; max-height: 30vh; overflow: auto; }
 /* The first line is the title of the job, the details follow: as the player typed them. */
 .asked span { white-space: pre-line; }
 .card::after { content: attr(data-stamp); position: absolute; left: 50%; top: 42%; padding: 6px 22px; border: 6px solid var(--ok); border-radius: 14px; color: var(--ok); background: var(--card); font-size: 40px; font-weight: 900; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-9deg); }
@@ -155,6 +155,7 @@ button.stat.empty { background: var(--note); }
 .who .name span { color: var(--muted); }
 .card .body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 2px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
 .card .body > * { flex: none; }
+.card .body > p { overflow-wrap: anywhere; }
 .card .body > .tochecks { align-self: flex-start; padding-inline: 0; }
 .card footer { border-top: 2px solid var(--line); padding: 10px 16px 12px; background: var(--paper); }
 .ask { font-size: 22px; font-weight: 800; line-height: 1.25; }
@@ -171,7 +172,7 @@ button.stat.empty { background: var(--note); }
 .check span { display: grid; }
 .check small { color: var(--muted); }
 .stakes { font-size: 13.5px; margin-bottom: 9px; }
-/* The two others take the room of their words, so that they stay on one line; approving takes the rest. */
+/* Approving takes what the two others leave. */
 .decide { display: grid; grid-template-columns: minmax(min-content, 1fr) auto auto; gap: 8px; }
 .decide button { min-height: 50px; font-size: 16px; padding-inline: 12px; }
 .fixform { display: grid; gap: 7px; }
@@ -484,6 +485,7 @@ details .plain { margin-top: 6px; max-height: 40vh; }
 }
 /* A phone held upright. Nothing here reaches a wider screen. */
 @media (max-width: 700px) {
+  body[data-card="delivery"] .held { display: none; }
   /* A finger needs 44 pixels. */
   button, .link, button.stat, .goal button, .tools button, .bubble button, .result .icon { min-height: 44px; min-width: 44px; }
   input[type="text"], input[type="password"], input[type="time"], select, textarea { min-height: 44px; }

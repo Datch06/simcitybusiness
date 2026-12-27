@@ -242,3 +242,50 @@ test('a chief who could not read the piece says so before it, any other word of 
   assert.deepEqual(names('skipped', ['the date']), ['muted', 'advice', 'link tochecks', 'piece', 'checks', 'muted']);
   assert.deepEqual(names('skipped'), ['muted', 'advice', 'piece', 'checks', 'muted']);
 });
+
+const sheet = () => fs.readFileSync(new URL('../web/hud/style.css', import.meta.url), 'utf8');
+
+test('a word too long for the card is broken, not scrolled to', () => {
+  assert.match(sheet(), /\.card \.body > p \{ overflow-wrap: anywhere; \}/);
+});
+
+test('a very long request is read in its own box, and leaves the piece its place', () => {
+  assert.match(sheet(), /\.asked \{[^}]*max-height: 30vh; overflow: auto;/);
+});
+
+test('on a phone, the jobs not started leave the room to the piece that is read', () => {
+  const narrow = sheet().slice(sheet().indexOf('@media (max-width: 700px)'));
+  assert.match(narrow, /body\[data-card="delivery"\] \.held \{ display: none; \}/);
+});
+
+test('an empty file says so instead of showing a blank box', async (t) => {
+  fakePage(t, { 'a.md': '' });
+  const { createPiece } = await import('../web/hud/piece.js');
+  const piece = createPiece({ id: 'd1', seal: 'x', files: [{ path: 'a.md', kind: 'markdown', sha256: createHash('sha256').update('').digest('hex') }] });
+  assert.equal(await piece.ready, true);
+  assert.ok(piece.el.find('p').some((p) => p.textContent === 'piece.empty'));
+  piece.dispose();
+});
+
+test('the button of the version sent back says that it saves it', async (t) => {
+  fakePage(t, {});
+  const { earlierFiles } = await import('../web/hud/piece.js');
+  const [button] = earlierFiles({ id: 'd1', files: [{ path: 'quote.md', kind: 'markdown' }] }).find('button');
+  assert.equal(button.attributes['aria-label'], 'piece.save: piece.before quote.md');
+});
+
+test('Escape takes back "fix" and "drop", and keeps what was being written', async (t) => {
+  fakePage(t, {});
+  const { deliveryCard } = await import('../web/hud/queue.js');
+  const piece = { el: document.createElement('div'), ready: Promise.resolve(true) };
+  const foot = deliveryCard({ settings: { engine: 'api' }, deliveries: [] }, {
+    mission: { title: 'A poster', brief: '', engine: 'api' }, data: { id: 'd1', missionId: 'm1', version: 1, summary: 'Done.' },
+  }, {}, piece, () => {})[1];
+  const drop = () => foot.find('button').find((b) => b.attributes['data-f'] === 'drop');
+  const sure = () => foot.find('button').some((b) => b.attributes['data-f'] === 'sure');
+  drop().on.click();
+  assert.equal(sure(), true);
+  foot.on.keydown({ key: 'Escape', stopPropagation() {} });
+  assert.equal(sure(), false);
+  assert.ok(drop());
+});

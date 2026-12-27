@@ -64,6 +64,7 @@ function shutIn(name, page) {
 }
 
 function view(file, bytes, urls, room) {
+  if (!bytes.byteLength) return h('p', { class: 'muted', text: t('piece.empty') });
   const extension = file.path.split('.').pop().toLowerCase();
   if (extension === 'svg') return shutIn(file.path, enclosedDrawing(new Uint8Array(bytes)));
   if (file.kind === 'image') {
@@ -95,7 +96,7 @@ export function earlierFiles(delivery) {
   if (!delivery) return null;
   const said = h('span', { class: 'warning', role: 'alert' });
   return h('p', { class: 'muted' }, t('piece.before'), ...delivery.files.flatMap((file, i) => [' ', h('button', {
-    type: 'button', class: 'link', 'data-f': `before${i}`, text: nameOf(file),
+    type: 'button', class: 'link', 'data-f': `before${i}`, 'aria-label': `${t('piece.save')}: ${t('piece.before')} ${nameOf(file)}`, text: nameOf(file),
     onclick: async () => {
       said.textContent = '';
       try {
@@ -114,7 +115,7 @@ export function createPiece(delivery, { approved = false } = {}) {
   const files = [...delivery.files].sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9));
   const room = () => roomFor(Math.min(PARTS, Math.floor(PARTS_IN_ALL / files.length)));
 
-  // The name of a file, and the way to keep it: read again when it is asked for, so a piece that is not drawn can be saved too.
+  // Read again when asked for, so a piece that is not drawn can be saved too.
   function head(file) {
     const button = h('button', {
       type: 'button', class: 'link', 'data-f': `save${files.indexOf(file)}`, 'aria-label': `${t('piece.save')}: ${file.path}`, text: t('piece.save'),

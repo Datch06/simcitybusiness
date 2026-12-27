@@ -57,9 +57,8 @@ function questionCard(entry, actions) {
   ];
 }
 
-// What the chief said after reading it, and what the employee could not settle alone. Both come after the
-// piece: one line before it says how many points there are, and leads to them. A chief who could not read
-// it warns the player, who has to know that before reading.
+// The chief's word and the points to check come after the piece, with a line before it that leads to them.
+// A chief who could not read it is said before.
 function reading(state, { mission, data: d }) {
   if (mission?.engine !== 'api') {
     return { before: h('p', { class: 'advice', text: t('delivery.simulated') }) };
@@ -85,7 +84,15 @@ function reading(state, { mission, data: d }) {
 export function deliveryCard(state, entry, actions, piece, stamp) {
   const d = entry.data;
   const note = previousNote(state, d);
-  const foot = h('footer', {});
+  let asked = 'main';
+  const foot = h('footer', {
+    // Escape does what Cancel does, as long as nothing is written.
+    onkeydown: (e) => {
+      if (e.key !== 'Escape' || asked === 'main' || foot.querySelector('textarea')?.value) return;
+      e.stopPropagation();
+      cancel(asked);
+    },
+  });
   let busy = false;
   let readable = false;
 
@@ -103,6 +110,7 @@ export function deliveryCard(state, entry, actions, piece, stamp) {
     toControl(mode, foot);
   };
   const show = (mode) => {
+    asked = mode;
     if (mode === 'fix') {
       const word = h('textarea', { rows: 3, maxlength: 2000, id: 'word', 'data-f': 'word', placeholder: t('fix.hint') });
       const back = h('button', { type: 'submit', class: 'fix', disabled: true, 'data-f': 'sendBack', text: t('fix.send') });

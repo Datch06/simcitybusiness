@@ -38,6 +38,7 @@
   "back": "← Torna alla mia scrivania",
   "piece.loading": "Apertura…",
   "piece.unreadable": "Questo file non si può mostrare qui.",
+  "piece.empty": "Questo file è vuoto.",
   "piece.missing": "Impossibile aprire questo file.",
   "piece.before": "Versione precedente:",
   "piece.changed": "Questo file è cambiato da quando è stato consegnato. Se approvi, ti verrà mostrata la nuova versione.",

@@ -30,7 +30,7 @@ if (scene === 'window') {
   }
   const menu = seen.menu.template.flatMap((entry) => (entry.submenu ?? []).map((item) => item.label)).filter(Boolean);
   const answered = [...seen.outside];
-  seen.menu.template.flatMap((entry) => entry.submenu).find((item) => item.click).click();
+  seen.menu.template.flatMap((entry) => entry.submenu).find((item) => item.click)?.click();
   const looked = seen.outside.slice(answered.length);
   // Two turns of the clock: the key is put back once the browser has started.
   await new Promise((resolve) => { setTimeout(resolve, 20); });

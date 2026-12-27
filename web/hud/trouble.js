@@ -26,7 +26,10 @@ export function troubleCard(state, entry, actions) {
   const { error } = mission;
   const foot = h('footer', {});
   const more = error === 'budget_mission' ? moreMoney(mission, state.settings) : 0;
-  const canGoOn = !REWORD_ONLY.includes(error) && !SETTINGS.includes(error);
+  // Its next step costs more than a whole day allows: only a higher limit lets it go on.
+  const overDay = error === 'over_day' && mission.needUsd > state.settings.dailyBudgetUsd;
+  const inSettings = SETTINGS.includes(error) || overDay;
+  const canGoOn = !REWORD_ONLY.includes(error) && !inSettings;
   let busy = false;
   const once = (task) => async () => {
     if (busy) return;
@@ -46,9 +49,9 @@ export function troubleCard(state, entry, actions) {
     }
     swap(foot, h('div', { class: 'row' },
       canGoOn && button('approve', 'goOn', more ? t('trouble.more', { amount: money(more) }) : t('trouble.goOn'), once(() => actions.retry(mission.id, more))),
-      SETTINGS.includes(error) && button('primary', 'settings', t('person.settings'), () => actions.openBook('settings')),
+      inSettings && button('primary', 'settings', t('person.settings'), () => actions.openBook('settings')),
       !GO_ON_ONLY.includes(error) && !SETTINGS.includes(error)
-        && button(canGoOn ? 'soft' : 'primary', 'reword', t('trouble.reword'), () => actions.reword(mission)),
+        && button(canGoOn || inSettings ? 'soft' : 'primary', 'reword', t('trouble.reword'), () => actions.reword(mission)),
       button('drop', 'drop', t('delivery.drop'), () => show(true))));
   };
   show(false);
@@ -56,6 +59,7 @@ export function troubleCard(state, entry, actions) {
   return [
     h('div', { class: 'body', tabindex: 0 },
       h('p', { class: 'ask', text: failureText(error) }),
+      overDay && h('p', { text: t('trouble.overDay', { need: money(mission.needUsd), amount: money(state.settings.dailyBudgetUsd) }) }),
       canGoOn && h('p', { class: 'advice', text: t(error === 'files_gone' ? 'trouble.again' : 'trouble.kept') }),
       mission.brief && h('p', { class: 'asked' }, h('b', { text: t('delivery.asked') }), ' ', h('span', { text: mission.brief })),
       costText(mission) && h('p', { class: 'muted', text: costText(mission) })),

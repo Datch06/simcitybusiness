@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { retryMission } from '../src/core/commands-missions.js';
 import { openCompany } from '../src/core/company.js';
 import { changeSettings, foundCompany } from '../src/core/commands-world.js';
 import { createServer } from '../src/server/http.js';
@@ -31,9 +32,15 @@ test('the mission and day budgets stop before a request that could exceed them',
   await fails(poor, 'budget_mission');
   assert.equal(poor.api.requests.length, 0);
   assert.ok(poor.mission().needUsd > 0.01, 'the page can say how much is missing');
+  // More than a whole day allows: no other day would do, so the job stops by itself instead of holding the team.
   const shut = await apiGame(t, [delivered()], { settings: { dailyBudgetUsd: 0.01 } });
-  await stops(shut, 'budget_day');
+  await fails(shut, 'over_day');
   assert.equal(shut.api.requests.length, 0);
+  assert.equal(shut.company.state.pause, null);
+  assert.ok(shut.mission().needUsd > 0.01);
+  retryMission(shut.company, shut.mission().id);
+  await shut.settled('failed');
+  assert.equal(shut.api.requests.length, 0, 'going on without a higher limit sends nothing');
   // Spending counts: a costly first answer leaves no room for the second request.
   const costly = reply([call('l1', 'list_files')], 'tool_use', { input_tokens: 90_000, output_tokens: 3000 });
   const game = await apiGame(t, [costly, delivered()]);

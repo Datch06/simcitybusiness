@@ -16,7 +16,7 @@ Zwei Dinge vorab. **Auf einem echten Windows-Computer hat es noch niemand benutz
 
 ## Wozu es dient
 
-Du gibst einen Auftrag, jemand aus dem Team übernimmt ihn, fragt nach, wenn etwas unklar ist, und bringt dir das Ergebnis. Du liest es und gibst es frei, lässt es korrigieren oder verwirfst es.
+Du gibst einen Auftrag, jemand aus dem Team übernimmt ihn, fragt nach, wenn etwas unklar ist, und bringt dir das Ergebnis. Du liest es, speicherst seine Dateien, wenn du willst, und gibst es frei, lässt es korrigieren oder verwirfst es. Was du freigibst, bleibt im Notizbuch, Seite Arbeiten.
 
 <!-- install -->
 ## In zwei Minuten starten

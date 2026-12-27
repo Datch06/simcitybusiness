@@ -16,7 +16,7 @@ Due cose da sapere prima di cominciare. **Nessuno l’ha ancora usato su un vero
 
 ## A che cosa serve
 
-Assegni un incarico, un collega della squadra se ne occupa, chiede quando qualcosa non è chiaro e ti porta il risultato. Lo leggi e lo approvi, lo fai correggere o lo scarti.
+Assegni un incarico, un collega della squadra se ne occupa, chiede quando qualcosa non è chiaro e ti porta il risultato. Lo leggi, ne salvi i file se vuoi, e lo approvi, lo fai correggere o lo scarti. Quello che approvi resta nel taccuino, alla pagina Lavori.
 
 <!-- install -->
 ## Avviare in due minuti

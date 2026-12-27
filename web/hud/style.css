@@ -250,8 +250,11 @@ body:is([data-card="delivery"], [data-card="question"], [data-card="trouble"]) .
 
 /* The piece */
 .piece { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-.file h3 { font-size: 13px; display: flex; gap: 8px; align-items: baseline; margin-bottom: 5px; }
-.file h3 small { font-weight: 500; color: var(--muted); }
+.filehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin-bottom: 3px; }
+.filehead h3, .drawer .filehead h3 { flex: 1 1 0; min-width: 0; margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.filehead h3 small { min-width: 0; font-weight: 500; color: var(--muted); overflow-wrap: anywhere; }
+.filehead .link { flex: none; padding-inline: 0; font-size: 14px; }
+.filehead .warning { flex: 1 0 100%; }
 .doc, .plain, .code, .sheet, .webpage, .picture { border: 2px solid var(--line); border-radius: 12px; }
 .doc { background: var(--paper); padding: 16px 18px; line-height: 1.55; display: grid; gap: 9px; overflow-wrap: anywhere; font-size: 15px; }
 .doc h3, .doc h4, .doc h5, .doc h6 { line-height: 1.25; }
@@ -285,7 +288,7 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--lin
 .trust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .trust meter { width: 130px; }
 .past h3 { font-size: 14px; margin-bottom: 4px; }
-.past li, .rules li, .shop li, .goals li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.past li, .rules li, .shop li, .goals li, .work li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
 .tag { border-radius: 20px; padding: 2px 9px; background: var(--bg); white-space: nowrap; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: none; }
 .tabs button { padding-inline: 12px; background: var(--bg); }
@@ -320,7 +323,8 @@ input[type="radio"], input[type="checkbox"] { width: 22px; height: 22px; accent-
 .command code { flex: 1 1 14em; min-width: 0; background: var(--bg); border-radius: 10px; padding: 10px 12px; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 .costs li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .costs small { white-space: nowrap; }
-.past li > span { display: grid; gap: 2px; min-width: 0; }
+.past li > span, .work li > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.past li .link, .result .told .link { justify-self: start; padding-inline: 0; }
 button.person.stuck small { color: var(--bad); white-space: normal; }
 
 input[type="color"] { padding: 4px; height: 44px; cursor: pointer; }

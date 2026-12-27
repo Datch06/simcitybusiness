@@ -636,6 +636,7 @@
   "trouble.more": "Añadir {amount} y seguir",
   "trouble.reword": "Cambiar la petición",
   "trouble.kept": "No se pierde nada: el trabajo sigue donde se quedó.",
+  "trouble.overDay": "Siguiente paso: hasta {need}. Tu límite por día: {amount}.",
   "trouble.again": "El trabajo empieza otra vez desde cero y se vuelve a pagar.",
   "trouble.dropSure": "Sí, descartarlo",
   "trouble.dropWarning": "Este encargo acaba aquí. Lo que ha costado queda gastado.",
@@ -655,6 +656,7 @@
   "rounds.why.real_work": "En pausa desde que empezaste el trabajo real. Ahora cada ejecución cuesta dinero: reanúdala si es lo que quieres.",
   "fail.budget_mission": "Este encargo ha llegado a su límite antes de terminar. Añádele dinero para seguir, o descártalo.",
   "fail.budget_day": "Se ha llegado al límite de hoy. El encargo espera a mañana o a un límite más alto.",
+  "fail.over_day": "El siguiente paso de este encargo podría costar más de lo que permites para un día entero. Sube el límite por día en los ajustes y sigue, o pide algo más pequeño.",
   "fail.no_answer": "La conexión se cortó antes de que llegara la respuesta entera. Aun así puede que se cobre. Puedes seguir con el encargo: se volverá a pedir.",
   "guide.title": "Accesos y útiles",
   "guide.about": "La persona de recepción lo repasa contigo, una pregunta cada vez.",
@@ -722,5 +724,14 @@
   "error.folder_denied": "Tu cuenta no tiene permiso para leer esta carpeta. Cambia sus permisos y compruébalo de nuevo.",
   "error.folder_denied_mac": "Tu Mac no deja que el programa lea esta carpeta. Permítelo en Ajustes del Sistema, Privacidad y seguridad, Archivos y carpetas, para el programa, o para la aplicación que lo abrió (Terminal, por ejemplo). Después compruébalo de nuevo.",
   "folders.openSettings": "Abrir los Ajustes",
-  "tab.market": "Mercado"
+  "tab.market": "Mercado",
+  "tab.work": "Trabajos",
+  "work.explain": "Todo lo que has aprobado, lo más reciente primero. Abre un trabajo para volver a leerlo o para guardar sus archivos.",
+  "work.empty": "Todavía no has aprobado nada. Lo que apruebes se guarda aquí.",
+  "work.open": "Abrir",
+  "work.back": "← Todos los trabajos",
+  "piece.save": "Guardar",
+  "piece.changedSince": "Este archivo ha cambiado desde que lo aprobaste.",
+  "piece.frozeSince": "La última vez, este trabajo bloqueó la página, así que no se muestra solo. Aun así puedes guardar sus archivos.",
+  "result.open": "Abrirlo o guardarlo"
 }

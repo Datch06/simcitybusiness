@@ -239,6 +239,11 @@ const actions = {
     $('desk').querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
     if (tab === 'settings') actions.sync();
   },
+  // Something approved, read again: from the box that says so, from the page of whoever did it, or from the book.
+  openWork(id) {
+    actions.openBook('work', { id });
+    toControl('workTitle', $('desk'));
+  },
   toast,
   compose() {
     show('queue');
@@ -285,7 +290,7 @@ function announce(before, after) {
     if (reward) scene?.celebrate(delivery.employeeId, reward);
     if (!kind) continue;
     const employee = after.employees.find((e) => e.id === delivery.employeeId);
-    ui.queue.tell({ kind, title: delivery.title, employee, room: after.rooms.find((r) => r.id === employee?.roomId), flaw, ...reward });
+    ui.queue.tell({ kind, id: delivery.decision === 'approve' && delivery.id, title: delivery.title, employee, room: after.rooms.find((r) => r.id === employee?.roomId), flaw, ...reward });
   }
   for (const mission of after.missions) {
     const old = before.missions.find((m) => m.id === mission.id);

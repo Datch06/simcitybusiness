@@ -254,7 +254,7 @@ export function createQueue(actions) {
           type: 'button', class: 'link bigger', 'data-f': 'full', onclick: () => setFull(!full),
           text: t(full ? 'piece.smaller' : 'piece.bigger'),
         }));
-      const key = entry ? `${entry.key}:${ctx.locale}:${entry.type === 'trouble' ? `${entry.mission.error}:${state.settings.missionBudgetUsd}` : ''}` : `quiet:${ctx.locale}:${JSON.stringify([
+      const key = entry ? `${entry.key}:${ctx.locale}:${entry.type === 'trouble' ? `${entry.mission.error}:${state.settings.missionBudgetUsd}:${state.settings.dailyBudgetUsd}` : ''}` : `quiet:${ctx.locale}:${JSON.stringify([
         state.employees.map((e) => [e.status, e.missionId]), state.missions.filter((m) => m.status === 'working').map((m) => m.costUsd), state.missions.filter((m) => m.status === 'failed').length, state.questions.filter((q) => !q.answer).length,
         ideas.key(state), wishes.key(state), state.settings.engine, state.energy.used >= state.energy.max, Boolean(lastVisit(state))])}`;
       if (key === shown) {

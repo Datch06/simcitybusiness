@@ -84,6 +84,7 @@ A reason is a short code. The page has one sentence for each, in every language,
 | No credit, or the limit set at Anthropic | `no_credit` | everything pauses until the user goes on |
 | The model is not open to this key | `model_unavailable` | everything pauses, and goes on when another model is chosen |
 | The limit of the day | `budget_day` | everything pauses until tomorrow, or until the limit is raised |
+| A step that may cost more than a whole day allows | `over_day` | that job stops alone and the others go on. The user raises the limit per day, or asks for something smaller |
 | No network, 502 to 529, 429 | `network` `overloaded` `rate_limited` | a few quick tries that respect `retry-after`, then a pause and new tries by itself after 30 s, 1, 2, 5, then every 15 minutes |
 | The limit of the job | `budget_mission` | the job stops. The user can add money: it goes on from there |
 | The line was cut after the request left | `no_answer` | the job stops, because trying again may cost twice. The user decides |

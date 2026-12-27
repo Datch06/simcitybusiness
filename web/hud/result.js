@@ -17,8 +17,8 @@ export function createResult(actions) {
     if (had) toDesk();
   };
 
-  // result: { kind: 'approved' | 'missed' | 'spotted' | 'arrived', title, employee, team, room, coins, xp, flaw }
-  function show({ kind, title, employee, team = [employee], room, coins, xp, flaw }) {
+  // result: { kind: 'approved' | 'missed' | 'spotted' | 'arrived', id, title, employee, team, room, coins, xp, flaw }
+  function show({ kind, id, title, employee, team = [employee], room, coins, xp, flaw }) {
     clearTimeout(timer);
     el.className = `result ${kind}`;
     el.replaceChildren(
@@ -31,7 +31,8 @@ export function createResult(actions) {
         flaw && h('p', { class: 'muted', text: t(`result.${kind}Next`, { name: employee?.name ?? '' }) }),
         coins > 0 && h('p', { class: 'gains' },
           h('span', {}, h('i', { class: 'coin', 'aria-hidden': 'true' }), t('result.coins', { coins })),
-          employee && h('span', { text: t('result.xp', { name: employee.name, xp }) }))),
+          employee && h('span', { text: t('result.xp', { name: employee.name, xp }) })),
+        id && h('button', { type: 'button', class: 'link', 'data-f': 'openWork', onclick: () => actions.openWork(id), text: t('result.open') })),
       h('button', { type: 'button', class: 'icon', 'aria-label': t('room.close'), onclick: close, text: '×' }));
     el.hidden = false;
     // A box that appears with its words in it is not always read: they are said apart.

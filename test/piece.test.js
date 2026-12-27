@@ -144,6 +144,57 @@ test('a finished piece: shut in, cut when it is too long, and never drawn twice 
   again.dispose();
 });
 
+test('every file of a piece can be saved as it is, drawn or not, and a change made since is told', async (t) => {
+  const files = { 'result.md': '# Done', 'data.bin': '\u0000\u0001', 'old/result.md': 'other' };
+  fakePage(t, files);
+  const saved = [];
+  let made = [];
+  t.mock.method(URL, 'createObjectURL', (blob) => `blob:${made.push(blob)}`);
+  t.mock.method(URL, 'revokeObjectURL', () => {});
+  const { createElement } = document;
+  document.createElement = (tag) => Object.assign(createElement(tag), {
+    click() { saved.push([this.attributes.download, made.at(-1)]); }, remove() { this.gone = true; } });
+  document.body = document.createElement('body');
+  const { createPiece } = await import('../web/hud/piece.js');
+  const kinds = { md: 'markdown', bin: 'other' };
+  const delivery = { id: 'd1', seal: 'one', files: Object.entries(files).map(([path, body]) => ({
+    path, kind: kinds[path.split('.')[1]], sha256: createHash('sha256').update(body).digest('hex') })) };
+  const buttons = (piece) => piece.el.find('button').filter((b) => b.attributes['data-f']?.startsWith('save'));
+  const texts = (piece) => piece.el.find('p').map((p) => p.textContent);
+
+  const piece = createPiece(delivery);
+  await piece.ready;
+  assert.equal(buttons(piece).length, 3, 'one for each file, readable here or not');
+  for (const button of buttons(piece)) await button.on.click();
+  assert.deepEqual(saved.map(([name]) => name), ['result.md', 'result.md', 'data.bin']);
+  assert.deepEqual(await Promise.all(saved.map(([, blob]) => blob.text())), ['# Done', 'other', '\u0000\u0001']);
+  assert.ok(document.body.children.every((link) => link.gone), 'nothing is left in the page');
+  piece.dispose();
+
+  // A piece that stopped the page: its files still come out, and nothing is drawn for that.
+  beginDrawing('one');
+  const frozen = createPiece(delivery, { approved: true });
+  assert.deepEqual(texts(frozen), ['piece.frozeSince']);
+  assert.equal(buttons(frozen).length, 3);
+  made = [];
+  await buttons(frozen)[0].on.click();
+  assert.equal(await made[0].text(), '# Done');
+  assert.equal(frozen.el.find('div').some((d) => d.attributes.class === 'doc'), false);
+  frozen.dispose();
+
+  // Changed on the disk after the approval, then gone from it.
+  files['result.md'] = '# Someone else wrote here';
+  const later = createPiece({ ...delivery, seal: 'two' }, { approved: true });
+  await later.ready;
+  assert.equal(texts(later).filter((text) => text === 'piece.changedSince').length, 1);
+  globalThis.fetch = async () => new Response('', { status: 404 });
+  const [first] = buttons(later);
+  await first.on.click();
+  await first.on.click();
+  assert.equal(texts(later).filter((text) => text === 'piece.missing').length, 1, 'said once, beside the button');
+  later.dispose();
+});
+
 test('on the card the piece comes before the lists, and one line leads to the points to check', async (t) => {
   fakePage(t, {});
   const { deliveryCard } = await import('../web/hud/queue.js');

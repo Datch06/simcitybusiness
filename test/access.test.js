@@ -204,7 +204,7 @@ test('every control of every panel has a name, in both languages', async (t) => 
     const drawer = createDrawer(actions);
     desk.replaceChildren(drawer.el);
     actions.refresh = () => drawer.update(context(game));
-    for (const tab of ['journal', 'team', 'rounds', 'goals', 'decor', 'packs', 'rules', 'settings']) {
+    for (const tab of ['journal', 'work', 'team', 'rounds', 'goals', 'decor', 'packs', 'rules', 'settings']) {
       drawer.open(tab, {});
       // Lists only the game knows come a moment later.
       await new Promise((next) => { setTimeout(next, 30); });
@@ -216,6 +216,27 @@ test('every control of every panel has a name, in both languages', async (t) => 
     check('person');
     assert.deepEqual(nameless, []);
   }
+});
+
+test('a job whose next step costs more than a whole day leads to the settings, and goes on once the limit is higher', async (t) => {
+  const game = await office(t);
+  const { state, desk, actions, done } = game;
+  Object.assign(state.missions[0], { status: 'failed', error: 'over_day', needsYou: true, needUsd: 3.2, engine: 'api' });
+  state.settings.dailyBudgetUsd = 2;
+  const queue = createQueue(actions);
+  desk.append(queue.el);
+  queue.update(context(game));
+  assert.match(desk.textContent, /up to \$3\.20.*\$2\.00/);
+  assert.equal(press(desk, 'goOn'), null, 'it would stop at the same place');
+  await press(desk, 'settings').click();
+  assert.deepEqual(done.at(-1), ['openBook', 'settings']);
+  assert.ok(press(desk, 'reword') && press(desk, 'drop'));
+
+  state.settings.dailyBudgetUsd = 4;
+  queue.update(context(game));
+  assert.equal(press(desk, 'settings'), null);
+  await press(desk, 'goOn').click();
+  assert.deepEqual(done.at(-1), ['retry', state.missions[0].id, 0]);
 });
 
 test('beside the 3D office, everyone in it and every room to fill is a button', async (t) => {

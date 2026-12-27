@@ -1,6 +1,9 @@
 // Just enough of a page to play the panels without a browser: elements, simple selectors, and where the keyboard is.
 import fs from 'node:fs';
+import path from 'node:path';
+import { pieceDir } from '../src/core/delivery.js';
 import { GameError } from '../src/core/errors.js';
+import { FILE_ROUTE } from '../src/server/piece.js';
 import { findRoute } from '../src/server/routes.js';
 
 const data = (name) => name.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase());
@@ -173,6 +176,11 @@ export function openPage(t, company) {
   globalThis.CSS = { escape: (value) => value };
   globalThis.fetch = async (target, { method = 'GET', body } = {}) => {
     if (target instanceof URL) return { ok: true, json: async () => JSON.parse(fs.readFileSync(target, 'utf8')) };
+    const piece = FILE_ROUTE.exec(target.split('?')[0]);
+    if (piece) {
+      const name = new URL(target, 'http://127.0.0.1').searchParams.get('path');
+      return new Response(fs.readFileSync(path.join(pieceDir(company, piece[1], name), name)));
+    }
     const found = findRoute(method, target);
     try {
       const answer = JSON.parse(JSON.stringify(await found.run(company, body ? JSON.parse(body) : {}, found.id) ?? {}));

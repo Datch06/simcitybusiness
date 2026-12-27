@@ -76,7 +76,11 @@ export function createPerson(actions) {
             h('ul', {}, past.map((p) => h('li', {},
               h('span', {}, h('span', { text: p.title }),
                 p.status === 'failed' && h('small', { class: 'warning', text: failureText(p.error) }),
-                cost(p) && h('small', { class: 'muted', text: cost(p) })),
+                cost(p) && h('small', { class: 'muted', text: cost(p) }),
+                p.status === 'approved' && p.deliveryId && h('button', {
+                  type: 'button', class: 'link', 'data-f': `past${p.id}`, onclick: () => actions.openWork(p.deliveryId),
+                  'aria-label': `${t('work.open')}: ${p.title}`, text: t('work.open'),
+                })),
               h('small', { class: `tag ${p.status}`, text: t(`mission.${p.status}`) }))))));
         // A button that is gone with what it did must not leave the keyboard nowhere.
         if (hadFocus && !el.contains(document.activeElement)) el.querySelector('h2').focus({ preventScroll: true });

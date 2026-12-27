@@ -636,6 +636,7 @@
   "trouble.more": "Ajouter {amount} et continuer",
   "trouble.reword": "Changer la demande",
   "trouble.kept": "Rien n’est perdu : le travail reprend là où il s’est arrêté.",
+  "trouble.overDay": "Prochaine étape : jusqu’à {need}. Ta limite par jour : {amount}.",
   "trouble.again": "Le travail recommence depuis le début, et il sera payé à nouveau.",
   "trouble.dropSure": "Oui, l’abandonner",
   "trouble.dropWarning": "Cette mission s’arrête ici. Ce qu’elle a coûté reste dépensé.",
@@ -655,6 +656,7 @@
   "rounds.why.real_work": "Mise en pause quand tu as lancé le vrai travail. Chaque passage coûte maintenant de l’argent : relance-la si tu le veux.",
   "fail.budget_mission": "Cette mission a atteint sa limite avant d’être finie. Ajoute de l’argent pour la continuer, ou abandonne-la.",
   "fail.budget_day": "La limite du jour est atteinte. La mission attend demain, ou une limite plus haute.",
+  "fail.over_day": "La prochaine étape de cette mission pourrait coûter plus que ce que tu autorises pour une journée entière. Monte la limite par jour dans les réglages puis continue, ou demande quelque chose de plus petit.",
   "fail.no_answer": "La connexion a été coupée avant la fin de la réponse. Elle peut quand même être facturée. Tu peux continuer la mission : la demande repartira.",
   "guide.title": "Accès et outils",
   "guide.about": "La personne de l’accueil reprend tout avec toi, une question à la fois.",
@@ -722,5 +724,14 @@
   "error.folder_denied": "Ton compte n’a pas le droit de lire ce dossier. Change ses droits, puis revérifie.",
   "error.folder_denied_mac": "Ton Mac ne laisse pas le logiciel lire ce dossier. Autorise-le dans Réglages Système, Confidentialité et sécurité, Fichiers et dossiers, pour le logiciel, ou pour l’application qui l’a lancé (Terminal, par exemple). Puis revérifie.",
   "folders.openSettings": "Ouvrir les Réglages",
-  "tab.market": "Marché"
+  "tab.market": "Marché",
+  "tab.work": "Travaux",
+  "work.explain": "Tout ce que tu as validé, le plus récent d’abord. Ouvre un travail pour le relire ou pour enregistrer ses fichiers.",
+  "work.empty": "Rien de validé pour l’instant. Ce que tu valides est gardé ici.",
+  "work.open": "Ouvrir",
+  "work.back": "← Tous les travaux",
+  "piece.save": "Enregistrer",
+  "piece.changedSince": "Ce fichier a changé depuis que tu l’as validé.",
+  "piece.frozeSince": "Ce travail a bloqué la page la dernière fois, il ne s’affiche donc pas tout seul. Tu peux quand même enregistrer ses fichiers.",
+  "result.open": "L’ouvrir ou l’enregistrer"
 }

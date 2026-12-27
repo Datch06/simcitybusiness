@@ -46,6 +46,11 @@ html:not([data-unsaved]) #strip-unsaved { display: none; }
   #strip { padding-top: env(safe-area-inset-top); }
   #door { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 }
+/* On the narrowest phones the sentence and its link take a line each. */
+@media (max-width: 379px) {
+  :root { --strip: calc(36px + env(safe-area-inset-top)); }
+  [data-unsaved] { --strip: calc(54px + env(safe-area-inset-top)); }
+}
 /* A phone held sideways: the button must be there without scrolling. */
 @media (max-height: 480px) {
   #door { gap: 8px; padding: 10px 16px; }

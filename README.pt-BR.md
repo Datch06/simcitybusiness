@@ -16,7 +16,7 @@ Duas coisas para saber antes de começar. **Ninguém usou ainda em um computador
 
 ## Para que serve
 
-Você passa uma missão, um colega da equipe assume, pergunta quando algo não está claro e traz o resultado. Você lê e aprova, pede correção ou descarta.
+Você passa uma missão, um colega da equipe assume, pergunta quando algo não está claro e traz o resultado. Você lê, salva os arquivos se quiser, e aprova, pede correção ou descarta. O que você aprova fica no caderno, na página Trabalhos.
 
 <!-- install -->
 ## Começar em dois minutos

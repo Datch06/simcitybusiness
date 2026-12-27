@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TOKEN_HEADER } from '../src/config.js';
-import { resumeWork } from '../src/core/commands-missions.js';
+import { resumeWork, retryMission } from '../src/core/commands-missions.js';
+import { changeSettings } from '../src/core/commands-world.js';
 import { gameOptions } from '../src/core/options.js';
 import { createApiEngine } from '../src/engines/api/index.js';
 import { writeKey } from '../src/engines/api/key.js';
@@ -255,4 +256,36 @@ test('the page learns that the key comes from the environment, and nothing of th
   assert.equal(options.keyFromEnv, true);
   assert.ok(!JSON.stringify(options).includes(FAKE_KEY));
   assert.equal(gameOptions(game.company, {}).keyFromEnv, false);
+});
+
+test('a step that costs more than a whole day allows stops its own job only, and is not paid again every morning', async (t) => {
+  let shift = 0;
+  const now = () => new Date(new Date('2026-03-10T10:00:00').getTime() + shift);
+  // Cut because the day has no room for a whole answer: paid, and worth nothing.
+  const cut = reply([write('w1')], 'max_tokens', { input_tokens: 3000, output_tokens: 8000 });
+  const game = await apiGame(t, [cut], { now, settings: { dailyBudgetUsd: 0.25, missionBudgetUsd: 2 } });
+  const { company, api } = game;
+  const big = game.start('Big', 'e3');
+  const job = (id) => company.state.missions.find((m) => m.id === id);
+  await until(() => job(big.id).status === 'failed', { label: 'the big job' });
+  assert.deepEqual([job(big.id).error, job(big.id).needsYou, company.state.pause], ['over_day', true, null]);
+  assert.ok(job(big.id).needUsd > 0.25);
+
+  // The rest of the day is too short for the next one: that wait is a real one, and ends with the day.
+  const small = game.start('Small', 'e4');
+  await game.paused('budget_day');
+  assert.equal(api.requests.length, 1);
+  api.script.push(delivered());
+  shift = 24 * 3600_000;
+  await until(() => job(small.id).status === 'review', { label: 'the small job, the day after' });
+  await settle();
+  assert.equal(api.requests.length, 2, 'nothing more was sent for the big one');
+  assert.equal(job(big.id).status, 'failed');
+
+  // With a higher limit, the job goes on and ends.
+  api.script.push(delivered());
+  changeSettings(company, { dailyBudgetUsd: 2 });
+  retryMission(company, big.id);
+  await until(() => job(big.id).status === 'review', { label: 'the big job' });
+  assert.equal(api.requests.length, 3);
 });

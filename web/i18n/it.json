@@ -636,6 +636,7 @@
   "trouble.more": "Aggiungi {amount} e riparti",
   "trouble.reword": "Cambia la richiesta",
   "trouble.kept": "Nulla è perso: il lavoro riparte da dove si era fermato.",
+  "trouble.overDay": "Prossimo passo: fino a {need}. Il tuo limite al giorno: {amount}.",
   "trouble.again": "Il lavoro ricomincia da capo e si paga di nuovo.",
   "trouble.dropSure": "Sì, scarta",
   "trouble.dropWarning": "Questo incarico finisce qui. Quanto è costato resta speso.",
@@ -655,6 +656,7 @@
   "rounds.why.real_work": "In pausa da quando hai avviato il lavoro vero. Ora ogni esecuzione costa denaro: riprendila se è ciò che vuoi.",
   "fail.budget_mission": "Questo incarico ha raggiunto il limite prima di finire. Aggiungi denaro e riparti, oppure scartalo.",
   "fail.budget_day": "Il limite di oggi è raggiunto. L’incarico aspetta domani o un limite più alto.",
+  "fail.over_day": "Il prossimo passo di questo incarico potrebbe costare più di quanto permetti per un giorno intero. Alza il limite al giorno nelle opzioni e riparti, oppure chiedi qualcosa di più piccolo.",
   "fail.no_answer": "La connessione si è interrotta prima che arrivasse tutta la risposta. Può essere addebitata lo stesso. Puoi proseguire con l’incarico: verrà richiesto di nuovo.",
   "guide.title": "Accessi e strumenti",
   "guide.about": "La persona all’accoglienza ripassa tutto con te, una domanda alla volta.",
@@ -722,5 +724,14 @@
   "error.folder_denied": "Il tuo account non ha il permesso di leggere questa cartella. Cambia i permessi, poi controlla ancora.",
   "error.folder_denied_mac": "Il tuo Mac non lascia che il programma legga questa cartella. Autorizzalo in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle, per il programma, o per l’applicazione che lo ha avviato (per esempio Terminal). Poi controlla ancora.",
   "folders.openSettings": "Apri le Impostazioni",
-  "tab.market": "Mercato"
+  "tab.market": "Mercato",
+  "tab.work": "Lavori",
+  "work.explain": "Tutto quello che hai approvato, dal più recente. Apri un lavoro per rileggerlo o per salvare i suoi file.",
+  "work.empty": "Ancora niente di approvato. Quello che approvi resta qui.",
+  "work.open": "Apri",
+  "work.back": "← Tutti i lavori",
+  "piece.save": "Salva",
+  "piece.changedSince": "Questo file è cambiato da quando l’hai approvato.",
+  "piece.frozeSince": "L’ultima volta questo lavoro ha bloccato la pagina, quindi non viene mostrato da solo. Puoi comunque salvare i suoi file.",
+  "result.open": "Aprilo o salvalo"
 }

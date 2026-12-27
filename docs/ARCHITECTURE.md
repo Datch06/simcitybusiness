@@ -76,6 +76,7 @@ web/hud/*.js            panels, badges, sounds
 web/hud/api.js          the only door between the page and the app
 web/hud/guide.js        the questions of the reception, at the first launch and from the settings
 web/hud/phone.js        "Link my phone" in the settings, only when the app has a relay. Its texts: web/i18n/phone/
+web/hud/work.js         all that was approved, in the office book: read again, saved
 web/hud/market.js       the market tab of the office book, only when the app has a market. Its texts: web/i18n/market/
 web/hud/steps.js        their list and where each one stands, also the places kept for what is not built yet
 web/languages.js        the only list of languages

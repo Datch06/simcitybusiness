@@ -636,6 +636,7 @@
   "trouble.more": "Add {amount} and go on",
   "trouble.reword": "Change the request",
   "trouble.kept": "Nothing is lost: the work goes on from where it stopped.",
+  "trouble.overDay": "Next step: up to {need}. Your limit per day: {amount}.",
   "trouble.again": "The work starts again from the beginning, and it will be paid again.",
   "trouble.dropSure": "Yes, drop it",
   "trouble.dropWarning": "This job ends here. What it cost stays spent.",
@@ -655,6 +656,7 @@
   "rounds.why.real_work": "Paused when you started real work. Each run now costs money: resume it if you want that.",
   "fail.budget_mission": "This job reached its limit before it was finished. Add money to it and go on, or drop it.",
   "fail.budget_day": "Today’s limit is reached. The job waits for tomorrow, or for a higher limit.",
+  "fail.over_day": "The next step of this job could cost more than you allow for a whole day. Raise the limit per day in the settings, then go on, or ask for something smaller.",
   "fail.no_answer": "The connection was cut before the whole answer came. It may still be billed. You can go on with the job: it will be asked again.",
   "guide.title": "Access and tools",
   "guide.about": "The person at the reception takes you through it again, one question at a time.",
@@ -722,5 +724,14 @@
   "error.folder_denied": "Your account is not allowed to read this folder. Change its permissions, then check again.",
   "error.folder_denied_mac": "Your Mac does not let the app read this folder. Allow it in System Settings, Privacy & Security, Files and Folders, for the app, or for the application that started it (Terminal, for example). Then check again.",
   "folders.openSettings": "Open the Settings",
-  "tab.market": "Market"
+  "tab.market": "Market",
+  "tab.work": "Work",
+  "work.explain": "All that you approved, the latest first. Open a piece to read it again or to save its files.",
+  "work.empty": "Nothing approved yet. What you approve is kept here.",
+  "work.open": "Open",
+  "work.back": "← All the work",
+  "piece.save": "Save",
+  "piece.changedSince": "This file has changed since you approved it.",
+  "piece.frozeSince": "This piece stopped the page last time, so it is not shown by itself. You can still save its files.",
+  "result.open": "Open it or save it"
 }

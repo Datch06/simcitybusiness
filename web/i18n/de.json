@@ -636,6 +636,7 @@
   "trouble.more": "{amount} dazugeben und weiter",
   "trouble.reword": "Auftrag ändern",
   "trouble.kept": "Nichts ist verloren: Die Arbeit macht dort weiter, wo sie aufgehört hat.",
+  "trouble.overDay": "Nächster Schritt: bis zu {need}. Dein Limit pro Tag: {amount}.",
   "trouble.again": "Die Arbeit beginnt von vorn und wird noch einmal bezahlt.",
   "trouble.dropSure": "Ja, verwerfen",
   "trouble.dropWarning": "Dieser Auftrag endet hier. Was er gekostet hat, bleibt ausgegeben.",
@@ -655,6 +656,7 @@
   "rounds.why.real_work": "Pausiert, als du die echte Arbeit gestartet hast. Jetzt kostet jeder Durchlauf Geld: Setz sie fort, wenn du das willst.",
   "fail.budget_mission": "Dieser Auftrag hat sein Limit erreicht, bevor er fertig war. Gib Geld dazu und mach weiter, oder verwirf ihn.",
   "fail.budget_day": "Das heutige Limit ist erreicht. Der Auftrag wartet auf morgen oder auf ein höheres Limit.",
+  "fail.over_day": "Der nächste Schritt dieses Auftrags könnte mehr kosten, als du für einen ganzen Tag erlaubst. Erhöhe in den Optionen das Limit pro Tag und mach dann weiter, oder verlang etwas Kleineres.",
   "fail.no_answer": "Die Verbindung brach ab, bevor die ganze Antwort da war. Sie kann trotzdem berechnet werden. Du kannst mit dem Auftrag weitermachen: Er wird neu angefragt.",
   "guide.title": "Zugang und Werkzeuge",
   "guide.about": "Die Person am Empfang geht alles noch einmal mit dir durch, eine Frage nach der anderen.",
@@ -722,5 +724,14 @@
   "error.folder_denied": "Dein Konto darf diesen Ordner nicht lesen. Ändere seine Rechte und prüf dann erneut.",
   "error.folder_denied_mac": "Dein Mac lässt das Programm diesen Ordner nicht lesen. Erlaube es in den Systemeinstellungen, Datenschutz & Sicherheit, Dateien & Ordner, für das Programm oder für die App, die es gestartet hat (zum Beispiel Terminal). Prüf dann erneut.",
   "folders.openSettings": "Systemeinstellungen öffnen",
-  "tab.market": "Markt"
+  "tab.market": "Markt",
+  "tab.work": "Arbeiten",
+  "work.explain": "Alles, was du freigegeben hast, das Neueste zuerst. Öffne eine Arbeit, um sie noch einmal zu lesen oder ihre Dateien zu speichern.",
+  "work.empty": "Noch nichts freigegeben. Was du freigibst, bleibt hier.",
+  "work.open": "Öffnen",
+  "work.back": "← Alle Arbeiten",
+  "piece.save": "Speichern",
+  "piece.changedSince": "Diese Datei wurde geändert, seit du sie freigegeben hast.",
+  "piece.frozeSince": "Diese Arbeit hat die Seite beim letzten Mal blockiert, deshalb wird sie nicht von selbst angezeigt. Ihre Dateien kannst du trotzdem speichern.",
+  "result.open": "Öffnen oder speichern"
 }

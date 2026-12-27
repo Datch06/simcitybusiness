@@ -636,6 +636,7 @@
   "trouble.more": "Adicionar {amount} e continuar",
   "trouble.reword": "Mudar o pedido",
   "trouble.kept": "Nada se perde: o trabalho continua de onde parou.",
+  "trouble.overDay": "Próximo passo: até {need}. Seu limite por dia: {amount}.",
   "trouble.again": "O trabalho recomeça do zero e será pago de novo.",
   "trouble.dropSure": "Sim, descartar",
   "trouble.dropWarning": "Esta missão termina aqui. O que ela custou continua gasto.",
@@ -655,6 +656,7 @@
   "rounds.why.real_work": "Pausada quando você começou o trabalho real. Agora cada execução custa dinheiro: retome se quiser isso.",
   "fail.budget_mission": "Esta missão chegou ao limite antes de terminar. Adicione dinheiro e continue, ou descarte.",
   "fail.budget_day": "O limite de hoje foi atingido. A missão espera até amanhã ou um limite maior.",
+  "fail.over_day": "O próximo passo desta missão poderia custar mais do que você permite para um dia inteiro. Aumente o limite por dia nos ajustes e continue, ou peça algo menor.",
   "fail.no_answer": "A conexão caiu antes de a resposta chegar inteira. Mesmo assim pode ser cobrada. Você pode continuar a missão: o pedido será feito de novo.",
   "guide.title": "Acesso e recursos",
   "guide.about": "A pessoa da recepção repassa tudo com você, uma pergunta de cada vez.",
@@ -722,5 +724,14 @@
   "error.folder_denied": "A sua conta não tem permissão para ler esta pasta. Mude as permissões e verifique de novo.",
   "error.folder_denied_mac": "O seu Mac não deixa o programa ler esta pasta. Autorize em Ajustes do Sistema, Privacidade e Segurança, Arquivos e Pastas, para o programa, ou para o aplicativo que o abriu (o Terminal, por exemplo). Depois verifique de novo.",
   "folders.openSettings": "Abrir os Ajustes do Sistema",
-  "tab.market": "Mercado"
+  "tab.market": "Mercado",
+  "tab.work": "Trabalhos",
+  "work.explain": "Tudo o que você aprovou, do mais recente ao mais antigo. Abra um trabalho para ler de novo ou para salvar os arquivos dele.",
+  "work.empty": "Nada aprovado ainda. O que você aprovar fica guardado aqui.",
+  "work.open": "Abrir",
+  "work.back": "← Todos os trabalhos",
+  "piece.save": "Salvar",
+  "piece.changedSince": "Este arquivo mudou desde que você o aprovou.",
+  "piece.frozeSince": "Da última vez este trabalho travou a página, por isso ele não aparece sozinho. Mesmo assim, você pode salvar os arquivos dele.",
+  "result.open": "Abrir ou salvar"
 }

@@ -1,4 +1,4 @@
-// The office book: journal, team, know-how, regular tasks, goals, decor, packs, market, house rules, settings. Out of the way until asked for.
+// The office book: journal, finished work, team, know-how, regular tasks, goals, decor, packs, market, house rules, settings. Out of the way until asked for.
 import { api, edition } from './api.js';
 import { h, swap } from './dom.js';
 import { toControl } from './focus.js';
@@ -11,9 +11,10 @@ import { createRounds } from './rounds.js';
 import { createSettings } from './settings.js';
 import { createSkills } from './skills.js';
 import { createTeam } from './team.js';
+import { createWork } from './work.js';
 
 // Know-how only serves real work: a page that cannot do any has no tab for it.
-const TABS = ['journal', 'team', 'skills', 'rounds', 'goals', 'decor', 'packs', 'market', 'rules', 'settings']
+const TABS = ['journal', 'work', 'team', 'skills', 'rounds', 'goals', 'decor', 'packs', 'market', 'rules', 'settings']
   .filter((name) => name !== 'skills' || edition.realWork);
 
 export function createDrawer(actions) {
@@ -29,6 +30,7 @@ export function createDrawer(actions) {
   const options = createOptions(actions, redraw);
   // Panels with forms redraw only when what they show moves, so typing is not disturbed.
   const forms = {
+    work: createWork(actions, redraw),
     team: createTeam(actions, redraw, options),
     skills: createSkills(actions, redraw),
     rounds: createRounds(actions, redraw),

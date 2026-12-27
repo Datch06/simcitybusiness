@@ -93,6 +93,10 @@ export function personStatus(state, employee, now = Date.now()) {
   return { kind: 'free', mission: null };
 }
 
+// All that was approved, the latest first.
+export const approvedWork = (state) => state.deliveries.filter((d) => d.decision === 'approve')
+  .sort((a, b) => String(b.decidedAt).localeCompare(String(a.decidedAt)));
+
 export const pastMissions = (state, employeeId, currentId, limit = 3) => state.missions
   .filter((m) => m.employeeId === employeeId && m.id !== currentId)
   .slice(-limit)

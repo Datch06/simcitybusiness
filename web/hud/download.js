@@ -1,13 +1,17 @@
-// Hands the saved company to the browser, as a file named after it and the day.
+// Hands a file to the browser: a page has no other way to save one. The phone apps catch this same gesture.
 import { h } from './dom.js';
 
 const plain = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function download(company, text, now = new Date()) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = h('a', { href: url, download: `${plain(company) || 'company'}-${now.toISOString().slice(0, 10)}.json`, hidden: true });
+export function handOver(name, content, type = 'application/octet-stream') {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = h('a', { href: url, download: name, hidden: true });
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
+
+// The saved company, named after it and the day.
+export const download = (company, text, now = new Date()) =>
+  handOver(`${plain(company) || 'company'}-${now.toISOString().slice(0, 10)}.json`, text, 'application/json');

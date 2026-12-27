@@ -2,6 +2,7 @@
 // what the boss reads is what the boss approves.
 import { fingerprint, readPiece } from './api.js';
 import { h } from './dom.js';
+import { handOver } from './download.js';
 import { enclosedDrawing, enclosedPage, heldWords } from './enclose.js';
 import { beginDrawing, mayDraw } from './frozen.js';
 import { spaced, t } from './i18n.js';
@@ -46,11 +47,13 @@ export function fileView(name, source) {
   return [drawn, room.cut && h('p', { class: 'muted', text: t('piece.cutExample') })];
 }
 
+const nameOf = (file) => file.path.split('/').pop();
+
 // All of it, saved on this computer: opened with whatever the player opens such files with.
 function whole(file, bytes, urls) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
   urls.push(url);
-  return h('p', { class: 'warning' }, t('piece.cut'), ' ', h('a', { href: url, download: file.path.split('/').pop(), text: t('piece.whole') }));
+  return h('p', { class: 'warning' }, t('piece.cut'), ' ', h('a', { href: url, download: nameOf(file), text: t('piece.whole') }));
 }
 
 // Empty sandbox: no script, no form, no access to this page.
@@ -87,16 +90,31 @@ const label = (file) => {
 // Pages and documents first, side notes last.
 const ORDER = { html: 0, image: 1, markdown: 2, text: 3, code: 4, other: 5 };
 
-export function createPiece(delivery) {
+// `approved`: the piece is read again afterwards, with nothing left to decide.
+export function createPiece(delivery, { approved = false } = {}) {
   const urls = [];
   const box = h('div', { class: 'piece' });
   const files = [...delivery.files].sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9));
   const room = () => roomFor(Math.min(PARTS, Math.floor(PARTS_IN_ALL / files.length)));
 
+  // The name of a file, and the way to keep it: read again when it is asked for, so a piece that is not drawn can be saved too.
+  function head(file) {
+    const button = h('button', {
+      type: 'button', class: 'link', 'data-f': `save${files.indexOf(file)}`, 'aria-label': `${t('piece.save')}: ${file.path}`, text: t('piece.save'),
+      onclick: async () => {
+        try {
+          handOver(nameOf(file), await readPiece(delivery.id, file.path));
+        } catch {
+          if (bar.lastChild === button) bar.append(h('p', { class: 'warning', role: 'alert', text: t('piece.missing') }));
+        }
+      },
+    });
+    const bar = h('div', { class: 'filehead' }, h('h3', {}, label(file), h('small', { text: file.path })), button);
+    return bar;
+  }
+
   async function show(file) {
-    const slot = h('section', { class: 'file' },
-      h('h3', {}, label(file), h('small', { text: file.path })),
-      h('p', { class: 'muted', text: t('piece.loading') }));
+    const slot = h('section', { class: 'file' }, head(file), h('p', { class: 'muted', text: t('piece.loading') }));
     box.append(slot);
     try {
       const bytes = await readPiece(delivery.id, file.path);
@@ -104,7 +122,7 @@ export function createPiece(delivery) {
       const limit = room();
       slot.lastChild.replaceWith(view(file, bytes, urls, limit));
       if (limit.cut) slot.lastChild.before(whole(file, bytes, urls));
-      if (!same) slot.lastChild.before(h('p', { class: 'warning', text: t('piece.changed') }));
+      if (!same) slot.lastChild.before(h('p', { class: 'warning', text: t(approved ? 'piece.changedSince' : 'piece.changed') }));
       return true;
     } catch {
       slot.lastChild.replaceWith(h('p', { class: 'warning', text: t('piece.missing') }));
@@ -132,8 +150,9 @@ export function createPiece(delivery) {
 
   const ready = mayDraw(delivery.seal) ? draw() : new Promise((resolve) => {
     // Nothing is approved unseen, but it can be sent back or dropped.
-    box.append(h('p', { class: 'warning', text: t('piece.froze') }),
-      h('button', { type: 'button', class: 'soft', 'data-f': 'drawAnyway', onclick: () => resolve(draw()), text: t('piece.drawAnyway') }));
+    box.append(h('p', { class: 'warning', text: t(approved ? 'piece.frozeSince' : 'piece.froze') }),
+      h('button', { type: 'button', class: 'soft', 'data-f': 'drawAnyway', onclick: () => resolve(draw()), text: t('piece.drawAnyway') }),
+      ...files.map(head));
   });
   return {
     el: box,

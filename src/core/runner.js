@@ -147,6 +147,9 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
 
   const fail = (id, error, more) => company.emit('mission.failed', { id, error, ask: true, ...more });
 
+  // A step that may cost more than a whole day allows: no day will ever do. It is that job's trouble, not the team's.
+  const overDay = ({ reason, needUsd }) => reason === 'budget_day' && needUsd > company.state.settings.dailyBudgetUsd + 1e-6;
+
   function pause(mission, { reason, needUsd, waitMs = 0 }) {
     const { pause: before, settings } = company.state;
     keySeen = keyStamp(company.dir);
@@ -178,6 +181,7 @@ export function createRunner(company, { engines = getEngine, chiefDelayMs = 3000
 
   function settle(mission, employee, result) {
     if (result.kind === 'failed' && stalled({ code: result.reason })) return undefined;
+    if (result.kind === 'failed' && overDay(result)) return fail(mission.id, 'over_day', { needUsd: result.needUsd });
     if (result.kind === 'failed' && PAUSES.includes(result.reason)) return pause(mission, result);
     if (result.kind === 'failed' && result.reason === HELD) {
       company.emit('mission.requeued', { id: mission.id });

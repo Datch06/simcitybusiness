@@ -85,7 +85,15 @@ function reading(state, { mission, data: d }) {
 export function deliveryCard(state, entry, actions, piece, stamp) {
   const d = entry.data;
   const note = previousNote(state, d);
-  const foot = h('footer', {});
+  let asked = 'main';
+  const foot = h('footer', {
+    // Escape does what Cancel does, as long as nothing is written.
+    onkeydown: (e) => {
+      if (e.key !== 'Escape' || asked === 'main' || foot.querySelector('textarea')?.value) return;
+      e.stopPropagation();
+      cancel(asked);
+    },
+  });
   let busy = false;
   let readable = false;
 
@@ -103,6 +111,7 @@ export function deliveryCard(state, entry, actions, piece, stamp) {
     toControl(mode, foot);
   };
   const show = (mode) => {
+    asked = mode;
     if (mode === 'fix') {
       const word = h('textarea', { rows: 3, maxlength: 2000, id: 'word', 'data-f': 'word', placeholder: t('fix.hint') });
       const back = h('button', { type: 'submit', class: 'fix', disabled: true, 'data-f': 'sendBack', text: t('fix.send') });

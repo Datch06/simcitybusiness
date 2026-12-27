@@ -273,3 +273,19 @@ test('the button of the version sent back says that it saves it', async (t) => {
   const [button] = earlierFiles({ id: 'd1', files: [{ path: 'quote.md', kind: 'markdown' }] }).find('button');
   assert.equal(button.attributes['aria-label'], 'piece.save: piece.before quote.md');
 });
+
+test('Escape takes back "fix" and "drop", and keeps what was being written', async (t) => {
+  fakePage(t, {});
+  const { deliveryCard } = await import('../web/hud/queue.js');
+  const piece = { el: document.createElement('div'), ready: Promise.resolve(true) };
+  const foot = deliveryCard({ settings: { engine: 'api' }, deliveries: [] }, {
+    mission: { title: 'A poster', brief: '', engine: 'api' }, data: { id: 'd1', missionId: 'm1', version: 1, summary: 'Done.' },
+  }, {}, piece, () => {})[1];
+  const drop = () => foot.find('button').find((b) => b.attributes['data-f'] === 'drop');
+  const sure = () => foot.find('button').some((b) => b.attributes['data-f'] === 'sure');
+  drop().on.click();
+  assert.equal(sure(), true);
+  foot.on.keydown({ key: 'Escape', stopPropagation() {} });
+  assert.equal(sure(), false);
+  assert.ok(drop());
+});

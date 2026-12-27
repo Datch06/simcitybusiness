@@ -602,6 +602,7 @@
   "key.replace.paste": "Cette clé ne marche pas. Ajoute-la à nouveau : colle-la ici.",
   "settings.chiefReviews": "Les chefs relisent chaque travail avant toi",
   "settings.chiefReviewsHint": "En vrai travail, ça ajoute un petit peu au coût d’une mission.",
+  "settings.privacy": "Confidentialité",
   "spend.missionUnsure": "Coût de cette mission : environ {amount}. Jusqu’à {unsure} viennent d’une demande coupée en route : le vrai coût est peut-être plus bas.",
   "disk_full.title": "Le disque de cet ordinateur est plein",
   "disk_full.text": "Rien de ce que tu avais n’est perdu. L’équipe attend. Libère de la place, et le travail reprend tout seul.",
@@ -736,5 +737,9 @@
   "piece.save": "Enregistrer",
   "piece.changedSince": "Ce fichier a changé depuis que tu l’as validé.",
   "piece.frozeSince": "Ce travail a bloqué la page la dernière fois, il ne s’affiche donc pas tout seul. Tu peux quand même enregistrer ses fichiers.",
-  "result.open": "L’ouvrir ou l’enregistrer"
+  "result.open": "L’ouvrir ou l’enregistrer",
+  "report.link": "Signaler un problème avec ce travail de l’IA",
+  "report.public": "(La demande est publique, sur GitHub. Rien de ton travail n’y est joint.)",
+  "report.subject": "Un problème avec un travail de l’IA",
+  "report.body": "Qu’est-ce qui ne va pas ou est déplacé dans ce que l’IA a fait ?\n\n\nCette demande est publique : n’y colle ni contenu privé ni clé d’API."
 }

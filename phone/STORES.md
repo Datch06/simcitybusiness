@@ -29,8 +29,8 @@ Both shops ask a trader in the European Union for contact details that are **sho
 ## Still to do before a first upload
 
 1. **Sign.** Google Play: an upload key, kept outside the repository, and Play App Signing. Apple: a distribution certificate and a profile, then an archive made by Xcode on a Mac or on GitHub. The private keys never go in the repository.
-2. **Privacy policy.** Both shops ask for its public address, and for a link to it inside the application, which is **not there yet**. The texts are in `phone/store/privacy/`: to publish on its site, and to read by someone who knows the law.
-3. **iOS privacy manifest.** The code reads `UserDefaults`, which `PrivacyInfo.xcprivacy` does not declare yet (required reason API, check the reason code on Apple's page).
+2. **Privacy policy.** Both shops ask for its public address, and for a link to it inside the application: the link is in the settings and on the phone link, to the pages of the site, which must be online before a review. The texts are in `phone/store/privacy/`, to read by someone who knows the law.
+3. **iOS privacy manifest.** `UserDefaults` is declared with reason CA92.1 (`phone/ios/project.js`, `test/phone-ios-privacy.test.js`). A new use of a required reason API must be declared there.
 4. **Raise the version** in `src/config.js` for each upload: the build number comes from it and must grow.
 5. **Try on real devices**: saving a company to a file, opening it again, the keyboard, a notch, an iPad turned sideways.
 

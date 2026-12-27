@@ -76,5 +76,6 @@
   "phone.pasteLink": "Relier",
   "phone.ask": "Relier ce téléphone à l’ordinateur qui a montré ce code ? Seulement si c’est le tien.",
   "phone.home": "Revenir au premier écran",
-  "phone.notKept": "Ton téléphone refuse de garder ce lien : il faudra le refaire à la prochaine ouverture de l’application."
+  "phone.notKept": "Ton téléphone refuse de garder ce lien : il faudra le refaire à la prochaine ouverture de l’application.",
+  "phone.privacy": "Confidentialité"
 }

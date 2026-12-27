@@ -207,7 +207,7 @@ test('on the card the piece comes before the lists, and one line leads to the po
   const names = (nodes) => nodes.map((n) => (n === piece.el ? 'piece' : n.attributes.class));
 
   const body = card({ checks: ['the price', 'the date'] });
-  assert.deepEqual(names(body), ['asked', 'muted', 'link tochecks', 'piece', 'advice', 'checks']);
+  assert.deepEqual(names(body), ['asked', 'muted', 'link tochecks', 'piece', 'advice', 'checks', 'muted']);
   assert.equal(body[0].find('span')[0].textContent, 'For Saturday', 'the title is not said twice');
   // Without its table, a text is its own key.
   assert.equal(body[2].textContent, 'checks.jump.other');
@@ -216,7 +216,7 @@ test('on the card the piece comes before the lists, and one line leads to the po
   assert.equal(body[5].find('li').length, 2);
 
   // Nothing to count: no line. A brief that only repeats the title: nothing was asked beyond it.
-  assert.deepEqual(names(card({ brief: 'A poster' })), ['muted', 'piece', 'advice', 'checks']);
+  assert.deepEqual(names(card({ brief: 'A poster' })), ['muted', 'piece', 'advice', 'checks', 'muted']);
   // That a piece is simulated is still said before it is read.
   assert.deepEqual(names(card({ engine: 'demo', brief: '' })), ['muted', 'advice', 'piece']);
   // In the demonstration too, where nothing else on the card says it. Real work says nothing of the kind.
@@ -238,7 +238,7 @@ test('a chief who could not read the piece says so before it, any other word of 
     data: { id: 'd1', missionId: 'm1', version: 1, summary: 'Done.', checks, review: { by: 'Ann', verdict, note: '' } },
   }, {}, piece, () => {})[0].children.filter(Boolean).map((n) => (n === piece.el ? 'piece' : n.attributes.class));
 
-  for (const verdict of ['ok', 'fixed']) assert.deepEqual(names(verdict, ['the date']), ['muted', 'link tochecks', 'piece', 'advice', 'checks'], verdict);
-  assert.deepEqual(names('skipped', ['the date']), ['muted', 'advice', 'link tochecks', 'piece', 'checks']);
-  assert.deepEqual(names('skipped'), ['muted', 'advice', 'piece', 'checks']);
+  for (const verdict of ['ok', 'fixed']) assert.deepEqual(names(verdict, ['the date']), ['muted', 'link tochecks', 'piece', 'advice', 'checks', 'muted'], verdict);
+  assert.deepEqual(names('skipped', ['the date']), ['muted', 'advice', 'link tochecks', 'piece', 'checks', 'muted']);
+  assert.deepEqual(names('skipped'), ['muted', 'advice', 'piece', 'checks', 'muted']);
 });

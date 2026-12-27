@@ -76,5 +76,6 @@
   "phone.pasteLink": "Link",
   "phone.ask": "Link this phone to the computer that showed this code? Only do it if it is yours.",
   "phone.home": "Back to the first screen",
-  "phone.notKept": "Your phone refuses to keep this link: you will have to make it again the next time you open the application."
+  "phone.notKept": "Your phone refuses to keep this link: you will have to make it again the next time you open the application.",
+  "phone.privacy": "Privacy"
 }

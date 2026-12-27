@@ -18,7 +18,8 @@ import path from '../play/node/path.js';
 import { sha256 } from '../play/node/crypto.js';
 import { setTimeout as sleep } from '../play/node/timers.js';
 import { openKeep, saver } from '../play/keep.js';
-import { CODES, TRANSLATIONS } from '../web/languages.js';
+import { CODES, TRANSLATIONS, PRIVACY_PAGES } from '../web/languages.js';
+import { ISSUES } from '../web/hud/report.js';
 import { REPOSITORY, SITE } from '../src/config.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -69,7 +70,7 @@ test('the page may only speak to itself', (t) => {
   assert.equal(policy(inline).match(/script-src [^;]+/)[0], `script-src ${rules['script-src']}`);
   assert.doesNotMatch(html, /\son\w+=/);
   // No other address in the code than names of formats, pages to read, and where the game itself is published.
-  const ours = [REPO, REPOSITORY, SITE].filter(Boolean);
+  const ours = [REPO, REPOSITORY, SITE, ...Object.values(PRIVACY_PAGES), ISSUES].filter(Boolean);
   const known = /^https?:\/\/(www\.w3\.org|www\.khronos\.org|stackoverflow\.com|ideone\.com|www\.apache\.org|platform\.claude\.com\/docs)\//;
   for (const file of files.filter((f) => /\.(js|css|json|html)$/.test(f))) {
     for (const [address] of read(file).matchAll(/https?:\/\/[^\s"'`)<>]+/g)) assert.ok(known.test(address) || ours.some((own) => address.startsWith(own)), `${file}: ${address}`);
@@ -121,7 +122,7 @@ test('a page to share, in every language, that leads to the installation', (t) =
 
 test('the page is light, and the 3D office comes after the first decision', (t) => {
   const { first, later, game, office, out } = build(t);
-  assert.ok(first.bytes < 272 * 1024, `${first.bytes} bytes before the first decision`);
+  assert.ok(first.bytes < 280 * 1024, `${first.bytes} bytes before the first decision`);
   assert.ok(first.bytes + later.bytes < 600 * 1024, `${later.bytes} more for the 3D`);
   assert.deepEqual(game.filter((f) => /vendor|scene\/index/.test(f)), []);
   assert.ok(office.some((f) => f.includes('vendor/three')));

@@ -4,6 +4,7 @@ import { h } from './dom.js';
 import { t } from './i18n.js';
 import { approvedWork, previousVersion } from './model.js';
 import { createPiece, earlierFiles } from './piece.js';
+import { reportLine } from './report.js';
 
 const titleOf = (state, delivery) => state.missions.find((m) => m.id === delivery.missionId)?.title ?? delivery.title;
 
@@ -43,6 +44,7 @@ export function createWork(actions, redraw) {
       state.missions.find((m) => m.id === delivery.missionId)?.engine !== 'api' && h('p', { class: 'advice', text: t('delivery.simulated') }),
       piece.el,
       earlierFiles(previousVersion(state, delivery)),
+      state.missions.find((m) => m.id === delivery.missionId)?.engine === 'api' && reportLine(),
     ];
   }
 

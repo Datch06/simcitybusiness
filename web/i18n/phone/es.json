@@ -76,5 +76,6 @@
   "phone.pasteLink": "Conectar",
   "phone.ask": "¿Conectar este teléfono al ordenador que ha mostrado este código? Solo si es el tuyo.",
   "phone.home": "Volver a la primera pantalla",
-  "phone.notKept": "Tu teléfono se niega a guardar esta conexión: tendrás que rehacerla la próxima vez que abras la aplicación."
+  "phone.notKept": "Tu teléfono se niega a guardar esta conexión: tendrás que rehacerla la próxima vez que abras la aplicación.",
+  "phone.privacy": "Privacidad"
 }

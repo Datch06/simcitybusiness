@@ -47,7 +47,7 @@ A release that exists already, or a tag of the version on another commit, stops 
 draft is made: run the failed jobs again, or take that system out of the release.
 
 The entry **Check for a New Version** of the menu opens the page of the releases in the browser. The app calls nothing
-by itself.
+by itself. The package of the Microsoft Store has no such entry: the Store brings it up to date.
 
 Installing a newer file over an older one keeps the company: it is in the personal folder of the user, and the
 installer writes and removes only in the folder of the program.

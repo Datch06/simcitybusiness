@@ -14,6 +14,7 @@ import { createPiece, earlierFiles } from './piece.js';
 import { createResult } from './result.js';
 import { costText, troubleCard } from './trouble.js';
 import { createWishes } from './wishes.js';
+import { reportLine } from './report.js';
 
 const STAMP_MS = 620;
 
@@ -77,7 +78,7 @@ function reading(state, { mission, data: d }) {
     h('p', { class: 'muted', text: t('folders.hadNoWeb') }));
   return {
     before: [unread && told, d.checks?.length > 0 && h('button', { type: 'button', class: 'link tochecks', 'data-f': 'toChecks', onclick: go, text: tn('checks.jump', d.checks.length) })],
-    after: [!unread && told, list, files],
+    after: [!unread && told, list, files, reportLine()],
   };
 }
 

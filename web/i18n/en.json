@@ -602,6 +602,7 @@
   "key.replace.paste": "This key does not work. Add it again: paste it here.",
   "settings.chiefReviews": "Leads read each piece before you",
   "settings.chiefReviewsHint": "In real work, this adds a little to the cost of a job.",
+  "settings.privacy": "Privacy",
   "spend.missionUnsure": "Cost of this job: about {amount}. Up to {unsure} of it is for a request that was cut: the real cost may be lower.",
   "disk_full.title": "The disk of this computer is full",
   "disk_full.text": "Nothing you had is lost. The team waits. Free some space, and the work goes on by itself.",
@@ -736,5 +737,9 @@
   "piece.save": "Save",
   "piece.changedSince": "This file has changed since you approved it.",
   "piece.frozeSince": "This piece stopped the page last time, so it is not shown by itself. You can still save its files.",
-  "result.open": "Open it or save it"
+  "result.open": "Open it or save it",
+  "report.link": "Report a problem with this AI work",
+  "report.public": "(The request is public, on GitHub. Nothing of your work goes with it.)",
+  "report.subject": "A problem with work made by the AI",
+  "report.body": "What is wrong or out of place in what the AI made?\n\n\nThis request is public: do not paste private content or an API key."
 }

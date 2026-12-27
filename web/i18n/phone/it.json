@@ -76,5 +76,6 @@
   "phone.pasteLink": "Collega",
   "phone.ask": "Collegare questo telefono al computer che ha mostrato questo codice? Solo se è il tuo.",
   "phone.home": "Torna alla prima schermata",
-  "phone.notKept": "Il telefono rifiuta di conservare questo collegamento: dovrai rifarlo alla prossima apertura dell’applicazione."
+  "phone.notKept": "Il telefono rifiuta di conservare questo collegamento: dovrai rifarlo alla prossima apertura dell’applicazione.",
+  "phone.privacy": "Informativa sulla privacy"
 }

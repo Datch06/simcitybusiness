@@ -18,7 +18,8 @@ export function menuBar(locale, open) {
   const item = say(locale);
   const words = WORDS[locale] ?? WORDS.en;
   const mac = process.platform === 'darwin';
-  const update = REPOSITORY ? [{ label: words.update, click: () => open(`${REPOSITORY}/releases`) }] : [];
+  // The package of the Microsoft Store is brought up to date by the Store: nothing leads elsewhere for it.
+  const update = REPOSITORY && !process.windowsStore ? [{ label: words.update, click: () => open(`${REPOSITORY}/releases`) }] : [];
   return Menu.buildFromTemplate([
     ...(mac ? [{ label: APP_NAME, submenu: [item('about'), ...update, line, item('hide'), item('hideOthers'), item('unhide'), line, item('quit')] }] : []),
     { label: words.edit, submenu: [item('undo'), item('redo'), line, item('cut'), item('copy'), item('paste'), item('selectAll')] },

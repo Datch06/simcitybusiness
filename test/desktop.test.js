@@ -98,13 +98,13 @@ test('the name of the game is written nowhere in the program', () => {
 });
 
 // desktop/main.js in a Node.js of its own, where "electron" is scripts/fake-electron.js. Out of test/: not a test.
-function play(t, script, { locale = 'en', data = tempDir(t) } = {}) {
+function play(t, script, { locale = 'en', data = tempDir(t), store = false } = {}) {
   const hooks = `export const resolve = (name, context, next) => name === 'electron'
     ? { url: ${JSON.stringify(pathToFileURL(path.join(ROOT, 'scripts/fake-electron.js')).href)}, shortCircuit: true } : next(name, context);`;
   const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(hooks)}`)});`;
   const run = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(register)}`, path.join(ROOT, 'scripts/play-desktop.js'), script], {
     encoding: 'utf8', timeout: 30000,
-    env: { ...process.env, ANTHROPIC_API_KEY: 'stand-in', [`${SLUG.toUpperCase().replaceAll('-', '_')}_DATA`]: data, STAND_IN_LOCALE: locale },
+    env: { ...process.env, ANTHROPIC_API_KEY: 'stand-in', [`${SLUG.toUpperCase().replaceAll('-', '_')}_DATA`]: data, STAND_IN_LOCALE: locale, ...(store && { STAND_IN_STORE: '1' }) },
   });
   const said = run.stdout.split('\n').find((line) => line.startsWith('SEEN '));
   assert.ok(said, `${run.stderr}\n${run.stdout}`);
@@ -126,6 +126,13 @@ test('the window is closed to the computer, and opens the web in the browser onl
   assert.deepEqual(seen.permissions, { media: false, notifications: false, geolocation: false, 'clipboard-sanitized-write': true });
   assert.ok(seen.menu.includes('Coller'), seen.menu.join());
   assert.equal(seen.lock, false, 'the company is closed when the window is');
+});
+
+test('the package of the Microsoft Store offers no look for a new version: the Store brings it', (t) => {
+  const seen = play(t, 'window', { locale: 'fr-FR', store: true });
+  assert.ok(!seen.menu.includes('Chercher une nouvelle version'), seen.menu.join());
+  assert.deepEqual(seen.looked, []);
+  assert.ok(seen.menu.includes('Coller'), seen.menu.join());
 });
 
 test('a second double-click shows the window that is there', (t) => {

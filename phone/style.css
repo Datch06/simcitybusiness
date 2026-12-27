@@ -49,3 +49,5 @@ th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; over
 /* The two choices of the first screen of the application. */
 a.button { display: grid; place-items: center; text-align: center; min-height: 56px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: inherit; font-weight: 800; padding: 10px 14px; text-decoration: none; }
 a.button.primary { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+/* A link that leaves the application is as big to the finger as a button. */
+a.quiet { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }

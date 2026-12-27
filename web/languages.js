@@ -26,3 +26,14 @@ export const findLanguage = (tag) => CODES.find((code) => first(code) === first(
 
 // A language the game does not have is English.
 export const languageOfSystem = (tag) => findLanguage(tag) ?? 'en';
+
+// The privacy pages of the site. One opens in the browser of the person, never in the window.
+export const PRIVACY_PAGES = {
+  en: 'https://simcitybusiness.com/privacy/',
+  fr: 'https://simcitybusiness.com/fr/privacy/',
+  es: 'https://simcitybusiness.com/es/privacy/',
+  de: 'https://simcitybusiness.com/de/privacy/',
+  it: 'https://simcitybusiness.com/it/privacy/',
+  'pt-BR': 'https://simcitybusiness.com/pt-br/privacy/',
+};
+export const privacyPage = (code) => PRIVACY_PAGES[language(code).code];

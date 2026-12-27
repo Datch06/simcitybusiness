@@ -602,6 +602,7 @@
   "key.replace.paste": "Esta chave não funciona. Adicione de novo: cole aqui.",
   "settings.chiefReviews": "A liderança lê cada trabalho antes de você",
   "settings.chiefReviewsHint": "No trabalho real, isso aumenta um pouco o custo de cada missão.",
+  "settings.privacy": "Privacidade",
   "spend.missionUnsure": "Custo desta missão: cerca de {amount}. Até {unsure} são de um pedido interrompido: o custo real pode ser menor.",
   "disk_full.title": "O disco deste computador está cheio",
   "disk_full.text": "Nada do que você tinha se perdeu. A equipe espera. Libere espaço e o trabalho continua sozinho.",
@@ -736,5 +737,9 @@
   "piece.save": "Salvar",
   "piece.changedSince": "Este arquivo mudou desde que você o aprovou.",
   "piece.frozeSince": "Da última vez este trabalho travou a página, por isso ele não aparece sozinho. Mesmo assim, você pode salvar os arquivos dele.",
-  "result.open": "Abrir ou salvar"
+  "result.open": "Abrir ou salvar",
+  "report.link": "Informar um problema neste trabalho da IA",
+  "report.public": "(O pedido é público, no GitHub. Nada do seu trabalho vai junto.)",
+  "report.subject": "Um problema em um trabalho da IA",
+  "report.body": "O que está errado ou fora de lugar no que a IA fez?\n\n\nEste pedido é público: não cole conteúdo privado nem chave de API."
 }

@@ -30,6 +30,9 @@ export class BrowserWindow extends EventEmitter {
   focus() { this.focused += 1; }
 }
 
+// Electron says so in the package of the Microsoft Store.
+if (process.env.STAND_IN_STORE) process.windowsStore = true;
+
 export const app = Object.assign(new EventEmitter(), {
   whenReady: async () => {},
   getLocale: () => process.env.STAND_IN_LOCALE,

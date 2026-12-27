@@ -3,7 +3,7 @@ import { edition } from './api.js';
 import { h } from './dom.js';
 import { toControl } from './focus.js';
 import { createFolderBox } from './folders.js';
-import { LANGUAGES } from '../languages.js';
+import { LANGUAGES, privacyPage } from '../languages.js';
 import { t } from './i18n.js';
 import { check, choices, command, field, money, readAmount, refusal, typedAmount, usualPrice, warning } from './forms.js';
 import { createKeyField } from './keyfield.js';
@@ -161,6 +161,7 @@ export function createSettings(actions, redraw, options) {
         toggle(state, 'sound'),
         field(t('language'), h('select', { id: 'locale', 'data-f': 'locale', onchange: (e) => save('locale', e.target.value) },
           LANGUAGES.map((l) => h('option', { value: l.code, lang: l.code, text: l.name, selected: l.code === state.company.locale }))), { error: errors.locale }),
+        h('p', {}, h('a', { class: 'link', 'data-f': 'privacy', href: privacyPage(state.company.locale), target: '_blank', rel: 'noopener noreferrer', text: t('settings.privacy') })),
       ];
     },
   };

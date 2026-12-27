@@ -23,15 +23,17 @@ Você passa uma missão, um colega da equipe assume, pergunta quando algo não e
 
 ### O aplicativo, para Mac, Windows e Linux
 
-Ele tem a própria janela: sem Node.js, sem terminal e sem navegador para abrir. **Nenhum aplicativo foi publicado ainda.** [docs/DESKTOP.md](docs/DESKTOP.md) (em inglês) explica como gerar. Estes são os arquivos:
+Ele tem a própria janela: sem Node.js, sem terminal e sem navegador para abrir. Baixe o arquivo do seu computador. [docs/DESKTOP.md](docs/DESKTOP.md) (em inglês) explica como os arquivos são gerados.
 
 | Seu computador | Arquivo |
 |---|---|
-| Mac com chip da Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac com processador Intel | `SimCityBusiness-mac-intel.dmg` |
-| Windows (um computador com processador ARM usa o mesmo arquivo) | `SimCityBusiness-windows.exe` |
-| Linux, Intel ou AMD: Debian, Ubuntu e parecidos | `SimCityBusiness-linux.deb` |
-| Linux, Intel ou AMD: os outros sistemas | `SimCityBusiness-linux.tar.gz` |
+| Mac com chip da Apple | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac com processador Intel | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (um computador com processador ARM usa o mesmo arquivo) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel ou AMD: Debian, Ubuntu e parecidos | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel ou AMD: os outros sistemas | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[Todas as versões e as impressões digitais dos arquivos](https://github.com/Datch06/simcitybusiness/releases).
 
 Nada está assinado ainda: o computador avisa você na primeira vez. Só aceite um arquivo obtido neste repositório.
 

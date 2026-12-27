@@ -23,15 +23,17 @@ Du gibst einen Auftrag, jemand aus dem Team übernimmt ihn, fragt nach, wenn etw
 
 ### Die App für Mac, Windows und Linux
 
-Sie hat ihr eigenes Fenster: kein Node.js, kein Terminal, kein Browser zu öffnen. **Noch ist keine App veröffentlicht.** [docs/DESKTOP.md](docs/DESKTOP.md) (auf Englisch) sagt, wie man sie baut. Das sind die Dateien:
+Sie hat ihr eigenes Fenster: kein Node.js, kein Terminal, kein Browser zu öffnen. Lade die Datei für deinen Computer herunter. [docs/DESKTOP.md](docs/DESKTOP.md) (auf Englisch) sagt, wie die Dateien gebaut werden.
 
 | Dein Computer | Datei |
 |---|---|
-| Mac mit Apple-Chip | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac mit Intel-Prozessor | `SimCityBusiness-mac-intel.dmg` |
-| Windows (ein Computer mit ARM-Prozessor nimmt dieselbe Datei) | `SimCityBusiness-windows.exe` |
-| Linux, Intel oder AMD: Debian, Ubuntu und Verwandte | `SimCityBusiness-linux.deb` |
-| Linux, Intel oder AMD: die anderen Systeme | `SimCityBusiness-linux.tar.gz` |
+| Mac mit Apple-Chip | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac mit Intel-Prozessor | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (ein Computer mit ARM-Prozessor nimmt dieselbe Datei) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel oder AMD: Debian, Ubuntu und Verwandte | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel oder AMD: die anderen Systeme | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[Alle Versionen und die Prüfsummen der Dateien](https://github.com/Datch06/simcitybusiness/releases).
 
 Noch ist nichts signiert, deshalb warnt dich dein Computer beim ersten Mal. Nimm nur eine Datei aus diesem Repository an.
 

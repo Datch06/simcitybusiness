@@ -44,15 +44,17 @@ The last picture is the layout for narrow screens. You cannot open the app from 
 
 ### The application, for Mac, Windows and Linux
 
-It has its own window: no Node.js, no terminal, no browser to open. **No application is published yet.** [docs/DESKTOP.md](docs/DESKTOP.md) says how to make them. These are the files:
+It has its own window: no Node.js, no terminal, no browser to open. Download the file for your computer. [docs/DESKTOP.md](docs/DESKTOP.md) says how the files are made.
 
 | Your computer | File |
 |---|---|
-| Mac with an Apple chip | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac with an Intel processor | `SimCityBusiness-mac-intel.dmg` |
-| Windows (a computer with an ARM processor takes the same file) | `SimCityBusiness-windows.exe` |
-| Linux, Intel or AMD: Debian, Ubuntu and alike | `SimCityBusiness-linux.deb` |
-| Linux, Intel or AMD: the other systems | `SimCityBusiness-linux.tar.gz` |
+| Mac with an Apple chip | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac with an Intel processor | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (a computer with an ARM processor takes the same file) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel or AMD: Debian, Ubuntu and alike | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel or AMD: the other systems | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[All versions, and the fingerprints of the files](https://github.com/Datch06/simcitybusiness/releases).
 
 Nothing is signed yet, so your computer warns you the first time. Accept only a file you got from this repository.
 

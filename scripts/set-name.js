@@ -75,7 +75,7 @@ export function setName(root, name, id, { repo, site } = {}) {
         [new RegExp(`(?<=\`[^\`\n]*)${escaped(fileStem(called))}(?=-(?:mac|windows|linux)\\b[^\`\n]*\`)`, 'g'), fileStem(name)],
         [new RegExp(`(?<=\`[^\`\n]*)${escaped(called)}(?!-(?:mac|windows|linux)\\b)(?=[^\`\n]*\`)`, 'g'), name],
       ] : []),
-      ...(repo && published ? [[new RegExp(`${escaped(published)}(?=\\.git\\b)`, 'g'), webAddress(repo)]] : []),
+      ...(repo && published ? [[new RegExp(`${escaped(published)}(?=\\.git\\b|/releases\\b)`, 'g'), webAddress(repo)]] : []),
       [new RegExp(`(?<=~/\\.|\\bcd |[\`\\\\]\\.|\\bapt remove )${was}(?![\\w-])`, 'g'), id],
       [new RegExp(`(?<![A-Z0-9_])${envPrefix(old)}(?=_(DATA|PRIVATE_WORDS)\\b)`, 'g'), envPrefix(id)],
       [new RegExp(`x-${was}-token`, 'g'), `x-${id}-token`]);

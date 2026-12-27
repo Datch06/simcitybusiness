@@ -45,15 +45,17 @@ La dernière image est la mise en page des écrans étroits. On ne peut pas enco
 
 ### L’application, pour Mac, Windows et Linux
 
-Elle a sa propre fenêtre : pas de Node.js, pas de terminal, pas de navigateur à ouvrir. **Aucune application n’est encore publiée.** [docs/DESKTOP.md](docs/DESKTOP.md) (en anglais) dit comment les fabriquer. Voici les fichiers :
+Elle a sa propre fenêtre : pas de Node.js, pas de terminal, pas de navigateur à ouvrir. Télécharge le fichier de ton ordinateur. [docs/DESKTOP.md](docs/DESKTOP.md) (en anglais) dit comment les fichiers sont fabriqués.
 
 | Ton ordinateur | Fichier |
 |---|---|
-| Mac avec une puce Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac avec un processeur Intel | `SimCityBusiness-mac-intel.dmg` |
-| Windows (un ordinateur à processeur ARM prend le même fichier) | `SimCityBusiness-windows.exe` |
-| Linux, Intel ou AMD : Debian, Ubuntu et proches | `SimCityBusiness-linux.deb` |
-| Linux, Intel ou AMD : les autres systèmes | `SimCityBusiness-linux.tar.gz` |
+| Mac avec une puce Apple | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac avec un processeur Intel | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (un ordinateur à processeur ARM prend le même fichier) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel ou AMD : Debian, Ubuntu et proches | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel ou AMD : les autres systèmes | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[Toutes les versions, et les empreintes des fichiers](https://github.com/Datch06/simcitybusiness/releases).
 
 Rien n’est encore signé : ton ordinateur t’avertit la première fois. N’accepte qu’un fichier pris dans ce dépôt.
 

@@ -23,15 +23,17 @@ Assegni un incarico, un collega della squadra se ne occupa, chiede quando qualco
 
 ### L’applicazione, per Mac, Windows e Linux
 
-Ha la sua finestra: niente Node.js, niente terminale, nessun browser da aprire. **Nessuna applicazione è ancora pubblicata.** [docs/DESKTOP.md](docs/DESKTOP.md) (in inglese) spiega come costruirle. Questi sono i file:
+Ha la sua finestra: niente Node.js, niente terminale, nessun browser da aprire. Scarica il file per il tuo computer. [docs/DESKTOP.md](docs/DESKTOP.md) (in inglese) spiega come vengono creati i file.
 
 | Il tuo computer | File |
 |---|---|
-| Mac con chip Apple | `SimCityBusiness-mac-apple-silicon.dmg` |
-| Mac con processore Intel | `SimCityBusiness-mac-intel.dmg` |
-| Windows (un computer con processore ARM usa lo stesso file) | `SimCityBusiness-windows.exe` |
-| Linux, Intel o AMD: Debian, Ubuntu e simili | `SimCityBusiness-linux.deb` |
-| Linux, Intel o AMD: gli altri sistemi | `SimCityBusiness-linux.tar.gz` |
+| Mac con chip Apple | [`SimCityBusiness-mac-apple-silicon.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-apple-silicon.dmg) |
+| Mac con processore Intel | [`SimCityBusiness-mac-intel.dmg`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-mac-intel.dmg) |
+| Windows (un computer con processore ARM usa lo stesso file) | [`SimCityBusiness-windows.exe`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-windows.exe) |
+| Linux, Intel o AMD: Debian, Ubuntu e simili | [`SimCityBusiness-linux.deb`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.deb) |
+| Linux, Intel o AMD: gli altri sistemi | [`SimCityBusiness-linux.tar.gz`](https://github.com/Datch06/simcitybusiness/releases/latest/download/SimCityBusiness-linux.tar.gz) |
+
+[Tutte le versioni e le impronte dei file](https://github.com/Datch06/simcitybusiness/releases).
 
 Non è ancora firmato nulla: il computer ti avvisa la prima volta. Accetta solo un file preso da questo repository.
 

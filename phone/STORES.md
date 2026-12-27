@@ -1,16 +1,16 @@
 # The two shops
 
 Nothing here is submitted. This file is for the day the owner of the project opens the accounts.
-Figures marked **read** were read on the official page on 25 December 2026. The others were not: read them again before acting.
+Figures marked **read** were read on the official page on 25 or 27 December 2026. The others were not: read them again before acting.
 
 ## What the applications are
 
-The demonstration of the software, with every file inside. A phone does not run the agents: it shows the demonstration, or drives the office running on a computer. The application says so on its first screen, and the listings must say it too.
+The software with every file inside, and agents that are simulated: no AI service is called on a phone. A phone does not run the agents. With the link, it also drives the office running on a computer. The application says so on its first screen, and the listings must say it too.
 
 There are two states, decided by `RELAY` in `src/config.js` when the applications are built:
 
 - **empty (today):** no link, no first screen, no network, no permission;
-- **written:** first screen with "Link my computer" and "Try the demonstration", network towards that address only.
+- **written:** first screen with "Link my computer" and "Try it on this phone" (the words of the screen are in `phone/words.json`), network towards that address only.
 
 `node phone/prepare.js` writes both projects in `dist-package/phone/`. The workflow `phone` builds and tries them on GitHub. It gives a trial APK (debug key), an unsigned bundle (`.aab`) and pictures. Nothing it makes can be sent to a shop as it is.
 
@@ -29,9 +29,10 @@ Both shops ask a trader in the European Union for contact details that are **sho
 ## Still to do before a first upload
 
 1. **Sign.** Google Play: an upload key, kept outside the repository, and Play App Signing. Apple: a distribution certificate and a profile, then an archive made by Xcode on a Mac or on GitHub. The private keys never go in the repository.
-2. **Privacy policy.** Both shops ask for its public address. The texts are in `phone/store/privacy/`: to publish on its site, and to read by someone who knows the law.
-3. **Raise the version** in `src/config.js` for each upload: the build number comes from it and must grow.
-4. **Try on real devices**: saving a company to a file, opening it again, the keyboard, a notch, an iPad turned sideways.
+2. **Privacy policy.** Both shops ask for its public address, and for a link to it inside the application, which is **not there yet**. The texts are in `phone/store/privacy/`: to publish on its site, and to read by someone who knows the law.
+3. **iOS privacy manifest.** The code reads `UserDefaults`, which `PrivacyInfo.xcprivacy` does not declare yet (required reason API, check the reason code on Apple's page).
+4. **Raise the version** in `src/config.js` for each upload: the build number comes from it and must grow.
+5. **Try on real devices**: saving a company to a file, opening it again, the keyboard, a notch, an iPad turned sideways.
 
 ## Listings
 
@@ -44,13 +45,13 @@ Both shops ask a trader in the European Union for contact details that are **sho
 
 The texts are written: `phone/store/listings/<language>.json`, and a short page of privacy in `phone/store/privacy/`. Nobody whose language it is has read the four new ones. `{app}` stands for the name.
 
-Apple takes no demonstration and no trial (guideline 2.2): neither word is in the App Store texts, nor on the first screens of the applications.
+Apple takes no demonstration and no trial (guideline 2.2): neither word is in the App Store texts, nor on the first screen of an application built without a relay. Read the first screen built with a relay again before an App Store upload.
 
 **Name and identifier.** `--shop-name "Another Name"`, given to `phone/prepare.js` and to `phone/store/shoot.js`, changes the name in the two applications, their pages, the listings and the pictures. The name of the project, its web addresses and the address that opens the application stay. 30 characters at most, no price. The identifier is `com.datchsolutions.office` under any name, and can never change after a first upload.
 
 `node phone/store/shoot.js DIR` writes in one folder, outside the repository, everything to send: texts, privacy pages, the icon, the banner and the pictures. Take them again when the software changes.
 
-Also asked: category (Google: Business, or Productivity; App Store: Productivity first, Business second; no entertainment category), a support address, an age rating questionnaire (no violence, no purchase, no chat), price: free.
+Also asked: category (Google: Productivity; App Store: Productivity first, Business second), a support address, an age rating questionnaire (no violence, no purchase, no chat), price: free. On Google Play an application offered free can never become paid (**read**).
 
 ## Pictures
 
@@ -70,7 +71,7 @@ Made by `shoot.js` from the pages the applications carry, in a Chrome at these s
 - **Encryption (Apple):** today none. The link uses AES-GCM, ECDH and HKDF of the system's own web engine, nothing written here; `ITSAppUsesNonExemptEncryption` is false. Answer the export questions again with the link.
 - **Permissions:** none on Android and no usage description on iOS. With the link, Android declares `INTERNET`, and nothing else; no camera on either.
 - **Target (Google):** API 36 or higher since 31 August 2026 (**read**). The application targets 37.
-- **Tools (Apple):** Xcode 26 or later with the iOS 26 SDK since 28 April 2026 (not read on the page itself).
+- **Tools (Apple):** Xcode 26 or later with the iOS 26 SDK since 28 April 2026 (**read**).
 
 ## The day the relay has an address
 

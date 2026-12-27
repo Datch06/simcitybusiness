@@ -116,7 +116,10 @@ export function information({ name, languages, appId, scheme, relay = '', waitin
   });
 }
 
-// Nothing is collected, nobody is followed.
+// Nothing is collected, nobody is followed. One of Apple's "required reason" APIs is used: UserDefaults, to keep the
+// secret of a try and the fact that the application was opened before, read by this application alone (CA92.1).
+// https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api
 export const privacy = () => propertyList({
-  NSPrivacyTracking: false, NSPrivacyTrackingDomains: [], NSPrivacyCollectedDataTypes: [], NSPrivacyAccessedAPITypes: [],
+  NSPrivacyTracking: false, NSPrivacyTrackingDomains: [], NSPrivacyCollectedDataTypes: [],
+  NSPrivacyAccessedAPITypes: [{ NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1'] }],
 });

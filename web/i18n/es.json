@@ -737,5 +737,9 @@
   "piece.save": "Guardar",
   "piece.changedSince": "Este archivo ha cambiado desde que lo aprobaste.",
   "piece.frozeSince": "La última vez, este trabajo bloqueó la página, así que no se muestra solo. Aun así puedes guardar sus archivos.",
-  "result.open": "Abrirlo o guardarlo"
+  "result.open": "Abrirlo o guardarlo",
+  "report.link": "Avisar de un problema con este trabajo de la IA",
+  "report.public": "(La solicitud es pública, en GitHub. No lleva nada de tu trabajo.)",
+  "report.subject": "Un problema con un trabajo de la IA",
+  "report.body": "¿Qué está mal o fuera de lugar en lo que ha hecho la IA?\n\n\nEsta solicitud es pública: no pegues contenido privado ni una clave de API."
 }

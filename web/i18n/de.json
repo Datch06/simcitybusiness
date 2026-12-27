@@ -737,5 +737,9 @@
   "piece.save": "Speichern",
   "piece.changedSince": "Diese Datei wurde geändert, seit du sie freigegeben hast.",
   "piece.frozeSince": "Diese Arbeit hat die Seite beim letzten Mal blockiert, deshalb wird sie nicht von selbst angezeigt. Ihre Dateien kannst du trotzdem speichern.",
-  "result.open": "Öffnen oder speichern"
+  "result.open": "Öffnen oder speichern",
+  "report.link": "Problem mit dieser KI-Arbeit melden",
+  "report.public": "(Die Meldung ist öffentlich, auf GitHub. Nichts von deiner Arbeit wird mitgeschickt.)",
+  "report.subject": "Ein Problem mit einer KI-Arbeit",
+  "report.body": "Was ist falsch oder unangebracht an dem, was die KI gemacht hat?\n\n\nDiese Meldung ist öffentlich: Füge keine privaten Inhalte und keinen API-Schlüssel ein."
 }

@@ -737,5 +737,9 @@
   "piece.save": "Salvar",
   "piece.changedSince": "Este arquivo mudou desde que você o aprovou.",
   "piece.frozeSince": "Da última vez este trabalho travou a página, por isso ele não aparece sozinho. Mesmo assim, você pode salvar os arquivos dele.",
-  "result.open": "Abrir ou salvar"
+  "result.open": "Abrir ou salvar",
+  "report.link": "Informar um problema neste trabalho da IA",
+  "report.public": "(O pedido é público, no GitHub. Nada do seu trabalho vai junto.)",
+  "report.subject": "Um problema em um trabalho da IA",
+  "report.body": "O que está errado ou fora de lugar no que a IA fez?\n\n\nEste pedido é público: não cole conteúdo privado nem chave de API."
 }

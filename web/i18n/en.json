@@ -737,5 +737,9 @@
   "piece.save": "Save",
   "piece.changedSince": "This file has changed since you approved it.",
   "piece.frozeSince": "This piece stopped the page last time, so it is not shown by itself. You can still save its files.",
-  "result.open": "Open it or save it"
+  "result.open": "Open it or save it",
+  "report.link": "Report a problem with this AI work",
+  "report.public": "(The request is public, on GitHub. Nothing of your work goes with it.)",
+  "report.subject": "A problem with work made by the AI",
+  "report.body": "What is wrong or out of place in what the AI made?\n\n\nThis request is public: do not paste private content or an API key."
 }

@@ -737,5 +737,9 @@
   "piece.save": "Salva",
   "piece.changedSince": "Questo file è cambiato da quando l’hai approvato.",
   "piece.frozeSince": "L’ultima volta questo lavoro ha bloccato la pagina, quindi non viene mostrato da solo. Puoi comunque salvare i suoi file.",
-  "result.open": "Aprilo o salvalo"
+  "result.open": "Aprilo o salvalo",
+  "report.link": "Segnala un problema con questo lavoro dell’IA",
+  "report.public": "(La segnalazione è pubblica, su GitHub. Non contiene nulla del tuo lavoro.)",
+  "report.subject": "Un problema con un lavoro dell’IA",
+  "report.body": "Cosa non va o è fuori luogo in ciò che ha fatto l’IA?\n\n\nQuesta segnalazione è pubblica: non incollare contenuti privati né una chiave API."
 }

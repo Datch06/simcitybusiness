@@ -8,7 +8,7 @@ Eine kostenlose Open-Source-Software, auf deinem Computer installiert. Jeder dei
 
 Nachrichten, soziale Netzwerke und Rechnungen sind unterwegs: Es gibt sie noch nicht.
 
-![Ein kurzer Ablauf: Eine Teamleitung bringt eine Frage, zwei Arbeiten werden freigegeben, dann wird ein Fehler entdeckt und zurückgegeben](docs/images/play.gif)
+![Eine kurze Abfolge: Eine fertige Arbeit wird gelesen und freigegeben, eine Leitung bringt eine Frage, dann geht eine Webseite zur Korrektur zurück](docs/images/play.gif)
 
 Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich, wurde bisher aber nur an vier kurzen Aufträgen ausprobiert; Anthropic stellt sie dir dann in Rechnung. Die Bilder stammen aus der englischen Version.
 

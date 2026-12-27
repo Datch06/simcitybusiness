@@ -8,7 +8,7 @@ Un programma gratuito e open source, installato sul tuo computer. Ogni tuo agent
 
 Messaggi, social network e fatture sono in arrivo: non ci sono ancora.
 
-![Una breve sequenza: un responsabile porta una domanda, vengono approvati due lavori, poi si scopre un errore e lo si rimanda indietro](docs/images/play.gif)
+![Una breve sequenza: un lavoro finito viene letto e approvato, un responsabile porta una domanda, poi una pagina web torna indietro per una correzione](docs/images/play.gif)
 
 Versione iniziale. L’azienda dimostrativa funziona dall’inizio alla fine e non richiede IA, chiave, account o rete: i suoi lavori sono testi di esempio scritti in anticipo. Il lavoro vero con la tua chiave API è possibile, ma finora è stato provato solo su quattro piccoli incarichi; in quel caso Anthropic te lo fa pagare. Le immagini vengono dalla versione inglese.
 

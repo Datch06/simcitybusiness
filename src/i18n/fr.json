@@ -4,7 +4,7 @@
   "door.text": "{app} ne s’ouvre que pour la personne qui l’a lancé. Dans la fenêtre où il tourne, copie en entier l’adresse affichée, puis colle-la dans la barre d’adresse de ce navigateur. Une seule fois suffit pour ce navigateur.",
   "cli.repaired": "Le journal de l’entreprise était abîmé et a été réparé. Lignes laissées de côté : {n}. L’ancien journal est gardé : {file}",
   "cli.disk_full": "Le disque est plein. Libère de la place, puis relance le logiciel. Rien de ce qui est enregistré n’est perdu.",
-  "cli.disk_error": "Le disque refuse d’écrire. Rien de ce qui est enregistré n’est perdu.",
+  "cli.disk_error": "Le disque refuse d’écrire. Rien de ce qui est enregistré n’est perdu. Redémarre l’ordinateur. Si ça recommence, vérifie le disque qui contient ton dossier.",
   "cli.newer": "Cette entreprise a été écrite par une version plus récente de {app}. Rien n’a été changé. Mets {app} à jour, puis rouvre-le.",
   "cli.locked": "{app} tourne déjà sur cet ordinateur, dans sa fenêtre ou par un fichier de démarrage. Ferme l’autre, puis relance. Si rien n’est ouvert, supprime le fichier \"lock\" dans ce dossier : {dir}",
   "cli.denied": "Ton compte n’a pas le droit de lire ou d’écrire ici : {path}. Change les droits, puis relance {app}.",

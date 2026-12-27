@@ -4,7 +4,7 @@
   "door.text": "{app} only opens for the person who started it. In the window where it runs, copy the whole address it shows, then paste it into the address bar of this browser. Once is enough for this browser.",
   "cli.repaired": "The journal of the company was damaged and has been repaired. Lines left out: {n}. The old journal is kept: {file}",
   "cli.disk_full": "The disk is full. Free some space, then start the app again. Nothing recorded is lost.",
-  "cli.disk_error": "The disk refuses to write. Nothing recorded is lost.",
+  "cli.disk_error": "The disk refuses to write. Nothing recorded is lost. Restart the computer. If it says it again, check the disk that holds your folder.",
   "cli.newer": "This company was saved by a newer version of {app}. Nothing was changed. Update {app}, then open it again.",
   "cli.locked": "{app} is already running on this computer, in its window or from a start file. Close that one, then start again. If nothing is open, delete the file \"lock\" in this folder: {dir}",
   "cli.denied": "Your account is not allowed to read or write this: {path}. Change its permissions, then start {app} again.",

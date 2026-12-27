@@ -684,6 +684,7 @@
   "guide.demo": "Essayer la démonstration",
   "guide.real": "Faire du vrai travail",
   "guide.is.demo": "La démonstration : gratuite, et le travail est simulé.",
+  "guide.is.choice": "La démonstration est gratuite : le travail y est simulé. Le vrai travail demande ta clé d’API Anthropic, et il est payant.",
   "guide.is.api": "Du vrai travail, facturé sur ta clé.",
   "guide.is.wanted": "Le vrai travail commence quand il y a une clé et que tu dis oui. Rien n’est payé avant.",
   "guide.is.refused": "Cette clé ne marche pas.",

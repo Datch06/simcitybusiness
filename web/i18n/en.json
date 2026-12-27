@@ -684,6 +684,7 @@
   "guide.demo": "Try the demonstration",
   "guide.real": "Do real work",
   "guide.is.demo": "The demonstration: free, and the work is simulated.",
+  "guide.is.choice": "The demonstration is free: the work in it is simulated. Real work needs your Anthropic API key, and it is paid.",
   "guide.is.api": "Real work, billed to your key.",
   "guide.is.wanted": "Real work starts once there is a key and you say yes. Nothing is paid before that.",
   "guide.is.refused": "This key does not work.",

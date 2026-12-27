@@ -23,7 +23,7 @@ export function stepState(id, state, here) {
       if (!here.realWork) return blocked('guide.why.page');
       if (engine === 'api') return done('guide.is.api');
       if (setup?.real) return todo('guide.is.wanted');
-      return answered ? done('guide.is.demo') : todo();
+      return answered ? done('guide.is.demo') : todo('guide.is.choice');
     case 'key':
       if (!here.keys) return blocked('guide.why.noKeyHere');
       if (here.keyFromEnv && !state.apiKeyPresent) return blocked('guide.why.badEnv');

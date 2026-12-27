@@ -684,6 +684,7 @@
   "guide.demo": "Demo ausprobieren",
   "guide.real": "Echte Arbeit machen",
   "guide.is.demo": "Die Demo: kostenlos, und die Arbeit ist simuliert.",
+  "guide.is.choice": "Die Demo ist kostenlos: Die Arbeit darin ist simuliert. Echte Arbeit braucht deinen API-Schlüssel von Anthropic und kostet Geld.",
   "guide.is.api": "Echte Arbeit, über deinen Schlüssel abgerechnet.",
   "guide.is.wanted": "Echte Arbeit beginnt, sobald ein Schlüssel da ist und du Ja sagst. Vorher wird nichts bezahlt.",
   "guide.is.refused": "Dieser Schlüssel funktioniert nicht.",

@@ -116,6 +116,23 @@ test('the list is written in the code, and shows nothing of what is still to com
   }
 });
 
+test('before the choice, it is said that the demonstration is simulated and that real work is paid', async (t) => {
+  for (const [locale, simulated, paid] of [['en', /simulated/, /is paid/], ['fr', /simulé/, /est payant/]]) {
+    const it = await reception(t, { locale });
+    assert.match(it.guide.el.querySelector('.question').textContent, simulated);
+    assert.match(it.guide.el.querySelector('.question').textContent, paid);
+  }
+  // Only where the choice exists: the page in the browser says why there is none, and keeps to that.
+  const { company } = setup(t);
+  foundCompany(company, { name: 'Test' });
+  const here = { realWork: true, keys: true, keyFromEnv: false };
+  assert.deepEqual(stepState('mode', company.view(), here), { status: 'todo', why: 'guide.is.choice' });
+  assert.deepEqual(stepState('mode', company.view(), { ...here, realWork: false }), { status: 'blocked', why: 'guide.why.page' });
+  for (const locale of ['en', 'fr', 'de', 'es', 'it', 'pt-BR']) {
+    assert.ok(JSON.parse(fs.readFileSync(new URL(`../web/i18n/${locale}.json`, import.meta.url), 'utf8'))['guide.is.choice'], locale);
+  }
+});
+
 test('passing a question leaves it to do, and the last one leads back to the office', async (t) => {
   const it = await reception(t);
   // Nothing was chosen: no key, no folder and no limit are asked of who has not asked for real work.

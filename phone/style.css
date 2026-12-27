@@ -33,6 +33,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .drop { background: transparent; color: var(--bad); border-color: currentColor; }
 .quiet { background: none; border-color: transparent; color: var(--link); justify-self: start; text-decoration: underline; }
 input[type="text"], textarea, select { width: 100%; background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
+select { appearance: none; padding-right: 28px; background: conic-gradient(from -45deg at bottom, var(--ink) 90deg, #0000 0) calc(100% - 11px) / 10px 5px no-repeat var(--paper); }
 label { display: grid; gap: 4px; font-weight: 700; }
 .file { background: var(--paper); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .doc, .file > div { min-width: 0; }

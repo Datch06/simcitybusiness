@@ -289,3 +289,8 @@ test('Escape takes back "fix" and "drop", and keeps what was being written', asy
   assert.equal(sure(), false);
   assert.ok(drop());
 });
+
+test('a list to choose from keeps the height asked, in Safari too', () => {
+  const phone = fs.readFileSync(new URL('../phone/style.css', import.meta.url), 'utf8');
+  for (const css of [sheet(), phone]) assert.match(css, /\nselect \{ appearance: none; padding-right: \d+px; background: conic-gradient\(/);
+});

@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "name": "Small shop",
   "about": "Kind answers, product pages that sell and the numbers of the week, for a shop with one counter.",
-  "author": "The game team",
+  "author": "The project team",
   "license": "Apache-2.0",
   "kinds": ["roles", "rooms", "rounds", "samples"],
   "roles": ["roles/customer-replies.md", "roles/product-pages.md", "roles/shop-numbers.md"],

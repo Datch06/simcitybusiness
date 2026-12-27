@@ -57,7 +57,7 @@
   "phone.otherComputer": "Este código conecta a outro computador.",
   "phone.useIt": "Usar este computador",
   "phone.cancel": "Cancelar",
-  "phone.err.phone_no_answer": "Seu computador não responde. O jogo está aberto, com a conexão ligada?",
+  "phone.err.phone_no_answer": "Seu computador não responde. O programa está aberto, com a conexão ligada?",
   "phone.err.phone_no_relay": "Não dá para falar com o servidor no meio. Veja sua conexão.",
   "phone.err.phone_removed": "Este celular não está mais conectado.",
   "phone.err.phone_bad_code": "Este código não vale mais. Peça um novo no computador.",

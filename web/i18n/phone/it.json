@@ -57,7 +57,7 @@
   "phone.otherComputer": "Questo codice collega a un altro computer.",
   "phone.useIt": "Usa questo computer",
   "phone.cancel": "Annulla",
-  "phone.err.phone_no_answer": "Il computer non risponde. Il gioco è aperto, col collegamento attivo?",
+  "phone.err.phone_no_answer": "Il computer non risponde. Il programma è aperto, col collegamento attivo?",
   "phone.err.phone_no_relay": "Il server in mezzo non è raggiungibile. Controlla la connessione.",
   "phone.err.phone_removed": "Questo telefono non è più collegato.",
   "phone.err.phone_bad_code": "Questo codice non vale più. Chiedine uno nuovo al computer.",

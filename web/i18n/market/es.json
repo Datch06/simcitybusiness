@@ -1,5 +1,5 @@
 {
-  "market.explain": "Oficios y saber hacer, a cambio de créditos. El mercado guarda tus créditos y dice cuántos tienes: el juego no lleva ninguna cuenta propia. Tus monedas son otra cosa: se ganan y no se pueden comprar.",
+  "market.explain": "Oficios y saber hacer, a cambio de créditos. El mercado guarda tus créditos y dice cuántos tienes: el programa no lleva ninguna cuenta propia. Tus monedas son otra cosa: se ganan y no se pueden comprar.",
   "market.balance": "Tienes {credits}.",
   "market.credits.one": "{n} crédito",
   "market.credits.other": "{n} créditos",
@@ -28,7 +28,7 @@
   "error.not_enough_credits": "No te llegan los créditos.",
   "error.market_changed": "Esta oferta ha cambiado o ya no está. Mírala de nuevo: no se ha gastado nada.",
   "error.market_unreachable": "El mercado no ha respondido.",
-  "error.market_answer": "El mercado ha enviado algo que el juego no sabe leer. No se ha instalado nada.",
+  "error.market_answer": "El mercado ha enviado algo que el programa no sabe leer. No se ha instalado nada.",
   "error.market_fingerprint": "Lo que ha llegado no tiene la huella anunciada. No se ha instalado nada.",
   "error.market_id": "El archivo que dice al mercado quién eres está dañado."
 }

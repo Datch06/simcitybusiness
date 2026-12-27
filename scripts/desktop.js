@@ -109,7 +109,7 @@ function makeMac(from, work, out, signing) {
   Object.assign(facts, {
     CFBundleName: APP_NAME, CFBundleDisplayName: APP_NAME, CFBundleExecutable: APP_NAME, CFBundleIdentifier: `com.${SLUG}.app`,
     CFBundleShortVersionString: VERSION, CFBundleVersion: VERSION, CFBundleIconFile: 'icon.icns',
-    LSApplicationCategoryType: 'public.app-category.simulation-games',
+    LSApplicationCategoryType: 'public.app-category.productivity',
     NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
   });
   fs.writeFileSync(plist, JSON.stringify(facts));

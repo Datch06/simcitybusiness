@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "name": "Small restaurant",
   "about": "The menu of the day, the orders and the guests, so that you can stay in the kitchen.",
-  "author": "The game team",
+  "author": "The project team",
   "license": "Apache-2.0",
   "kinds": ["roles", "rooms", "rounds", "samples"],
   "roles": ["roles/daily-menu.md", "roles/kitchen-orders.md", "roles/guest-replies.md"],

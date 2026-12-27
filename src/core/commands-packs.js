@@ -57,7 +57,7 @@ const takenRole = (company, { manifest, roles: team }) => {
   const all = roles(company.dir, company.state);
   return team.find(({ id }) => gameRole(id) || all.some((r) => r.id === id && r.packId !== manifest.id)) ?? null;
 };
-const TAKEN = 'The game or another pack already has a role with this id.';
+const TAKEN = 'The app or another pack already has a role with this id.';
 
 export function inspectPack(company, input) {
   const { samples, ...report } = checkPack(sourceOf(input));

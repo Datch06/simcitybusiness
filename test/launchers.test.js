@@ -39,12 +39,12 @@ function start(t, file, bin) {
 
 function assertRefused({ status, stdout }) {
   assert.equal(status, 1, stdout);
-  assert.match(stdout, /To play, install Node\.js 20 or later from https:\/\/nodejs\.org /);
-  assert.match(stdout, /Pour jouer, installe Node\.js 20 ou plus depuis https:\/\/nodejs\.org /);
-  assert.match(stdout, /Para jugar, instala Node\.js 20 o posterior desde https:\/\/nodejs\.org /);
-  assert.match(stdout, /Zum Spielen installiere Node\.js 20 oder neuer von https:\/\/nodejs\.org /);
-  assert.match(stdout, /Per giocare, installa Node\.js 20 o successivo da https:\/\/nodejs\.org /);
-  assert.match(stdout, /Para jogar, instale o Node\.js 20 ou mais novo em https:\/\/nodejs\.org /);
+  assert.match(stdout, /To start, install Node\.js 20 or later from https:\/\/nodejs\.org /);
+  assert.match(stdout, /Pour commencer, installe Node\.js 20 ou plus depuis https:\/\/nodejs\.org /);
+  assert.match(stdout, /Para empezar, instala Node\.js 20 o posterior desde https:\/\/nodejs\.org /);
+  assert.match(stdout, /Zum Starten installiere Node\.js 20 oder neuer von https:\/\/nodejs\.org /);
+  assert.match(stdout, /Per iniziare, installa Node\.js 20 o successivo da https:\/\/nodejs\.org /);
+  assert.match(stdout, /Para iniciar, instale o Node\.js 20 ou mais novo em https:\/\/nodejs\.org /);
   assert.doesNotMatch(stdout, /RAN/);
 }
 

@@ -57,7 +57,7 @@
   "phone.otherComputer": "Ce code relie à un autre ordinateur.",
   "phone.useIt": "Utiliser cet ordinateur",
   "phone.cancel": "Annuler",
-  "phone.err.phone_no_answer": "Ton ordinateur ne répond pas. Le jeu est-il lancé, liaison activée ?",
+  "phone.err.phone_no_answer": "Ton ordinateur ne répond pas. Le logiciel est-il lancé, liaison activée ?",
   "phone.err.phone_no_relay": "Le serveur au milieu est injoignable. Vérifie ta connexion.",
   "phone.err.phone_removed": "Ce téléphone n’est plus relié.",
   "phone.err.phone_bad_code": "Ce code ne marche plus. Demande-en un nouveau à ton ordinateur.",

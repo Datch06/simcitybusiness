@@ -16,8 +16,8 @@ const PRIVATE_FILE = 0o600;
 const LEFT_BEHIND_MS = 10_000;
 const opened = new Set(); // the locks this very program holds
 
-const inUse = (dir, pid) => Object.assign(new GameError('locked', `Another game${pid ? ` (process ${pid})` : ''} is using ${dir}. `
-  + 'Close it or use --data. If no game is open, delete the file "lock" in that folder.', 409), { dir });
+const inUse = (dir, pid) => Object.assign(new GameError('locked', `Another copy of the app${pid ? ` (process ${pid})` : ''} is using ${dir}. `
+  + 'Close it or use --data. If the app is not open, delete the file "lock" in that folder.', 409), { dir });
 
 // A lock file keeps two servers from interleaving lines in the same log.
 function lock(dir) {

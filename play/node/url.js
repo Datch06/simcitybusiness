@@ -5,7 +5,7 @@ const HOME = new URL('../../', import.meta.url).href;
 
 export function fileURLToPath(url) {
   const { href } = new URL(url);
-  if (!href.startsWith(HOME)) throw new Error('Not a file of the game.');
+  if (!href.startsWith(HOME)) throw new Error('Not a file of the app.');
   const inside = decodeURIComponent(href.slice(HOME.length));
   return path.join('/game', inside) + (inside.endsWith('/') ? '/' : '');
 }

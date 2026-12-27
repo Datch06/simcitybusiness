@@ -1,5 +1,5 @@
 {
-  "market.explain": "Trades and know-how, for credits. The market keeps your credits and says how many you have: the game keeps no count of its own. Your coins are something else: you earn them, you cannot buy them.",
+  "market.explain": "Trades and know-how, for credits. The market keeps your credits and says how many you have: the app keeps no count of its own. Your coins are something else: you earn them, you cannot buy them.",
   "market.balance": "You have {credits}.",
   "market.credits.one": "{n} credit",
   "market.credits.other": "{n} credits",
@@ -28,7 +28,7 @@
   "error.not_enough_credits": "Not enough credits.",
   "error.market_changed": "This offer changed or is gone. Look at it again: nothing was spent.",
   "error.market_unreachable": "The market did not answer.",
-  "error.market_answer": "The market sent something the game cannot read. Nothing was installed.",
+  "error.market_answer": "The market sent something the app cannot read. Nothing was installed.",
   "error.market_fingerprint": "What came does not match the fingerprint announced. Nothing was installed.",
   "error.market_id": "The file that says who you are to the market is damaged."
 }

@@ -1,5 +1,5 @@
 {
-  "market.explain": "Ofícios e saber-fazer, em troca de créditos. É o mercado que guarda seus créditos e diz quantos você tem: o jogo não mantém conta própria. Suas moedas são outra coisa: você as ganha e não pode comprá-las.",
+  "market.explain": "Ofícios e saber-fazer, em troca de créditos. É o mercado que guarda seus créditos e diz quantos você tem: o programa não mantém conta própria. Suas moedas são outra coisa: você as ganha e não pode comprá-las.",
   "market.balance": "Você tem {credits}.",
   "market.credits.one": "{n} crédito",
   "market.credits.other": "{n} créditos",
@@ -28,7 +28,7 @@
   "error.not_enough_credits": "Créditos insuficientes.",
   "error.market_changed": "Esta oferta mudou ou não existe mais. Veja de novo: nada foi gasto.",
   "error.market_unreachable": "O mercado não respondeu.",
-  "error.market_answer": "O mercado enviou algo que o jogo não consegue ler. Nada foi instalado.",
+  "error.market_answer": "O mercado enviou algo que o programa não consegue ler. Nada foi instalado.",
   "error.market_fingerprint": "O que chegou não tem a impressão digital anunciada. Nada foi instalado.",
   "error.market_id": "O arquivo que diz ao mercado quem você é está danificado."
 }

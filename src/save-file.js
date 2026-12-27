@@ -40,7 +40,7 @@ export function packSave(dir, now = new Date()) {
 
 // The reason lets the page say it in the language of the player.
 const bad = (reason, message, file) => Object.assign(new GameError('bad_save', message), { details: { reason, file } });
-const newer = () => bad('newer', 'This company was saved by a newer version of the game.');
+const newer = () => bad('newer', 'This company was saved by a newer version of the app.');
 // The page that plays in the browser opens a save too: no Buffer there.
 const bytesOf = (text) => new TextEncoder().encode(text).length;
 const damaged = () => bad('damaged', 'This saved company is damaged.');

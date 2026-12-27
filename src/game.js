@@ -50,7 +50,7 @@ export async function startGame({ dir, doorDir = dir, port, webRoot, runner: run
         const name = stageSave(text, aside);
         // What is on its way ends in the company it began in, its cost included.
         await runner.stop();
-        if (closed) throw new GameError('opening', 'The game is closing.', 409);
+        if (closed) throw new GameError('opening', 'The app is closing.', 409);
         company.close();
         let copy;
         try {

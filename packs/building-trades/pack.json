@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "name": "Building trades",
   "about": "The quotes, the planning and the news to the clients, while you are on site.",
-  "author": "The game team",
+  "author": "The project team",
   "license": "Apache-2.0",
   "kinds": ["roles", "rooms", "rounds", "samples"],
   "roles": ["roles/quote-writer.md", "roles/site-planner.md", "roles/site-news.md"],

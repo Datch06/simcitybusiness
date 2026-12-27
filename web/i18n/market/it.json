@@ -1,5 +1,5 @@
 {
-  "market.explain": "Mestieri e saper fare, in cambio di crediti. È il mercato a tenere i tuoi crediti e a dire quanti ne hai: il gioco non ne tiene un conto suo. Le monete sono un’altra cosa: si guadagnano e non si comprano.",
+  "market.explain": "Mestieri e saper fare, in cambio di crediti. È il mercato a tenere i tuoi crediti e a dire quanti ne hai: il programma non ne tiene un conto suo. Le monete sono un’altra cosa: si guadagnano e non si comprano.",
   "market.balance": "Hai {credits}.",
   "market.credits.one": "{n} credito",
   "market.credits.other": "{n} crediti",
@@ -28,7 +28,7 @@
   "error.not_enough_credits": "Crediti insufficienti.",
   "error.market_changed": "Questa offerta è cambiata o non c’è più. Guardala di nuovo: non si è speso nulla.",
   "error.market_unreachable": "Il mercato non ha risposto.",
-  "error.market_answer": "Il mercato ha inviato qualcosa che il gioco non sa leggere. Non è stato installato nulla.",
+  "error.market_answer": "Il mercato ha inviato qualcosa che il programma non sa leggere. Non è stato installato nulla.",
   "error.market_fingerprint": "Ciò che è arrivato non ha l’impronta annunciata. Non è stato installato nulla.",
   "error.market_id": "Il file che dice al mercato chi sei è danneggiato."
 }

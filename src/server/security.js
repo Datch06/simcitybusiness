@@ -28,7 +28,7 @@ export function checkHost(req, port) {
 
 export function checkWrite(req, token) {
   if (req.headers.origin?.toLowerCase() !== `http://${req.headers.host.toLowerCase()}`) {
-    throw new GameError('bad_origin', 'Writes are only accepted from the game page.', 403);
+    throw new GameError('bad_origin', 'Writes are only accepted from the app page.', 403);
   }
   if (!sameText(String(req.headers[TOKEN_HEADER] ?? ''), token)) {
     throw new GameError('bad_token', 'Missing or wrong token. Reload the page.', 403);

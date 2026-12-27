@@ -62,7 +62,7 @@ export function createServer(first, { webRoot = WEB_ROOT, token = newToken(), do
     if (url.pathname.startsWith('/api/')) {
       if (read && url.pathname === '/api/live') {
         // This answer never ends: asked for as a picture or a frame, it would only hold the connections of the browser.
-        if ((req.headers['sec-fetch-dest'] ?? 'empty') !== 'empty') throw new GameError('not_live', 'This address only serves the page of the game.', 403);
+        if ((req.headers['sec-fetch-dest'] ?? 'empty') !== 'empty') throw new GameError('not_live', 'This address only serves the page of the app.', 403);
         return live.connect(req, res);
       }
       if (saves && url.pathname === '/api/save') {

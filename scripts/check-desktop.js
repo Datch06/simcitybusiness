@@ -53,8 +53,8 @@ async function until(right, seconds, what) {
 async function played(begun, name = 'the-game') {
   // As a browser that was never let in.
   cookie = '';
-  await until(async () => (await ask()).status === 401, 60, 'the game answers, and lets nobody in');
-  say(`ok   the game answers ${((Date.now() - begun) / 1000).toFixed(1)} s after the double-click`);
+  await until(async () => (await ask()).status === 401, 60, 'the app answers, and lets nobody in');
+  say(`ok   the app answers ${((Date.now() - begun) / 1000).toFixed(1)} s after the double-click`);
   await enter();
   const html = await (await ask()).text();
   check('its page is served', html.includes('<title>'));
@@ -85,7 +85,7 @@ async function onWindows() {
     powershell(`Start-Process '${links[1]}'`);
     await played(begun);
     spawnSync('taskkill', ['/im', `${APP_NAME}.exe`]);
-    await until(() => ask().then(() => false, () => true), 20, 'the game stops');
+    await until(() => ask().then(() => false, () => true), 20, 'the app stops');
     await until(() => !powershell(`(Get-Process | Where-Object ProcessName -eq '${APP_NAME}').Count`).replace('0', ''), 20, 'nothing keeps running');
   };
   await playOnce();
@@ -162,7 +162,7 @@ async function onMac() {
     }
     await played(begun);
     spawnSync('pkill', ['-TERM', '-f', `${bundle}/Contents/MacOS/${APP_NAME}`]);
-    await until(() => ask().then(() => false, () => true), 20, 'the game stops');
+    await until(() => ask().then(() => false, () => true), 20, 'the app stops');
     await until(() => spawnSync('pgrep', ['-f', `${bundle}/Contents/MacOS/${APP_NAME}`]).status === 1, 20, 'nothing keeps running');
   };
   await playOnce();
@@ -219,7 +219,7 @@ async function playedOnLinux(command, folder, name) {
   const windows = output('xwininfo', ['-root', '-tree']).split('\n').filter((line) => line.toLowerCase().includes(APP_NAME.toLowerCase()));
   say(`${windows.some((line) => line.includes(`"${APP_NAME}")`)) ? 'ok  ' : '??  '} class of the window, as in the menu entry:\n${windows.join('\n')}`);
   child.kill('SIGTERM');
-  await until(() => ask().then(() => false, () => true), 20, 'the game stops');
+  await until(() => ask().then(() => false, () => true), 20, 'the app stops');
   await until(() => processes(folder).length === 0, 20, 'nothing keeps running');
 }
 

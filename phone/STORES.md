@@ -5,7 +5,7 @@ Figures marked **read** were read on the official page on 25 December 2026. The 
 
 ## What the applications are
 
-The demonstration of the game, with every file inside. A phone does not run the agents: it plays the demonstration, or drives the office running on a computer. The application says so on its first screen, and the listings must say it too.
+The demonstration of the software, with every file inside. A phone does not run the agents: it plays the demonstration, or drives the office running on a computer. The application says so on its first screen, and the listings must say it too.
 
 There are two states, decided by `RELAY` in `src/config.js` when the applications are built:
 
@@ -29,7 +29,7 @@ Both shops ask a trader in the European Union for contact details that are **sho
 ## Still to do before a first upload
 
 1. **Sign.** Google Play: an upload key, kept outside the repository, and Play App Signing. Apple: a distribution certificate and a profile, then an archive made by Xcode on a Mac or on GitHub. The private keys never go in the repository.
-2. **Privacy policy.** Both shops ask for its public address. The texts are in `phone/store/privacy/`: to publish on the site of the game, and to read by someone who knows the law.
+2. **Privacy policy.** Both shops ask for its public address. The texts are in `phone/store/privacy/`: to publish on its site, and to read by someone who knows the law.
 3. **Raise the version** in `src/config.js` for each upload: the build number comes from it and must grow.
 4. **Try on real devices**: saving a company to a file, opening it again, the keyboard, a notch, an iPad turned sideways.
 
@@ -46,11 +46,11 @@ The texts are written: `phone/store/listings/<language>.json`, and a short page 
 
 Apple takes no demonstration and no trial (guideline 2.2): neither word is in the App Store texts, nor on the first screens of the applications.
 
-**Name and identifier.** `--shop-name "Another Name"`, given to `phone/prepare.js` and to `phone/store/shoot.js`, changes the name in the two applications, their pages, the listings and the pictures. The name of the game, its web addresses and the address that opens the application stay. 30 characters at most, no price. The identifier is `com.datchsolutions.office` under any name, and can never change after a first upload.
+**Name and identifier.** `--shop-name "Another Name"`, given to `phone/prepare.js` and to `phone/store/shoot.js`, changes the name in the two applications, their pages, the listings and the pictures. The name of the project, its web addresses and the address that opens the application stay. 30 characters at most, no price. The identifier is `com.datchsolutions.office` under any name, and can never change after a first upload.
 
-`node phone/store/shoot.js DIR` writes in one folder, outside the repository, everything to send: texts, privacy pages, the icon, the banner and the pictures. Take them again when the game changes.
+`node phone/store/shoot.js DIR` writes in one folder, outside the repository, everything to send: texts, privacy pages, the icon, the banner and the pictures. Take them again when the software changes.
 
-Also asked: category (Games, Simulation), a support address, an age rating questionnaire (no violence, no purchase, no chat), price: free.
+Also asked: category (Google: Business, or Productivity; App Store: Productivity first, Business second; never Games), a support address, an age rating questionnaire (no violence, no purchase, no chat), price: free.
 
 ## Pictures
 
@@ -66,7 +66,7 @@ Made by `shoot.js` from the pages the applications carry, in a Chrome at these s
 ## Declarations
 
 - **Data safety (Google) and privacy labels (Apple):** today, nothing collected, nothing shared, no tracking. With the link: what passes is sealed end to end and the relay stores nothing, but it and its host see IP addresses, times and sizes. Read both definitions of "collected" again that day, and check what the host logs.
-- **Backup:** Android may copy the saved company to the player's own Google backup, and iOS to iCloud or a computer. It is the player's, not ours. The keys of the link are left out on Android, and tied to the device on iOS.
+- **Backup:** Android may copy the saved company to the person's own Google backup, and iOS to iCloud or a computer. It is theirs, not ours. The keys of the link are left out on Android, and tied to the device on iOS.
 - **Encryption (Apple):** today none. The link uses AES-GCM, ECDH and HKDF of the system's own web engine, nothing written here; `ITSAppUsesNonExemptEncryption` is false. Answer the export questions again with the link.
 - **Permissions:** none on Android and no usage description on iOS. With the link, Android declares `INTERNET`, and nothing else; no camera on either.
 - **Target (Google):** API 36 or higher since 31 August 2026 (**read**). The application targets 37.
@@ -77,6 +77,6 @@ Made by `shoot.js` from the pages the applications carry, in a Chrome at these s
 1. Write `RELAY` (https) in `src/config.js`, raise `VERSION`, build and try again.
 2. Privacy policy: name the relay and its host, what they see, how long they keep it.
 3. Answer again data safety, privacy labels and export compliance.
-4. Listings: say that driving the office needs the game on a computer.
+4. Listings: say that driving the office needs the app installed on a computer.
 5. **Reviewers need a way to try the link**: a video of it, or a computer left running for them with a code.
 6. Decide whether to move to App Links and Universal Links (a file served by the domain).

@@ -1,9 +1,9 @@
 {
-  "cli.ready": "{app} está rodando em {url}\nEste endereço abre o seu jogo: não o compartilhe.",
-  "door.title": "Abra o jogo pela janela dele",
+  "cli.ready": "{app} está rodando em {url}\nEste endereço abre a sua empresa: não o compartilhe.",
+  "door.title": "Abra o programa pela janela dele",
   "door.text": "{app} só abre para quem o iniciou. Na janela em que ele está rodando, copie o endereço inteiro que aparece e cole na barra de endereços deste navegador. Basta fazer isso uma vez neste navegador.",
   "cli.repaired": "O diário da empresa estava danificado e foi consertado. Linhas descartadas: {n}. O diário antigo foi guardado: {file}",
-  "cli.disk_full": "O disco está cheio. Libere espaço e abra o jogo de novo. Nada do que foi registrado se perde.",
+  "cli.disk_full": "O disco está cheio. Libere espaço e abra o programa de novo. Nada do que foi registrado se perde.",
   "cli.disk_error": "O disco não deixa gravar. Nada do que foi registrado se perde.",
   "cli.newer": "Esta empresa foi salva por uma versão mais nova do {app}. Nada foi alterado. Atualize o {app} e abra de novo.",
   "cli.locked": "O {app} já está aberto neste computador, na própria janela ou por um arquivo de início. Feche o outro e comece de novo. Se nada estiver aberto, apague o arquivo \"lock\" nesta pasta: {dir}",

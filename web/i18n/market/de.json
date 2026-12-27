@@ -1,5 +1,5 @@
 {
-  "market.explain": "Berufe und Fachwissen, gegen Credits. Der Markt verwahrt deine Credits und sagt, wie viele du hast: Das Spiel führt darüber nichts selbst. Deine Münzen sind etwas anderes: Man verdient sie, man kann sie nicht kaufen.",
+  "market.explain": "Berufe und Fachwissen, gegen Credits. Der Markt verwahrt deine Credits und sagt, wie viele du hast: Das Programm führt darüber nichts selbst. Deine Münzen sind etwas anderes: Man verdient sie, man kann sie nicht kaufen.",
   "market.balance": "Du hast {credits}.",
   "market.credits.one": "{n} Credit",
   "market.credits.other": "{n} Credits",
@@ -28,7 +28,7 @@
   "error.not_enough_credits": "Nicht genug Credits.",
   "error.market_changed": "Dieses Angebot hat sich geändert oder ist weg. Sieh es dir neu an: Nichts wurde ausgegeben.",
   "error.market_unreachable": "Der Markt hat nicht geantwortet.",
-  "error.market_answer": "Der Markt hat etwas geschickt, das das Spiel nicht lesen kann. Nichts wurde installiert.",
+  "error.market_answer": "Der Markt hat etwas geschickt, das das Programm nicht lesen kann. Nichts wurde installiert.",
   "error.market_fingerprint": "Was ankam, hat nicht den angekündigten Fingerabdruck. Nichts wurde installiert.",
   "error.market_id": "Die Datei, die dem Markt sagt, wer du bist, ist beschädigt."
 }

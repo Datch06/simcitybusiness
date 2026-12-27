@@ -57,7 +57,7 @@
   "phone.otherComputer": "This code links to another computer.",
   "phone.useIt": "Use this computer",
   "phone.cancel": "Cancel",
-  "phone.err.phone_no_answer": "Your computer does not answer. Is the game running, with the phone link on?",
+  "phone.err.phone_no_answer": "Your computer does not answer. Is the app running, with the phone link on?",
   "phone.err.phone_no_relay": "The server in the middle cannot be reached. Check your connection.",
   "phone.err.phone_removed": "This phone is not linked any more.",
   "phone.err.phone_bad_code": "This code does not work any more. Ask your computer for a new one.",

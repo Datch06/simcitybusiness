@@ -1,68 +1,68 @@
 {
   "en": {
-    "phone": "A phone cannot run the agents: here the team and its work are simulated. Real work happens in the game installed on a computer. Linking the two comes next.",
+    "phone": "A phone cannot run the agents: here the team and its work are simulated. Real work happens in the app installed on a computer. Linking the two comes next.",
     "notSaved": "The file could not be saved.",
     "link": "Link my computer",
-    "demo": "Play on this phone",
+    "demo": "Try it on this phone",
     "linked": "A phone cannot run the agents: here the team and its work are simulated, or you drive the office that runs on your computer.",
     "noai": "Nobody uses AI here.",
     "slow": "The page is slow to open.",
     "retry": "Try again",
-    "free": "Free, no account, no ads. This game plays without a network."
+    "free": "Free, no account, no ads. Everything works without a network."
   },
   "fr": {
-    "phone": "Un téléphone ne fait pas tourner les agents : ici, l’équipe et son travail sont simulés. Le vrai travail se fait dans le jeu installé sur ton ordinateur. La liaison entre les deux arrive ensuite.",
+    "phone": "Un téléphone ne fait pas tourner les agents : ici, l’équipe et son travail sont simulés. Le vrai travail se fait dans le logiciel installé sur ton ordinateur. La liaison entre les deux arrive ensuite.",
     "notSaved": "Le fichier n’a pas pu être enregistré.",
     "link": "Relier mon ordinateur",
-    "demo": "Jouer sur ce téléphone",
+    "demo": "Essayer sur ce téléphone",
     "linked": "Un téléphone ne fait pas tourner les agents : ici, l’équipe et son travail sont simulés, ou tu pilotes le bureau qui tourne sur ton ordinateur.",
     "noai": "Personne n’utilise l’IA ici.",
     "slow": "La page tarde à s’ouvrir.",
     "retry": "Réessayer",
-    "free": "Gratuit, sans compte, sans publicité. Cette partie se joue sans réseau."
+    "free": "Gratuit, sans compte, sans publicité. Tout marche sans réseau."
   },
   "es": {
-    "phone": "Un teléfono no hace funcionar a los agentes: aquí el equipo y su trabajo son simulados. El trabajo real se hace en el juego instalado en un ordenador. La conexión entre los dos llegará después.",
+    "phone": "Un teléfono no hace funcionar a los agentes: aquí el equipo y su trabajo son simulados. El trabajo real se hace en el programa instalado en un ordenador. La conexión entre los dos llegará después.",
     "notSaved": "No se ha podido guardar el archivo.",
     "link": "Conectar mi ordenador",
-    "demo": "Jugar en este teléfono",
+    "demo": "Probar en este teléfono",
     "linked": "Un teléfono no hace funcionar a los agentes: aquí el equipo y su trabajo son simulados, o diriges la oficina que funciona en tu ordenador.",
     "noai": "Aquí nadie usa IA.",
     "slow": "La página tarda en abrirse.",
     "retry": "Reintentar",
-    "free": "Gratis, sin cuenta y sin anuncios. Esta partida se juega sin red."
+    "free": "Gratis, sin cuenta y sin anuncios. Todo funciona sin red."
   },
   "de": {
-    "phone": "Ein Telefon kann die Agenten nicht antreiben: Hier sind das Team und seine Arbeit simuliert. Die echte Arbeit läuft im Spiel, das auf einem Computer installiert ist. Die Verbindung zwischen beiden kommt danach.",
+    "phone": "Ein Telefon kann die Agenten nicht antreiben: Hier sind das Team und seine Arbeit simuliert. Die echte Arbeit läuft im Programm, das auf einem Computer installiert ist. Die Verbindung zwischen beiden kommt danach.",
     "notSaved": "Die Datei konnte nicht gespeichert werden.",
     "link": "Meinen Computer verbinden",
-    "demo": "Auf diesem Telefon spielen",
+    "demo": "Auf diesem Telefon ausprobieren",
     "linked": "Ein Telefon kann die Agenten nicht antreiben: Hier sind das Team und seine Arbeit simuliert, oder du steuerst das Büro, das auf deinem Computer läuft.",
     "noai": "Hier nutzt niemand KI.",
     "slow": "Die Seite lässt auf sich warten.",
     "retry": "Erneut versuchen",
-    "free": "Kostenlos, ohne Konto, ohne Werbung. Dieses Spiel läuft ohne Netz."
+    "free": "Kostenlos, ohne Konto, ohne Werbung. Alles läuft ohne Netz."
   },
   "it": {
-    "phone": "Un telefono non fa funzionare gli agenti: qui la squadra e il suo lavoro sono simulati. Il lavoro vero si fa nel gioco installato su un computer. Il collegamento tra i due arriverà dopo.",
+    "phone": "Un telefono non fa funzionare gli agenti: qui la squadra e il suo lavoro sono simulati. Il lavoro vero si fa nel programma installato su un computer. Il collegamento tra i due arriverà dopo.",
     "notSaved": "Non è stato possibile salvare il file.",
     "link": "Collega il mio computer",
-    "demo": "Gioca su questo telefono",
+    "demo": "Prova su questo telefono",
     "linked": "Un telefono non fa funzionare gli agenti: qui la squadra e il suo lavoro sono simulati, oppure guidi l’ufficio che funziona sul tuo computer.",
     "noai": "Qui nessuno usa l’IA.",
     "slow": "La pagina tarda ad aprirsi.",
     "retry": "Riprova",
-    "free": "Gratis, senza account e senza pubblicità. Questa partita si gioca senza rete."
+    "free": "Gratis, senza account e senza pubblicità. Tutto funziona senza rete."
   },
   "pt-BR": {
-    "phone": "Um telefone não faz os agentes funcionarem: aqui a equipe e o trabalho dela são simulados. O trabalho real é feito no jogo instalado em um computador. A ligação entre os dois vem depois.",
+    "phone": "Um telefone não faz os agentes funcionarem: aqui a equipe e o trabalho dela são simulados. O trabalho real é feito no programa instalado em um computador. A ligação entre os dois vem depois.",
     "notSaved": "Não foi possível salvar o arquivo.",
     "link": "Conectar meu computador",
-    "demo": "Jogar neste telefone",
+    "demo": "Experimentar neste telefone",
     "linked": "Um telefone não faz os agentes funcionarem: aqui a equipe e o trabalho dela são simulados, ou você comanda o escritório que roda no seu computador.",
     "noai": "Ninguém usa IA aqui.",
     "slow": "A página está demorando para abrir.",
     "retry": "Tentar de novo",
-    "free": "Grátis, sem conta e sem anúncios. Esta partida funciona sem rede."
+    "free": "Grátis, sem conta e sem anúncios. Tudo funciona sem rede."
   }
 }

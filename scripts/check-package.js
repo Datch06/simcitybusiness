@@ -52,8 +52,8 @@ export async function checkPackage(folder, { timeout = 60000 } = {}) {
       child.stdout.setEncoding('utf8').on('data', hear);
       child.stderr.setEncoding('utf8').on('data', hear);
       child.on('error', (error) => fail(error.message));
-      child.on('close', (code) => fail(`The game stopped (${code}) before giving its address.`));
-      timer = setTimeout(() => fail('The game gave no address in time.'), timeout);
+      child.on('close', (code) => fail(`The app stopped (${code}) before giving its address.`));
+      timer = setTimeout(() => fail('The app gave no address in time.'), timeout);
     });
     // In as a browser does it: the address gives a cookie. Only the bare address is ever said.
     const url = new URL('/', link).href;
@@ -75,7 +75,7 @@ if (import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1] ?? '')).hr
   try {
     const { url, keyCommand } = await checkPackage(process.argv[2] ?? '');
     // With no computer Node.js, the command the game shows has to name the one it carries.
-    if (!keyCommand.includes('runtime')) throw new Error(`The game shows a command without its own Node.js: ${keyCommand}`);
+    if (!keyCommand.includes('runtime')) throw new Error(`The app shows a command without its own Node.js: ${keyCommand}`);
     console.log(`The demo answered at ${url}, started from the package.`);
   } catch (error) {
     console.error(error.message);

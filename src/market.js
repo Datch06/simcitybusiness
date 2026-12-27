@@ -26,7 +26,7 @@ const LOOPBACK = ['127.0.0.1', 'localhost'];
 // What a refusal of take means. Elsewhere, and after it, no refusal may say that nothing was spent.
 const REFUSALS = { 402: 'not_enough_credits', 404: 'market_changed', 409: 'market_changed' };
 
-const unreadable = () => new GameError('market_answer', 'The market sent something the game cannot read.', 502);
+const unreadable = () => new GameError('market_answer', 'The market sent something the app cannot read.', 502);
 const unreachable = () => new GameError('market_unreachable', 'The market did not answer.', 502);
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');

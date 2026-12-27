@@ -46,7 +46,7 @@ const inEvery = (field, value) => CODES.map((code) => `${field}${code === 'en' ?
 export const menuEntry = () => [
   '[Desktop Entry]', 'Type=Application',
   ...inEvery('Name', () => APP_NAME), ...inEvery('GenericName', (words) => words.generic), ...inEvery('Comment', (words) => words.comment),
-  'Terminal=false', 'Categories=Game;Simulation;', `StartupWMClass=${APP_NAME}`,
+  'Terminal=false', 'Categories=Office;ProjectManagement;', `StartupWMClass=${APP_NAME}`,
 ].join('\n');
 
 const sh = (text) => `'${text.replaceAll("'", "'\\''")}'`;
@@ -103,7 +103,7 @@ Architecture: ${arm ? 'arm64' : 'amd64'}
 Maintainer: ${APP_NAME} <noreply@${SLUG}.invalid>
 Installed-Size: ${Math.ceil(bytes / 1024)}
 Depends: ${DEPENDS.join(', ')}
-Section: games
+Section: misc
 Priority: optional
 Homepage: ${REPOSITORY}
 Description: ${WORDS.en.generic}: your employees are AI agents

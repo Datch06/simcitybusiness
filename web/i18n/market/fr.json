@@ -1,5 +1,5 @@
 {
-  "market.explain": "Des métiers et des savoir-faire, contre des crédits. C’est le marché qui garde tes crédits et qui dit combien tu en as : le jeu n’en tient aucun compte à lui. Tes pièces, c’est autre chose : elles se gagnent et ne s’achètent pas.",
+  "market.explain": "Des métiers et des savoir-faire, contre des crédits. C’est le marché qui garde tes crédits et qui dit combien tu en as : le logiciel n’en tient aucun compte à lui. Tes pièces, c’est autre chose : elles se gagnent et ne s’achètent pas.",
   "market.balance": "Tu as {credits}.",
   "market.credits.one": "{n} crédit",
   "market.credits.other": "{n} crédits",
@@ -28,7 +28,7 @@
   "error.not_enough_credits": "Pas assez de crédits.",
   "error.market_changed": "Cette offre a changé ou n’existe plus. Regarde-la de nouveau : rien n’a été dépensé.",
   "error.market_unreachable": "Le marché n’a pas répondu.",
-  "error.market_answer": "Le marché a envoyé quelque chose que le jeu ne sait pas lire. Rien n’a été installé.",
+  "error.market_answer": "Le marché a envoyé quelque chose que le logiciel ne sait pas lire. Rien n’a été installé.",
   "error.market_fingerprint": "Ce qui est arrivé n’a pas l’empreinte annoncée. Rien n’a été installé.",
   "error.market_id": "Le fichier qui dit au marché qui tu es est abîmé."
 }

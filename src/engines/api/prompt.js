@@ -80,8 +80,8 @@ export function missionMessage({ mission, employee, role, packs, input, rules = 
   const answers = earlierAnswers(rulesFor(rules, room?.id));
   const card = {
     you: { name: employee.name, trade: employee.title ?? role?.title ?? 'employee' },
-    ...(notes && { trade_notes: { written_by: pack ? `the author of the pack "${pack}"` : 'the game', text: notes.text } }),
-    ...(sheet && { know_how_sheet: { written_by: 'the game', text: sheet.text } }),
+    ...(notes && { trade_notes: { written_by: pack ? `the author of the pack "${pack}"` : 'the app', text: notes.text } }),
+    ...(sheet && { know_how_sheet: { written_by: 'the app', text: sheet.text } }),
     mission: {
       title: mission.title, details: mission.brief || '',
       ...(mission.attached && { files_given_by_the_boss: mission.attached.map((f) => f.path) }),

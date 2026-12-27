@@ -1,6 +1,6 @@
 ---
 name: Something is broken
-about: A bug in the game
+about: A bug in the app
 labels: bug
 ---
 

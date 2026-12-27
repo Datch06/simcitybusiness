@@ -155,7 +155,7 @@ export function createFolders(dataDir, { home = os.homedir(), platform = process
       return fs.readdirSync(folder, options);
     } catch (error) {
       if (!REFUSED_BY_SYSTEM.includes(error.code)) throw error;
-      throw new ToolError('This computer does not let the game read this.');
+      throw new ToolError('This computer does not let the app read this.');
     }
   }
 
@@ -180,7 +180,7 @@ export function createFolders(dataDir, { home = os.homedir(), platform = process
       full = path.join(full, name);
       stat = statOf(full);
       if (stat?.isSymbolicLink()) throw new ToolError('Refused: links are not allowed.');
-      if (within(full, PROGRAM) || within(full, dataDir)) throw new ToolError('Refused: this belongs to the game.');
+      if (within(full, PROGRAM) || within(full, dataDir)) throw new ToolError('Refused: this belongs to the app.');
     }
     if (!stat || realOf(full) !== full) throw new ToolError('No such file.');
     return { full, stat };

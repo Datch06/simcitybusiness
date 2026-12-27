@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "name": "Content studio",
   "about": "Articles people finish, short videos people watch, and a last reader who misses nothing.",
-  "author": "The game team",
+  "author": "The project team",
   "license": "Apache-2.0",
   "kinds": ["roles", "rooms", "samples"],
   "roles": ["roles/article-writer.md", "roles/short-video-scripts.md", "roles/proofreader.md"],

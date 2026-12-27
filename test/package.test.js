@@ -161,8 +161,11 @@ test('the demo starts from the package, with no Node.js on the computer', starti
 
   // The check means something: the same package with a Node.js that cannot run does not pass it.
   const carried = path.join(made.folder, 'runtime', windows ? 'node.exe' : 'node');
-  if (windows) fs.copyFileSync(path.join(process.env.SystemRoot, 'System32', 'where.exe'), carried);
-  else fs.writeFileSync(carried, '#!/bin/sh\nexit 126\n');
+  if (windows) {
+    // Windows lets go of a program a moment after it stops: ask again for up to about ten seconds instead of failing at once.
+    fs.rmSync(carried, { recursive: true, maxRetries: 10, retryDelay: 200 });
+    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32', 'where.exe'), carried);
+  } else fs.writeFileSync(carried, '#!/bin/sh\nexit 126\n');
   await assert.rejects(checkPackage(made.folder), /before giving its address/);
 });
 

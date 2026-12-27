@@ -12,7 +12,7 @@ const remember = () => { try { localStorage.setItem(KEY, '1'); } catch { /* priv
 // A company erased leaves nothing behind, the visit included.
 export const forgetTour = () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } };
 
-export function startTour(box) {
+export function startTour(box, toOffice = () => {}) {
   if (remembered()) return () => false;
   let step = 0;
   let target = null;
@@ -25,13 +25,20 @@ export function startTour(box) {
     toDesk();
     return true;
   };
+  const onScreen = (selector) => {
+    const node = document.querySelector(selector);
+    return node && !node.closest('[hidden]') ? node : null;
+  };
   const show = () => {
-    const [key, selector, place] = STEPS[step];
     target?.classList.remove('spot');
-    target = document.querySelector(selector);
+    // A bubble about something that is not there is passed over.
+    while (step < STEPS.length && !(target = onScreen(STEPS[step][1]))) step += 1;
+    if (step === STEPS.length) { close(); return; }
+    const [key, , place] = STEPS[step];
     target.classList.add('spot');
     const next = h('button', {
-      type: 'button', class: 'primary', onclick: () => { step += 1; if (step < STEPS.length) show(); else close(); },
+      type: 'button', class: 'primary', // A sheet or the book opened meanwhile is left first: what comes next is at the office.
+      onclick: () => { step += 1; if (step < STEPS.length) toOffice(); show(); },
       text: t(step === STEPS.length - 1 ? 'tour.done' : 'tour.next'),
     });
     box.replaceChildren(h('div', { class: `bubble at-${place}`, role: 'dialog', 'aria-label': t('tour.title'), 'aria-describedby': 'tour-words' },

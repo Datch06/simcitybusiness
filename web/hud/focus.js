@@ -2,8 +2,9 @@
 const usable = (node) => Boolean(node?.isConnected && node !== document.body && !node.disabled && !node.closest('[hidden], [inert]'));
 const give = (node) => node?.focus({ preventScroll: true });
 
-// The card on the desk, or the words that stand for it.
-export const toDesk = () => give(document.querySelector('#desk .slot h2'));
+// The card on the desk, or the words that stand for it. Else the heading of what took its place.
+const DESK = ['#desk .slot h2', '#desk [role="tab"][aria-selected="true"]', '#desk h2'];
+export const toDesk = () => give(DESK.map((s) => document.querySelector(s)).find(Boolean));
 
 // The control called `name` (its data-f), after its panel was drawn again.
 export const toControl = (name, box = document) => give(box.querySelector(`[data-f="${name}"]`));

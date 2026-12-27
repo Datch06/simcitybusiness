@@ -113,7 +113,7 @@ function show(mode, personId = null) {
   if (left) putOff();
   if (mode === 'queue' && tourDue) {
     tourDue = false;
-    closeTour = startTour($('overlay'));
+    closeTour = startTour($('overlay'), backToOffice);
   }
 }
 
@@ -130,6 +130,7 @@ function close() {
   back?.();
   back = null;
 }
+const backToOffice = () => { if (view.mode !== 'queue') close(); };
 
 const actions = {
   context,
@@ -453,7 +454,7 @@ async function openOffice() {
   if (edition.light) showFlat('light');
   else await Promise.race([startScene(), new Promise((next) => { setTimeout(next, EMPTY_MS); })]);
   if (view.mode === 'setup') tourDue = true;
-  else closeTour = startTour($('overlay'));
+  else closeTour = startTour($('overlay'), backToOffice);
 }
 
 let welcoming = false;

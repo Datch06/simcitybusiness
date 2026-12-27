@@ -26,8 +26,6 @@ Busca lo que ves y haz lo que pone debajo. Si nada te sirve, abre una incidencia
 
 **Faltan archivos, o no está el archivo de inicio.** La carpeta está demasiado dentro para Windows, que puede dejarse archivos sin decirlo. Borra esa copia y vuelve a extraer el ZIP en **Descargas**.
 
-**«Cannot find module» con el archivo de inicio.** Cambia el nombre de las carpetas que lleven un `%`, o mueve la carpeta a **Descargas**.
-
 ## Linux
 
 **No pasa nada.** La aplicación necesita un escritorio. En un servidor sin escritorio, usa la vía con Node.js: el programa muestra su dirección.

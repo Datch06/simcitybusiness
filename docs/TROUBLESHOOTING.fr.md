@@ -26,8 +26,6 @@ Cherche ce que tu vois, puis fais ce qui est écrit dessous. Si rien ne t'aide, 
 
 **Il manque des fichiers, ou le fichier de démarrage n'est pas là.** Le dossier est trop profond pour Windows, qui peut laisser des fichiers de côté sans le dire. Supprime cette copie et extrais à nouveau le ZIP dans **Téléchargements**.
 
-**« Cannot find module » avec le fichier de démarrage.** Renomme les dossiers dont le nom contient un `%`, ou déplace le dossier dans **Téléchargements**.
-
 ## Linux
 
 **Rien ne se passe.** L'application a besoin d'un bureau graphique. Sur un serveur sans bureau, passe par Node.js : le programme affiche son adresse.

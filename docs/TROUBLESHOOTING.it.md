@@ -26,8 +26,6 @@ Cerca quello che vedi e fai quello che c'è scritto sotto. Se non basta, apri un
 
 **Mancano dei file, o il file di avvio non c'è.** La cartella è troppo annidata per Windows, che può tralasciare dei file senza dirlo. Elimina quella copia ed estrai di nuovo lo ZIP in **Download**.
 
-**«Cannot find module» con il file di avvio.** Rinomina le cartelle che hanno un `%` nel nome, oppure sposta la cartella in **Download**.
-
 ## Linux
 
 **Non succede niente.** L'applicazione ha bisogno di un desktop. Su un server senza desktop usa la strada con Node.js: il programma mostra il suo indirizzo.

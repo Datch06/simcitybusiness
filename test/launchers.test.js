@@ -62,7 +62,8 @@ test('the three files are there, with the line endings their system reads', () =
   const batch = fs.readFileSync(WINDOWS, 'utf8');
   assert.equal(batch.split('\r\n').length, batch.split('\n').length, 'every line of the .bat ends with CR LF');
   assert.match(batch, /^[\t\r\n -~]*$/, 'plain ASCII');
-  assert.match(batch, /call node "%~dp0bin\\cli\.js" --demo/);
+  assert.match(batch, /^pushd "%~dp0"\r$/m);
+  assert.match(batch, /call node "bin\\cli\.js" --demo/);
 });
 
 test('the Mac and Linux files can be run', unix, () => {
@@ -110,7 +111,7 @@ test('on Windows, a file taken alone out of the ZIP asks for the whole ZIP', onW
 
 // The launchers in a folder as a package makes it, with a space and accents in its name.
 function packaged(t) {
-  const dir = path.join(tempDir(t), "Jeu d’été l'ami (1)");
+  const dir = path.join(tempDir(t), "Jeu d’été 100% & l'ami ! (1)");
   for (const folder of ['bin', 'runtime']) fs.mkdirSync(path.join(dir, folder), { recursive: true });
   for (const file of [MAC, LINUX, WINDOWS]) fs.copyFileSync(file, path.join(dir, path.basename(file)));
   // Only the real Node.js of the Windows test reads this.
@@ -152,9 +153,9 @@ test('the Node.js of a package comes first, then the one of the computer, then t
 });
 
 // No stand-in here: a player who has installed Node.js, and the game in a folder named as people name theirs.
-test('the real Node.js of the computer starts the game from a folder with apostrophes and brackets', (t) => {
+test('the real Node.js of the computer starts the program from a folder with apostrophes, brackets, % and &', (t) => {
   const dir = packaged(t);
-  assert.match(path.basename(dir), /’.*'.*\(1\)$/);
+  assert.match(path.basename(dir), /’.*%.*&.*'.*!.*\(1\)$/);
   for (const file of (windows ? [WINDOWS] : [MAC, LINUX]).map((from) => path.join(dir, path.basename(from)))) {
     const { status, stdout, stderr } = start(t, file, path.dirname(process.execPath));
     assert.equal(status, 0, `${stdout}${stderr}`);

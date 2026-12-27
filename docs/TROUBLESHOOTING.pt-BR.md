@@ -26,8 +26,6 @@ Procure o que aparece para você e faça o que está escrito embaixo. Se nada re
 
 **Faltam arquivos, ou o arquivo de início não está lá.** A pasta está funda demais para o Windows, que pode deixar arquivos de fora sem avisar. Apague essa cópia e extraia o ZIP de novo em **Downloads**.
 
-**“Cannot find module” com o arquivo de início.** Renomeie as pastas que têm `%` no nome, ou mova a pasta para **Downloads**.
-
 ## Linux
 
 **Não acontece nada.** O aplicativo precisa de uma área de trabalho. Em um servidor sem ela, use o caminho com Node.js: o programa mostra o endereço dele.

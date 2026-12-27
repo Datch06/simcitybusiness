@@ -26,8 +26,6 @@ Such, was du siehst, und mach, was darunter steht. Hilft nichts davon, eröffne 
 
 **Es fehlen Dateien, oder die Startdatei ist nicht da.** Der Ordner liegt zu tief für Windows, das dann Dateien auslassen kann, ohne es zu sagen. Lösch diese Kopie und entpacke das ZIP noch einmal unter **Downloads**.
 
-**„Cannot find module“ mit der Startdatei.** Benenne die Ordner um, die ein `%` im Namen haben, oder verschieb den Ordner nach **Downloads**.
-
 ## Linux
 
 **Es passiert nichts.** Die App braucht eine grafische Oberfläche. Auf einem Server ohne Oberfläche nimm den Weg mit Node.js: Das Programm zeigt seine Adresse an.

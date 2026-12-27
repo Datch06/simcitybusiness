@@ -2,6 +2,7 @@
 // Such a file comes from outside. It is read as data, replayed aside, and refused whole at the first doubt.
 import fs from 'node:fs';
 import path from 'node:path';
+import { earlierAnswer } from './core/chain.js';
 import { checkSettings } from './core/commands-world.js';
 import { openCompany } from './core/company.js';
 import { diskReason } from './core/disk.js';
@@ -160,6 +161,9 @@ function replayed(dir) {
   try {
     if (company.repaired) throw damaged();
     checkState(company.state);
+    // The page writes a rule only from an answer, which travels as information. A rule written by hand would go into
+    // the instructions of every agent once the work is real: from a file, that is somebody else speaking as the boss.
+    for (const { id } of company.state.rules.filter((rule) => !earlierAnswer(rule.text))) company.emit('rule.removed', { id });
     return company.state.company.name;
   } catch (error) {
     throw error.code === 'bad_save' ? error : damaged();

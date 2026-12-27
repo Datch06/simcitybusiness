@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOKEN_HEADER } from '../src/config.js';
 import { changeSettings } from '../src/core/commands-world.js';
 import { stopMission } from '../src/core/commands-missions.js';
 import { createServer } from '../src/server/http.js';
@@ -45,7 +46,7 @@ test('the key is in no file, no page, no live message and no line of the termina
   cleanup(t, () => Object.assign(console, real));
   const port = await server.listen(0);
   cleanup(t, () => server.close());
-  const headers = { host: `127.0.0.1:${port}`, cookie: server.cookie };
+  const headers = { host: `127.0.0.1:${port}`, [TOKEN_HEADER]: server.token };
   let live = '';
   await new Promise((resolve) => {
     http.get({ host: '127.0.0.1', port, path: '/api/live', headers }, (res) => { res.on('data', (c) => { live += c; }); res.on('error', () => {}); resolve(); });

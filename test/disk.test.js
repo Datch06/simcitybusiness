@@ -13,6 +13,8 @@ import { startGame } from '../src/game.js';
 import { TOKEN_HEADER } from '../src/config.js';
 import { apiGame, delivered } from '../scripts/fake-api.js';
 import { cleanup, realSync, request, scriptedEngine, setup, tempDir, until } from '../scripts/testing.js';
+import { startTrouble } from '../src/start-trouble.js';
+import { CODES } from '../web/languages.js';
 
 const logOf = (dir) => path.join(dir, 'events.jsonl');
 const lines = (dir) => fs.readFileSync(logOf(dir), 'utf8').split('\n').slice(0, -1);
@@ -177,9 +179,9 @@ test('the page gets a plain refusal, and the notice', async (t) => {
   foundCompany(game.company, { name: 'Test' });
   const makeRoom = fill(t);
   const answer = await request(game.port, { method: 'POST', path: '/api/rules', body: JSON.stringify({ text: 'x' }),
-    headers: { cookie: game.cookie, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' } });
+    headers: { [TOKEN_HEADER]: game.token, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' } });
   assert.deepEqual([answer.status, JSON.parse(answer.text).error], [507, 'disk_full']);
-  assert.equal(JSON.parse((await request(game.port, { path: '/api/state', headers: { cookie: game.cookie } })).text).disk, 'disk_full');
+  assert.equal(JSON.parse((await request(game.port, { path: '/api/state', headers: { [TOKEN_HEADER]: game.token } })).text).disk, 'disk_full');
   makeRoom();
   for (const locale of ['en', 'fr']) {
     const table = JSON.parse(fs.readFileSync(new URL(`../web/i18n/${locale}.json`, import.meta.url), 'utf8'));
@@ -243,4 +245,13 @@ test('a damaged company that comes from outside is refused, not repaired', (t) =
   const log = `${lines(dir).join('\n')}\nbroken\n`;
   const save = JSON.stringify({ format: 'company-save', version: 1, savedAt: '', files: { 'events.jsonl': log } });
   assert.throws(() => openSave(save, tempDir(t)), { code: 'bad_save' });
+});
+
+test('a start the disk refuses says what to do, in the six languages', () => {
+  for (const code of CODES) {
+    const said = startTrouble(code, Object.assign(new Error('read only'), { code: 'EROFS' }));
+    // What happened, what is kept, then what to do: restart, and if it says it again, look at the disk.
+    assert.ok(said.split('. ').length >= 4, `${code}: ${said}`);
+    assert.ok(!said.includes('--data'), `${code}: the app with a window has no option to type`);
+  }
 });

@@ -8,7 +8,7 @@ import { openPage } from '../scripts/testing-page.js';
 import { setup, until } from '../scripts/testing.js';
 
 // What the page needs and a test process does not have. The long timers of passing messages must not hold it open.
-function browser(page, live) {
+function browser(page) {
   const real = globalThis.setTimeout;
   globalThis.setTimeout = (task, ms, ...rest) => {
     const timer = real(task, ms, ...rest);
@@ -19,7 +19,6 @@ function browser(page, live) {
     window: { addEventListener() {} },
     location: { search: '?flat' },
     setInterval: () => 0,
-    EventSource: class { addEventListener(type, listener) { live[type] = listener; } },
   });
   const meta = page.createElement('meta');
   meta.setAttribute('name', 'app-name');
@@ -33,10 +32,9 @@ test('a sheet closed gives the keyboard back to what opened it, and what arrives
   // Somebody who has been through the questions of the reception: the first visit is in test/guide-first.test.js.
   changeSettings(company, { setup: { answered: [], closed: true, real: false } });
   const page = openPage(t, company);
-  const live = {};
   const keys = {};
   page.addEventListener = (type, listener) => { keys[type] = listener; };
-  browser(page, live);
+  browser(page);
   const html = fs.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
   const box = Object.fromEntries(['top', 'stage', 'desk', 'composer', 'toasts', 'said', 'overlay'].map((id) => [id, page.box(id)]));
   for (const id of ['keys', 'view', 'flat']) {
@@ -78,9 +76,9 @@ test('a sheet closed gives the keyboard back to what opened it, and what arrives
   mission.status = 'question';
   state.questions.push({ id: 'q9', missionId: mission.id, employeeId: mission.employeeId, level: 'boss', answer: null, text: 'Which one?', options: ['A', 'B'], askedAt: '2026-01-01' });
   state.seq += 1;
-  live.change({ data: JSON.stringify({ state }) });
+  await page.say('change', { state });
   await until(() => box.said.children.length, { label: 'the news' });
-  live.change({ data: JSON.stringify({ state: { ...state, seq: state.seq + 1 } }) });
+  await page.say('change', { state: { ...state, seq: state.seq + 1 } });
   await new Promise((next) => { setImmediate(next); });
   const who = state.employees.find((e) => e.id === mission.employeeId);
   assert.deepEqual(box.said.children.map((line) => line.textContent), [`${who.name} has a question: ${mission.title}.`]);

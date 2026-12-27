@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { TOKEN_HEADER } from '../src/config.js';
 import { checkFiles } from '../src/core/attach.js';
 import { foundCompany } from '../src/core/commands-world.js';
 import { openCompany } from '../src/core/company.js';
@@ -222,10 +223,10 @@ test('the page is shut in however its name is written', async (t) => {
   const server = createServer(company, { webRoot });
   cleanup(t, () => server.close());
   const port = await server.listen(0);
-  const page = await request(port, { path: '/PAGE.HTML', headers: { cookie: server.cookie } });
+  const page = await request(port, { path: '/PAGE.HTML', headers: { [TOKEN_HEADER]: server.token } });
   assert.match(page.headers['content-security-policy'], /default-src 'self'/);
-  assert.ok(page.text.includes(server.token));
-  for (const target of ['/key.', '/PAGE.HTML.', '/PAGE.HTML%20']) assert.equal((await request(port, { path: target, headers: { cookie: server.cookie } })).status, 404, target);
+  assert.ok(page.text.includes(TOKEN_HEADER) && !page.text.includes(server.token));
+  for (const target of ['/key.', '/PAGE.HTML.', '/PAGE.HTML%20']) assert.equal((await request(port, { path: target, headers: { [TOKEN_HEADER]: server.token } })).status, 404, target);
 });
 
 test('the browser is opened by the program of the system, which never receives the key', () => {

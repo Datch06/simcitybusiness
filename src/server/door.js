@@ -1,11 +1,11 @@
-// Who may see the game. It answers on this computer only, but a computer can have several accounts: without this,
-// any of them could load the page, read its token and spend with the key of the player.
-// The data folder holds a secret for its owner only. The address the game shows carries it, and the browser gets
-// a cookie in exchange: good for one port, and still good after a restart.
+// Who may see the company. The server answers on this computer only, but a computer can have several accounts: without
+// this, any of them could read the company and spend with the key of its owner. The data folder holds a secret for its
+// owner only. The address the app shows carries it, and its page keeps a key made from it in the storage of the
+// browser: good for one port, read by no other (a cookie goes to every port), and still good after a restart.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP_NAME, SLUG } from '../config.js';
+import { APP_NAME, SLUG, TOKEN_HEADER } from '../config.js';
 import { patiently, remove } from '../core/held.js';
 import { PRIVATE_DIR } from '../core/store.js';
 import { t } from '../i18n/index.js';
@@ -15,9 +15,8 @@ import { attribute } from './static.js';
 
 const SECRET_FILE = 'page-secret';
 const SECRET = /^[0-9a-f]{64}$/;
-// The longest a browser keeps a cookie. Each opening of the page starts it again.
-const KEPT_SECONDS = 400 * 24 * 60 * 60;
-export const ENTER = '/enter';
+export const ENTER = '/enter/';
+export const CLOSED = '/closed';
 
 // null when it is of no use: not there, half written, or open to others. Windows has no permission bits to check.
 function usable(file) {
@@ -51,14 +50,13 @@ export function readSecret(folder) {
 }
 
 export function createDoor(secret) {
-  // Cookies do not tell ports apart: the name does, and the value is good nowhere else.
-  const cookie = (port) => `${SLUG}-${port}=${crypto.createHmac('sha256', secret).update(`session ${port}`).digest('hex')}`;
+  const key = (port) => crypto.createHmac('sha256', secret).update(`page ${port}`).digest('hex');
   return {
-    cookie,
-    link: (port) => `http://127.0.0.1:${port}${ENTER}/${secret}`,
-    opens: (pathname) => sameText(pathname, `${ENTER}/${secret}`),
-    knows: (req, port) => String(req.headers.cookie ?? '').split(';').some((pair) => sameText(pair.trim(), cookie(port))),
-    keep: (port) => `${cookie(port)}; Path=/; Max-Age=${KEPT_SECONDS}; HttpOnly; SameSite=Strict`,
+    key,
+    link: (port) => `http://127.0.0.1:${port}${ENTER}${secret}`,
+    opens: (pathname) => sameText(pathname, `${ENTER}${secret}`),
+    knows: (req, port) => sameText(String(req.headers[TOKEN_HEADER] ?? ''), key(port)),
+    way: (port) => wayIn(key(port), port),
   };
 }
 
@@ -71,11 +69,21 @@ ${head}
 ${body}
 `);
 
-// Where the secret leads, before the bare address. A browser does not send a Strict cookie at the end of a
-// journey begun elsewhere (a file, another program): this page of the game itself goes the last step.
-export const stepPage = () => page('<meta http-equiv="refresh" content="0;url=/">', '<p><a href="/">→</a></p>');
+// Where the secret leads: the key goes into the storage of this port, and the address with the secret leaves.
+// The storage has the name of the header the page sends it back in (web/hud/api.js).
+function wayIn(key, port) {
+  const script = `try{localStorage.setItem(${JSON.stringify(TOKEN_HEADER)},${JSON.stringify(key)});location.replace('/')}catch{location.replace('${CLOSED}')}`;
+  return {
+    body: page('', `<script>${script}</script>`),
+    headers: {
+      'content-security-policy': `default-src 'none'; script-src 'sha256-${crypto.createHash('sha256').update(script).digest('base64')}'; frame-ancestors 'none'`,
+      // What an earlier version left in the browser, sent to every port until it runs out.
+      'set-cookie': `${SLUG}-${port}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict`,
+    },
+  };
+}
 
-// For whoever has no cookie. No script, nothing of the game.
+// For whoever has no key. No script, nothing of the company.
 export function closedPage() {
   const said = (code) => {
     const text = (key) => attribute(t(code, key, { app: APP_NAME }));

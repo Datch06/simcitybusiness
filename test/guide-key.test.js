@@ -22,7 +22,7 @@ async function running(t, options = {}) {
   const dir = tempDir(t);
   const game = await startGame({ dir, port: 0, home: tempDir(t), ...options });
   cleanup(t, () => game.close());
-  const headers = { host: `127.0.0.1:${game.port}`, cookie: game.cookie };
+  const headers = { host: `127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token };
   const send = (method, target, body, more = {}) => request(game.port, {
     method, path: target, body: body === undefined || typeof body === 'string' ? body : JSON.stringify(body),
     headers: { ...headers, 'content-type': 'application/json', origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, ...more },
@@ -48,7 +48,7 @@ test('a key sent by the page is written in its private file, and found nowhere e
     return { status: answer.status, ...JSON.parse(answer.text) };
   };
 
-  assert.equal((await ask('POST', '/api/key', { key: FAKE_KEY }, { [TOKEN_HEADER]: 'wrong' })).status, 403);
+  assert.equal((await ask('POST', '/api/key', { key: FAKE_KEY }, { [TOKEN_HEADER]: 'wrong' })).status, 401);
   assert.equal((await ask('POST', '/api/key', { key: FAKE_KEY }, { origin: 'http://evil.example' })).status, 403);
   assert.equal((await ask('POST', '/api/key', `{"key":"${FAKE_KEY}"`)).error, 'bad_json');
   assert.equal((await ask('POST', '/api/key', FAKE_KEY, { 'content-type': 'text/plain' })).error, 'bad_type');
@@ -82,7 +82,7 @@ test('a key sent by the page is written in its private file, and found nowhere e
     if (file !== keyFile(dir)) assert.ok(!fs.readFileSync(file, 'utf8').includes(FAKE_KEY), file);
   }
 
-  assert.equal((await ask('DELETE', '/api/key', undefined, { [TOKEN_HEADER]: 'wrong' })).status, 403);
+  assert.equal((await ask('DELETE', '/api/key', undefined, { [TOKEN_HEADER]: 'wrong' })).status, 401);
   assert.deepEqual(await ask('DELETE', '/api/key'), { status: 200, ok: true });
   assert.equal(fs.existsSync(keyFile(dir)), false);
   const state = await ask('GET', '/api/state');
@@ -100,7 +100,7 @@ test('the settings of a Mac are opened by their fixed address, only when the pag
 
   const mac = await running(t, { platform: 'darwin', launch: (c) => started.push(c) });
   assert.equal(started.length, 0);
-  assert.equal((await mac.send('POST', '/api/privacy', {}, { [TOKEN_HEADER]: 'wrong' })).status, 403);
+  assert.equal((await mac.send('POST', '/api/privacy', {}, { [TOKEN_HEADER]: 'wrong' })).status, 401);
   assert.equal((await mac.send('POST', '/api/privacy', { url: 'https://evil.example' })).status, 200);
   assert.deepEqual(started.map((c) => c.args), [command.args], 'whatever the request says');
   const other = await running(t, { platform: 'linux', launch: (c) => started.push(c) });

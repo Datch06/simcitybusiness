@@ -4,7 +4,7 @@
   "door.text": "{app} öffnet sich nur für die Person, die es gestartet hat. Kopiere in dem Fenster, in dem es läuft, die ganze angezeigte Adresse und füge sie in die Adresszeile dieses Browsers ein. Für diesen Browser genügt das einmal.",
   "cli.repaired": "Der Verlauf der Firma war beschädigt und wurde repariert. Ausgelassene Zeilen: {n}. Der alte Verlauf wird aufbewahrt: {file}",
   "cli.disk_full": "Die Festplatte ist voll. Schaff Platz und starte das Programm dann neu. Nichts Gespeichertes geht verloren.",
-  "cli.disk_error": "Auf die Festplatte lässt sich nicht schreiben. Nichts Gespeichertes geht verloren.",
+  "cli.disk_error": "Auf die Festplatte lässt sich nicht schreiben. Nichts Gespeichertes geht verloren. Starte den Computer neu. Kommt die Meldung wieder, prüf die Festplatte, auf der dein Ordner liegt.",
   "cli.newer": "Diese Firma wurde von einer neueren Version von {app} gespeichert. Nichts wurde geändert. Aktualisiere {app} und öffne es dann erneut.",
   "cli.locked": "{app} läuft auf diesem Computer schon, im eigenen Fenster oder über eine Startdatei. Schließe das andere und starte dann erneut. Ist nichts offen, lösche die Datei \"lock\" in diesem Ordner: {dir}",
   "cli.denied": "Dein Konto darf hier nicht lesen oder schreiben: {path}. Ändere die Rechte und starte {app} dann erneut.",

@@ -104,11 +104,11 @@ export async function startGame({ dir, doorDir = dir, port, webRoot, runner: run
   const opener = path.join(doorDir, `open-${actual}.html`);
   return {
     get company() { return company; },
+    // The key the page of this port sends back.
     token: server.token,
     port: actual,
     url: `http://127.0.0.1:${actual}/`,
     link: door.link(actual),
-    cookie: door.cookie(actual),
     opener,
     async close() {
       closed = true;

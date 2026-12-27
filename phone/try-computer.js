@@ -15,7 +15,7 @@ const game = await startGame({
   prepare: (company) => { if (!company.state.company) prepareDemo(company, 'en'); },
 });
 const origin = `http://127.0.0.1:${game.port}`;
-const headers = { origin, cookie: game.cookie, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
+const headers = { origin, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
 const ask = async (method, route, body) => (await fetch(`${origin}${route}`, { method, headers, body: body && JSON.stringify(body) })).json();
 await ask('PATCH', '/api/phone', { on: true });
 const { app } = await ask('POST', '/api/phone/devices');

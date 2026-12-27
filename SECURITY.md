@@ -34,26 +34,26 @@ No package is published yet. When one is made (`scripts/package.js`), it holds t
 
 ## Who can open the page
 
-The app answers on this computer only, and only to a browser it has let in. The page, its state, the live stream, the
-files of a piece and every command ask for a cookie. Without it there is only a short page that says to open the app
-from its window.
+The app answers on this computer only, and only to a browser it has let in. The state of your company, the live
+stream, the files of a piece and every command ask for a key that only that browser holds. The files of the page itself
+are the same for everybody and hold nothing of yours. Without the key, the page only says to open the app from its
+window.
 
 - At the first start the app writes a random secret in the file `page-secret` of your data folder, readable by you
   only on Mac and Linux. The demonstration and your own company share it.
-- The address the app prints and opens carries that secret. The app exchanges it for a cookie (`HttpOnly`,
-  `SameSite=Strict`, one for each port), then goes on to the bare address. The browser is asked to keep the cookie for
-  400 days after the page was last opened.
+- The address the app prints and opens carries that secret. Its page keeps a key made from it (one for each port) in
+  the storage of your browser (`localStorage`), then goes on to the bare address. A browser gives that storage to the
+  pages of that port only, and never sends it by itself. No cookie is used.
 - On Mac and Linux other accounts can read the command line of a program, so the app does not put the address there:
   the browser is given a file of your data folder, `open-<port>.html`, removed when the app stops.
 - To shut out every browser that was let in: stop the app, delete `page-secret`, start again.
 
 ## Known limits
 
-- **Cookies do not tell ports apart.** If your browser shows a page that another account serves on this computer (any
-  port of `127.0.0.1`, or the port of your app while it is stopped), that server receives your cookie. It can then get
-  into your app on the port the cookie was made for, until you delete `page-secret`. On a computer shared with people
-  you do not trust, open no address of this computer that you do not know, and delete `page-secret` if your bookmark
-  ever shows something else than your company.
+- **A port while the app is stopped.** Another account of this computer can start a program on the port your app used,
+  once your app is stopped. If your browser then opens that address (your bookmark), that program's page can read the
+  key, and use it when your app comes back on that port, until you delete `page-secret`. On a computer shared with
+  people you do not trust, delete `page-secret` if your bookmark ever shows something else than your company.
 - **Windows:** the app does not set or check who can read `page-secret`, nor `key`: the rights of the folder decide.
   Keep the data in your user folder, where it goes by default, not on a shared disk. There the address is handed to the
   browser on its command line, counting on Windows not to show it to another account; we have not checked this.
@@ -61,6 +61,7 @@ from its window.
   line.
 - An administrator of the computer, or a program running under your account, can read all of this.
 - On a disk that keeps no file rights, a new secret is made at each start: the bare address then stops working.
-- None of this has been tried in a real browser yet, nor that the address with the secret stays out of its history.
+- The address with the secret may stay in the history of your browser, which only your account reads. Tried in
+  Chromium only, not in Firefox or Safari.
 
 This is an early version with no guaranteed response time.

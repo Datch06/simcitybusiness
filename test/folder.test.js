@@ -3,11 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { foundCompany } from '../src/core/commands-world.js';
 import { createMission } from '../src/core/commands-missions.js';
 import { openStore } from '../src/core/store.js';
-import { setup, tempDir, until } from '../scripts/testing.js';
+import { cleanup, setup, tempDir, until } from '../scripts/testing.js';
 
 const windows = process.platform === 'win32';
 const STORE = new URL('../src/core/store.js', import.meta.url).href;
@@ -110,4 +111,29 @@ test('another account of the computer reads neither the journal nor the work', {
   fs.chmodSync(path.join(dir, 'missions'), 0o755);
   openStore(dir).close();
   assert.deepEqual([mode('.'), mode('events.jsonl'), mode('snapshot.json'), mode('missions')], ['755', '600', '600', '700']);
+});
+
+test('a lock written before the computer last started holds nothing, whoever has its number now', (t) => {
+  const dir = tempDir(t);
+  const file = path.join(dir, 'lock');
+  // A number that is running: this test's own parent, as any program may have it after a restart.
+  const left = `${process.ppid} left`;
+  const at = (ms) => { fs.writeFileSync(file, left); fs.utimesSync(file, ms / 1000, ms / 1000); };
+  at(Date.now() - os.uptime() * 1000 + 60_000);
+  assert.throws(() => openStore(dir), { code: 'locked' }, 'written since the start: it is in use');
+  at(Date.now() - os.uptime() * 1000 - 60_000);
+  openStore(dir).close();
+  assert.ok(!fs.existsSync(file));
+});
+
+test('the lock of a copy that runs is dated again and again, so that a clock set forward does not give it away', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const dir = tempDir(t);
+  const file = path.join(dir, 'lock');
+  const store = openStore(dir);
+  cleanup(t, () => store.close());
+  const old = new Date(Date.now() - 3_600_000);
+  fs.utimesSync(file, old, old);
+  t.mock.timers.tick(30_000);
+  assert.ok(Date.now() - fs.statSync(file).mtimeMs < 60_000);
 });

@@ -174,7 +174,12 @@ export function openPage(t, company) {
   globalThis.addEventListener ??= () => {};
   globalThis.removeEventListener ??= () => {};
   globalThis.CSS = { escape: (value) => value };
+  // What the server says by itself: page.say('change', { state }).
+  const stream = new TransformStream();
+  const writer = stream.writable.getWriter();
+  page.say = (name, data) => writer.write(new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => {});
   globalThis.fetch = async (target, { method = 'GET', body } = {}) => {
+    if (target === '/api/live') return { ok: true, status: 200, body: stream.readable };
     if (target instanceof URL) return { ok: true, json: async () => JSON.parse(fs.readFileSync(target, 'utf8')) };
     const piece = FILE_ROUTE.exec(target.split('?')[0]);
     if (piece) {

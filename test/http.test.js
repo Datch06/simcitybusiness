@@ -23,9 +23,9 @@ async function serve(t) {
   cleanup(t, () => game.close());
   const origin = `http://127.0.0.1:${game.port}`;
   const good = { origin, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
-  const get = (target, headers) => request(game.port, { path: target, headers: { cookie: game.cookie, ...headers } });
+  const get = (target, headers) => request(game.port, { path: target, headers: { [TOKEN_HEADER]: game.token, ...headers } });
   const post = (target, body, headers = good, method = 'POST') =>
-    request(game.port, { method, path: target, headers: { cookie: game.cookie, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    request(game.port, { method, path: target, headers: { [TOKEN_HEADER]: game.token, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
   return { game, dir, webRoot, good, get, post };
 }
 
@@ -45,12 +45,12 @@ test('writes need the token and a same origin', async (t) => {
   const cases = {
     bad_origin: [{ ...good, origin: 'http://evil.invalid' }, { ...good, origin: 'null' }, { [TOKEN_HEADER]: game.token },
       { ...good, origin: `http://localhost:${game.port}` }],
-    bad_token: [{ ...good, [TOKEN_HEADER]: 'x'.repeat(64) }, { origin: good.origin, 'content-type': 'application/json' }],
+    bad_token: [{ ...good, [TOKEN_HEADER]: 'x'.repeat(64) }, { origin: good.origin, 'content-type': 'application/json', [TOKEN_HEADER]: '' }],
   };
   for (const [code, list] of Object.entries(cases)) {
     for (const headers of list) {
       const res = await post('/api/company', body, headers);
-      assert.deepEqual([res.status, JSON.parse(res.text).error], [403, code]);
+      assert.deepEqual([res.status, JSON.parse(res.text).error], [code === 'bad_token' ? 401 : 403, code]);
     }
   }
   assert.equal((await post('/api/company', body, { ...good, 'content-type': 'text/plain' })).status, 415);
@@ -66,10 +66,10 @@ test('huge and broken bodies are refused', async (t) => {
   for (const body of ['{', '[1]', 'null']) assert.equal((await post('/api/company', body)).status, 400);
 });
 
-test('the page carries the token, a policy, an etag and gzip', async (t) => {
+test('the page carries the header of its key and never the key, a policy, an etag and gzip', async (t) => {
   const { game, get } = await serve(t);
   const page = await get('/');
-  assert.ok(page.text.includes(`<meta name="app-token" content="${game.token}">`));
+  assert.ok(page.text.includes(`<meta name="app-token-header" content="${TOKEN_HEADER}">`) && !page.text.includes(game.token));
   assert.match(page.headers['content-security-policy'], /default-src 'self'/);
   assert.equal(page.headers['content-type'], 'text/html; charset=utf-8');
   const script = await get('/big.js', { 'accept-encoding': 'gzip' });
@@ -126,7 +126,7 @@ test('live stream, shop, quests and unknown routes', async (t) => {
   const { game, get, post, good } = await serve(t);
   const seen = new Promise((resolve) => {
     import('node:http').then(({ default: http }) => {
-      const req = http.get(`${game.url}api/live`, { headers: { cookie: game.cookie } }, (res) => {
+      const req = http.get(`${game.url}api/live`, { headers: { [TOKEN_HEADER]: game.token } }, (res) => {
         let buffer = '';
         res.on('data', (chunk) => {
           buffer += chunk;

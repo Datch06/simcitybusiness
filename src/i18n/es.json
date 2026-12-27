@@ -4,7 +4,7 @@
   "door.text": "{app} solo se abre para quien lo ha iniciado. En la ventana donde se está ejecutando, copia entera la dirección que muestra y pégala en la barra de direcciones de este navegador. Con una vez basta para este navegador.",
   "cli.repaired": "El diario de la empresa estaba dañado y se ha reparado. Líneas descartadas: {n}. El diario antiguo se conserva: {file}",
   "cli.disk_full": "El disco está lleno. Libera espacio y vuelve a arrancar el programa. No se pierde nada de lo guardado.",
-  "cli.disk_error": "El disco no deja escribir. No se pierde nada de lo guardado.",
+  "cli.disk_error": "El disco no deja escribir. No se pierde nada de lo guardado. Reinicia el ordenador. Si vuelve a ocurrir, revisa el disco donde está tu carpeta.",
   "cli.newer": "Esta empresa la ha guardado una versión más reciente de {app}. No se ha cambiado nada. Actualiza {app} y vuelve a abrirlo.",
   "cli.locked": "{app} ya está abierto en este ordenador, en su ventana o desde un archivo de inicio. Cierra el otro y vuelve a empezar. Si no hay nada abierto, borra el archivo \"lock\" de esta carpeta: {dir}",
   "cli.denied": "Tu cuenta no tiene permiso para leer o escribir aquí: {path}. Cambia los permisos y vuelve a abrir {app}.",

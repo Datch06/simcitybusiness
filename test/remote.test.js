@@ -36,7 +36,7 @@ async function setUp(t, { on = true } = {}) {
   cleanup(t, () => game.close());
   const origin = `http://127.0.0.1:${game.port}`;
   const local = async (method, target, body, headers = { origin, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' }) => {
-    const res = await request(game.port, { method, path: target, headers: { cookie: game.cookie, ...(method !== 'GET' && headers) }, body: body && JSON.stringify(body) });
+    const res = await request(game.port, { method, path: target, headers: { [TOKEN_HEADER]: game.token, ...(method !== 'GET' && headers) }, body: body && JSON.stringify(body) });
     return { status: res.status, ...JSON.parse(res.text) };
   };
   if (on) await local('PATCH', '/api/phone', { on: true });
@@ -72,7 +72,7 @@ test('off by default: no address is written, and a game with addresses calls nob
   const plain = await startGame({ dir: tempDir(t), port: 0 });
   cleanup(t, () => plain.close());
   assert.equal(plain.company.view().phone, undefined);
-  assert.equal((await request(plain.port, { path: '/api/phone', headers: { cookie: plain.cookie } })).status, 404);
+  assert.equal((await request(plain.port, { path: '/api/phone', headers: { [TOKEN_HEADER]: plain.token } })).status, 404);
 
   const { local, relay, dir, game } = await setUp(t, { on: false });
   assert.equal(game.company.view().phone, true);

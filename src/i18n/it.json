@@ -4,7 +4,7 @@
   "door.text": "{app} si apre solo per chi l’ha avviato. Nella finestra in cui è in esecuzione, copia per intero l’indirizzo mostrato e incollalo nella barra degli indirizzi di questo browser. Per questo browser basta una volta.",
   "cli.repaired": "Il diario dell’azienda era danneggiato ed è stato riparato. Righe scartate: {n}. Il vecchio diario è conservato: {file}",
   "cli.disk_full": "Il disco è pieno. Libera spazio e riavvia il programma. Nulla di ciò che è registrato va perso.",
-  "cli.disk_error": "Il disco rifiuta di scrivere. Nulla di ciò che è registrato va perso.",
+  "cli.disk_error": "Il disco rifiuta di scrivere. Nulla di ciò che è registrato va perso. Riavvia il computer. Se succede di nuovo, controlla il disco che contiene la tua cartella.",
   "cli.newer": "Questa azienda è stata salvata da una versione più recente di {app}. Non è stato cambiato nulla. Aggiorna {app}, poi riaprilo.",
   "cli.locked": "{app} è già in funzione su questo computer, nella sua finestra o da un file di avvio. Chiudi l’altro, poi riavvia. Se non c’è nulla di aperto, elimina il file \"lock\" in questa cartella: {dir}",
   "cli.denied": "Il tuo account non ha il permesso di leggere o scrivere qui: {path}. Cambia i permessi, poi riavvia {app}.",

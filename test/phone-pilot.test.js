@@ -54,7 +54,7 @@ test('in the application: a link asks first, the pasted address links, and the k
   meta.content = relay.url;
 
   // The computer switches the link on and shows a code.
-  const headers = { origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json', cookie: game.cookie };
+  const headers = { origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json', [TOKEN_HEADER]: game.token };
   const computer = async (method, target, body) => JSON.parse((await request(game.port, { method, path: target, headers, body: body && JSON.stringify(body) })).text);
   await computer('PATCH', '/api/phone', { on: true });
   const code = () => computer('POST', '/api/phone/devices');

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { TOKEN_HEADER } from '../src/config.js';
 import { openCompany, replay } from '../src/core/company.js';
 import { createMission, decideDelivery } from '../src/core/commands-missions.js';
 import * as world from '../src/core/commands-world.js';
@@ -156,7 +157,7 @@ test('a mistake the engine knows about never reaches the page before the decisio
   cleanup(t, () => game.close());
   const { company, port } = game;
   let live = '';
-  const stream = http.get({ host: '127.0.0.1', port, path: '/api/live', headers: { cookie: game.cookie } }, (res) => res.on('data', (c) => { live += c; }));
+  const stream = http.get({ host: '127.0.0.1', port, path: '/api/live', headers: { [TOKEN_HEADER]: game.token } }, (res) => res.on('data', (c) => { live += c; }));
   stream.on('error', () => {});
   cleanup(t, () => stream.destroy());
   await until(() => live, { label: 'live page' });
@@ -165,7 +166,7 @@ test('a mistake the engine knows about never reaches the page before the decisio
   const delivery = await until(() => company.state.deliveries.find((d) => /May/.test(d.title)), { label: 'delivery' });
   await until(() => live.includes(delivery.seal), { label: 'the page to hear about it' });
   assert.match(fs.readFileSync(path.join(company.dir, 'events.jsonl'), 'utf8'), /not 265/);
-  const { text } = await request(port, { path: '/api/state', headers: { cookie: game.cookie } });
+  const { text } = await request(port, { path: '/api/state', headers: { [TOKEN_HEADER]: game.token } });
   assert.ok(text.includes(delivery.seal));
   for (const seen of [live, text]) assert.doesNotMatch(seen, /not 265|"flaw"/);
 

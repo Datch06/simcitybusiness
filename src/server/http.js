@@ -2,8 +2,8 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { GameError } from '../core/errors.js';
 import { SAVE_BYTES } from '../save-file.js';
-import { closedPage, createDoor, ENTER, stepPage } from './door.js';
-import { checkHost, checkWrite, KEY_BODY_LIMIT, MISSION_BODY_LIMIT, newToken, readBody, readText } from './security.js';
+import { CLOSED, closedPage, createDoor, ENTER } from './door.js';
+import { checkHost, checkOrigin, KEY_BODY_LIMIT, MISSION_BODY_LIMIT, newToken, readBody, readText } from './security.js';
 import { FILE_ROUTE, serveDeliveryFile } from './piece.js';
 import { findRoute } from './routes.js';
 import { send, serveStatic } from './static.js';
@@ -19,7 +19,7 @@ const json = (req, res, status, value) =>
 // phone: the phone link (src/remote/computer.js), when addresses are written for it. Only this page can manage it.
 // openPrivacy(): shows the settings of the system where reading a folder is allowed.
 // door: who gets in (door.js). Without one, a secret nobody else knows: never open to all.
-export function createServer(first, { webRoot = WEB_ROOT, token = newToken(), door = createDoor(newToken()), log = console.error, saves, keys, openPrivacy, phone } = {}) {
+export function createServer(first, { webRoot = WEB_ROOT, door = createDoor(newToken()), log = console.error, saves, keys, openPrivacy, phone } = {}) {
   const live = createLive();
   let company;
   let unsubscribe;
@@ -48,16 +48,19 @@ export function createServer(first, { webRoot = WEB_ROOT, token = newToken(), do
     checkHost(req, port);
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     const read = req.method === 'GET' || req.method === 'HEAD';
-    // A browser sends the cookie along to any port of this computer: a page of another one must not use the answer.
+    // A page of another port of this computer is the same "site" for a browser: it must not use an answer.
     res.setHeader('cross-origin-resource-policy', 'same-origin');
-    // The secret is exchanged for the cookie, and leaves the address at once.
-    if (read && door.opens(url.pathname)) return plain(req, res, 303, Buffer.alloc(0), { location: ENTER, 'set-cookie': door.keep(port) });
-    if (read && url.pathname === ENTER) return plain(req, res, 200, stepPage());
-    if (!door.knows(req, port)) {
-      if (read && !url.pathname.startsWith('/api/')) return plain(req, res, 401, closedPage());
-      throw new GameError('bad_token', 'Missing or wrong session. Reload the page.', 401);
+    // The secret is exchanged for the key of the page, and leaves the address at once.
+    if (read && door.opens(url.pathname)) {
+      const { body, headers } = door.way(port);
+      return plain(req, res, 200, body, headers);
     }
-    if (!read) checkWrite(req, token);
+    if (read && (url.pathname === CLOSED || url.pathname.startsWith(ENTER))) return plain(req, res, 401, closedPage());
+    // The files of the page are the same for everybody. All the rest asks for the key.
+    if (!read || url.pathname.startsWith('/api/')) {
+      if (!door.knows(req, port)) throw new GameError('bad_token', 'Missing or wrong session. Reload the page.', 401);
+      if (!read) checkOrigin(req);
+    }
 
     if (url.pathname.startsWith('/api/')) {
       if (read && url.pathname === '/api/live') {
@@ -98,9 +101,7 @@ export function createServer(first, { webRoot = WEB_ROOT, token = newToken(), do
     } catch {
       throw new GameError('not_found', 'No such file.', 404);
     }
-    // Kept for as long again, at each opening of the page.
-    if (pathname === '/') res.setHeader('set-cookie', door.keep(port));
-    return serveStatic(req, res, { webRoot, pathname, token });
+    return serveStatic(req, res, { webRoot, pathname });
   }
 
   const server = http.createServer((req, res) => {
@@ -119,9 +120,8 @@ export function createServer(first, { webRoot = WEB_ROOT, token = newToken(), do
 
   return {
     server,
-    token,
-    // The cookie that lets in, once the port is known.
-    get cookie() { return door.cookie(server.address().port); },
+    // The key of the page, once the port is known.
+    get token() { return door.key(server.address().port); },
     activity: (data) => live.send('activity', data),
     // Another company from now on. opened: told to every page, which then starts over.
     replaced(next, opened) {

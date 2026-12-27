@@ -56,6 +56,11 @@ export function createServer(first, { webRoot = WEB_ROOT, door = createDoor(newT
       return plain(req, res, 200, body, headers);
     }
     if (read && (url.pathname === CLOSED || url.pathname.startsWith(ENTER))) return plain(req, res, 401, closedPage());
+    if (read && url.pathname === '/api/proof') {
+      const nonce = url.searchParams.get('n') ?? '';
+      if (!/^[0-9a-f]{64}$/.test(nonce)) throw new GameError('invalid', '"n" is 64 hexadecimal digits.');
+      return json(req, res, 200, { proof: door.proof(port, nonce) });
+    }
     // The files of the page are the same for everybody. All the rest asks for the key.
     if (!read || url.pathname.startsWith('/api/')) {
       if (!door.knows(req, port)) throw new GameError('bad_token', 'Missing or wrong session. Reload the page.', 401);

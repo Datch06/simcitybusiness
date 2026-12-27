@@ -56,6 +56,8 @@ export function createDoor(secret) {
     link: (port) => `http://127.0.0.1:${port}${ENTER}${secret}`,
     opens: (pathname) => sameText(pathname, `${ENTER}${secret}`),
     knows: (req, port) => sameText(String(req.headers[TOKEN_HEADER] ?? ''), key(port)),
+    // What the page asks before it sends its key: only a holder of the key can answer, and the answer opens nothing.
+    proof: (port, nonce) => crypto.createHmac('sha256', key(port)).update(`proof ${nonce}`).digest('hex'),
     way: (port) => wayIn(key(port), port),
   };
 }
@@ -87,7 +89,7 @@ function wayIn(key, port) {
 export function closedPage() {
   const said = (code) => {
     const text = (key) => attribute(t(code, key, { app: APP_NAME }));
-    return `<section lang="${code}"><h2>${text('door.title')}</h2><p>${text('door.text')}</p></section>`;
+    return `<section lang="${code}"><h2>${text('door.title')}</h2><p>${text('door.text')}</p><p><a href="/">${attribute(APP_NAME)} →</a></p></section>`;
   };
   const style = '<style>body { font: 16px/1.5 system-ui, sans-serif; max-width: 34em; margin: 2em auto; padding: 0 1em } h2 { font-size: 1em; margin-bottom: 0 } p { margin-top: .2em }</style>';
   return page(style, CODES.map(said).join('\n'));

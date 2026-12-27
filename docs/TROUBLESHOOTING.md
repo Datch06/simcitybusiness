@@ -10,7 +10,7 @@ Find what you see, then do what is written under it. If nothing here helps, open
 
 **The application does not open at all, or the Mac says it cannot be used on this Mac.** Check two things in the Apple menu, **About This Mac**. The version must be macOS 13 or later. **Chip** means you need the file for Apple chips, **Processor** means you need the file for Intel ([Apple](https://support.apple.com/en-us/116943)).
 
-**The Mac refuses to replace the old version.** Quit SimCityBusiness first, then drag the new one to **Applications**.
+**The Mac refuses to replace the old version.** Quit <!-- name -->SimCityBusiness<!-- /name --> first, then drag the new one to **Applications**.
 
 ## Windows
 

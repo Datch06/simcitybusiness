@@ -185,6 +185,23 @@ test('an altered, replayed, reflected or late message does nothing', async (t) =
   if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(dir, FILE)).mode & 0o777, 0o600);
 });
 
+test('a request said again, under a new number, is done once and answered the same', async (t) => {
+  const { game, linkOne, relay, dir } = await setUp(t);
+  const { store } = await linkOne();
+  const { link } = store.kept;
+  const answers = () => relay.seen.filter((r) => r.method === 'POST' && r.url.endsWith('/computer'));
+  const before = answers().length;
+  const ask = { type: 'ask', id: 'twice', do: 'mission', args: { title: 'Only one' }, at: Date.now() };
+  for (const extra of [1, 2, 3]) await inject(relay, link, await seal(link, 'up', store.kept.tx + extra, ask));
+  await until(() => answers().length === before + 3, { label: 'three answers' });
+  assert.equal(game.company.state.missions.filter((m) => m.title === 'Only one').length, 1);
+  const said = [];
+  for (const { body } of answers().slice(before)) said.push((await unseal(link, 'down', body, 0)).message);
+  assert.deepEqual(said.map((m) => [m.id, m.ok, m.value.id]), said.map(() => ['twice', true, said[0].value.id]));
+  // It outlives a restart: it is in the file.
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')).devices[0].done.at(-1).id, 'twice');
+});
+
 test('a relay that lies or cuts changes nothing, and the link comes back', async (t) => {
   const { game, linkOne, relay } = await setUp(t);
   const { phone } = await linkOne();

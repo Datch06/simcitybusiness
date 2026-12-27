@@ -16,6 +16,8 @@ export const FILE = 'phone.json';
 export const PAIRING_MS = 10 * 60_000;
 export const STALE_MS = 10 * 60_000;
 const DEVICES = 5;
+// The last changes of each phone that are remembered, with what was answered.
+const DONE = 20;
 const RETRY_MS = 1000;
 const RETRY_MAX_MS = 30_000;
 
@@ -109,6 +111,22 @@ export function createRemote({ dir, relay: url, page, company, now = Date.now, l
     }
   }
 
+  // A phone says its request again, under a new number, while no answer reaches it. A change is done once: its id is
+  // in the file before the deed, and what was answered is said again.
+  function once(device, message) {
+    const { id } = message;
+    if (!CHANGES.includes(message.do) || typeof id !== 'string' || id.length > 40) return answer(message);
+    device.done ??= [];
+    const before = device.done.find((d) => d.id === id);
+    // Nothing answered: the computer stopped in the middle of it, and it is not done a second time.
+    if (before) return before.said ?? { type: 'answer', id, ok: false, error: 'internal' };
+    const entry = { id };
+    device.done = [...device.done.slice(1 - DONE), entry];
+    keep();
+    entry.said = answer(message);
+    return entry.said;
+  }
+
   async function handle(id, channel, text) {
     const device = find(id);
     if (!device || !kept.on) return;
@@ -134,7 +152,7 @@ export function createRemote({ dir, relay: url, page, company, now = Date.now, l
     }
     keep();
     sync();
-    if (message.type === 'ask') await say(device, device.link, answer(message));
+    if (message.type === 'ask') await say(device, device.link, once(device, message));
   }
 
   async function listen(id, link, signal) {

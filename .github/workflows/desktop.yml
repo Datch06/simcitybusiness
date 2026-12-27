@@ -1,6 +1,6 @@
 name: desktop
 
-# Run by hand, or by a branch whose name begins with "try-desktop". It makes the programs with their own window, installs them
+# Run by hand, or by a branch whose name begins with "try-desktop" or "next-". It makes the programs with their own window, installs them
 # as a player does, starts them, and keeps them with their pictures as files of the run. Nothing goes anywhere else.
 # release.yml calls it to make the files of a release.
 on:
@@ -8,7 +8,7 @@ on:
   workflow_call:
   push:
     # "try-desktop-smartscreen..." is Windows alone, in smartscreen.yml.
-    branches: ['try-desktop**', '!try-desktop-smartscreen**']
+    branches: ['try-desktop**', '!try-desktop-smartscreen**', 'next-**']
 
 permissions:
   contents: read

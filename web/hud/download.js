@@ -9,7 +9,8 @@ export function handOver(name, content, type = 'application/octet-stream') {
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  // unref: outside a browser, as in the tests, nobody waits a minute for it.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000).unref?.();
 }
 
 // The saved company, named after it and the day.

@@ -82,6 +82,7 @@ test('the book keeps all that was approved: read again, saved, and Escape goes b
   // Opened from elsewhere: straight on the piece.
   drawer.open('work', { id: second.id });
   assert.equal(press(desk, 'workTitle').textContent, 'Second poster');
+  await until(() => desk.querySelector('.doc'), { label: 'the second piece' });
   // Its file has gone from the disk: said, and the page holds.
   fs.rmSync(path.join(company.dir, 'missions', second.missionId, 'result.md'));
   drawer.reset();

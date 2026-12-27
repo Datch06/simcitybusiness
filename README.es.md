@@ -43,6 +43,8 @@ La última imagen es la disposición para pantallas estrechas. Todavía no puede
 <!-- install -->
 ## Empezar en dos minutos
 
+**Necesitas** macOS 13 o posterior, Windows 10 u 11 de 64 bits, o un Linux de 64 bits con escritorio. ¿No arranca? Mira [It does not start](docs/TROUBLESHOOTING.md) (en inglés).
+
 ### La aplicación, para Mac, Windows y Linux
 
 Tiene su propia ventana: sin Node.js, sin terminal y sin navegador que abrir. Descarga el archivo de tu ordenador. [docs/DESKTOP.md](docs/DESKTOP.md) (en inglés) explica cómo se fabrican los archivos.

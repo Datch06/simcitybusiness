@@ -42,6 +42,8 @@ The last picture is the layout for narrow screens. You cannot open the app from 
 <!-- install -->
 ## Start in two minutes
 
+**You need** macOS 13 or later, 64-bit Windows 10 or 11, or a 64-bit Linux with a desktop. Something does not start? See [It does not start](docs/TROUBLESHOOTING.md).
+
 ### The application, for Mac, Windows and Linux
 
 It has its own window: no Node.js, no terminal, no browser to open. Download the file for your computer. [docs/DESKTOP.md](docs/DESKTOP.md) says how the files are made.

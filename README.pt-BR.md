@@ -21,6 +21,8 @@ Você passa uma missão, um colega da equipe assume, pergunta quando algo não e
 <!-- install -->
 ## Começar em dois minutos
 
+**Você precisa** de macOS 13 ou mais novo, Windows 10 ou 11 de 64 bits, ou um Linux de 64 bits com área de trabalho. Não inicia? Veja [It does not start](docs/TROUBLESHOOTING.md) (em inglês).
+
 ### O aplicativo, para Mac, Windows e Linux
 
 Ele tem a própria janela: sem Node.js, sem terminal e sem navegador para abrir. Baixe o arquivo do seu computador. [docs/DESKTOP.md](docs/DESKTOP.md) (em inglês) explica como os arquivos são gerados.

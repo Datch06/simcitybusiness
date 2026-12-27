@@ -43,6 +43,8 @@ La dernière image est la mise en page des écrans étroits. On ne peut pas enco
 <!-- install -->
 ## Lancer en deux minutes
 
+**Il te faut** macOS 13 ou plus, Windows 10 ou 11 en 64 bits, ou un Linux 64 bits avec un bureau graphique. Ça ne démarre pas ? Voir [It does not start](docs/TROUBLESHOOTING.md) (en anglais).
+
 ### L’application, pour Mac, Windows et Linux
 
 Elle a sa propre fenêtre : pas de Node.js, pas de terminal, pas de navigateur à ouvrir. Télécharge le fichier de ton ordinateur. [docs/DESKTOP.md](docs/DESKTOP.md) (en anglais) dit comment les fichiers sont fabriqués.

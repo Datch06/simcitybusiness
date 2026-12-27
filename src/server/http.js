@@ -131,12 +131,17 @@ export function createServer(first, { webRoot = WEB_ROOT, token = newToken(), do
     },
     listen(port) {
       return new Promise((resolve, reject) => {
-        const failed = (error) => reject(error);
-        server.once('error', failed);
-        server.listen(port, '127.0.0.1', () => {
+        const done = () => {
           server.off('error', failed);
           resolve(server.address().port);
-        });
+        };
+        // A refused try leaves nothing behind for the next one.
+        const failed = (error) => {
+          server.off('listening', done);
+          reject(error);
+        };
+        server.once('error', failed);
+        server.listen(port, '127.0.0.1', done);
       });
     },
     async close() {

@@ -67,3 +67,13 @@ test('the computers and the shops file it with the programs for work', () => {
   assert.doesNotMatch(read('scripts/linux.js'), /Categories=Game|Section: games/);
   assert.doesNotMatch(read('scripts/desktop.js'), /app-category\.\w*games/);
 });
+
+test('a hidden mistake is not said to be something the agents do on purpose', () => {
+  // Outside the demonstration an AI can get things wrong; only the demonstration hides mistakes to be found.
+  const demo = { fr: /démonstration/, en: /demonstration/, de: /Demo/, es: /demostración/, it: /dimostrazione/, 'pt-BR': /demonstração/ };
+  for (const [locale, said] of Object.entries(demo)) {
+    const table = JSON.parse(read(`web/i18n/${locale}.json`));
+    assert.match(table['goal.how.spotted-2'], said, locale);
+    assert.doesNotMatch(table['tour.desk'], /certains|some pieces|Manche|algunos|qualcuno|alguns/, locale);
+  }
+});

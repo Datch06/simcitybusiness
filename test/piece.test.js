@@ -248,3 +248,7 @@ const sheet = () => fs.readFileSync(new URL('../web/hud/style.css', import.meta.
 test('a word too long for the card is broken, not scrolled to', () => {
   assert.match(sheet(), /\.card \.body > p \{ overflow-wrap: anywhere; \}/);
 });
+
+test('a very long request is read in its own box, and leaves the piece its place', () => {
+  assert.match(sheet(), /\.asked \{[^}]*max-height: 30vh; overflow: auto;/);
+});

@@ -139,7 +139,7 @@ button.stat.empty { background: var(--note); }
 .card { flex: 0 1 auto; max-height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; animation: arrive .35s ease-out; }
 .card.delivery { flex: 1; }
 .card { position: relative; }
-.asked { background: var(--note); border-radius: 12px; padding: 8px 12px; }
+.asked { background: var(--note); border-radius: 12px; padding: 8px 12px; max-height: 30vh; overflow: auto; }
 /* The first line is the title of the job, the details follow: as the player typed them. */
 .asked span { white-space: pre-line; }
 .card::after { content: attr(data-stamp); position: absolute; left: 50%; top: 42%; padding: 6px 22px; border: 6px solid var(--ok); border-radius: 14px; color: var(--ok); background: var(--card); font-size: 40px; font-weight: 900; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-9deg); }

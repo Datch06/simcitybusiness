@@ -64,6 +64,7 @@ function shutIn(name, page) {
 }
 
 function view(file, bytes, urls, room) {
+  if (!bytes.byteLength) return h('p', { class: 'muted', text: t('piece.empty') });
   const extension = file.path.split('.').pop().toLowerCase();
   if (extension === 'svg') return shutIn(file.path, enclosedDrawing(new Uint8Array(bytes)));
   if (file.kind === 'image') {

@@ -257,3 +257,12 @@ test('on a phone, the jobs not started leave the room to the piece that is read'
   const narrow = sheet().slice(sheet().indexOf('@media (max-width: 700px)'));
   assert.match(narrow, /body\[data-card="delivery"\] \.held \{ display: none; \}/);
 });
+
+test('an empty file says so instead of showing a blank box', async (t) => {
+  fakePage(t, { 'a.md': '' });
+  const { createPiece } = await import('../web/hud/piece.js');
+  const piece = createPiece({ id: 'd1', seal: 'x', files: [{ path: 'a.md', kind: 'markdown', sha256: createHash('sha256').update('').digest('hex') }] });
+  assert.equal(await piece.ready, true);
+  assert.ok(piece.el.find('p').some((p) => p.textContent === 'piece.empty'));
+  piece.dispose();
+});

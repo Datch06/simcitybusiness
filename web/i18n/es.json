@@ -101,6 +101,7 @@
   "fail.other": "Algo se ha atascado. Vuelve a intentarlo.",
   "compose.label": "Nuevo encargo",
   "compose.placeholder": "Nuevo encargo",
+  "compose.short": "Encargo",
   "compose.service": "Qué equipo",
   "compose.anyone": "Auto",
   "compose.send": "Enviar",

@@ -101,6 +101,7 @@
   "fail.other": "Etwas kam dazwischen. Versuch es noch einmal.",
   "compose.label": "Neuer Auftrag",
   "compose.placeholder": "Neuer Auftrag",
+  "compose.short": "Auftrag",
   "compose.service": "Welches Team",
   "compose.anyone": "Auto",
   "compose.send": "Senden",

@@ -95,7 +95,7 @@ export function createComposer(box, actions) {
     input.focus();
   });
 
-  // What the empty box says must be read whole: a narrow screen gives it the whole width.
+  // What the empty box says must be read whole.
   let pen = null;
   const cramped = () => {
     if (input.value || typeof getComputedStyle !== 'function') return false;
@@ -112,11 +112,16 @@ export function createComposer(box, actions) {
     input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
     return input.offsetHeight;
   };
+  const invite = (key) => { if (ctx) input.placeholder = t(key); };
   const fit = () => {
-    // On a phone, a text of several lines gets the whole width.
     input.form.classList.remove('long');
+    // A narrow screen reads one word: a second line here is taken from what there is to read above.
+    invite('compose.placeholder');
+    if (cramped()) invite('compose.short');
+    // On a phone, a text of several lines gets the whole width, and so does a word that would be cut.
     if (grow() > 60 || cramped()) {
       input.form.classList.add('long');
+      invite('compose.placeholder');
       grow();
     }
   };
@@ -203,7 +208,6 @@ export function createComposer(box, actions) {
     chip.setAttribute('aria-label', someone ? t('compose.forRemove', { name: someone.name }) : '');
     label.textContent = t('compose.label');
     serviceLabel.textContent = t('compose.service');
-    input.placeholder = t('compose.placeholder');
     send.textContent = t('compose.send');
     attach.setAttribute('aria-label', t('attach.button'));
     attach.setAttribute('title', t('attach.button'));

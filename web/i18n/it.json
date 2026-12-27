@@ -101,6 +101,7 @@
   "fail.other": "Qualcosa si è inceppato. Riprova.",
   "compose.label": "Nuovo incarico",
   "compose.placeholder": "Nuovo incarico",
+  "compose.short": "Incarico",
   "compose.service": "Quale squadra",
   "compose.anyone": "Auto",
   "compose.send": "Invia",

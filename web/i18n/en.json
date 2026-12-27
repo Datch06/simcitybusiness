@@ -101,6 +101,7 @@
   "fail.other": "Something got in the way. Try again.",
   "compose.label": "New job",
   "compose.placeholder": "New job",
+  "compose.short": "Job",
   "compose.service": "Which team",
   "compose.anyone": "Auto",
   "compose.send": "Send",

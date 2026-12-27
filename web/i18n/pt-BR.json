@@ -101,6 +101,7 @@
   "fail.other": "Alguma coisa atrapalhou. Tente de novo.",
   "compose.label": "Nova missão",
   "compose.placeholder": "Nova missão",
+  "compose.short": "Missão",
   "compose.service": "Qual equipe",
   "compose.anyone": "Auto",
   "compose.send": "Enviar",

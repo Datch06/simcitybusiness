@@ -101,6 +101,7 @@
   "fail.other": "Quelque chose a bloqué. Réessaie.",
   "compose.label": "Nouvelle mission",
   "compose.placeholder": "Nouvelle mission",
+  "compose.short": "Mission",
   "compose.service": "Quel service",
   "compose.anyone": "Auto",
   "compose.send": "Envoyer",

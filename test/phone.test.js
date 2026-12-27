@@ -43,6 +43,13 @@ test('on a phone, the goal takes one row and a finished piece comes first', () =
   assert.doesNotMatch(phone, /\.advice|\.warning/);
 });
 
+test('on a short screen a question has all the height, except while the visit or a look at the office needs the office', () => {
+  const short = /@media \(max-width: 820px\) and \(max-height: 800px\) \{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(short, /body:is\(\[data-card="question"\], \[data-card="trouble"\]\):where\(:not\(\[data-look\]\):not\(:has\(#overlay > \.bubble\)\)\) \{ --stage: 0px; \}/);
+  // The narrowest phones keep level, coins and money on one line.
+  assert.match(css, /@media \(max-width: 379px\) \{\s*#top \.day \{ display: none; \}\s*\}/);
+});
+
 test('on a phone, an empty job box says what it is for on one line', () => {
   // The placeholder has a wrapping rule of its own in some browsers: both are told.
   for (const selector of ['#composer textarea:placeholder-shown', '#composer textarea::placeholder']) {

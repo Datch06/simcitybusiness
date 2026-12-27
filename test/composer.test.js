@@ -150,7 +150,7 @@ test("a file let go beside the box is not shown by the browser in place of the g
   assert.match(fs.readFileSync(new URL("../web/app.js", import.meta.url), "utf8"), /holdFiles\(window\);/);
 });
 
-test('the empty box takes the whole width when its words do not fit, and is measured again in another language', async (t) => {
+test('the empty box says one word when its words do not fit, takes the whole width when that is still too long, and is measured again in another language', async (t) => {
   const before = [globalThis.document, globalThis.Node, globalThis.fetch, globalThis.getComputedStyle];
   t.after(() => { [globalThis.document, globalThis.Node, globalThis.fetch, globalThis.getComputedStyle] = before; });
   globalThis.Node = Element;
@@ -168,10 +168,16 @@ test('the empty box takes the whole width when its words do not fit, and is meas
   const composer = createComposer(box, {});
   const input = box.all().find((e) => e.attrs.id === 'mission');
   input.clientWidth = words('en') + 16;
-  const long = async (locale) => {
+  const seen = async (locale) => {
     await setLocale(locale);
     composer.update({ locale, state: { employees: [], rooms: [], energy: { used: 0, max: 20 }, settings: { engine: 'demo' } } });
-    return input.form.classList.contains('long');
+    return [input.placeholder, input.form.classList.contains('long')];
   };
-  assert.deepEqual([await long('en'), await long('fr'), await long('en')], [false, true, false]);
+  const [en, fr] = [table('en'), table('fr')];
+  assert.deepEqual(await seen('en'), [en['compose.placeholder'], false]);
+  assert.deepEqual(await seen('fr'), [fr['compose.short'], false]);
+  assert.deepEqual(await seen('en'), [en['compose.placeholder'], false]);
+  // Large letters on a narrow screen: even one word would be cut, so the whole width and the whole words.
+  input.clientWidth = fr['compose.short'].length * 10 + 6;
+  assert.deepEqual(await seen('fr'), [fr['compose.placeholder'], true]);
 });

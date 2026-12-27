@@ -12,7 +12,7 @@ import { createRemote } from './remote/computer.js';
 import { removeKey, saveKey } from './key-page.js';
 import { privacyCommand } from './open-browser.js';
 import { stageSave } from './save-file.js';
-import { replaceCompany, writeSave } from './save-keeping.js';
+import { replaceCompany, writeSave, restoreCut } from './save-keeping.js';
 import { createDoor, readSecret } from './server/door.js';
 import { createServer } from './server/http.js';
 
@@ -47,7 +47,7 @@ export async function startGame({ dir, doorDir = dir, port, webRoot, runner: run
   // Both addresses or no phone link at all.
   const addresses = { relay: RELAY, page: PHONE_PAGE, ...phoneOptions };
   const linkable = Boolean(addresses.relay && addresses.page);
-  let company = openCompany({ dir, folders, market, phone: linkable });
+  let company = openCompany({ dir, folders, market, phone: linkable, recover: () => restoreCut(dir) });
   let runner;
   let opening = false;
   let closed = false;

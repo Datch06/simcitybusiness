@@ -612,6 +612,8 @@
   "repaired.text.other": "{n} líneas de su diario no se podían leer y se han dejado fuera. Lo demás está aquí.",
   "repaired.copy": "El diario antiguo se guarda justo al lado: {file}.",
   "repaired.ok": "De acuerdo",
+  "restored.title": "La apertura se interrumpió",
+  "restored.text": "La apertura de un archivo guardado se quedó a medias. Tu empresa ha vuelto a estar como justo antes. Vuelve a abrir el archivo si lo quieres.",
   "pause.title": "El trabajo real está en pausa",
   "pause.safe.one": "{n} encargo espera. No se pierde nada.",
   "pause.safe.other": "{n} encargos esperan. No se pierde nada.",

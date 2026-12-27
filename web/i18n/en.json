@@ -612,6 +612,8 @@
   "repaired.text.other": "{n} lines of its journal could not be read and were left out. The rest is here.",
   "repaired.copy": "The old journal is kept next to it: {file}.",
   "repaired.ok": "All right",
+  "restored.title": "The opening was cut short",
+  "restored.text": "Opening a saved file stopped halfway. Your company is back as it was just before. Open the file again if you want it.",
   "pause.title": "Real work is paused",
   "pause.safe.one": "{n} job waits. Nothing is lost.",
   "pause.safe.other": "{n} jobs wait. Nothing is lost.",

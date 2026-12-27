@@ -12,6 +12,8 @@ import { LOG, PARTS, packSave, stageSave } from './save-file.js';
 // How the work is done, what it may cost and what the reception was told belong to this computer: not put in a file.
 const OWN = ['engine', 'model', 'dailyBudgetUsd', 'missionBudgetUsd', 'setup'];
 const BACKUPS = 'backups';
+// There while a company is taking the place of another one: it names the copy of the one that leaves.
+const UNDER_WAY = 'opening.json';
 
 function withoutMoney(log) {
   const spent = (line) => line.includes('"mission.spent"') && JSON.parse(line).type === 'mission.spent';
@@ -112,11 +114,36 @@ export function replaceCompany(dir, aside, state, now = new Date()) {
   } finally {
     discard(partial);
   }
+  const underWay = path.join(dir, UNDER_WAY);
+  fs.writeFileSync(`${underWay}.tmp`, JSON.stringify({ copy: path.basename(copy) }), { mode: 0o600 });
+  rename(`${underWay}.tmp`, underWay);
   try {
     put(aside, dir);
   } catch (error) {
+    // Refused again, the note stays: the next start brings the copy back.
     put(copy, dir);
+    remove(underWay);
     throw error;
   }
+  remove(underWay);
   return copy;
+}
+
+// The program was stopped while a company was taking the place of another: what is in the folder may be half of one.
+// The one that was there comes back from its copy; the file that was being opened is still with whoever chose it.
+// -> true when it did. To run while the folder is locked, before anything is read from it.
+export function restoreCut(dir) {
+  const underWay = path.join(dir, UNDER_WAY);
+  let name;
+  try {
+    name = String(JSON.parse(fs.readFileSync(underWay, 'utf8')).copy);
+  } catch {
+    return false;
+  }
+  const copy = path.join(dir, BACKUPS, name);
+  if (!/^\d+$/.test(name) || !fs.existsSync(path.join(copy, LOG))) return false;
+  put(copy, dir);
+  remove(underWay);
+  discard(path.join(dir, '.opening'));
+  return true;
 }

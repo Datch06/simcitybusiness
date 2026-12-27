@@ -612,6 +612,8 @@
   "repaired.text.other": "{n} Zeilen ihres Verlaufs waren nicht lesbar und wurden ausgelassen. Der Rest ist da.",
   "repaired.copy": "Der alte Verlauf wird daneben aufbewahrt: {file}.",
   "repaired.ok": "In Ordnung",
+  "restored.title": "Das Öffnen wurde unterbrochen",
+  "restored.text": "Das Öffnen einer gespeicherten Datei ist auf halbem Weg abgebrochen. Deine Firma ist wieder so wie kurz davor. Öffne die Datei noch einmal, wenn du sie willst.",
   "pause.title": "Die echte Arbeit ist pausiert",
   "pause.safe.one": "{n} Auftrag wartet. Nichts ist verloren.",
   "pause.safe.other": "{n} Aufträge warten. Nichts ist verloren.",

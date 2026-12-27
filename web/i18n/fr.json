@@ -612,6 +612,8 @@
   "repaired.text.other": "{n} lignes de son journal étaient illisibles et ont été laissées de côté. Le reste est là.",
   "repaired.copy": "L’ancien journal est gardé juste à côté : {file}.",
   "repaired.ok": "D’accord",
+  "restored.title": "L’ouverture a été coupée",
+  "restored.text": "L’ouverture d’un fichier enregistré s’est arrêtée en chemin. Ton entreprise est revenue telle qu’elle était juste avant. Rouvre le fichier si tu le veux.",
   "pause.title": "Le vrai travail est en pause",
   "pause.safe.one": "{n} mission attend. Rien n’est perdu.",
   "pause.safe.other": "{n} missions attendent. Rien n’est perdu.",

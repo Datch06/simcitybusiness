@@ -20,7 +20,7 @@
   "activity.waiting": "Attend de reprendre : {title}",
   "activity.presenting": "Présente : {title}",
   "journal.company.created": "{name} ouvre ses portes",
-  "journal.room.added": "Nouvelle pièce : {name}",
+  "journal.room.added": "Nouvelle salle : {name}",
   "journal.employee.hired": "{name} rejoint l’équipe",
   "journal.employee.left": "{name} quitte l’entreprise",
   "journal.mission.created": "Nouvelle mission : {title}",

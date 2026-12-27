@@ -77,3 +77,10 @@ test('a hidden mistake is not said to be something the agents do on purpose', ()
     assert.doesNotMatch(table['tour.desk'], /certains|some pieces|Manche|algunos|qualcuno|alguns/, locale);
   }
 });
+
+test('in French a room is a "salle": "pièces" are the coins', () => {
+  const [web, core] = ['web/i18n/fr.json', 'src/i18n/fr.json'].map((f) => JSON.parse(read(f)));
+  assert.equal(web['hire.room'], 'Salle');
+  assert.match(web['goal.how.first-pack'], /sa salle/);
+  assert.match(core['journal.room.added'], /^Nouvelle salle/);
+});

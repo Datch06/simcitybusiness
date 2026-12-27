@@ -1,6 +1,6 @@
 # Third party components
 
-The game has no dependency to install. One component is copied into the repository, and it holds a copy of another one.
+The app has no dependency to install. One component is copied into the repository, and it holds a copy of another one.
 
 A package made by `scripts/package.js` also carries the official Node.js, unchanged, in `runtime/`. It is not in the repository. Its license, which covers the components it is built with, is copied next to it: `runtime/LICENSE`.
 

@@ -10,7 +10,7 @@ Mensagens, redes sociais e faturas estão a caminho: ainda não existem.
 
 ![Uma sequência curta: uma liderança traz uma pergunta, dois trabalhos são aprovados, depois um erro é encontrado e devolvido](docs/images/play.gif)
 
-Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível; nesse caso a Anthropic cobra de você. As imagens são da versão em inglês.
+Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível, mas até agora só foi testado em quatro tarefas curtas; nesse caso a Anthropic cobra de você. As imagens são da versão em inglês.
 
 Duas coisas para saber antes de começar. **Ninguém usou ainda em um computador Windows de verdade**: lá só rodam nossos testes automáticos. E nenhum falante nativo revisou os textos em espanhol, alemão, italiano e português do Brasil. Se algo quebrar ou soar errado, abra uma issue.
 
@@ -21,7 +21,7 @@ Você passa uma missão, um colega da equipe assume, pergunta quando algo não e
 <!-- install -->
 ## Começar em dois minutos
 
-**Você precisa** de macOS 13 ou mais novo, Windows 10 ou 11 de 64 bits, ou um Linux de 64 bits com área de trabalho. Não inicia? Veja [It does not start](docs/TROUBLESHOOTING.md) (em inglês).
+**Você precisa** de macOS 13 ou mais novo, Windows 10 ou 11 de 64 bits, ou um Linux de 64 bits com área de trabalho. Não inicia? Veja [Não inicia](docs/TROUBLESHOOTING.pt-BR.md).
 
 ### O aplicativo, para Mac, Windows e Linux
 
@@ -90,6 +90,7 @@ Para parar, aperte Ctrl+C no terminal. Se o navegador não abrir, copie nele o e
 
 - Os funcionários não enviam, não publicam e não pagam nada. Só escrevem arquivos na pasta da própria missão.
 - Eles não podem executar comandos no seu computador.
+- Eles não leem mais nada nele, a não ser que você abra uma pasta para eles e a dê a uma missão.
 - Na demonstração, nada sai do seu computador. No trabalho real, o que a missão precisa é enviado à Anthropic.
 - Ele não funciona fechado.
 - Sem acesso pelo celular, sem contas, sem uso por várias pessoas.

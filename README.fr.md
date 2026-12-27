@@ -43,7 +43,7 @@ La dernière image est la mise en page des écrans étroits. On ne peut pas enco
 <!-- install -->
 ## Lancer en deux minutes
 
-**Il te faut** macOS 13 ou plus, Windows 10 ou 11 en 64 bits, ou un Linux 64 bits avec un bureau graphique. Ça ne démarre pas ? Voir [It does not start](docs/TROUBLESHOOTING.md) (en anglais).
+**Il te faut** macOS 13 ou plus, Windows 10 ou 11 en 64 bits, ou un Linux 64 bits avec un bureau graphique. Ça ne démarre pas ? Voir [Ça ne démarre pas](docs/TROUBLESHOOTING.fr.md).
 
 ### L’application, pour Mac, Windows et Linux
 
@@ -102,7 +102,7 @@ N'accepte que pour une copie que tu as téléchargée toi-même depuis ce dépô
 node scripts/package.js mac-arm64
 ```
 
-Les systèmes sont `mac-arm64` (puce Apple), `mac-x64` (Mac Intel), `windows-x64`, `windows-arm64`, `linux-x64` et `linux-arm64`. La commande télécharge Node.js depuis [nodejs.org/dist](https://nodejs.org/dist/) et écrit un dossier et un ZIP (`tar.gz` pour Linux) dans `dist-package/`. Le passage **package**, lancé à la main dans l'onglet Actions, fabrique les six et les garde comme fichiers du passage.
+Les systèmes sont `mac-arm64` (puce Apple), `mac-x64` (Mac Intel), `windows-x64`, `windows-arm64`, `linux-x64` et `linux-arm64`. La commande télécharge Node.js depuis [nodejs.org/dist](https://nodejs.org/dist/) et écrit un dossier et un ZIP (`tar.gz` pour Linux) dans `dist-package/`. Le workflow **package**, lancé à la main dans l'onglet Actions, fabrique les six et les garde comme fichiers de son exécution.
 
 **Ce qu'il y a dedans :**
 
@@ -227,7 +227,7 @@ node bin/cli.js open FICHIER
 
 Cette commande ne remplace jamais une entreprise que tu as déjà : ajoute `--data DOSSIER` pour ouvrir l'autre à côté. Pour retrouver cette entreprise plus tard, lance `node bin/cli.js` (avec le même `--data` si tu en as donné un) : le double-clic ouvre la démonstration, qui est à part.
 
-Le logiciel installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir une sauvegarde ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le logiciel et copie plutôt son dossier, sans les fichiers `key`, qui contient ta clé d’API, et `page-secret`, qui ouvre ton entreprise.
+Le logiciel installé a les deux dans ses réglages : « Enregistrer dans un fichier » et « Ouvrir un fichier enregistré ». Là, ton entreprise est d'abord copiée dans le dossier `backups` de tes données. Seule une démonstration tient dans un fichier : après du vrai travail, ferme le logiciel et copie plutôt son dossier, sans les fichiers `key`, qui contient ta clé d’API, et `page-secret`, qui ouvre ton entreprise.
 
 ## Ce qu'il ne fait pas
 

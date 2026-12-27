@@ -43,7 +43,7 @@ La última imagen es la disposición para pantallas estrechas. Todavía no puede
 <!-- install -->
 ## Empezar en dos minutos
 
-**Necesitas** macOS 13 o posterior, Windows 10 u 11 de 64 bits, o un Linux de 64 bits con escritorio. ¿No arranca? Mira [It does not start](docs/TROUBLESHOOTING.md) (en inglés).
+**Necesitas** macOS 13 o posterior, Windows 10 u 11 de 64 bits, o un Linux de 64 bits con escritorio. ¿No arranca? Mira [No arranca](docs/TROUBLESHOOTING.es.md).
 
 ### La aplicación, para Mac, Windows y Linux
 
@@ -94,6 +94,34 @@ Puede que tu ordenador te avise, porque estos archivos vienen de internet y no e
 
 Acepta solo si la copia la has descargado tú de este repositorio.
 
+### Un solo archivo, con Node.js dentro
+
+**Todavía no hay ningún paquete de este tipo publicado.** El repositorio sabe fabricar uno para cada sistema: se descomprime y se arranca con doble clic, sin instalar Node.js y sin Docker:
+
+```
+node scripts/package.js mac-arm64
+```
+
+Los sistemas son `mac-arm64` (chip de Apple), `mac-x64` (Mac con Intel), `windows-x64`, `windows-arm64`, `linux-x64` y `linux-arm64`. El comando descarga Node.js de [nodejs.org/dist](https://nodejs.org/dist/) y escribe una carpeta y un ZIP (`tar.gz` para Linux) en `dist-package/`. El workflow **package**, lanzado a mano en la pestaña Actions, fabrica los seis y los guarda como archivos de la ejecución.
+
+**Qué lleva dentro:**
+
+- el programa, sin sus pruebas;
+- el Node.js oficial, sin cambios, en `runtime/`, con su licencia en `runtime/LICENSE` y la dirección de donde vino en `runtime/ORIGIN.txt`;
+- el archivo de inicio de ese sistema. Usa primero el Node.js de `runtime/`, luego el de tu ordenador, y dice qué instalar cuando ninguno de los dos sirve.
+
+Para el trabajo real, escribe `./runtime/node` (Mac y Linux) o `.\runtime\node.exe` (Windows) donde esta página pone `node`, en una terminal abierta en la carpeta del programa: `./runtime/node bin/cli.js key`.
+
+**Comprueba el archivo que tienes.** Cada paquete viene con un segundo archivo, con el mismo nombre terminado en `.sha256`. Con los dos en la misma carpeta:
+
+- Mac: `shasum -a 256 -c NOMBRE.zip.sha256`
+- Linux: `sha256sum -c NOMBRE.tar.gz.sha256`
+- Windows, en PowerShell: `Get-FileHash NOMBRE.zip` y compara con las letras y cifras de `NOMBRE.zip.sha256` (las mayúsculas no importan).
+
+Esto demuestra que el archivo ha llegado entero, no quién lo ha hecho: coge los dos de un sitio de confianza. El Node.js que va dentro se comprueba al fabricar el paquete: su archivo tiene que tener la huella escrita en [scripts/node-pinned.json](scripts/node-pinned.json), o no se fabrica nada. Puedes comparar ese fichero con el `SHASUMS256.txt` que nodejs.org publica para la misma versión.
+
+Los paquetes no están firmados, así que tu ordenador puede avisarte como se explica arriba. **Ningún paquete se ha fabricado con el Node.js real ni se ha probado todavía en un ordenador de verdad.**
+
 ### Con git
 
 También necesitas [git](https://git-scm.com/):
@@ -137,10 +165,10 @@ node bin/cli.js key
 node bin/cli.js
 ```
 
-También puedes pegar la clave en la página, en un campo oculto. La primera vez, la persona de recepción te hace las preguntas una a una: demostración o trabajo real, nombre de la empresa, clave, lo que el equipo puede leer y límite de gasto. Para volver: **La libreta**, **Ajustes**, **Accesos y útiles**. Estas preguntas todavía no se han probado en un navegador de verdad.
-
 El primer comando pide la clave sin mostrarla. El segundo abre tu propia empresa, aparte de la demostración. Su página toma el idioma de tu navegador.
 En el programa, abre **La libreta**, luego **Ajustes**, y elige **Trabajo real**. El programa dice qué se envía, cuánto suele costar un encargo y dónde se detiene, y espera tu sí.
+
+También puedes pegar la clave en la página, en un campo oculto. La primera vez, la persona de recepción te hace las preguntas una a una: demostración o trabajo real, nombre de la empresa, clave, lo que el equipo puede leer y límite de gasto. Para volver: **La libreta**, **Ajustes**, **Accesos y útiles**. Estas preguntas todavía no se han probado en un navegador de verdad.
 
 **Qué recibes.** Un archivo terminado, con la lista de lo que el empleado no ha podido comprobar. Cuando la sala tiene responsable, esa persona lee el trabajo de su equipo antes que tú (se puede desactivar), y la página lo dice cuando no ha podido. El empleado tiene la instrucción de marcar como `[por completar]` un dato que nadie le ha dado, en vez de inventarlo. Sigue siendo una IA: comprueba las cifras y los datos.
 
@@ -158,6 +186,15 @@ Leer un archivo adjunto cuesta dinero, y uno grande puede parar un encargo: con 
 
 Una búsqueda en la web cuesta 0,01 $. Precios leídos el 24/12/2026 en la [página oficial](https://platform.claude.com/docs/en/about-claude/pricing); pueden cambiar. Los detalles (en inglés), en [docs/ENGINES.md](docs/ENGINES.md).
 
+### Carpetas abiertas al equipo
+
+Solo con el trabajo real. En **Ajustes**, en **Carpetas abiertas al equipo**, escribe la ruta de una carpeta, o pulsa **Documentos**, **Escritorio** o **Descargas**. El programa avisa de que lo que el equipo lea ahí se envía a Anthropic con tu clave y espera tu sí. Tres carpetas como máximo.
+En un Mac, el sistema puede negar una carpeta al programa. El programa dice entonces dónde permitirlo, se ofrece a abrir esos ajustes y vuelve a comprobarlo cuando se lo pidas. Esto todavía no se ha probado en un Mac.
+
+No todos los encargos leen una carpeta: cuando escribas uno, marca **Puede leer** debajo de la casilla. Ese encargo **no tiene búsqueda en la web**. Puede ver la lista de la carpeta y leer sus archivos `.txt`, `.md`, `.csv`, `.json` y `.html`, de 200 KB cada uno. No puede cambiar nada en ella, y los archivos ocultos y los enlaces se rechazan. El trabajo entregado incluye la lista de los archivos leídos. Leer cuesta dinero, como los archivos adjuntos.
+
+**Quitar** cierra una carpeta enseguida, también en mitad de un encargo. Lo que ya se envió no se puede recuperar, y vuelve a salir con cada petición de ese encargo hasta que lo detengas. La demostración y la página web no tienen esta opción, y todavía no se ha probado con una clave de verdad.
+
 ## Dónde se quedan tus datos
 
 - Todo se escribe en `~/.simcitybusiness`, en tu carpeta personal. La demostración usa `~/.simcitybusiness/demo`. Con `--data CARPETA`, o con la variable `SIMCITYBUSINESS_DATA`, se elige otra: la demostración queda entonces en su subcarpeta `demo`.
@@ -165,7 +202,7 @@ Una búsqueda en la web cuesta 0,01 $. Precios leídos el 24/12/2026 en la [pág
 - El archivo `page-secret` de esa carpeta es lo que deja entrar a un navegador en tu empresa. No lo compartas.
 - Cuando la variable `ANTHROPIC_API_KEY` está definida, se usa en lugar de ese archivo. `node bin/cli.js key --forget` borra el archivo.
 - Con la demostración, nada sale de tu ordenador.
-- Con el trabajo real, se envía a Anthropic lo que el empleado necesita (el encargo, sus archivos, los que hayas adjuntado, tus normas de la casa).
+- Con el trabajo real, se envía a Anthropic lo que el empleado necesita (el encargo, sus archivos, los que hayas adjuntado, tus normas de la casa y lo que lea en una carpeta que hayas dado a ese encargo).
 - Los archivos que adjuntas se copian en la carpeta del encargo, dentro de `attached`. No forman parte del trabajo entregado salvo que el empleado los haya modificado.
 - El programa no envía nada a sus autores. No hay telemetría.
 - Para empezar de cero, detén el programa y borra la carpeta.
@@ -189,12 +226,13 @@ node bin/cli.js open ARCHIVO
 
 Este comando nunca sustituye una empresa que ya tengas: añade `--data CARPETA` para abrir la otra al lado. Para volver más tarde a esa empresa, ejecuta `node bin/cli.js` (con el mismo `--data` si lo diste): el doble clic abre la demostración, que va aparte.
 
-El programa instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo» y «Abrir una copia guardada». Al abrir desde ahí, antes se copia tu empresa a la carpeta `backups` de tus datos. En un archivo solo cabe una demostración: después de hacer trabajo real, cierra el programa y copia su carpeta, sin los archivos `key`, que contiene tu clave de API, y `page-secret`, que abre tu empresa.
+El programa instalado tiene las dos cosas en sus ajustes: «Guardar en un archivo» y «Abrir un archivo guardado». Al abrir desde ahí, antes se copia tu empresa a la carpeta `backups` de tus datos. En un archivo solo cabe una demostración: después de hacer trabajo real, cierra el programa y copia su carpeta, sin los archivos `key`, que contiene tu clave de API, y `page-secret`, que abre tu empresa.
 
 ## Lo que no hace
 
 - No envía, publica ni paga nada. Los empleados solo escriben archivos en la carpeta de su encargo.
 - No pueden ejecutar comandos en tu ordenador.
+- No leen nada más de él, salvo que les abras una carpeta y se la des a un encargo.
 - Cerrado, no trabaja. Una tarea periódica cuya hora ya pasó se ejecuta si abres el programa más tarde ese mismo día; los días perdidos no se recuperan.
 - Sin acceso desde el móvil, sin cuentas, sin uso entre varias personas.
 - Una persona solo lo ha probado en Mac. En Windows solo lo han arrancado máquinas automáticas.

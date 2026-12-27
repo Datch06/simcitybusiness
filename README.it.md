@@ -10,7 +10,7 @@ Messaggi, social network e fatture sono in arrivo: non ci sono ancora.
 
 ![Una breve sequenza: un responsabile porta una domanda, vengono approvati due lavori, poi si scopre un errore e lo si rimanda indietro](docs/images/play.gif)
 
-Versione iniziale. L’azienda dimostrativa funziona dall’inizio alla fine e non richiede IA, chiave, account o rete: i suoi lavori sono testi di esempio scritti in anticipo. Il lavoro vero con la tua chiave API è possibile; in quel caso Anthropic te lo fa pagare. Le immagini vengono dalla versione inglese.
+Versione iniziale. L’azienda dimostrativa funziona dall’inizio alla fine e non richiede IA, chiave, account o rete: i suoi lavori sono testi di esempio scritti in anticipo. Il lavoro vero con la tua chiave API è possibile, ma finora è stato provato solo su quattro piccoli incarichi; in quel caso Anthropic te lo fa pagare. Le immagini vengono dalla versione inglese.
 
 Due cose da sapere prima di cominciare. **Nessuno l’ha ancora usato su un vero computer Windows**: lì girano solo i nostri test automatici. E nessun madrelingua ha riletto i testi in spagnolo, tedesco, italiano e portoghese brasiliano. Se qualcosa non funziona o suona male, apri una issue.
 
@@ -21,7 +21,7 @@ Assegni un incarico, un collega della squadra se ne occupa, chiede quando qualco
 <!-- install -->
 ## Avviare in due minuti
 
-**Ti serve** macOS 13 o successivo, Windows 10 o 11 a 64 bit, oppure un Linux a 64 bit con un desktop. Non si avvia? Vedi [It does not start](docs/TROUBLESHOOTING.md) (in inglese).
+**Ti serve** macOS 13 o successivo, Windows 10 o 11 a 64 bit, oppure un Linux a 64 bit con un desktop. Non si avvia? Vedi [Non si avvia](docs/TROUBLESHOOTING.it.md).
 
 ### L’applicazione, per Mac, Windows e Linux
 
@@ -90,6 +90,7 @@ Per fermarti, premi Ctrl+C nel terminale. Se il browser non si apre, copiaci l�
 
 - I dipendenti non inviano, non pubblicano e non pagano nulla. Scrivono solo file nella cartella del loro incarico.
 - Non possono eseguire comandi sul tuo computer.
+- Non vi leggono nient’altro, a meno che tu non apra loro una cartella e la dia a un incarico.
 - Con la dimostrazione, nulla esce dal tuo computer. Con il lavoro vero, ciò che serve per l’incarico viene inviato ad Anthropic.
 - Non funziona quando è chiuso.
 - Nessun accesso dal telefono, nessun account, nessun uso in più persone.

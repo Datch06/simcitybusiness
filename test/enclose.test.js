@@ -33,6 +33,14 @@ test('a link of a finished page leads nowhere, and the page keeps its look', () 
   assert.equal(body('<a href="data:text/html,x">x</a>'), '<a href="#data:text/html,x">x</a>');
 });
 
+// An animation can write the address of a link after the text was read: clicked, it would lead out.
+test('nothing in a finished page gives a link an address later', () => {
+  for (const source of ['<svg><a href="#x"><animate attributeName="href" values="//out.test"/></a></svg>',
+    '<svg><a href="#x"><SET\nattributeName=xlink:href to=//out.test /></a></svg>']) assert.doesNotMatch(enclosedPage(source), /<(animate|set)(?![\w-])/i, source);
+  const kept = '<svg><animateTransform/><animateMotion/></svg><settings>x</settings>';
+  assert.ok(enclosedPage(kept).endsWith(kept));
+});
+
 test('a drawing is shown as a picture, in a frame of its own', () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>é</text></svg>';
   const page = enclosedDrawing(new TextEncoder().encode(svg));

@@ -6,9 +6,10 @@
 const POLICY = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">'
   + '<meta http-equiv="x-dns-prefetch-control" content="off">';
 
+// An animation can give a link an address once the page is shown: it goes too.
 // In HTML a tag always begins with "<" and its name, without a space or a code in between: none can hide from this.
 const EMPTY = /<(link|embed|frame)(?![\w-])/gi;
-const OPEN = /<(\/?)(iframe|frameset|object|applet|portal|fencedframe)(?![\w-])/gi;
+const OPEN = /<(\/?)(iframe|frameset|object|applet|portal|fencedframe|animate|set)(?![\w-])/gi;
 // An address inside the page (#prices) and a picture written in the page itself stay as they are.
 const ADDRESS = /\bhref\s*=\s*["']?\s*(#|data:image\/)?/gi;
 

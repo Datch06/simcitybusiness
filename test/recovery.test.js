@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { openCompany } from '../src/core/company.js';
 import { createRunner } from '../src/core/runner.js';
 import { createMission, decideDelivery, stopMission } from '../src/core/commands-missions.js';
@@ -67,4 +69,20 @@ test('an engine that throws fails the mission without stopping the game', async 
   createMission(company, { title: 'Broken', employeeId: 'e3' });
   await until(() => company.state.missions[0].status === 'failed', { label: 'failed' });
   assert.equal(company.state.missions[0].error, 'boom');
+});
+
+// An older copy of the journal put back alone: the folders of the later jobs are still there.
+test('a new job never takes the number, nor the folder, of an earlier one', (t) => {
+  const { company } = setup(t);
+  foundCompany(company, { name: 'Test' });
+  const next = company.newId('m');
+  const old = path.join(company.dir, 'missions', next, 'bank.md');
+  fs.mkdirSync(path.dirname(old), { recursive: true });
+  fs.writeFileSync(old, 'Letter to the bank');
+  const first = createMission(company, { title: 'Flyer' });
+  assert.notEqual(first.id, next);
+  // Nor the number it moved on to, though it has no folder yet.
+  const second = createMission(company, { title: 'Poster' });
+  assert.equal(new Set([next, first.id, second.id]).size, 3);
+  assert.equal(fs.readFileSync(old, 'utf8'), 'Letter to the bank');
 });

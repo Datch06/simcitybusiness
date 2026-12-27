@@ -19,11 +19,28 @@ export const kindOf = (file) =>
 
 export const missionDir = (dataDir, missionId) => path.join(dataDir, 'missions', missionId);
 
+// The files of a version sent back are copied here before the next one is written over them. A hidden folder:
+// no agent reads it, and nothing in it is ever handed in.
+const keptDir = (dataDir, { missionId, id }) => path.join(missionDir(dataDir, missionId), '.before', id);
+
+export function keepVersion(dataDir, delivery) {
+  const from = missionDir(dataDir, delivery.missionId);
+  for (const { path: name } of delivery.files) {
+    try {
+      const file = path.join(from, name);
+      if (!fs.lstatSync(file).isFile()) continue;
+      const to = path.join(keptDir(dataDir, delivery), name);
+      fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 });
+      fs.writeFileSync(to, fs.readFileSync(file), { mode: 0o600 });
+    } catch { /* gone, or a disk that refuses: sending a piece back is always possible */ }
+  }
+}
+
 // Where a file handed in lives. Only what the delivery lists may be read.
 export function pieceDir(company, deliveryId, file) {
   const delivery = company.state.deliveries.find((d) => d.id === deliveryId);
   if (!delivery?.files.some((f) => f.path === file)) throw notFound('file', file);
-  return missionDir(company.dir, delivery.missionId);
+  return delivery.decision === 'fix' ? keptDir(company.dir, delivery) : missionDir(company.dir, delivery.missionId);
 }
 
 export const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');

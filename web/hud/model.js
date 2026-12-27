@@ -60,12 +60,11 @@ export function currentItem(items, key, later = []) {
 }
 
 // The note given on the version before this one, if this piece is coming back.
-export function previousNote(state, delivery) {
-  const before = state.deliveries
-    .filter((d) => d.missionId === delivery.missionId && d.decision === 'fix' && d.version < delivery.version)
-    .sort((a, b) => b.version - a.version)[0];
-  return before ? before.note : null;
-}
+export const previousVersion = (state, delivery) => state.deliveries
+  .filter((d) => d.missionId === delivery.missionId && d.decision === 'fix' && d.version < delivery.version)
+  .sort((a, b) => b.version - a.version)[0] ?? null;
+
+export const previousNote = (state, delivery) => previousVersion(state, delivery)?.note ?? null;
 
 export function personStatus(state, employee, now = Date.now()) {
   const mine = state.missions.filter((m) => m.employeeId === employee.id);

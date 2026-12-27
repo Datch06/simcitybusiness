@@ -1,6 +1,7 @@
 // Saving and opening from the installed game: the company that was there is never lost, and the key never leaves.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -230,4 +231,64 @@ test("a player told to copy the folder of the game is told to leave the key out 
     const table = JSON.parse(fs.readFileSync(new URL('../web/i18n/' + locale + '.json', import.meta.url), "utf8"));
     assert.match(table["keep.noFile"], words);
   }
+});
+
+// The program is stopped dead at the n-th change of the disk while a company takes the place of another one. What
+// was being copied is left half done.
+const CUT_AT = `
+import fs from 'node:fs';
+import path from 'node:path';
+import { openCompany } from ${JSON.stringify(new URL('../src/core/company.js', import.meta.url).href)};
+import { replaceCompany } from ${JSON.stringify(new URL('../src/save-keeping.js', import.meta.url).href)};
+import { stageSave } from ${JSON.stringify(new URL('../src/save-file.js', import.meta.url).href)};
+const [dir, file, n] = process.argv.slice(1);
+const aside = path.join(dir, '.opening');
+stageSave(fs.readFileSync(file, 'utf8'), aside);
+const company = openCompany({ dir });
+company.close();
+const half = (where) => {
+  const all = fs.statSync(where).isDirectory() ? fs.readdirSync(where, { recursive: true }).map((f) => path.join(where, f)).filter((f) => fs.statSync(f).isFile()) : [where];
+  for (const each of all.slice(0, Math.ceil(all.length / 2))) fs.truncateSync(each, Math.floor(fs.statSync(each).size / 2));
+};
+let left = Number(n);
+for (const name of ['mkdirSync', 'rmSync', 'cpSync', 'renameSync', 'writeFileSync']) {
+  const real = fs[name];
+  fs[name] = (...args) => {
+    if ((left -= 1) !== 0) return real(...args);
+    if (name === 'cpSync') { real(...args); half(args[1]); }
+    process.exit(9);
+  };
+}
+replaceCompany(dir, aside, company.state);
+`;
+
+test('cut off at any step of the opening of a saved company, the next start finds a whole one', async (t) => {
+  const file = path.join(tempDir(t), 'save.json');
+  fs.writeFileSync(file, await aSave(t, 'The new one'));
+  const before = tempDir(t);
+  const old = openCompany({ dir: before });
+  foundCompany(old, { name: 'The old one' });
+  old.close();
+  fs.mkdirSync(path.join(before, 'missions', 'm1'), { recursive: true });
+  fs.writeFileSync(path.join(before, 'missions', 'm1', 'piece.md'), 'paid for and approved');
+  let restored = 0;
+  for (let n = 1; ; n += 1) {
+    const dir = path.join(tempDir(t), 'data');
+    fs.cpSync(before, dir, { recursive: true });
+    const { status, stderr } = spawnSync(process.execPath, ['--input-type=module', '-e', CUT_AT, dir, file, String(n)], { encoding: 'utf8' });
+    assert.ok(status === 9 || status === 0, stderr);
+    const game = await startGame({ dir, port: 0 });
+    try {
+      const { company, restored: told } = game.company.view();
+      assert.ok(company, `step ${n}: no company`);
+      if (company.name === 'The old one') assert.equal(fs.readFileSync(path.join(dir, 'missions', 'm1', 'piece.md'), 'utf8'), 'paid for and approved', `step ${n}`);
+      else assert.equal(company.name, 'The new one', `step ${n}`);
+      if (told) { restored += 1; assert.equal(company.name, 'The old one', `step ${n}`); }
+      assert.equal(game.company.repaired, null, `step ${n}: half a journal`);
+    } finally {
+      await game.close();
+    }
+    if (status === 0) break;
+  }
+  assert.ok(restored > 0, 'said when the company had to be brought back');
 });

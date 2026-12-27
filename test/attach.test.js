@@ -74,17 +74,19 @@ test('harmless signs are replaced, two files never share a name, and the company
   }
 });
 
-test('a link left where the files go is removed, never followed', (t) => {
+test('a link left where the files go is never followed', (t) => {
   const { company, dir } = founded(t);
   const outside = tempDir(t);
   fs.writeFileSync(path.join(outside, 'mine.txt'), 'mine');
   const next = `m${1000 + company.state.seq + 1}`;
   fs.mkdirSync(missionDir(dir, next), { recursive: true });
   fs.symlinkSync(outside, path.join(missionDir(dir, next), 'attached'));
-  assert.equal(give(company, [file('mine.txt', 'given')]).id, next);
+  // The folder that is there stays as it is: the new job takes another number.
+  const { id } = give(company, [file('mine.txt', 'given')]);
+  assert.notEqual(id, next);
   assert.deepEqual(fs.readdirSync(outside), ['mine.txt']);
   assert.equal(fs.readFileSync(path.join(outside, 'mine.txt'), 'utf8'), 'mine');
-  assert.ok(!fs.lstatSync(path.join(missionDir(dir, next), 'attached')).isSymbolicLink());
+  assert.ok(!fs.lstatSync(path.join(missionDir(dir, id), 'attached')).isSymbolicLink());
 });
 
 test('an unchanged file is not handed in, a changed one is, and approving still checks the seal', async (t) => {

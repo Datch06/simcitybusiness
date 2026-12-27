@@ -168,7 +168,8 @@ function readLog(file) {
   return { events, damaged };
 }
 
-export function openStore(dir) {
+// beforeRead runs once the folder is this copy's own, before its journal is read.
+export function openStore(dir, beforeRead = () => {}) {
   fs.mkdirSync(dir, { recursive: true, mode: PRIVATE_DIR });
   const unlock = lock(dir);
   close(dir);
@@ -178,7 +179,9 @@ export function openStore(dir) {
   let damaged;
   let handle;
   let size;
+  let restored;
   try {
+    restored = beforeRead();
     ({ events, damaged } = readLog(logFile));
     handle = fs.openSync(logFile, 'a', PRIVATE_FILE);
     size = fs.statSync(logFile).size;
@@ -198,6 +201,7 @@ export function openStore(dir) {
   return {
     get events() { return events; },
     damaged,
+    restored,
     loadSnapshot() {
       try {
         const snap = JSON.parse(fs.readFileSync(snapshotFile, 'utf8'));

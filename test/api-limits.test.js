@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TOKEN_HEADER } from '../src/config.js';
 import { retryMission } from '../src/core/commands-missions.js';
 import { openCompany } from '../src/core/company.js';
+import { DEFAULT_SETTINGS } from '../src/core/state.js';
 import { changeSettings, foundCompany } from '../src/core/commands-world.js';
 import { createServer } from '../src/server/http.js';
+import { createClient } from '../src/engines/api/client.js';
 import { hasKey, keyFile, readKey } from '../src/engines/api/key.js';
 import { costOf } from '../src/engines/api/pricing.js';
+import { paidRequest } from '../src/engines/api/request.js';
 import { apiGame, call, delivered, failure, FAKE_KEY, reply } from '../scripts/fake-api.js';
 import { cleanup, request, tempDir, until } from '../scripts/testing.js';
 
@@ -171,4 +175,28 @@ test('the long-prompt price of the small model applies above its threshold', () 
   assert.equal(short, 0.01);
   assert.ok(long > 0.05);
   assert.equal(costOf('claude-opus-5-6', { server_tool_use: { web_search_requests: 2 } }), 0.02);
+});
+
+test('a job stopped while waiting to try again is not counted, one stopped with its request on its way is', async (t) => {
+  const counted = async (handler, stopAt) => {
+    const server = http.createServer(handler);
+    cleanup(t, () => { server.closeAllConnections(); server.close(); });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const controller = new AbortController();
+    const settled = [];
+    const meter = { left: () => 2, shortOf: () => 'budget_day', reserve: () => {
+      let open = true;
+      return { settle(usd) { if (open) settled.push(usd); open = false; } };
+    } };
+    const send = createClient({ baseUrl: `http://127.0.0.1:${server.address().port}`,
+      sleep: async () => { controller.abort(); throw new Error('stopped'); } });
+    stopAt(server, controller);
+    await assert.rejects(paidRequest({ send, key: FAKE_KEY, meter, signal: controller.signal, body: { model: DEFAULT_SETTINGS.model, messages: [] } }), { code: 'aborted' });
+    assert.equal(settled.length, 1);
+    return settled[0];
+  };
+  const busy = (req, res) => { res.writeHead(529); res.end('{}'); };
+  assert.equal(await counted(busy, () => {}), 0, 'nothing was on its way');
+  const silent = (req) => req.resume();
+  assert.ok(await counted(silent, (server, controller) => server.once('request', () => controller.abort())) > 0, 'a request that left stays counted');
 });

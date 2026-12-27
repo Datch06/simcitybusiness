@@ -8,9 +8,9 @@ import { failureText, money } from './forms.js';
 import { createGoal } from './goals.js';
 import { createIdeas } from './ideas.js';
 import { createLevelUp } from './levels.js';
-import { beyondTitle, lastVisit, notStarted, onHold, personStatus, previousNote } from './model.js';
+import { beyondTitle, lastVisit, notStarted, onHold, personStatus, previousNote, previousVersion } from './model.js';
 import { createPause } from './pause.js';
-import { createPiece } from './piece.js';
+import { createPiece, earlierFiles } from './piece.js';
 import { createResult } from './result.js';
 import { costText, troubleCard } from './trouble.js';
 import { createWishes } from './wishes.js';
@@ -144,6 +144,7 @@ export function deliveryCard(state, entry, actions, piece, stamp) {
       h('p', { class: 'muted', text: d.summary }),
       before,
       piece.el,
+      earlierFiles(previousVersion(state, d)),
       after,
       costText(entry.mission) && h('p', { class: 'muted', text: costText(entry.mission) })),
     foot,

@@ -1,11 +1,11 @@
 name: phone
 
-# Run by hand, or by a branch whose name begins with "try-phone". It makes the applications of phones, opens them in an
+# Run by hand, or by a branch whose name begins with "try-phone" or "next-". It makes the applications of phones, opens them in an
 # emulator and a simulator, and keeps them with their pictures as files of the run. Nothing goes to any shop.
 on:
   workflow_dispatch:
   push:
-    branches: ['try-phone**']
+    branches: ['try-phone**', 'next-**']
 
 permissions:
   contents: read

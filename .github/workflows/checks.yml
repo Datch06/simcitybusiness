@@ -1,9 +1,9 @@
 name: checks
 
-# Also on a branch named "try-checks...", and called by release.yml before anything is made.
+# Also on a branch named "try-checks..." or "next-..." (a version about to be released), and called by release.yml before anything is made.
 on:
   push:
-    branches: [main, 'try-checks**']
+    branches: [main, 'try-checks**', 'next-**']
   pull_request:
   workflow_call:
 

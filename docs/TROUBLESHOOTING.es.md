@@ -24,11 +24,7 @@ Busca lo que ves y haz lo que pone debajo. Si nada te sirve, abre una incidencia
 
 **«Primero extrae todo el ZIP».** Has abierto un archivo desde dentro del ZIP. Haz clic derecho en el ZIP, elige **Extraer todo** y abre el archivo de la carpeta nueva.
 
-**La actualización dice que no ha podido cerrar todas las aplicaciones.** <!-- name -->SimCityBusiness<!-- /name --> sigue abierto. Cierra su ventana con la cruz y elige volver a intentarlo. No ignores el error. Tu empresa se conserva.
-
 **Faltan archivos, o no está el archivo de inicio.** La carpeta está demasiado dentro para Windows, que puede dejarse archivos sin decirlo. Borra esa copia y vuelve a extraer el ZIP en **Descargas**.
-
-**«Cannot find module» con el archivo de inicio.** Cambia el nombre de las carpetas que lleven un `%`, o mueve la carpeta a **Descargas**.
 
 ## Linux
 

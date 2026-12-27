@@ -198,6 +198,10 @@ test('a release is a draft made by hand, and only its last job may write', () =>
   assert.match(draft, /pattern: '\{mac-arm64,mac-x64,windows-x64,linux-x64\}'/);
 });
 
+test('an update closes a program left open instead of stopping on an error', () => {
+  assert.match(read('desktop/installer.iss'), /^CloseApplications=force$/m);
+});
+
 test('installing over an older version cannot touch the company', () => {
   const installer = read('desktop/installer.iss');
   // The same application for Windows from one version to the next: installed over, not beside.

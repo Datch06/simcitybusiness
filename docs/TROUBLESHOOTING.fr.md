@@ -24,11 +24,7 @@ Cherche ce que tu vois, puis fais ce qui est écrit dessous. Si rien ne t'aide, 
 
 **« Extrais d'abord tout le ZIP ».** Tu as lancé un fichier depuis l'intérieur du ZIP. Fais un clic droit sur le ZIP, choisis **Extraire tout**, puis lance le fichier du nouveau dossier.
 
-**La mise à jour dit qu'elle n'a pas pu fermer toutes les applications.** <!-- name -->SimCityBusiness<!-- /name --> est encore ouvert. Ferme sa fenêtre avec la croix, puis choisis de réessayer. N'ignore pas l'erreur. Ton entreprise est gardée.
-
 **Il manque des fichiers, ou le fichier de démarrage n'est pas là.** Le dossier est trop profond pour Windows, qui peut laisser des fichiers de côté sans le dire. Supprime cette copie et extrais à nouveau le ZIP dans **Téléchargements**.
-
-**« Cannot find module » avec le fichier de démarrage.** Renomme les dossiers dont le nom contient un `%`, ou déplace le dossier dans **Téléchargements**.
 
 ## Linux
 

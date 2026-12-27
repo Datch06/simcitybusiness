@@ -242,3 +242,9 @@ test('a chief who could not read the piece says so before it, any other word of 
   assert.deepEqual(names('skipped', ['the date']), ['muted', 'advice', 'link tochecks', 'piece', 'checks', 'muted']);
   assert.deepEqual(names('skipped'), ['muted', 'advice', 'piece', 'checks', 'muted']);
 });
+
+const sheet = () => fs.readFileSync(new URL('../web/hud/style.css', import.meta.url), 'utf8');
+
+test('a word too long for the card is broken, not scrolled to', () => {
+  assert.match(sheet(), /\.card \.body > p \{ overflow-wrap: anywhere; \}/);
+});

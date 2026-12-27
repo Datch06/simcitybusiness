@@ -22,7 +22,7 @@ const picture = (file) => {
 
 const SHOPS = {
   apple: { title: 'App Store', dir: 'apple/iphone', height: 2556 / 1179, line: (l) => l.apple.subtitle, text: (l) => l.apple.description },
-  play: { title: 'Google Play', dir: 'play/phone', height: 1920 / 1080, line: (l) => l.play.shortDescription, text: (l) => l.play.fullDescription },
+  play: { title: 'Android', dir: 'play/phone', height: 1920 / 1080, line: (l) => l.play.shortDescription, text: (l) => l.play.fullDescription },
 };
 
 fs.mkdirSync(out, { recursive: true });

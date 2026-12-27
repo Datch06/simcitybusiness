@@ -146,6 +146,8 @@ Your browser opens on a small company that is already at work. If it does not, c
 ## Real work with your own key
 
 The app can call the Anthropic API with **your** API key. Anthropic then bills **you**.
+**With a Claude Max, Ultra or Team plan**, API credits are included every month ([100 $ on Max, 200 $ on Ultra](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers), read on December 27, 2026). Link them to your Console account once, in the billing settings of claude.ai: your jobs are then paid from them first. The Free, Pro and Enterprise plans have none.
+
 **It has been tried with a real key on one day only**, December 24, 2026, by its authors, on a Mac, with the default model. Four short made-up jobs were all handed in:
 
 | Job | Counted by the app | Time |

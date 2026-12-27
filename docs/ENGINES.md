@@ -7,7 +7,7 @@ An engine does the work of one employee, one step at a time. The interface is in
 | `demo` | nothing | nothing |
 | `api` | the user's own Anthropic API key | billed to the user by Anthropic |
 
-The app does not use, look for or ask for a Claude subscription login. Only an API key.
+The app does not use, look for or ask for a Claude subscription login. Only an API key. The Claude Max, Ultra and Team plans [include credits for the API every month](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers): once linked to the Console organization of the key, they pay for its jobs first.
 
 ## The `api` engine
 

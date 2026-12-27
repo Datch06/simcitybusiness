@@ -10,7 +10,7 @@ Mensagens, redes sociais e faturas estão a caminho: ainda não existem.
 
 ![Uma sequência curta: uma liderança traz uma pergunta, dois trabalhos são aprovados, depois um erro é encontrado e devolvido](docs/images/play.gif)
 
-Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível, mas até agora só foi testado em quatro tarefas curtas; nesse caso a Anthropic cobra de você. As imagens são da versão em inglês.
+Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível, mas até agora só foi testado em quatro tarefas curtas; nesse caso a Anthropic cobra de você. Os planos Claude Max, Ultra e Team [incluem crédito de API todo mês](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) (página em inglês). As imagens são da versão em inglês.
 
 Duas coisas para saber antes de começar. **Ninguém usou ainda em um computador Windows de verdade**: lá só rodam nossos testes automáticos. E nenhum falante nativo revisou os textos em espanhol, alemão, italiano e português do Brasil. Se algo quebrar ou soar errado, abra uma issue.
 

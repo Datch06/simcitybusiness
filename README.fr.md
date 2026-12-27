@@ -147,6 +147,8 @@ Ton navigateur s'ouvre sur une petite entreprise déjà au travail. Sinon, copie
 ## Le travail réel avec ta clé
 
 Le logiciel sait appeler l'API d'Anthropic avec **ta** clé. C'est alors **toi** qu'Anthropic facture.
+**Avec une formule Claude Max, Ultra ou Team**, du crédit d'API est compris chaque mois ([100 $ avec Max, 200 $ avec Ultra](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers), lu le 27 décembre 2026, page en anglais). Relie-le une fois à ton compte Console, dans les réglages de facturation de claude.ai : tes missions sont alors payées d'abord avec lui. Les formules Free, Pro et Enterprise n'en ont pas.
+
 **L'essai avec une vraie clé n'a duré qu'un jour**, le 24 décembre 2026, fait par ses auteurs, sur un Mac, avec le modèle par défaut. Quatre petites missions inventées ont toutes été rendues :
 
 | Mission | Compté par le logiciel | Durée |

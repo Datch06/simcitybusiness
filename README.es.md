@@ -147,6 +147,8 @@ Tu navegador se abre en una pequeña empresa que ya está trabajando. Si no, cop
 ## El trabajo real con tu propia clave
 
 El programa puede llamar a la API de Anthropic con **tu** clave. En ese caso, Anthropic te cobra **a ti**.
+**Con un plan Claude Max, Ultra o Team**, cada mes hay saldo de API incluido ([100 $ con Max, 200 $ con Ultra](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers), leído el 27 de diciembre de 2026, página en inglés). Vincúlalo una vez a tu cuenta de Console, en los ajustes de facturación de claude.ai: tus encargos se pagan primero con él. Los planes Free, Pro y Enterprise no lo tienen.
+
 **Solo se ha probado con una clave de verdad durante un día**, el 24 de diciembre de 2026, por sus autores, en un Mac y con el modelo por defecto. Se entregaron los cuatro encargos inventados:
 
 | Encargo | Contado por el programa | Tiempo |

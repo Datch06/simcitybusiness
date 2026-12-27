@@ -10,7 +10,7 @@ Nachrichten, soziale Netzwerke und Rechnungen sind unterwegs: Es gibt sie noch n
 
 ![Ein kurzer Ablauf: Eine Teamleitung bringt eine Frage, zwei Arbeiten werden freigegeben, dann wird ein Fehler entdeckt und zurückgegeben](docs/images/play.gif)
 
-Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich, wurde bisher aber nur an vier kurzen Aufträgen ausprobiert; Anthropic stellt sie dir dann in Rechnung. Die Bilder stammen aus der englischen Version.
+Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich, wurde bisher aber nur an vier kurzen Aufträgen ausprobiert; Anthropic stellt sie dir dann in Rechnung. In den Tarifen Claude Max, Ultra und Team ist [jeden Monat API-Guthaben enthalten](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) (Seite auf Englisch). Die Bilder stammen aus der englischen Version.
 
 Zwei Dinge vorab. **Auf einem echten Windows-Computer hat es noch niemand benutzt**: Dort laufen nur unsere automatischen Tests. Und die Texte auf Spanisch, Deutsch, Italienisch und brasilianischem Portugiesisch hat noch niemand gelesen, dessen Muttersprache das ist. Wenn etwas nicht geht oder falsch klingt, öffne bitte ein Issue.
 

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { diskError, diskReason } from './disk.js';
 import { GameError } from './errors.js';
@@ -15,6 +16,17 @@ const PRIVATE_FILE = 0o600;
 
 const LEFT_BEHIND_MS = 10_000;
 const opened = new Set(); // the locks this very program holds
+// The copy that runs dates its lock again this often.
+const STILL_HERE_MS = 30_000;
+
+// When this computer last started, on the clock of today. 0 where it cannot be known.
+const startedAt = () => {
+  try {
+    return Date.now() - os.uptime() * 1000;
+  } catch {
+    return 0;
+  }
+};
 
 const inUse = (dir, pid) => Object.assign(new GameError('locked', `Another copy of the app${pid ? ` (process ${pid})` : ''} is using ${dir}. `
   + 'Close it or use --data. If the app is not open, delete the file "lock" in that folder.', 409), { dir });
@@ -39,7 +51,16 @@ function lock(dir) {
     replace(dir, file, take);
   }
   opened.add(mine);
+  // A clock set forward would make the lock look older than the start of the computer: dated again, it is not.
+  const dated = setInterval(() => {
+    try {
+      const now = new Date();
+      if (holder(file) === mine) fs.utimesSync(file, now, now);
+    } catch { /* a disk that refuses: the next turn */ }
+  }, STILL_HERE_MS);
+  dated.unref?.();
   return () => {
+    clearInterval(dated);
     opened.delete(mine);
     if (holder(file) === mine) patiently(() => fs.rmSync(file, { force: true }));
   };
@@ -80,7 +101,9 @@ function replace(dir, file, take) {
     const made = ageOf(file);
     if (!found && made !== null && made < LEFT_BEHIND_MS) throw inUse(dir);
     const pid = Number(found.split(' ')[0]);
-    if (opened.has(found) || (pid && pid !== process.pid && isAlive(pid))) throw inUse(dir, pid);
+    // Written before the computer last started: its copy is gone, and its number may be another program's now.
+    const before = made !== null && Date.now() - made < startedAt();
+    if (opened.has(found) || (!before && pid && pid !== process.pid && isAlive(pid))) throw inUse(dir, pid);
     patiently(() => fs.rmSync(file, { force: true }));
     take();
   } catch (error) {

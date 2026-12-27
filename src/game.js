@@ -17,6 +17,20 @@ import { createDoor, readSecret } from './server/door.js';
 import { createServer } from './server/http.js';
 
 const PORT_TRIES = 30;
+// Taken by another program, or set aside by the system: Windows with Hyper-V or WSL refuses whole ranges of ports.
+const PORT_REFUSED = ['EADDRINUSE', 'EACCES'];
+
+// The port asked for, else one of the next ones, else any the system has free: the program starts in every case.
+export async function listenFrom(server, port) {
+  for (let offset = 0; port && offset <= PORT_TRIES; offset += 1) {
+    try {
+      return await server.listen(port + offset);
+    } catch (error) {
+      if (!PORT_REFUSED.includes(error.code)) throw error;
+    }
+  }
+  return server.listen(0);
+}
 
 // Failing to open a window of the system is harmless: the page says where to look.
 const start = ({ command, args, env }) => spawn(command, args, { stdio: 'ignore', detached: true, env }).on('error', () => {}).unref();
@@ -77,13 +91,7 @@ export async function startGame({ dir, doorDir = dir, port, webRoot, runner: run
   runner = newRunner();
   let actual;
   try {
-    for (let offset = 0; actual === undefined; offset += 1) {
-      try {
-        actual = await server.listen(port && port + offset);
-      } catch (error) {
-        if (error.code !== 'EADDRINUSE' || offset >= PORT_TRIES) throw error;
-      }
-    }
+    actual = await listenFrom(server, port);
     prepare?.(company);
     runner.start();
     phone?.start();

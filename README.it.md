@@ -21,6 +21,8 @@ Assegni un incarico, un collega della squadra se ne occupa, chiede quando qualco
 <!-- install -->
 ## Avviare in due minuti
 
+**Ti serve** macOS 13 o successivo, Windows 10 o 11 a 64 bit, oppure un Linux a 64 bit con un desktop. Non si avvia? Vedi [It does not start](docs/TROUBLESHOOTING.md) (in inglese).
+
 ### L’applicazione, per Mac, Windows e Linux
 
 Ha la sua finestra: niente Node.js, niente terminale, nessun browser da aprire. Scarica il file per il tuo computer. [docs/DESKTOP.md](docs/DESKTOP.md) (in inglese) spiega come vengono creati i file.

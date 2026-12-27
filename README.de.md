@@ -10,7 +10,7 @@ Nachrichten, soziale Netzwerke und Rechnungen sind unterwegs: Es gibt sie noch n
 
 ![Ein kurzer Ablauf: Eine Teamleitung bringt eine Frage, zwei Arbeiten werden freigegeben, dann wird ein Fehler entdeckt und zurückgegeben](docs/images/play.gif)
 
-Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich; Anthropic stellt sie dir dann in Rechnung. Die Bilder stammen aus der englischen Version.
+Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich, wurde bisher aber nur an vier kurzen Aufträgen ausprobiert; Anthropic stellt sie dir dann in Rechnung. Die Bilder stammen aus der englischen Version.
 
 Zwei Dinge vorab. **Auf einem echten Windows-Computer hat es noch niemand benutzt**: Dort laufen nur unsere automatischen Tests. Und die Texte auf Spanisch, Deutsch, Italienisch und brasilianischem Portugiesisch hat noch niemand gelesen, dessen Muttersprache das ist. Wenn etwas nicht geht oder falsch klingt, öffne bitte ein Issue.
 
@@ -21,7 +21,7 @@ Du gibst einen Auftrag, jemand aus dem Team übernimmt ihn, fragt nach, wenn etw
 <!-- install -->
 ## In zwei Minuten starten
 
-**Du brauchst** macOS 13 oder neuer, Windows 10 oder 11 mit 64 Bit oder ein 64-Bit-Linux mit grafischer Oberfläche. Es startet nicht? Siehe [It does not start](docs/TROUBLESHOOTING.md) (auf Englisch).
+**Du brauchst** macOS 13 oder neuer, Windows 10 oder 11 mit 64 Bit oder ein 64-Bit-Linux mit grafischer Oberfläche. Es startet nicht? Siehe [Es startet nicht](docs/TROUBLESHOOTING.de.md).
 
 ### Die App für Mac, Windows und Linux
 
@@ -90,6 +90,7 @@ Mit Strg+C im Terminal hörst du auf. Öffnet sich der Browser nicht, kopier die
 
 - Die Angestellten senden, veröffentlichen und bezahlen nichts. Sie schreiben nur Dateien in den Ordner ihres Auftrags.
 - Sie können keine Befehle auf deinem Computer ausführen.
+- Sie lesen dort nichts anderes, außer du öffnest ihnen einen Ordner und gibst ihn einem Auftrag.
 - In der Demo verlässt nichts deinen Computer. Bei echter Arbeit geht an Anthropic, was für den Auftrag gebraucht wird.
 - Es läuft nicht, wenn es geschlossen ist.
 - Kein Zugriff vom Handy, keine Konten, keine Nutzung zu mehreren.

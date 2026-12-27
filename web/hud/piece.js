@@ -96,7 +96,7 @@ export function earlierFiles(delivery) {
   if (!delivery) return null;
   const said = h('span', { class: 'warning', role: 'alert' });
   return h('p', { class: 'muted' }, t('piece.before'), ...delivery.files.flatMap((file, i) => [' ', h('button', {
-    type: 'button', class: 'link', 'data-f': `before${i}`, text: nameOf(file),
+    type: 'button', class: 'link', 'data-f': `before${i}`, 'aria-label': `${t('piece.save')}: ${t('piece.before')} ${nameOf(file)}`, text: nameOf(file),
     onclick: async () => {
       said.textContent = '';
       try {

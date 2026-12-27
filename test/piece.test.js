@@ -266,3 +266,10 @@ test('an empty file says so instead of showing a blank box', async (t) => {
   assert.ok(piece.el.find('p').some((p) => p.textContent === 'piece.empty'));
   piece.dispose();
 });
+
+test('the button of the version sent back says that it saves it', async (t) => {
+  fakePage(t, {});
+  const { earlierFiles } = await import('../web/hud/piece.js');
+  const [button] = earlierFiles({ id: 'd1', files: [{ path: 'quote.md', kind: 'markdown' }] }).find('button');
+  assert.equal(button.attributes['aria-label'], 'piece.save: piece.before quote.md');
+});

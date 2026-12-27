@@ -84,3 +84,10 @@ test('in French a room is a "salle": "pièces" are the coins', () => {
   assert.match(web['goal.how.first-pack'], /sa salle/);
   assert.match(core['journal.room.added'], /^Nouvelle salle/);
 });
+
+test('no screen speaks of quests, in any language: they are goals', () => {
+  const quest = words('quests?|quêtes?|misión(?:es)? secundarias?|missão secundária');
+  const files = [...under('web/i18n', /\.json$/), ...under('src/i18n', /\.json$/), ...under('src/templates', /\.json$/), ...under('packs', /pack\.json$/), 'desktop/words.json', 'phone/words.json'];
+  const wrong = files.flatMap((f) => texts(JSON.parse(read(f))).filter((text) => quest.test(text)).map((text) => `${f}: ${text}`));
+  assert.deepEqual(wrong, []);
+});

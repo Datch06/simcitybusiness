@@ -42,7 +42,7 @@
   "journal.decor.bought": "New decoration",
   "journal.pack.installed": "Pack installed: {name}",
   "journal.pack.removed": "Pack removed: {name}",
-  "journal.quest.claimed": "Quest reward collected",
+  "journal.quest.claimed": "Goal reward collected",
   "journal.daily.claimed": "Goal of the day reached",
   "cli.key.prompt": "Paste your API key, then press Enter (each letter shows as a dot): ",
   "cli.key.saved": "Key saved in {file}. Usage is billed to you by the API provider.",

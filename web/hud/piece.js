@@ -115,7 +115,7 @@ export function createPiece(delivery, { approved = false } = {}) {
   const files = [...delivery.files].sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9));
   const room = () => roomFor(Math.min(PARTS, Math.floor(PARTS_IN_ALL / files.length)));
 
-  // The name of a file, and the way to keep it: read again when it is asked for, so a piece that is not drawn can be saved too.
+  // Read again when asked for, so a piece that is not drawn can be saved too.
   function head(file) {
     const button = h('button', {
       type: 'button', class: 'link', 'data-f': `save${files.indexOf(file)}`, 'aria-label': `${t('piece.save')}: ${file.path}`, text: t('piece.save'),

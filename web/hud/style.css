@@ -172,7 +172,7 @@ button.stat.empty { background: var(--note); }
 .check span { display: grid; }
 .check small { color: var(--muted); }
 .stakes { font-size: 13.5px; margin-bottom: 9px; }
-/* The two others take the room of their words, so that they stay on one line; approving takes the rest. */
+/* Approving takes what the two others leave. */
 .decide { display: grid; grid-template-columns: minmax(min-content, 1fr) auto auto; gap: 8px; }
 .decide button { min-height: 50px; font-size: 16px; padding-inline: 12px; }
 .fixform { display: grid; gap: 7px; }

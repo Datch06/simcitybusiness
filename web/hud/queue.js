@@ -57,9 +57,8 @@ function questionCard(entry, actions) {
   ];
 }
 
-// What the chief said after reading it, and what the employee could not settle alone. Both come after the
-// piece: one line before it says how many points there are, and leads to them. A chief who could not read
-// it warns the player, who has to know that before reading.
+// The chief's word and the points to check come after the piece, with a line before it that leads to them.
+// A chief who could not read it is said before.
 function reading(state, { mission, data: d }) {
   if (mission?.engine !== 'api') {
     return { before: h('p', { class: 'advice', text: t('delivery.simulated') }) };

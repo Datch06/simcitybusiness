@@ -38,7 +38,7 @@ test('nothing an agent wrote can become markup, and no name is written in the te
   for (const file of code) assert.doesNotMatch(web(file), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(/, file);
   assert.match(web('hud/piece.js'), /sandbox: ''/);
   assert.doesNotMatch(web('hud/piece.js'), /allow-scripts|allow-same-origin/);
-  for (const table of Object.values(tables)) assert.doesNotMatch(Object.values(table).join(" ").replace(/Claude Max|claude\.ai/g, ''), /\bboss\b|claude/i);
+  for (const table of Object.values(tables)) assert.doesNotMatch(Object.values(table).join(" "), /\bboss\b|claude/i);
 });
 
 test('the page is served with its import map allowed and the header of its key', async (t) => {

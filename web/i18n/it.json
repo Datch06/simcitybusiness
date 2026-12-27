@@ -701,7 +701,7 @@
   "guide.why.noFolders": "Questa pagina gira nel tuo browser: non legge nessun file del tuo computer.",
   "guide.why.badEnv": "Una variabile del tuo sistema contiene qualcosa che non è una chiave, e viene prima di ciò che si incolla qui.",
   "guide.why.denied": "Il sistema non lascia che il programma legga una delle cartelle.",
-  "guide.keyHow": "Si crea su console.anthropic.com, nel tuo account Anthropic, alla voce «API keys», e l’account deve avere credito. Un abbonamento non la sostituisce, ma i piani Claude Max, Ultra e Team includono credito ogni mese: richiedilo su claude.ai, nelle impostazioni di fatturazione. Il programma non la prova adesso: lo farà il primo incarico vero.",
+  "guide.keyHow": "Si crea su console.anthropic.com, nel tuo account Anthropic, alla voce «API keys», e l’account deve avere credito. Un abbonamento non la sostituisce, ma i piani Max, Ultra e Team di Anthropic includono credito API ogni mese: richiedilo nelle impostazioni di fatturazione del tuo abbonamento. Il programma non la prova adesso: lo farà il primo incarico vero.",
   "guide.replaceKey": "Incolla un’altra chiave",
   "guide.removeKey": "Rimuovi la chiave",
   "guide.removeSure": "La chiave viene cancellata da questo computer. Il lavoro vero si ferma e il programma torna alla dimostrazione.",

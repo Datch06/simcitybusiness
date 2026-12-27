@@ -37,13 +37,13 @@ export async function paidRequest({ send, key, meter, signal, body, onWait, rech
   const hold = meter.reserve(worst);
   if (!hold) return short();
   // Synchronous, so that the cost of a stopped request is written before the game closes.
-  // Counted unless no request is out, as during the wait before another try.
-  let out = true;
-  const onFlight = (flying) => { out = flying; };
-  const stopped = () => hold.settle(out ? worst : 0, { estimated: true });
+  // Nothing is owed only during the wait before another try: at any other moment, a request may be on its way.
+  let waiting = false;
+  const onWaiting = (now) => { waiting = now; };
+  const stopped = () => hold.settle(waiting ? 0 : worst, { estimated: true });
   signal.addEventListener('abort', stopped, { once: true });
   try {
-    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait, halted: meter.halted, recheck, onFlight });
+    const message = await send({ key, body: { ...body, max_tokens: maxTokens }, signal, onWait, halted: meter.halted, recheck, onWaiting });
     hold.settle(costOf(body.model, message.usage));
     return { message, capped: maxTokens < cap };
   } catch (error) {

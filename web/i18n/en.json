@@ -701,7 +701,7 @@
   "guide.why.noFolders": "This page runs in your browser: it reads no file of your computer.",
   "guide.why.badEnv": "A variable of your system holds something that is not a key, and it comes before anything pasted here.",
   "guide.why.denied": "The system refuses to let the app read one of the folders.",
-  "guide.keyHow": "It is made on console.anthropic.com, in your Anthropic account, under “API keys”, and the account needs credit. A subscription does not replace it, but the Claude Max, Ultra and Team plans include credit for it every month: claim it on claude.ai, in the billing settings. The app does not try the key now: the first real job will.",
+  "guide.keyHow": "It is made on console.anthropic.com, in your Anthropic account, under “API keys”, and the account needs credit. A subscription does not replace it, but the Max, Ultra and Team plans of Anthropic include API credit every month: claim it in the billing settings of your plan. The app does not try the key now: the first real job will.",
   "guide.replaceKey": "Paste another key",
   "guide.removeKey": "Remove the key",
   "guide.removeSure": "The key is erased from this computer. Real work stops and the app goes back to the demonstration.",

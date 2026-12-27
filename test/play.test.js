@@ -121,7 +121,7 @@ test('a page to share, in every language, that leads to the installation', (t) =
 
 test('the page is light, and the 3D office comes after the first decision', (t) => {
   const { first, later, game, office, out } = build(t);
-  assert.ok(first.bytes < 280 * 1024, `${first.bytes} bytes before the first decision`);
+  assert.ok(first.bytes < 272 * 1024, `${first.bytes} bytes before the first decision`);
   assert.ok(first.bytes + later.bytes < 600 * 1024, `${later.bytes} more for the 3D`);
   assert.deepEqual(game.filter((f) => /vendor|scene\/index/.test(f)), []);
   assert.ok(office.some((f) => f.includes('vendor/three')));

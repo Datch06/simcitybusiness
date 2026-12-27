@@ -701,7 +701,7 @@
   "guide.why.noFolders": "Diese Seite läuft in deinem Browser: Sie liest keine Datei deines Computers.",
   "guide.why.badEnv": "Eine Variable deines Systems enthält etwas, das kein Schlüssel ist, und sie geht allem vor, was hier eingefügt wird.",
   "guide.why.denied": "Das System lässt das Programm einen der Ordner nicht lesen.",
-  "guide.keyHow": "Du erstellst ihn auf console.anthropic.com, in deinem Anthropic-Konto unter „API keys“, und das Konto braucht Guthaben. Ein Abo ersetzt ihn nicht, aber Claude Max, Ultra und Team enthalten jeden Monat Guthaben dafür: Du forderst es auf claude.ai in den Abrechnungseinstellungen an. Das Programm probiert ihn jetzt nicht aus: Das macht der erste echte Auftrag.",
+  "guide.keyHow": "Du erstellst ihn auf console.anthropic.com, in deinem Anthropic-Konto unter „API keys“, und das Konto braucht Guthaben. Ein Abo ersetzt ihn nicht, aber die Anthropic-Abos Max, Ultra und Team enthalten jeden Monat API-Guthaben: Du forderst es in den Abrechnungseinstellungen deines Abos an. Das Programm probiert ihn jetzt nicht aus: Das macht der erste echte Auftrag.",
   "guide.replaceKey": "Anderen Schlüssel einfügen",
   "guide.removeKey": "Schlüssel entfernen",
   "guide.removeSure": "Der Schlüssel wird von diesem Computer gelöscht. Die echte Arbeit stoppt und das Programm geht zur Demo zurück.",

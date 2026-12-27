@@ -88,19 +88,16 @@ export function createClient({ baseUrl = API_URL, sleep, retryBaseMs = 1000 } = 
   const url = new URL('/v1/messages', baseUrl);
 
   // `recheck()` is called before each try: after a wait, part of the body may no longer be allowed to leave.
-  // `onFlight` is told when a request leaves and when it is over: between two, a stopped job owes nothing.
-  return async function send({ key, body, signal, onWait = () => {}, halted = () => false, recheck = () => {}, onFlight = () => {} }) {
+  // `onWaiting` is told when a refused request, or one that never left, waits for another try: stopped there, a job owes nothing.
+  return async function send({ key, body, signal, onWait = () => {}, halted = () => false, recheck = () => {}, onWaiting = () => {} }) {
     const signed = { 'x-api-key': key, 'anthropic-version': API_VERSION, 'content-type': 'application/json' };
     for (let tries = 0; ; tries += 1) {
       let answer = null;
       recheck();
-      onFlight(true);
+      onWaiting(false);
       try {
         answer = await post(url, { headers: signed, body: JSON.stringify(body), signal });
-        onFlight(false);
       } catch (error) {
-        // Not after a stop: the request that was out stays counted.
-        if (!signal.aborted) onFlight(false);
         if (error.code !== 'network') throw error;
       }
       const { status, headers, data } = answer ?? {};
@@ -115,6 +112,7 @@ export function createClient({ baseUrl = API_URL, sleep, retryBaseMs = 1000 } = 
       const asked = Number.isFinite(after) && after >= 0 ? after * 1000 : null;
       const pause = asked ?? retryBaseMs * 2 ** tries;
       if (!retry || tries >= RETRIES || pause > MAX_WAIT_MS) throw new ApiError(code, { waitMs: asked ?? undefined });
+      onWaiting(true);
       onWait(Math.max(1, Math.round(pause / 1000)));
       try {
         await wait(pause, signal);

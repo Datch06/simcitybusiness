@@ -24,6 +24,12 @@ Cerca quello che vedi e fai quello che c'è scritto sotto. Se non basta, apri un
 
 **«Prima estrai tutto lo ZIP».** Hai aperto un file da dentro lo ZIP. Clic destro sullo ZIP, scegli **Estrai tutto**, poi avvia il file nella nuova cartella.
 
+**L'aggiornamento dice che non è riuscito a chiudere tutte le applicazioni.** <!-- name -->SimCityBusiness<!-- /name --> è ancora aperto. Chiudi la sua finestra con la croce, poi scegli di riprovare. Non ignorare l'errore. La tua azienda resta com'è.
+
+**Mancano dei file, o il file di avvio non c'è.** La cartella è troppo annidata per Windows, che può tralasciare dei file senza dirlo. Elimina quella copia ed estrai di nuovo lo ZIP in **Download**.
+
+**«Cannot find module» con il file di avvio.** Rinomina le cartelle che hanno un `%` nel nome, oppure sposta la cartella in **Download**.
+
 ## Linux
 
 **Non succede niente.** L'applicazione ha bisogno di un desktop. Su un server senza desktop usa la strada con Node.js: il programma mostra il suo indirizzo.

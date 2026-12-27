@@ -139,7 +139,7 @@ Press Ctrl+C in the terminal to stop. Add `--lang fr`, `--lang es`, `--lang de`,
 
 Your browser opens on a small company that is already at work. If it does not, copy into it the whole address printed in the text window or the terminal.
 
-**That address is your way in.** It ends with a secret of your computer: do not share it. It lets your browser in, then leaves the address bar. From then on `http://127.0.0.1:4870/` (with the port printed) is enough in that browser: bookmark it if you like, it still works after a restart. A browser that was never let in only gets a page that says to open the app from its window. A browser that forgets cookies when it closes, or a private window, needs the whole address again. On Linux, when your browser is a "snap" (Firefox on Ubuntu), copy the whole address the first time: the app cannot let it in by itself. What this does not protect against is in [SECURITY.md](SECURITY.md#known-limits).
+**That address is your way in.** It ends with a secret of your computer: do not share it. It lets your browser in, then leaves the address bar. From then on `http://127.0.0.1:4870/` (with the port printed) is enough in that browser: bookmark it if you like, it still works after a restart. A browser that was never let in only gets a page that says to open the app from its window. A browser that erases the data of sites when it closes, or a private window, needs the whole address again. On Linux, when your browser is a "snap" (Firefox on Ubuntu), copy the whole address the first time: the app cannot let it in by itself. What this does not protect against is in [SECURITY.md](SECURITY.md#known-limits).
 
 **The demo needs no AI, no key, no account and no network.** Its work is sample text, made to show how the app works.
 

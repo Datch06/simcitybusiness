@@ -177,9 +177,9 @@ test('the page gets a plain refusal, and the notice', async (t) => {
   foundCompany(game.company, { name: 'Test' });
   const makeRoom = fill(t);
   const answer = await request(game.port, { method: 'POST', path: '/api/rules', body: JSON.stringify({ text: 'x' }),
-    headers: { cookie: game.cookie, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' } });
+    headers: { [TOKEN_HEADER]: game.token, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' } });
   assert.deepEqual([answer.status, JSON.parse(answer.text).error], [507, 'disk_full']);
-  assert.equal(JSON.parse((await request(game.port, { path: '/api/state', headers: { cookie: game.cookie } })).text).disk, 'disk_full');
+  assert.equal(JSON.parse((await request(game.port, { path: '/api/state', headers: { [TOKEN_HEADER]: game.token } })).text).disk, 'disk_full');
   makeRoom();
   for (const locale of ['en', 'fr']) {
     const table = JSON.parse(fs.readFileSync(new URL(`../web/i18n/${locale}.json`, import.meta.url), 'utf8'));

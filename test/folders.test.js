@@ -302,12 +302,12 @@ test('the installed game opens and closes a folder over its own address only for
   cleanup(t, () => game.close());
   const send = (method, target, body, token = game.token) => request(game.port, {
     method, path: target, body: body && JSON.stringify(body),
-    headers: { cookie: game.cookie, 'content-type': 'application/json', origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: token },
+    headers: { [TOKEN_HEADER]: game.token, 'content-type': 'application/json', origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: token },
   });
   await send('POST', '/api/company', { name: 'Test', locale: 'en', template: 'starter' });
   assert.equal((await send('POST', '/api/folders', { path: pc.docs })).status, 409);
   await send('PATCH', '/api/settings', { engine: 'api' });
-  assert.equal((await send('POST', '/api/folders', { path: pc.docs }, 'wrong')).status, 403);
+  assert.equal((await send('POST', '/api/folders', { path: pc.docs }, 'wrong')).status, 401);
   const opened = JSON.parse((await send('POST', '/api/folders', { path: pc.docs })).text);
   assert.equal(opened.path, pc.docs);
   assert.equal(JSON.parse((await send('GET', '/api/state')).text).folders.length, 1);

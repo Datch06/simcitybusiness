@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { ATTACH } from '../core/attach.js';
 import { GameError } from '../core/errors.js';
-import { TOKEN_HEADER } from '../config.js';
 
 export const BODY_LIMIT = 256 * 1024;
 // A mission may come with its files. In JSON, one byte of text takes six at most.
@@ -26,12 +25,9 @@ export function checkHost(req, port) {
   if (!allowedHosts(port).includes(host)) throw new GameError('bad_host', 'This server only answers to 127.0.0.1 and localhost.', 403);
 }
 
-export function checkWrite(req, token) {
+export function checkOrigin(req) {
   if (req.headers.origin?.toLowerCase() !== `http://${req.headers.host.toLowerCase()}`) {
     throw new GameError('bad_origin', 'Writes are only accepted from the app page.', 403);
-  }
-  if (!sameText(String(req.headers[TOKEN_HEADER] ?? ''), token)) {
-    throw new GameError('bad_token', 'Missing or wrong token. Reload the page.', 403);
   }
 }
 

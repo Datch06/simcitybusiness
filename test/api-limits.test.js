@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { TOKEN_HEADER } from '../src/config.js';
 import { openCompany } from '../src/core/company.js';
 import { changeSettings, foundCompany } from '../src/core/commands-world.js';
 import { createServer } from '../src/server/http.js';
@@ -118,7 +119,7 @@ test('the key appears nowhere but in its own file and the request header', async
   const server = createServer(game.company, { log: () => {} });
   const port = await server.listen(0);
   cleanup(t, () => server.close());
-  const headers = { host: `127.0.0.1:${port}`, cookie: server.cookie };
+  const headers = { host: `127.0.0.1:${port}`, [TOKEN_HEADER]: server.token };
   for (const target of ['/api/state', '/', '/key', '/api/key']) {
     assert.ok(!(await request(port, { path: target, headers })).text.includes(FAKE_KEY), target);
   }

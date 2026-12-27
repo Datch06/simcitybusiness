@@ -34,7 +34,7 @@ async function play(t, { market, dir = tempDir(t), timeoutMs } = {}) {
   const ask = async (method, target, body) => {
     const answer = await request(game.port, {
       method, path: target, body: body && JSON.stringify(body),
-      headers: method === 'GET' ? { cookie: game.cookie } : { cookie: game.cookie, origin, [TOKEN_HEADER]: game.token, ...(body && { 'content-type': 'application/json' }) },
+      headers: method === 'GET' ? { [TOKEN_HEADER]: game.token } : { [TOKEN_HEADER]: game.token, origin, [TOKEN_HEADER]: game.token, ...(body && { 'content-type': 'application/json' }) },
     });
     return { status: answer.status, ...JSON.parse(answer.text) };
   };

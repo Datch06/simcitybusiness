@@ -55,10 +55,12 @@ export async function checkPackage(folder, { timeout = 60000 } = {}) {
       child.on('close', (code) => fail(`The app stopped (${code}) before giving its address.`));
       timer = setTimeout(() => fail('The app gave no address in time.'), timeout);
     });
-    // In as a browser does it: the address gives a cookie. Only the bare address is ever said.
+    // In as a browser does it: the address gives the key its page sends back. Only the bare address is ever said.
     const url = new URL('/', link).href;
     const entry = await fetch(link, { redirect: 'manual', signal: AbortSignal.timeout(timeout) });
-    const headers = { cookie: String(entry.headers.getSetCookie()[0]).split(';')[0] };
+    const [, header, key] = /localStorage\.setItem\("([^"]+)","([0-9a-f]+)"\)/.exec(await entry.text()) ?? [];
+    if (!key) throw new Error(`The address of ${url} let nobody in: ${entry.status}`);
+    const headers = { [header]: key };
     const page = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
     const html = await page.text();
     if (page.status !== 200 || !html.includes('<title>')) throw new Error(`No page at ${url}: ${page.status}`);

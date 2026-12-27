@@ -31,7 +31,7 @@ async function play(t) {
   cleanup(t, () => game.close());
   const host = `127.0.0.1:${game.port}`;
   const send = async (method, path, body) => {
-    const headers = { host, cookie: game.cookie, origin: `http://${host}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
+    const headers = { host, [TOKEN_HEADER]: game.token, origin: `http://${host}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
     const answer = await request(game.port, { method, path, headers, body: body && JSON.stringify(body) });
     assert.equal(answer.status, 200, `${method} ${path}: ${answer.text}`);
     return JSON.parse(answer.text);

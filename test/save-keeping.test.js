@@ -22,7 +22,7 @@ async function playing(t, name) {
   const game = await startGame({ dir, port: 0, runner: { chiefDelayMs: 1, tickMs: 20 } });
   cleanup(t, () => game.close());
   if (name) foundCompany(game.company, { name });
-  const headers = { cookie: game.cookie, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
+  const headers = { [TOKEN_HEADER]: game.token, origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token, 'content-type': 'application/json' };
   const answer = ({ status, text }) => ({ status, body: JSON.parse(text) });
   return {
     game,
@@ -83,7 +83,7 @@ test('opening takes the place of the company, keeps a whole copy of it, and tell
   await until(() => game.company.state.missions[0].status === 'working', { label: 'a job under way' });
   let live = '';
   await new Promise((resolve) => {
-    http.get({ host: '127.0.0.1', port: game.port, path: '/api/live', headers: { cookie: game.cookie } }, (res) => { res.on('data', (c) => { live += c; }); res.on('error', () => {}); resolve(); });
+    http.get({ host: '127.0.0.1', port: game.port, path: '/api/live', headers: { [TOKEN_HEADER]: game.token } }, (res) => { res.on('data', (c) => { live += c; }); res.on('error', () => {}); resolve(); });
   });
 
   const { status, body } = await open(file);
@@ -121,7 +121,7 @@ test('a damaged or wrong file changes nothing, and says what is wrong', async (t
     const { status, body } = await open(text);
     assert.deepEqual([status, body.error, body.reason], [400, 'bad_save', reason], reason);
   }
-  assert.equal((await open(file, { [TOKEN_HEADER]: 'wrong' })).status, 403);
+  assert.equal((await open(file, { [TOKEN_HEADER]: 'wrong' })).status, 401);
   assert.equal((await open(file, { origin: 'http://elsewhere.example' })).status, 403);
   assert.equal(journal(dir), before);
   assert.equal(game.company.state.company.name, 'Mine');

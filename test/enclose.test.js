@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { TOKEN_HEADER } from '../src/config.js';
 import { enclosedDrawing, enclosedPage } from '../web/hud/enclose.js';
 import { unseenLinks } from '../src/engines/api/review.js';
 import { contentType } from '../src/server/static.js';
@@ -74,12 +75,12 @@ test('a finished page opened by its address is shown as text, and the live strea
   createMission(game.company, { title: 'Page', employeeId: 'e3' });
   const { id } = await until(() => game.company.state.deliveries[0], { label: 'delivery' });
   for (const name of ['index.html', 'drawing.svg']) {
-    const file = await request(game.port, { path: `/api/deliveries/${id}/file?path=${name}`, headers: { cookie: game.cookie } });
+    const file = await request(game.port, { path: `/api/deliveries/${id}/file?path=${name}`, headers: { [TOKEN_HEADER]: game.token } });
     assert.equal(file.headers['content-type'], 'text/plain; charset=utf-8', name);
     assert.match(file.headers['content-security-policy'], /^sandbox;/);
   }
   assert.equal(contentType('index.html'), 'text/html; charset=utf-8');
   for (const dest of ['image', 'iframe', 'style']) {
-    assert.equal((await request(game.port, { path: '/api/live', headers: { cookie: game.cookie, 'sec-fetch-dest': dest } })).status, 403, dest);
+    assert.equal((await request(game.port, { path: '/api/live', headers: { [TOKEN_HEADER]: game.token, 'sec-fetch-dest': dest } })).status, 403, dest);
   }
 });

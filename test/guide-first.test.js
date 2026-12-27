@@ -20,7 +20,6 @@ test('at the first launch the reception asks, Escape leaves, the visit follows, 
   };
   Object.assign(globalThis, {
     window: { addEventListener() {} }, location: { search: '?flat' }, setInterval: () => 0,
-    EventSource: class { addEventListener() {} },
   });
   const meta = page.createElement('meta');
   meta.setAttribute('name', 'app-name');

@@ -70,20 +70,20 @@ function pagePolicy(html) {
 
 export const attribute = (value) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// The page learns the token, the name of the game and the token header from here, and nowhere else.
-function fillPage(html, token) {
-  const metas = [['app-token', token], ['app-token-header', TOKEN_HEADER], ['app-name', APP_NAME]]
+// The page learns the name of the app and the header of its key from here, and nowhere else.
+function fillPage(html) {
+  const metas = [['app-token-header', TOKEN_HEADER], ['app-name', APP_NAME]]
     .map(([name, content]) => `<meta name="${name}" content="${attribute(content)}">\n`).join('');
   return html.replace('<title></title>', () => `<title>${attribute(APP_NAME)}</title>`).replace('</head>', () => `${metas}</head>`);
 }
 
-export function serveStatic(req, res, { webRoot, pathname, token }) {
+export function serveStatic(req, res, { webRoot, pathname }) {
   const file = resolveInside(webRoot, pathname === '/' ? 'index.html' : pathname.slice(1));
   let body = fs.readFileSync(file);
   const headers = { 'referrer-policy': 'no-referrer' };
   // Whatever the case of the letters: Windows finds "index.html" under "INDEX.HTML" too.
   if (/\.html?$/i.test(file)) {
-    const html = fillPage(body.toString('utf8').replace(/\r\n/g, '\n'), token);
+    const html = fillPage(body.toString('utf8').replace(/\r\n/g, '\n'));
     headers['content-security-policy'] = pagePolicy(html);
     body = Buffer.from(html);
   }

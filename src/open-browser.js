@@ -27,7 +27,7 @@ function snapBrowser() {
 // and the command names the file. Windows does not show one account the command lines of another.
 export function browserTarget({ link, url, opener }, { platform = process.platform, snap = snapBrowser } = {}) {
   if (platform === 'win32') return link;
-  // The bare address opens the game where the browser has its cookie, and elsewhere says what to do.
+  // The bare address opens the game where the browser has its key, and elsewhere says what to do.
   if (platform === 'linux' && snap()) return url;
   try {
     fs.rmSync(opener, { force: true });

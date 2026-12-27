@@ -34,7 +34,6 @@ test('an office built is waited for until it draws, while the window is shown, a
     location: { search: '' },
     setInterval: (task, ms) => { if (ms !== 500) return 0; last += 1; timers.set(last, task); return last; },
     clearInterval: (id) => timers.delete(id),
-    EventSource: class { addEventListener() {} },
   });
   const meta = page.createElement('meta');
   meta.setAttribute('name', 'app-name');

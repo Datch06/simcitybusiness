@@ -34,12 +34,13 @@ function picture(name) {
 }
 
 const address = `http://127.0.0.1:${DEFAULT_PORT}/`;
-// Only the player gets in (src/server/door.js): with the secret of their folder, exchanged for a cookie.
-let cookie = '';
-const ask = (where = '') => fetch(`${address}${where}`, { redirect: 'manual', headers: { cookie }, signal: AbortSignal.timeout(5000) });
+// Only its owner gets in (src/server/door.js): with the secret of their folder, exchanged for a key sent in a header.
+let signed = {};
+const ask = (where = '') => fetch(`${address}${where}`, { redirect: 'manual', headers: signed, signal: AbortSignal.timeout(5000) });
 async function enter() {
   const given = await ask(`enter/${fs.readFileSync(path.join(dataDir(), 'page-secret'), 'utf8')}`);
-  cookie = given.headers.get('set-cookie')?.split(';')[0] ?? '';
+  const [, header, key] = /localStorage\.setItem\("([^"]+)","([0-9a-f]+)"\)/.exec(await given.text());
+  signed = { [header]: key };
 }
 
 async function until(right, seconds, what) {
@@ -52,8 +53,8 @@ async function until(right, seconds, what) {
 
 async function played(begun, name = 'the-game') {
   // As a browser that was never let in.
-  cookie = '';
-  await until(async () => (await ask()).status === 401, 60, 'the app answers, and lets nobody in');
+  signed = {};
+  await until(async () => (await ask('api/state')).status === 401, 60, 'the app answers, and lets nobody in');
   say(`ok   the app answers ${((Date.now() - begun) / 1000).toFixed(1)} s after the double-click`);
   await enter();
   const html = await (await ask()).text();

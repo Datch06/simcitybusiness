@@ -63,7 +63,7 @@ src/skills.js           the basic know-how: which sheet a job calls for, and the
 skills/                 skills.json, one short sheet per kind of job in English and French, and per language its names and cues. Not in the web page
 src/i18n/               texts of the terminal and of the company journal
 src/server/http.js      static files, REST, Server-Sent Events
-src/server/door.js      the secret of the data folder, the cookie it is exchanged for, the page shown without it
+src/server/door.js      the secret of the data folder, the key it is exchanged for, the page shown without it
 src/server/security.js  who may ask what, and how big
 src/server/routes.js    the table of commands, without a word about HTTP: the web page uses it too
 src/remote/             the phone link: what the two ends say, and the closed list of what a phone may ask (PHONE.md)
@@ -219,9 +219,9 @@ Fine-grained activity (one line per tool used by an agent) is not stored in the 
 
 ## HTTP
 
-Every request must carry a `Host` of `127.0.0.1` or `localhost`. Every write must carry the token header (`x-<id>-token`, from `src/config.js`) (random, created at start, injected in the page) and a same-origin `Origin`. JSON bodies, 256 KB at most, except a mission with its files.
+Every request must carry a `Host` of `127.0.0.1` or `localhost`. JSON bodies, 256 KB at most, except a mission with its files.
 
-Every request must also carry the session cookie, named after the port (`<id>-<port>`), its value an HMAC of the port with the secret of the data folder (`page-secret`, `src/server/door.js`). Two addresses answer without it: `GET /enter/<secret>`, which sets the cookie and redirects (303) to `GET /enter`, a page that goes on to `/`. The extra step is there because a browser does not send a `SameSite=Strict` cookie at the end of a navigation begun elsewhere, such as the start file opened by `src/open-browser.js`. Without the cookie, a page is answered with a short text in every language and no script, and everything else with 401 `bad_token`. Every answer carries `Cross-Origin-Resource-Policy: same-origin`. The limits are in [SECURITY.md](../SECURITY.md#known-limits).
+Every request under `/api/`, and every write, must also carry the key of the page in the header `x-<id>-token` (from `src/config.js`): an HMAC of the port with the secret of the data folder (`page-secret`, `src/server/door.js`). A write must have a same-origin `Origin` too. `GET /enter/<secret>` answers with a page whose one script keeps the key in the `localStorage` of this origin and goes on to `/`. No cookie carries it: a browser sends a cookie to every port of `127.0.0.1`. The files of the page are public, the same for everybody. Without the key, everything under `/api/` answers 401 `bad_token`, and the page then goes to `GET /closed`, a short text in every language with no script. The live stream is read with `fetch`, an `EventSource` cannot send a header. Every answer carries `Cross-Origin-Resource-Policy: same-origin`. The limits are in [SECURITY.md](../SECURITY.md#known-limits).
 
 | Method and path | Body | Answer |
 |---|---|---|

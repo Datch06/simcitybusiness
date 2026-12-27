@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { TOKEN_HEADER } from '../src/config.js';
 import { beyondTitle, currentItem, notStarted, onHold, levelProgress, nextRun, schedule, personStatus, previousNote, splitMission, takers, waiting } from '../web/hud/model.js';
 import { inline, parseCsv, parseMarkdown } from '../web/hud/text.js';
 import { format, glued } from '../web/hud/i18n.js';
@@ -40,15 +41,15 @@ test('nothing an agent wrote can become markup, and no name is written in the te
   for (const table of Object.values(tables)) assert.doesNotMatch(Object.values(table).join(" "), /\bboss\b|claude/i);
 });
 
-test('the page is served with its import map allowed and its token', async (t) => {
+test('the page is served with its import map allowed and the header of its key', async (t) => {
   assert.ok(web('index.html').includes('<script type="importmap">'));
   const game = await startGame({ dir: tempDir(t), port: 0 });
   cleanup(t, () => game.close());
-  const page = await request(game.port, { path: '/', headers: { cookie: game.cookie } });
+  const page = await request(game.port, { path: '/', headers: { [TOKEN_HEADER]: game.token } });
   assert.match(page.headers['content-security-policy'], /script-src 'self' 'sha256-/);
-  assert.ok(page.text.includes(`content="${game.token}"`));
+  assert.ok(page.text.includes(`content="${TOKEN_HEADER}"`) && !page.text.includes(game.token));
   const imports = [...code, 'i18n/en.json', 'i18n/fr.json', 'hud/style.css'];
-  for (const file of imports) assert.equal((await request(game.port, { path: `/${file}`, headers: { cookie: game.cookie } })).status, 200, file);
+  for (const file of imports) assert.equal((await request(game.port, { path: `/${file}`, headers: { [TOKEN_HEADER]: game.token } })).status, 200, file);
 });
 
 const state = () => ({

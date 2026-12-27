@@ -185,7 +185,7 @@ test('the game takes five full files over HTTP, and nothing bigger anywhere else
   cleanup(t, () => game.close());
   const post = (target, body) => request(game.port, {
     method: 'POST', path: target, body: JSON.stringify(body),
-    headers: { cookie: game.cookie, 'content-type': 'application/json', origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token },
+    headers: { [TOKEN_HEADER]: game.token, 'content-type': 'application/json', origin: `http://127.0.0.1:${game.port}`, [TOKEN_HEADER]: game.token },
   });
   assert.equal((await post('/api/company', { name: 'Test', locale: 'en', template: 'starter' })).status, 200);
   const files = [1, 2, 3, 4, 5].map((n) => file(`${n}.txt`, '"'.repeat(200 * 1024)));

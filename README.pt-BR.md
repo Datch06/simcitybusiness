@@ -8,7 +8,7 @@ Um programa gratuito e de código aberto, instalado no seu computador. Cada um d
 
 Mensagens, redes sociais e faturas estão a caminho: ainda não existem.
 
-![Uma sequência curta: um trabalho pronto é lido e aprovado, um chefe traz uma pergunta e depois uma página web volta para correção](docs/images/play.gif)
+![Uma sequência curta: um trabalho pronto é lido e aprovado, alguém traz uma pergunta e depois uma página web volta para correção](docs/images/play.gif)
 
 Versão inicial. A empresa de demonstração funciona do começo ao fim e não precisa de IA, chave, conta nem rede: os trabalhos dela são textos de exemplo escritos de antemão. O trabalho real com a sua própria chave de API é possível, mas até agora só foi testado em quatro tarefas curtas; nesse caso a Anthropic cobra de você. Os planos Claude Max, Ultra e Team [incluem crédito de API todo mês](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) (página em inglês). As imagens são da versão em inglês.
 

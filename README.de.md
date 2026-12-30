@@ -8,7 +8,7 @@ Eine kostenlose Open-Source-Software, auf deinem Computer installiert. Jeder dei
 
 Nachrichten, soziale Netzwerke und Rechnungen sind unterwegs: Es gibt sie noch nicht.
 
-![Eine kurze Abfolge: Eine fertige Arbeit wird gelesen und freigegeben, eine Leitung bringt eine Frage, dann geht eine Webseite zur Korrektur zurück](docs/images/play.gif)
+![Eine kurze Abfolge: Eine fertige Arbeit wird gelesen und freigegeben, jemand stellt eine Frage, dann geht eine Webseite zur Korrektur zurück](docs/images/play.gif)
 
 Frühe Version. Die Demofirma funktioniert von Anfang bis Ende und braucht weder KI noch Schlüssel, Konto oder Netz: Ihre Arbeiten sind vorab geschriebene Beispieltexte. Echte Arbeit mit deinem eigenen API-Schlüssel ist möglich, wurde bisher aber nur an vier kurzen Aufträgen ausprobiert; Anthropic stellt sie dir dann in Rechnung. In den Tarifen Claude Max, Ultra und Team ist [jeden Monat API-Guthaben enthalten](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) (Seite auf Englisch). Die Bilder stammen aus der englischen Version.
 

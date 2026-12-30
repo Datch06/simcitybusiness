@@ -8,7 +8,7 @@ A free, open source program, installed on your computer. Your AI agents each hav
 
 Messages, social networks and invoices are on the way: they are not there yet.
 
-![A short sequence: a finished piece is read and approved, a lead asks the boss a question, then a web page is sent back for a fix](docs/images/play.gif)
+![A short sequence: a finished piece is read and approved, someone asks the boss a question, then a web page is sent back for a fix](docs/images/play.gif)
 
 
 Early version. The demo company works from start to finish. Real work with an AI key works too, but has only been tried on four short jobs so far.

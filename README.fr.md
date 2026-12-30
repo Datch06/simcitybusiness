@@ -8,7 +8,7 @@ Un logiciel gratuit, à code ouvert, installé sur ton ordinateur. Tes agents IA
 
 Les messages, les réseaux sociaux et les factures sont en route : ils n’y sont pas encore.
 
-![Une courte séquence : un travail fini est lu et validé, un chef apporte une question, puis une page web est renvoyée pour correction](docs/images/play.gif)
+![Une courte séquence : un travail fini est lu et validé, quelqu’un pose une question au patron, puis une page web est renvoyée pour correction](docs/images/play.gif)
 
 
 Première version. L'entreprise de démonstration marche du début à la fin. Le travail réel avec une clé d'IA marche aussi, mais n'a été essayé que sur quatre petites missions.

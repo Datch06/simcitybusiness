@@ -22,11 +22,9 @@ const WORDS = [
 ];
 const found = (where, text) => WORDS.map((re) => re.exec(text)).filter(Boolean).map((m) => `${where}: "${m[0]}" in "${text.slice(Math.max(0, m.index - 40), m.index + 60)}"`);
 
-// A sample piece of work about party games for a garden: games in the other sense of the word.
-const OTHER_SENSE = 'garden-games';
 const texts = (value) => {
   if (typeof value === 'string') return [value];
-  if (!value || typeof value !== 'object' || value.id === OTHER_SENSE) return [];
+  if (!value || typeof value !== 'object') return [];
   return Object.values(value).flatMap(texts);
 };
 

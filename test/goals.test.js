@@ -162,14 +162,14 @@ test('a mistake the engine knows about never reaches the page before the decisio
   cleanup(t, () => stream.destroy());
   await until(() => live, { label: 'live page' });
   prepareDemo(company, 'en');
-  createMission(company, { title: 'Add up what we sold in May', employeeId: 'e3' });
-  const delivery = await until(() => company.state.deliveries.find((d) => /May/.test(d.title)), { label: 'delivery' });
+  createMission(company, { title: 'Add up this month’s expenses', employeeId: 'e3' });
+  const delivery = await until(() => company.state.deliveries.find((d) => /expenses/.test(d.title)), { label: 'delivery' });
   await until(() => live.includes(delivery.seal), { label: 'the page to hear about it' });
-  assert.match(fs.readFileSync(path.join(company.dir, 'events.jsonl'), 'utf8'), /not 265/);
+  assert.match(fs.readFileSync(path.join(company.dir, 'events.jsonl'), 'utf8'), /total said 265/);
   const { text } = await request(port, { path: '/api/state', headers: { [TOKEN_HEADER]: game.token } });
   assert.ok(text.includes(delivery.seal));
-  for (const seen of [live, text]) assert.doesNotMatch(seen, /not 265|"flaw"/);
+  for (const seen of [live, text]) assert.doesNotMatch(seen, /total said 265|"flaw"/);
 
   decideDelivery(company, delivery.id, { ...delivery, decision: 'approve', note: '' });
-  await until(() => live.includes('not 265'), { label: 'the mistake to be told' });
+  await until(() => live.includes('total said 265'), { label: 'the mistake to be told' });
 });

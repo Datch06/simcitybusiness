@@ -53,12 +53,11 @@ const inkOn = (color) => {
 };
 
 const ART = {
-  bottle: `<svg viewBox="0 0 120 200" width="120" height="200" aria-hidden="true">
-      <path d="M48 8h24v34c0 12 22 20 22 46v92c0 8-6 12-14 12H40c-8 0-14-4-14-12V88c0-26 22-34 22-46z" fill="#fff" opacity=".55"/>
-      <path d="M26 100h68v80c0 8-6 12-14 12H40c-8 0-14-4-14-12z" fill="#ffe27a"/>
-      <rect x="44" y="2" width="32" height="14" rx="5" fill="#33241a"/>
-      <circle cx="60" cy="142" r="22" fill="#fff8e8"/><circle cx="60" cy="142" r="16" fill="#f2bd45"/>
-      <path d="M60 126v32M44 142h32M49 131l22 22M71 131l-22 22" stroke="#fff8e8" stroke-width="3"/>
+  window: `<svg viewBox="0 0 200 130" width="200" height="130" aria-hidden="true">
+      <rect x="10" y="8" width="180" height="114" rx="12" fill="#fff8e8" stroke="#33241a" stroke-width="4"/>
+      <path d="M10 34h180" stroke="#33241a" stroke-width="4"/><circle cx="28" cy="21" r="5" fill="#33241a"/><circle cx="44" cy="21" r="5" fill="#33241a"/>
+      <rect x="28" y="50" width="90" height="12" rx="6" fill="#33241a"/><rect x="28" y="72" width="144" height="8" rx="4" fill="#d8c7a8"/>
+      <rect x="28" y="88" width="120" height="8" rx="4" fill="#d8c7a8"/><rect x="28" y="102" width="56" height="12" rx="6" fill="#f2bd45"/>
     </svg>`,
   sun: `<svg viewBox="0 0 200 110" width="200" height="110" aria-hidden="true">
       <g stroke="#fff8e8" stroke-width="8" stroke-linecap="round"><path d="M100 12v14M46 30l10 12M154 30l-10 12M18 78l15 5M182 78l-15 5"/></g>

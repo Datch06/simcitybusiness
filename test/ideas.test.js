@@ -45,11 +45,7 @@ test('the figures of the sound pieces add up', () => {
   for (const locale of ['en', 'fr']) {
     for (const piece of all(locale)) {
       for (const [name, body] of Object.entries(buildPiece(piece, { fix: 'x', author: 'A' }))) {
-        if (piece.id === 'may-sales' && name.endsWith('.csv')) {
-          const values = body.trim().split('\n').slice(1).map((l) => Number(l.split(',')[1]));
-          assert.equal(values.slice(0, 3).reduce((a, b) => a + b), values[3]);
-        }
-        const totals = { 'picnic-budget': 4, 'glass-cost': 3 };
+        const totals = { 'month-expenses': 3, 'detailed-quote': 4, 'hour-cost': 3 };
         if (totals[piece.id] && name.endsWith('.csv')) {
           const values = body.trim().split('\n').slice(1).map((l) => Number(l.split(',')[1]));
           assert.equal(values.slice(0, totals[piece.id]).reduce((a, b) => a + b), values.at(-1), piece.id);
@@ -59,10 +55,10 @@ test('the figures of the sound pieces add up', () => {
           const widths = new Set(body.trim().split('\n').map((l) => l.split(',').length));
           assert.equal(widths.size, 1, `${piece.id} ${name}`);
         }
-        if (piece.id === 'lemon-suppliers' && name.endsWith('.csv')) {
+        if (piece.id === 'compare-suppliers' && name.endsWith('.csv')) {
           for (const line of body.trim().split('\n').slice(1)) {
-            const [, lemons, delivery, total] = line.split(',').map(Number);
-            assert.equal(lemons + delivery, total);
+            const [, printing, delivery, total] = line.split(',').map(Number);
+            assert.equal(printing + delivery, total);
           }
         }
       }
@@ -72,7 +68,7 @@ test('the figures of the sound pieces add up', () => {
 
 test('the answer of the player shapes the piece, and stays text', async (t) => {
   const engine = createDemoEngine({ speed: 5000 });
-  const mission = { id: 'm1', title: starters('en')[0].title, brief: '' };
+  const mission = { id: 'm1', title: 'Make a service page for the website', brief: '' };
   const ctx = {
     mission, employee: { name: 'Luca' }, role: { output: 'page' }, locale: 'en', session: null, input: null,
     signal: new AbortController().signal, onActivity() {}, dir: tempDir(t),
@@ -81,7 +77,7 @@ test('the answer of the player shapes the piece, and stays text', async (t) => {
   assert.equal(question.kind, 'question');
   const end = await engine.run({ ...ctx, session: question.session, input: { kind: 'answer', text: '<img src=x> & Co' } });
   assert.equal(end.kind, 'delivery');
-  const page = fs.readFileSync(path.join(ctx.dir, 'index.html'), 'utf8');
+  const page = fs.readFileSync(path.join(ctx.dir, 'service.html'), 'utf8');
   assert.ok(page.includes('&#60;img src=x&#62; &#38; Co') && !page.includes('<img src=x>'));
 });
 

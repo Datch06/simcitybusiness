@@ -218,7 +218,7 @@
      "Textes,180",
      "Photos,90",
      "Mise en ligne,60",
-     "Total,650"
+     "Total du devis,650"
     ],
     "note.md": [
      "Devis valable 30 jours. Le total est la somme des quatre lignes."
@@ -233,8 +233,8 @@
     },
     {
      "file": "devis.csv",
-     "right": "Total,650",
-     "wrong": "Total,750"
+     "right": "Total du devis,650",
+     "wrong": "Total du devis,750"
     }
    ]
   },
@@ -526,7 +526,7 @@
      "Logiciels,120",
      "Déplacements,85",
      "Fournitures,40",
-     "Total,245"
+     "Total du mois,245"
     ]
    },
    "flaw": "120, 85 et 40 font 245. Le total disait 265.",
@@ -1209,7 +1209,7 @@
      "Salaire,28",
      "Charges,12",
      "Frais de bureau,5",
-     "Total,45"
+     "Total par heure,45"
     ]
    }
   },

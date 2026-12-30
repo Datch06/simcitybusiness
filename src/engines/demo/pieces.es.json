@@ -1,630 +1,1499 @@
 {
-  "sample": "Ejemplo escrito de antemano, sin ninguna IA.",
-  "after": "Cambiado tras tu comentario: «{fix}»",
-  "starters": ["lemonade-page", "lemon-suppliers"],
-  "pieces": [
+ "sample": "Ejemplo escrito de antemano, sin ninguna IA.",
+ "after": "Cambiado tras tu comentario: «{fix}»",
+ "starters": [
+  "quote-followup",
+  "google-review"
+ ],
+ "pieces": [
+  {
+   "id": "quote-followup",
+   "roleId": "receptionist",
+   "seconds": 10,
+   "title": "Reclamar un presupuesto sin respuesta",
+   "brief": "El taller recibió nuestro presupuesto de 640 euros el 3 de marzo. Sin respuesta desde entonces.",
+   "summary": "El recordatorio está listo, en el tono que elegiste.",
+   "doing": [
+    "Relee el presupuesto del taller",
+    "Quita un «solo» que sobraba"
+   ],
+   "ask": {
+    "text": "¿Qué tono usamos para reclamar?",
+    "options": [
+     "Cercano y sencillo",
+     "Breve y formal"
+    ],
+    "picks": [
+     "Vuelvo a escribirte por nuestro presupuesto. ¿Has podido mirarlo?",
+     "Me permito volver sobre el presupuesto que te enviamos."
+    ]
+   },
+   "files": {
+    "seguimiento.md": [
+     "# Nuestro presupuesto del 3 de marzo",
+     "",
+     "Hola,",
+     "",
+     "{pick}",
+     "",
+     "El presupuesto es de **640 euros** y sigue en pie. ¿Alguna duda? Responde a este mensaje o llámanos.",
+     "",
+     "{author}"
+    ],
+    "presupuestos.csv": [
+     "presupuesto,fecha,euros,estado",
+     "Taller,3 de marzo,640,reclamado hoy"
+    ]
+   }
+  },
+  {
+   "id": "google-review",
+   "roleId": "content-lead",
+   "seconds": 9,
+   "title": "Responder a una reseña de Google",
+   "brief": "Cuatro estrellas. «Trabajo cuidado, pero la cita empezó tarde.»",
+   "summary": "La respuesta es corta: da las gracias y reconoce el retraso.",
+   "doing": [
+    "Relee la reseña",
+    "Borra la frase que buscaba una excusa"
+   ],
+   "files": {
+    "respuesta-resena.md": [
+     "# Respuesta a la reseña",
+     "",
+     "Gracias por tu reseña y por tus cuatro estrellas.",
+     "",
+     "Tienes razón: la cita empezó tarde y lo sentimos. La próxima vez te avisamos en cuanto se mueva la hora.",
+     "",
+     "Hasta pronto."
+    ]
+   }
+  },
+  {
+   "id": "late-invoice",
+   "roleId": "writer",
+   "title": "Reclamar una factura atrasada",
+   "brief": "La florista nos debe 480 euros desde el 10 de abril. Con amabilidad.",
+   "summary": "Un recordatorio educado, con el importe y la fecha.",
+   "doing": [
+    "Comprueba la fecha de vencimiento",
+    "Suaviza la última frase"
+   ],
+   "files": {
+    "recordatorio.md": [
+     "# Nuestra factura pendiente",
+     "",
+     "Hola,",
+     "",
+     "Si no nos equivocamos, la factura de **480 euros**, con vencimiento el 10 de abril, sigue pendiente.",
+     "",
+     "¿Puedes decirnos cuándo saldrá el pago? Si ya está hecho, olvida este mensaje.",
+     "",
+     "Gracias,",
+     "{author}"
+    ]
+   },
+   "flaw": "La factura es de 480 euros. El recordatorio pedía 840.",
+   "mistakes": [
     {
-      "id": "lemonade-page", "roleId": "web-designer", "seconds": 10,
-      "title": "Diseñar la página de nuestra nueva limonada",
-      "brief": "Una página web pequeña: el nombre, una frase y el precio, 3 euros la botella.",
-      "summary": "La página está lista, con el nombre que elegiste.",
-      "doing": ["Dibujando una botella", "Moviendo el precio dos píxeles a la izquierda"],
-      "ask": { "text": "¿Cómo se llama la nueva limonada?", "options": ["Pleno Sol", "Limonita", "Viejo Amarillo"] },
-      "files": {
-        "index.html": { "art": "bottle", "color": "#f2bd45", "heading": "{answer}", "line": "Limones frescos, un poco de azúcar y nada más.", "tag": "3 euros la botella" }
-      }
-    },
-    {
-      "id": "lemon-suppliers", "roleId": "analyst", "seconds": 9,
-      "title": "Comparar tres proveedores de limones",
-      "brief": "100 kilos de limones, con el transporte incluido. ¿Cuál sale más barato?",
-      "summary": "Tres ofertas lado a lado. La respuesta está arriba del todo.",
-      "doing": ["Llamando a los tres proveedores", "Probando un limón, por si acaso"],
-      "files": {
-        "respuesta.md": ["# La Huerta del Sol es la más barata", "", "**210 euros en total, con el transporte incluido.**", "", "Puerto Viejo vende los limones más baratos, pero su transporte cuesta más."],
-        "tabla.csv": ["proveedor,limones,transporte,total", "Loma Verde,180,40,220", "Huerta del Sol,200,10,210", "Puerto Viejo,170,55,225"]
-      }
-    },
-    {
-      "id": "summer-party", "roleId": "writer",
-      "title": "Invitar a nuestros clientes a la fiesta del verano",
-      "brief": "El sábado a las 18:00, en el jardín. Cada cual se trae una silla.",
-      "summary": "La invitación está lista para leer.",
-      "doing": ["Contando las sillas", "Dudando entre dos signos de exclamación"],
-      "files": {
-        "invitacion.md": ["# ¡Estás invitado a la fiesta!", "", "El **sábado a las 18:00** nuestro jardín es tuyo.", "", "Habrá limonada, música y una mesa larguísima.", "", "Un detalle: trae una silla. Hemos contado las nuestras, dos veces.", "", "¡Hasta el sábado!"]
-      },
-      "flaw": "Habías dicho a las 18:00 y la invitación ponía las 20:00.",
-      "mistakes": [{ "file": "invitacion.md", "right": "sábado a las 18:00", "wrong": "sábado a las 20:00" }]
-    },
-    {
-      "id": "market-poster", "roleId": "web-designer",
-      "title": "Dibujar un cartel para el mercadillo del domingo",
-      "brief": "El día y una buena razón para pararse.",
-      "summary": "Un cartel, en el color que elegiste.",
-      "doing": ["Mezclando los colores", "Dando un paso atrás para mirarlo"],
-      "ask": { "text": "¿De qué color hacemos el cartel?", "options": ["Amarillo limón", "Verde menta", "Azul noche"], "picks": ["#f2bd45", "#7cc6a4", "#34508c"] },
-      "files": {
-        "cartel.html": { "art": "sun", "color": "{pick}", "heading": "Para. Bebe. Sonríe.", "line": "Limonada fresca en el mercadillo. Al primer vaso invitamos.", "tag": "Cada domingo, junto a la fuente" }
-      }
-    },
-    {
-      "id": "office-cat", "roleId": "content-lead",
-      "title": "Ponerle nombre al gato de la oficina",
-      "brief": "Algo corto, que suene bien al llamarlo para cenar.",
-      "summary": "Ya es oficial. El gato está avisado.",
-      "doing": ["Llamando al gato con todos los nombres", "Apuntando cómo reacciona"],
-      "ask": { "text": "Quedan tres nombres. ¿Con cuál nos quedamos?", "options": ["Pepinillo", "Capitán", "Sopa"] },
-      "files": {
-        "certificado.md": ["# {answer}", "", "Desde hoy, el gato de la oficina se llama **{answer}**.", "", "- Cargo: jefe de siestas", "- Sueldo: un pescado al día", "- Responde ante: nadie", "", "{answer} recibió la noticia y volvió a dormirse."]
-      }
-    },
-    {
-      "id": "may-sales", "roleId": "analyst",
-      "title": "Sumar lo que vendimos en mayo",
-      "brief": "Zumo, sirope y mermelada, y después el total.",
-      "summary": "Todo el mes de mayo en una tabla pequeña.",
-      "doing": ["Contando los estantes vacíos", "Volviendo a contarlos"],
-      "files": {
-        "mayo.md": ["# 245 ventas en mayo", "", "El zumo por sí solo es casi la mitad."],
-        "mayo.csv": ["producto,vendidos", "Zumo,120", "Sirope,80", "Mermelada,45", "Total,245"]
-      },
-      "flaw": "120, 80 y 45 suman 245, no 265.",
-      "mistakes": [{ "file": "mayo.md", "right": "245", "wrong": "265" }, { "file": "mayo.csv", "right": "245", "wrong": "265" }]
-    },
-    {
-      "id": "welcome-note", "roleId": "writer",
-      "title": "Escribir una nota de bienvenida para clientes nuevos",
-      "brief": "Tres frases. Diles que el primer envío es gratis.",
-      "summary": "Tres frases, ni una más.",
-      "doing": ["Escribiendo nueve frases", "Tachando seis"],
-      "ask": { "text": "¿Qué tono usamos con los clientes?", "options": ["Cercano y sencillo", "Breve y formal"], "picks": ["¡Qué alegría que nos hayas encontrado!", "Gracias por tu primer pedido."] },
-      "files": {
-        "bienvenida.md": ["# Te damos la bienvenida", "", "{pick} **Tu primer envío es gratis.** Si algo sale mal, escríbenos y {author} te contestará."]
-      }
-    },
-    {
-      "id": "opening-hours", "roleId": "web-designer",
-      "title": "Hacer un cartel con nuestro horario",
-      "brief": "Abrimos de martes a sábado, de 9:00 a 18:00. Los demás días, cerrado.",
-      "summary": "El cartel para la puerta de entrada.",
-      "doing": ["Midiendo la puerta de entrada", "Alineando los números"],
-      "files": {
-        "horario.html": { "art": "sun", "color": "#e58a5c", "heading": "¡Pasa!", "line": "Si la puerta se atasca, empuja con el hombro.", "rows": [["De martes a sábado", "9:00 a 18:00"], ["Domingo y lunes", "cerrado"]], "tag": "Hasta pronto" }
-      }
-    },
-    {
-      "id": "slogan", "roleId": "content-lead",
-      "title": "Buscar un eslogan para la limonada",
-      "brief": "Cinco palabras como máximo.",
-      "summary": "He tirado cuarenta. Este se queda.",
-      "doing": ["Diciéndolo en voz alta", "Contando con los dedos"],
-      "files": {
-        "eslogan.md": ["# «Despierta a toda la calle»", "", "Por qué este:", "", "- Dice lo que hace la bebida.", "- Se puede gritar desde una ventana."]
-      },
-      "flaw": "Cinco palabras como máximo: este eslogan tenía ocho.",
-      "mistakes": [{ "file": "eslogan.md", "right": "«Despierta", "wrong": "«La limonada que despierta" }]
-    },
-    {
-      "id": "team-lunch", "roleId": "planner",
-      "title": "Escribir la lista de la compra para la comida del equipo",
-      "brief": "10 personas. Un bocadillo y una bebida cada una, y una tarta para todos.",
-      "summary": "Todo cabe en dos bolsas.",
-      "doing": ["Preguntando quién come pepinillos", "Defendiendo la tarta"],
-      "files": {
-        "lista.csv": ["qué,cuántos", "Bocadillos,10", "Bebidas,10", "Tartas,1"],
-        "nota.md": ["Diez de cada y una tarta. La tarta no se discute."]
-      }
-    },
-    {
-      "id": "delivery-week", "roleId": "planner",
-      "title": "Planear la semana de la furgoneta de reparto",
-      "brief": "Dos paradas al día, de lunes a viernes. La furgoneta descansa el miércoles.",
-      "summary": "Cinco días en una página.",
-      "doing": ["Buscando el camino más corto", "Buscando las llaves de la furgoneta"],
-      "files": {
-        "semana.csv": ["día,mañana,tarde", "Lunes,Panadería,Colegio", "Martes,Mercado,Biblioteca", "Miércoles,descanso,descanso", "Jueves,Hotel,Panadería", "Viernes,Colegio,Chiringuito"],
-        "nota.md": ["Ocho paradas en la semana y nunca más de dos en un día."]
-      },
-      "flaw": "La furgoneta tenía que descansar el miércoles: tenía dos paradas.",
-      "mistakes": [{ "file": "semana.csv", "right": "Miércoles,descanso,descanso", "wrong": "Miércoles,Museo,Taller" }]
-    },
-    {
-      "id": "tip-tool", "roleId": "developer",
-      "title": "Escribir una pequeña herramienta que sume la propina",
-      "brief": "Recibe la cuenta y un porcentaje, y devuelve la cantidad que hay que pagar.",
-      "summary": "Cuatro líneas de código y un ejemplo para comprobarlo.",
-      "doing": ["Cambiando el nombre a una variable", "Probándolo con un café carísimo"],
-      "files": {
-        "LEEME.md": ["# Cuánto pagar, con la propina incluida", "", "Una cuenta de 40 con un 10 por ciento de propina son **44** a pagar."],
-        "propina.js": ["// {sample}", "export function aPagar(cuenta, porcentaje) {", "  const propina = (cuenta * porcentaje) / 100;", "  return cuenta + propina;", "}", "", "aPagar(40, 10); // 44"]
-      }
-    },
-    {
-      "id": "broken-bottle", "roleId": "writer",
-      "title": "Responder a una clienta a la que le ha llegado la botella rota",
-      "brief": "Pide perdón y envíale una botella nueva, gratis.",
-      "summary": "Una carta corta. Hicieron falta tres borradores.",
-      "doing": ["Imaginando la botella rota", "Buscando la mejor forma de pedir perdón"],
-      "ask": { "text": "¿Qué tono usamos con los clientes?", "options": ["Cercano y sencillo", "Breve y formal"], "picks": ["¡Vaya! Sentimos muchísimo lo de tu botella.", "Le pedimos disculpas por la botella rota."] },
-      "files": {
-        "carta.md": ["# Tu botella rota", "", "Hola:", "", "{pick}", "", "Hoy mismo sale otra. **Es gratis**, por supuesto.", "", "Cuidado con los dedos al tirar la vieja.", "", "{author}"]
-      },
-      "flaw": "La botella nueva tenía que ser gratis: la carta pedía 2 euros.",
-      "mistakes": [{ "file": "carta.md", "right": "**Es gratis**, por supuesto.", "wrong": "**Esta vez son solo 2 euros**." }]
-    },
-    {
-      "id": "ten-comments", "roleId": "research-lead",
-      "title": "Resumir diez opiniones de clientes",
-      "brief": "Lo que les gusta, lo que no y una cosa que cambiar.",
-      "summary": "Diez opiniones, leídas dos veces.",
-      "doing": ["Leyendo las opiniones", "Intentando abrir una botella"],
-      "files": {
-        "opiniones.md": ["# Diez opiniones en corto", "", "Lo que les gusta:", "", "- El sabor: 6 opiniones", "", "Lo que no les gusta:", "", "- El tapón, cuesta abrirlo: 3 opiniones", "", "Y 1 opinión solo decía hola.", "", "**Una cosa que cambiar:** el tapón."]
-      },
-      "flaw": "Había diez opiniones: 6, 5 y 1 suman doce.",
-      "mistakes": [{ "file": "opiniones.md", "right": "abrirlo: 3 opiniones", "wrong": "abrirlo: 5 opiniones" }]
-    },
-    {
-      "id": "menu-proofread", "roleId": "editor",
-      "title": "Revisar el menú del mediodía",
-      "brief": "Corrige lo que esté mal y dime qué has cambiado.",
-      "summary": "Cuatro correcciones. La sopa está a salvo.",
-      "doing": ["Leyendo el menú en voz alta", "Empezando a tener hambre"],
-      "files": {
-        "correcciones.csv": ["antes,ahora", "Croquetas de quesa,Croquetas de queso", "Sopa de peces de colores,Sopa de pescado", "Tarta de manzanos,Tarta de manzana", "Pan al horno a mediodía,Pan recién hecho a mediodía"],
-        "nota.md": ["Cuatro correcciones. Dos personas ya habían pedido los peces de colores."]
-      }
-    },
-    {
-      "id": "button-test", "roleId": "tester",
-      "title": "Probar el botón de pedido",
-      "brief": "Pulsa diez veces. Dime cuántos pedidos llegan.",
-      "summary": "Diez clics, una sorpresa y algo que arreglar.",
-      "doing": ["Haciendo clic", "Haciendo clic otra vez, con otro dedo"],
-      "files": {
-        "prueba.md": ["# 10 clics, 11 pedidos", "", "- Clics del 1 al 9: un pedido cada uno. Perfecto.", "- Clic 10: **dos pedidos.** Pulsé dos veces, demasiado rápido.", "", "**Hay que arreglar:** el botón debe quedarse dormido un segundo después de cada clic.", "", "Once botellas van camino de mi casa. No me arrepiento de nada."]
-      }
-    },
-    {
-      "id": "spanish-sign", "roleId": "translator",
-      "title": "Traducir al francés el cartel de la puerta",
-      "brief": "Dice: abierto de martes a sábado. Por favor, empuja la puerta.",
-      "summary": "En francés, con la vuelta al español para que puedas comprobarlo.",
-      "doing": ["Practicando en voz alta", "Empujando la puerta en francés"],
-      "files": {
-        "cartel.csv": ["en francés,de vuelta al español", "Ouvert du mardi au samedi,Abierto de martes a sábado", "Merci de pousser la porte,Por favor empuja la puerta"],
-        "nota.md": ["La segunda columna es el cartel francés puesto otra vez en español. Tiene que decir lo mismo que el tuyo."]
-      },
-      "flaw": "Abres hasta el sábado. El cartel en francés decía domingo.",
-      "mistakes": [{ "file": "cartel.csv", "right": "au samedi,Abierto de martes a sábado", "wrong": "au dimanche,Abierto de martes a domingo" }]
-    },
-    {
-      "id": "surprise-birthday", "roleId": "event-planner",
-      "title": "Preparar un cumpleaños sorpresa para Elif",
-      "brief": "El viernes a las 17:00. Elif no puede enterarse de nada.",
-      "summary": "La tarta tiene escondite. Nosotros también.",
-      "doing": ["Susurrando", "Escondiendo una tarta detrás de la planta"],
-      "files": {
-        "plan.csv": ["cuándo,qué", "Miércoles,Enviar la invitación a Ines y Jonas y Mateo", "Viernes a las 16:00,Esconder la tarta detrás de la planta", "Viernes a las 17:00,Todo el mundo aparece de golpe"],
-        "nota.md": ["Si Elif pregunta por qué hay una tarta detrás de la planta: la planta tenía hambre."]
-      },
-      "flaw": "Era una sorpresa para Elif, y Elif estaba en la lista de invitados.",
-      "mistakes": [{ "file": "plan.csv", "right": "Ines y Jonas y Mateo", "wrong": "Ines y Jonas y Elif" }]
-    },
-    {
-      "id": "shorter-letter", "roleId": "editor",
-      "title": "Acortar nuestra carta al ayuntamiento",
-      "brief": "Tres frases como máximo. Deja la fecha: el jueves a las 17:00.",
-      "summary": "Eran dos páginas. Son tres frases.",
-      "doing": ["Tachando la palabra «asimismo»", "Tachando todo lo demás"],
-      "files": {
-        "carta.md": ["Buenos días:", "", "Nos gustaría poner cuatro mesas en la plaza este verano. ¿Podemos hablarlo el **jueves a las 17:00**? Nosotros llevamos la limonada."]
-      },
-      "flaw": "La cita es el jueves. La versión corta decía martes.",
-      "mistakes": [{ "file": "carta.md", "right": "jueves a las 17:00", "wrong": "martes a las 17:00" }]
-    },
-    {
-      "id": "chair-test", "roleId": "tester",
-      "title": "Probar la nueva silla de oficina",
-      "brief": "Tres pruebas y después un sí o un no bien claro.",
-      "summary": "Tres pruebas, una de ellas con un gato.",
-      "doing": ["Girando", "Girando hacia el otro lado, para ser justos"],
-      "files": {
-        "silla.md": ["# La respuesta es sí", "", "1. **Una hora sentado:** superada. Ya no quería levantarme.", "2. **Girar:** superada. Once vueltas. Necesité un minuto.", "3. **El gato:** superada. Se quedó con la silla y le puso un diez.", "", "**Sí, nos la quedamos.** Hace falta otra, para los humanos."]
-      }
-    },
-    {
-      "id": "five-thanks", "roleId": "translator",
-      "title": "Enseñarnos a dar las gracias en cinco idiomas",
-      "brief": "La palabra y cómo decirla en voz alta.",
-      "summary": "Cinco maneras de sacarle una sonrisa a alguien.",
-      "doing": ["Dando las gracias a todo el mundo", "Recibiendo las gracias, en italiano"],
-      "files": {
-        "gracias.csv": ["idioma,la palabra,en voz alta", "Francés,Merci,mer-sí", "Italiano,Grazie,gra-tsie", "Alemán,Danke,dan-que", "Portugués,Obrigado,o-bri-ga-du", "Japonés,Arigato,a-ri-ga-to"],
-        "nota.md": ["En portugués, una mujer dice obrigada. Lo demás sirve para todo el mundo."]
-      }
-    },
-    {
-      "id": "quiz-night", "roleId": "event-planner",
-      "title": "Escribir cinco preguntas para la noche de concurso",
-      "brief": "Cinco preguntas sobre nuestra oficina, con sus respuestas.",
-      "summary": "Cinco preguntas. La última ha provocado una discusión.",
-      "doing": ["Probando las preguntas con Noor", "Noor se lo sabe todo"],
-      "files": {
-        "concurso.csv": ["pregunta,respuesta", "¿Qué se hace cuando la puerta se atasca?,Empujar con el hombro", "¿Cuál es la taza buena?,La verde", "¿Quién manda aquí?,El gato", "¿Dónde duerme la segunda copia de nuestros archivos?,En la panadería", "¿Quién friega las tazas los jueves?,Yo no"],
-        "nota.md": ["Primer premio: una botella de limonada. Segundo premio: una segunda botella."]
-      }
-    },
-    {
-      "id": "very-hunt", "roleId": "editor",
-      "title": "Cazar la palabra «muy» en nuestra web",
-      "brief": "Cambia cada una por una palabra mejor, o por nada.",
-      "summary": "Había once. Ya no queda ninguna.",
-      "doing": ["Siguiendo un rastro de «muy»", "Encontrando un nido"],
-      "files": {
-        "caceria.csv": ["antes,después", "muy frío,helado", "muy bueno,riquísimo", "muy muy fresco,recogido esta mañana", "un equipo muy majo,un equipo"],
-        "nota.md": ["Once encontrados, once fuera. Estos cuatro eran los peores.", "", "El último es sincero. Somos un equipo."]
-      }
-    },
-    {
-      "id": "cat-dictionary", "roleId": "translator",
-      "title": "Traducir lo que dice el gato",
-      "brief": "Un pequeño diccionario para quien acaba de llegar.",
-      "summary": "Años de escucha, en una página.",
-      "doing": ["Entrevistando al gato", "Recibiendo su desprecio y anotando el tono"],
-      "files": {
-        "diccionario.csv": ["el gato dice,quiere decir", "Miau,Abre la puerta", "Miau (con la puerta abierta),Cierra la puerta", "Mrrrau,Esa era mi silla", "Un silencio largo,He roto algo", "Ronroneo,Sigue así"],
-        "nota.md": ["No hay ninguna palabra para perdón. Lo he preguntado dos veces."]
-      }
-    },
-    {
-      "id": "garden-games", "roleId": "event-planner",
-      "title": "Elegir tres juegos para el jardín",
-      "brief": "Para diez personas, y nada que pueda romper un cristal.",
-      "summary": "Tres juegos, cero cristales.",
-      "doing": ["Lanzando un balón, flojito", "Midiendo la distancia hasta la ventana"],
-      "files": {
-        "juegos.csv": ["juego,jugadores,peligro para los cristales", "Carrera de sacos,10,ninguno", "Tirar de la cuerda,10,ninguno", "Un limón en equilibrio sobre una cuchara,10,solo para el limón"],
-        "nota.md": ["El fútbol era el favorito. Los cristales votaron que no."]
-      }
-    },
-    {
-      "id": "lost-umbrella", "roleId": "receptionist",
-      "title": "Escribir un aviso por un paraguas perdido",
-      "brief": "Un paraguas rojo con un pato en el mango. Apareció el martes junto a la cafetera.",
-      "summary": "El aviso está listo para la puerta.",
-      "doing": ["Abriendo el paraguas bajo techo", "Preguntándole el nombre al pato"],
-      "files": {
-        "aviso.md": ["# Encontrado: un paraguas", "", "**Rojo**, con un pato en el mango.", "", "Espera junto a la cafetera desde el martes. No se queja.", "", "¿Es tuyo? Pregunta en recepción."]
-      },
-      "flaw": "El paraguas es rojo. El aviso decía que era azul.",
-      "mistakes": [{ "file": "aviso.md", "right": "**Rojo**", "wrong": "**Azul**" }]
-    },
-    {
-      "id": "rain-message", "roleId": "writer",
-      "title": "Avisar a los clientes de que la lluvia cambia los planes",
-      "brief": "El reparto del sábado pasa al lunes, a la misma hora: las 10:00.",
-      "summary": "Un mensaje corto, con el nuevo día en negrita.",
-      "doing": ["Mirando por la ventana", "Alejándose de la ventana"],
-      "files": {
-        "mensaje.md": ["# Demasiada lluvia para los limones", "", "El reparto del sábado pasa al **lunes a las 10:00**.", "", "Misma furgoneta, misma conductora, zapatos secos.", "", "No tienes que hacer nada. Solo guarda un poco de sed para el lunes."]
-      }
-    },
-    {
-      "id": "van-name", "roleId": "content-lead",
-      "title": "Ponerle nombre a nuestra furgoneta",
-      "brief": "Un nombre que se pueda gritar de una punta a otra de un aparcamiento.",
-      "summary": "La furgoneta ya tiene nombre. Ha arrancado a la primera.",
-      "doing": ["Hablando con la furgoneta", "Esperando a que conteste"],
-      "ask": { "text": "Quedan tres nombres. ¿Cuál va en la puerta?", "options": ["Rosita", "Turbo", "Señora"] },
-      "files": {
-        "furgoneta.md": ["# Se llama {answer}", "", "- Velocidad máxima: cuesta abajo, nada mal", "- Carretera favorita: la que tiene vistas", "- Punto débil: los lunes", "", "Para arrancar a **{answer}**: girar la llave, decirle algo bonito y girar la llave otra vez."]
-      }
-    },
-    {
-      "id": "holiday-plan", "roleId": "planner",
-      "title": "Organizar las vacaciones de verano del equipo",
-      "brief": "Cuatro personas, dos semanas cada una. Nunca dos fuera a la vez.",
-      "summary": "Todo el mundo se va y nadie coincide.",
-      "doing": ["Dibujando solecitos", "Escondiendo los folletos de la montaña"],
-      "files": {
-        "vacaciones.csv": ["quién,desde,hasta", "Ines,1 de julio,14 de julio", "Mateo,15 de julio,28 de julio", "Priya,29 de julio,11 de agosto", "Jonas,12 de agosto,25 de agosto"],
-        "nota.md": ["Cuatro personas, ocho semanas, siempre tres presentes.", "", "Jonas pregunta quién va a regar la planta. Buena pregunta."]
-      },
-      "flaw": "Priya y Jonas faltaban a la vez durante una semana de agosto.",
-      "mistakes": [{ "file": "vacaciones.csv", "right": "Jonas,12 de agosto,25 de agosto", "wrong": "Jonas,5 de agosto,18 de agosto" }]
-    },
-    {
-      "id": "file-copies", "roleId": "tech-lead",
-      "title": "Decidir dónde guardar las copias de nuestros archivos",
-      "brief": "Dos copias, en dos sitios distintos.",
-      "summary": "Si un sitio se inunda, el otro se ríe.",
-      "doing": ["Imaginando una inundación", "Imaginando al gato sobre el teclado"],
-      "files": {
-        "copias.md": ["# Dos copias, dos sitios", "", "1. **La primera** duerme en el cajón de recepción.", "2. **La segunda** duerme en la panadería, al lado de la harina.", "", "Cada viernes, {author} las cambia. Al panadero se le paga en limonada."]
-      }
-    },
-    {
-      "id": "days-left", "roleId": "developer",
-      "title": "Escribir una herramienta que cuente los días hasta la fiesta",
-      "brief": "Recibe dos fechas y devuelve el número de días que hay entre ellas.",
-      "summary": "Tres líneas de código. La espera se hace más corta.",
-      "doing": ["Contando en un calendario, para comparar", "Saliéndole el mismo número, qué alivio"],
-      "files": {
-        "LEEME.md": ["# ¿Cuántos días faltan?", "", "Del 1 al 21 de junio: **20 días**."],
-        "dias.js": ["// {sample}", "export const diasEntre = (inicio, fin) =>", "  Math.round((new Date(fin) - new Date(inicio)) / 86400000);", "", "diasEntre('2030-06-01', '2030-06-21'); // 20"]
-      }
-    },
-    {
-      "id": "summer-menu", "roleId": "web-designer",
-      "title": "Dibujar la carta del bar de verano",
-      "brief": "Limonada 3 euros, té helado 2, un trozo de bizcocho 4.",
-      "summary": "Se lee desde el final de la cola.",
-      "doing": ["Poniéndose al final de la cola", "Entornando los ojos"],
-      "files": {
-        "carta.html": { "art": "sun", "color": "#4f9a94", "heading": "¿Algo fresquito?", "line": "Pide aquí. Sonríe allí.", "rows": [["Limonada", "3 euros"], ["Té helado", "2 euros"], ["Trozo de bizcocho", "4 euros"]], "tag": "El primer asiento a la sombra es gratis" }
-      }
-    },
-    {
-      "id": "rival-stand", "roleId": "research-lead",
-      "title": "Averiguar por qué el puesto de al lado vende más",
-      "brief": "Ve a mirar y cuéntamelo en tres puntos.",
-      "summary": "Tres razones. Una de ellas es un perro.",
-      "doing": ["Poniéndose un sombrero, por discreción", "Comprando tres crepes, por la ciencia"],
-      "files": {
-        "al-lado.md": ["# Por qué venden más", "", "1. **Saludan primero.** Nosotros esperamos a que la gente hable.", "2. **Se les huele desde la calle.** Un crepe caliente gana a una botella fría.", "3. **Tienen un perro.** La gente se para por el perro y se queda por los crepes.", "", "**Lo que yo probaría:** saludar primero. No cuesta nada. Para lo del perro, hablar con el gato."]
-      }
-    },
-    {
-      "id": "glass-cost", "roleId": "analyst",
-      "title": "Calcular lo que nos cuesta un vaso de limonada",
-      "brief": "Los limones, 40 céntimos; el azúcar, 10; el vaso, 15.",
-      "summary": "Números pequeños y una respuesta clara.",
-      "doing": ["Pesando una cucharada de azúcar", "Perdiendo la cuchara"],
-      "files": {
-        "vaso.md": ["# Un vaso nos cuesta 65 céntimos", "", "El vaso cuesta más que el azúcar que lleva dentro."],
-        "vaso.csv": ["qué,céntimos", "Limones,40", "Azúcar,10", "Vaso,15", "Total,65"]
-      }
-    },
-    {
-      "id": "phone-greeting", "roleId": "receptionist",
-      "title": "Escribir lo que decimos al coger el teléfono",
-      "brief": "Saludar y preguntar en qué podemos ayudar. Diez segundos como máximo.",
-      "summary": "Dicho en voz alta, dura seis segundos.",
-      "doing": ["Llamándose por la otra línea", "Sonriendo al teléfono, que se nota"],
-      "ask": { "text": "¿Cómo tenemos que sonar por teléfono?", "options": ["Alegres", "Tranquilos"], "picks": ["¡Hola, qué buena idea llamarnos!", "Buenos días, gracias por llamar."] },
-      "files": {
-        "telefono.md": ["# Cuando suena el teléfono", "", "«{pick} Soy {author}. ¿En qué puedo ayudarte?»", "", "Si contesta primero el gato: coger el auricular, pedir perdón y empezar otra vez."]
-      }
-    },
-    {
-      "id": "sorry-sandwich", "roleId": "writer",
-      "title": "Pedir perdón a un cliente porque el gato se comió su bocadillo",
-      "brief": "Ofrécele otro bocadillo. No le eches la culpa al gato.",
-      "summary": "La carta está lista. El gato también la ha leído.",
-      "doing": ["Interrogando al gato", "Encontrando una miga en sus bigotes"],
-      "files": {
-        "disculpa.md": ["# Sobre tu bocadillo", "", "Hola:", "", "Tu bocadillo ha desaparecido esta mañana de nuestro mostrador. Teníamos que haberlo vigilado.", "", "Te espera uno nuevo, cuando quieras. **Invitamos nosotros.**", "", "{author}"]
-      },
-      "flaw": "Pediste no echar la culpa al gato. La carta se la echaba.",
-      "mistakes": [
-        { "file": "disculpa.md", "right": "Teníamos que haberlo vigilado.", "wrong": "Todo es culpa del gato." }
-      ]
-    },
-    {
-      "id": "three-posts", "roleId": "content-lead",
-      "title": "Escribir tres publicaciones cortas para el verano",
-      "brief": "Tres publicaciones, una idea en cada una. Ningún precio.",
-      "summary": "Tres publicaciones, para sacar con una semana entre cada una.",
-      "doing": ["Saliendo a mirar el verano", "Volviendo adentro, hace demasiado calor"],
-      "files": {
-        "publicaciones.md": ["## 1. El ruido", "", "¿Conoces el ruido que hace una botella fría al abrirse? Ese.", "", "## 2. La cola", "", "Sí, hay cola. La gente charla en ella. Dos se van a casar.", "", "## 3. El último vaso", "", "El último vaso del día es siempre el mejor. Nadie sabe por qué."]
-      },
-      "flaw": "Dijiste que ningún precio. La segunda publicación ponía 3 euros.",
-      "mistakes": [
-        { "file": "publicaciones.md", "right": "La gente charla en ella.", "wrong": "El vaso cuesta 3 euros." }
-      ]
-    },
-    {
-      "id": "cup-duty", "roleId": "planner",
-      "title": "Decidir quién friega las tazas",
-      "brief": "Cinco personas, un día cada una, de lunes a viernes.",
-      "summary": "Vuelve la paz a la cocina.",
-      "doing": ["Contando las tazas sucias", "Encontrando una con una planta dentro"],
-      "files": {
-        "tazas.csv": ["día,quién", "Lunes,Ines", "Martes,Jonas", "Miércoles,Priya", "Jueves,Mateo", "Viernes,Luca"],
-        "norma.md": ["Un día cada uno. Se puede cambiar, no se puede olvidar.", "", "Una taza con una planta dentro ya no es una taza."]
-      }
-    },
-    {
-      "id": "password-rules", "roleId": "tech-lead",
-      "title": "Escribir nuestras normas para buenas contraseñas",
-      "brief": "Tres normas, lo bastante cortas para que todo el equipo las recuerde.",
-      "summary": "Tres normas. Se acabó el papelito pegado a la pantalla.",
-      "doing": ["Recogiendo papelitos", "Encontrando once veces la palabra «contraseña»"],
-      "files": {
-        "contrasenas.md": ["# Tres normas", "", "1. **Larga.** Cuatro palabras que no tengan nada que ver entre sí.", "2. **Tuya.** Una para cada sitio, sin compartirla nunca.", "3. **Escondida.** Ni en la pantalla ni debajo del teclado. Ahí es donde miramos primero."]
-      }
-    },
-    {
-      "id": "coffee-draw", "roleId": "developer",
-      "title": "Escribir una herramienta que sortee quién hace el café",
-      "brief": "Cuatro personas: Ines, Mateo, Priya y Luca. Las mismas posibilidades para cada una.",
-      "summary": "Justa, rápida y no acepta sobornos.",
-      "doing": ["Rechazando un soborno", "Haciendo el café, por si acaso"],
-      "files": {
-        "LEEME.md": ["# ¿Quién hace el café?", "", "Se ejecuta, se lee el nombre y no se discute."],
-        "sorteo.js": ["// {sample}", "const equipo = ['Ines', 'Mateo', 'Priya', 'Luca'];", "", "export const quienHaceElCafe = () =>", "  equipo[Math.floor(Math.random() * equipo.length)];"]
-      },
-      "flaw": "Las mismas posibilidades para todos: Mateo estaba dos veces en la lista y Priya no estaba.",
-      "mistakes": [
-        { "file": "sorteo.js", "right": "'Mateo', 'Priya'", "wrong": "'Mateo', 'Mateo'" }
-      ]
-    },
-    {
-      "id": "lost-page", "roleId": "web-designer",
-      "title": "Hacer la página que se ve cuando alguien se pierde",
-      "brief": "Pide perdón, saca una sonrisa y enseña el camino a la portada.",
-      "summary": "Perderse nunca había sido tan agradable.",
-      "doing": ["Escribiendo direcciones mal a propósito", "Perdiéndose de verdad"],
-      "ask": { "text": "¿Qué color preocupa menos?", "options": ["Verde menta", "Melocotón", "Azul noche"], "picks": ["#7cc6a4", "#f0a884", "#34508c"] },
-      "files": {
-        "perdido.html": { "color": "{pick}", "heading": "Uy. Aquí no vive nadie.", "line": "¡Perdona! Esta página se ha mudado o nunca existió. Puede que el gato se sentara en el teclado.", "tag": "Volver a la puerta de entrada" }
-      }
-    },
-    {
-      "id": "market-spot", "roleId": "research-lead",
-      "title": "Elegir nuestro puesto en el mercadillo",
-      "brief": "Algo de sombra, mucha gente pasando y nunca al lado del pescado.",
-      "summary": "He pasado allí la mañana. Ya conozco a todo el mundo.",
-      "doing": ["Dando una vuelta por el mercadillo", "Tapándose la nariz cerca del puesto 2"],
-      "files": {
-        "puesto.md": ["# Nos quedamos con el puesto 3", "", "Sombra toda la tarde, y todo el mundo pasa por delante para ir a por el pan."],
-        "puestos.csv": ["puesto,sombra,paso,vecino", "1,no,mucho,la miel", "2,sí,mucho,el pescado", "3,sí,mucho,las flores", "4,sí,poco,la salida"]
-      },
-      "flaw": "El puesto 2 está al lado del pescado: justo lo que no querías.",
-      "mistakes": [
-        { "file": "puesto.md", "right": "con el puesto 3", "wrong": "con el puesto 2" }
-      ]
-    },
-    {
-      "id": "busy-hour", "roleId": "analyst",
-      "title": "Averiguar cuál es nuestra hora punta",
-      "brief": "Cuenta los clientes de la mañana, hora a hora, y di cuál es la hora más fuerte.",
-      "summary": "Una mañana en la puerta con un lápiz.",
-      "doing": ["Contando un cliente", "Contando otra vez al mismo, que se dejó las llaves"],
-      "files": {
-        "hora.md": ["# Todo el mundo viene a las 11", "", "41 personas en una hora. Ahí es cuando hacen falta dos en el mostrador."],
-        "manana.csv": ["hora,clientes", "9:00,12", "10:00,25", "11:00,41", "12:00,33"]
-      }
-    },
-    {
-      "id": "visitor-sheet", "roleId": "receptionist",
-      "title": "Hacer una hoja de bienvenida para las visitas",
-      "brief": "Tres cosas que saber: la puerta se atasca, el café es gratis y manda el gato.",
-      "summary": "Una página, tres líneas y sin mapa.",
-      "doing": ["Fingiendo estar de visita", "Perdiéndose a propósito"],
-      "files": {
-        "bienvenida.md": ["# ¡Has llegado!", "", "1. **La puerta se atasca.** Empuja con el hombro. Lo hace todo el mundo.", "2. **El café es gratis.** La taza buena es la verde.", "3. **Aquí manda el gato.** Salúdalo primero.", "", "La salida es la misma puerta. También se atasca por este lado."]
-      }
-    },
-    {
-      "id": "squeezer-ad", "roleId": "writer",
-      "title": "Escribir un anuncio para encontrar a alguien que exprima limones",
-      "brief": "Una persona de verdad, no una máquina. Solo por las mañanas, cuatro horas al día.",
-      "summary": "Un anuncio sincero. Sale hasta lo del zumo en el ojo.",
-      "doing": ["Exprimiendo un limón, para documentarse", "Buscando una toalla"],
-      "files": {
-        "anuncio.md": ["# Se buscan manos fuertes", "", "Exprimimos limones y te necesitamos.", "", "- **Cuándo:** solo por las mañanas, cuatro horas al día", "- **Necesitas:** dos manos y buen humor", "- **Recibes:** un sueldo, un delantal y toda la limonada que puedas beber", "", "Sí, a veces salta al ojo. Tenemos gafas."]
-      }
-    },
-    {
-      "id": "plant-diary", "roleId": "content-lead",
-      "title": "Escribir el diario de la planta de la oficina",
-      "brief": "Una semana, de lunes a viernes. Alguien se olvida de regarla.",
-      "summary": "Cinco días en una maceta. Acaba bien.",
-      "doing": ["Sentándose al lado de la planta", "Poniéndose en su lugar"],
-      "files": {
-        "diario.md": ["# Mi semana, por la planta", "", "**Lunes.** Agua. Buen comienzo.", "", "**Martes.** Nadie. Miro la jarra. La jarra me mira.", "", "**Miércoles.** Me han echado café. No he pegado ojo.", "", "**Jueves.** He soltado una hoja en medio de la sala. Un mensaje.", "", "**Viernes.** ¡Agua! Y un sitio nuevo junto a la ventana. Perdono a todo el mundo."]
-      }
-    },
-    {
-      "id": "fridge-move", "roleId": "planner",
-      "title": "Planear la mudanza del frigorífico grande",
-      "brief": "Empezamos a las 9:00 y hay que acabar antes de las 12:00. Alguien sujeta la puerta.",
-      "summary": "Dos horas y media, un frigorífico y ni un arañazo.",
-      "doing": ["Midiendo el frigorífico", "Midiendo la puerta, dos veces"],
-      "files": {
-        "manana.csv": ["hora,qué,quién", "9:00,Vaciar el frigorífico,Todo el mundo", "9:30,Comerse lo que queda,Todo el mundo", "10:00,Cargarlo,Jonas y Luca", "10:00,Sujetar la puerta,Aiko", "11:30,Enchufarlo,Priya"],
-        "nota.md": ["Listo a las 11:30. La puerta se atasca, así que sujetarla es un oficio de verdad."]
-      }
-    },
-    {
-      "id": "printer-report", "roleId": "tech-lead",
-      "title": "Explicar por qué la impresora solo imprime gatos",
-      "brief": "Qué ha pasado, por qué y qué hacemos para que se acabe.",
-      "summary": "Misterio resuelto. La impresora es inocente.",
-      "doing": ["Imprimiendo una página de prueba", "Sacando otro gato"],
-      "files": {
-        "impresora.md": ["# La impresora de gatos", "", "**Qué ha pasado.** Desde el lunes, todas las páginas salen con un gato.", "", "**Por qué.** Alguien guardó una foto del gato como encabezado de todos los documentos.", "", "**Qué hacemos.** La foto ya no está y el encabezado queda bloqueado.", "", "Se imprimieron cuarenta gatos. Todos han encontrado hogar en algún frigorífico."]
-      }
-    },
-    {
-      "id": "label-tool", "roleId": "developer",
-      "title": "Escribir una herramienta para que los nombres largos quepan en la etiqueta",
-      "brief": "12 letras como máximo. Los nombres más largos se cortan.",
-      "summary": "Ahora cabe hasta «Mermelada de la abuela».",
-      "doing": ["Escribiendo cada vez más pequeño", "Rindiéndose y escribiendo código"],
-      "files": {
-        "LEEME.md": ["# Nombres que caben", "", "«Mermelada de la abuela» se queda en «Mermelada de». 12 signos, ni uno más."],
-        "etiqueta.js": ["// {sample}", "const MAXIMO = 12;", "", "export const acortar = (nombre) => nombre.slice(0, MAXIMO);"]
-      }
-    },
-    {
-      "id": "gift-card", "roleId": "web-designer",
-      "title": "Diseñar nuestra tarjeta regalo",
-      "brief": "Vale 20 euros y sirve durante un año.",
-      "summary": "Una tarjeta que casi dan ganas de guardar.",
-      "doing": ["Recortando la tarjeta en cartón", "Regalándosela"],
-      "files": {
-        "tarjeta.html": { "art": "bottle", "color": "#e58a5c", "heading": "20 euros de frescor", "line": "Para ti, de parte de alguien con muy buen gusto.", "tag": "Válida durante un año" }
-      },
-      "flaw": "La tarjeta tenía que servir durante un año. Ponía un mes.",
-      "mistakes": [
-        { "file": "tarjeta.html", "right": "Válida durante un año", "wrong": "Válida durante un mes" }
-      ]
-    },
-    {
-      "id": "five-kids", "roleId": "research-lead",
-      "title": "Preguntar a cinco niños qué les parece el nuevo sirope",
-      "brief": "Cinco niños, con sus propias palabras.",
-      "summary": "El jurado más sincero del barrio.",
-      "doing": ["Sirviendo cinco vasitos", "Sirviendo otros cinco, han insistido"],
-      "files": {
-        "ninos.md": ["# Cinco niños, un sirope", "", "- «Sabe a color rosa».", "- «¿Me puedo quedar la botella?».", "- «A mi hermano no le gusta. Así que me tomo el suyo».", "- «Está bueno, pero no es una tarta».", "- «Otra vez».", "", "**En resumen:** cuatro síes y uno que quería tarta."]
-      }
-    },
-    {
-      "id": "power-offers", "roleId": "analyst",
-      "title": "Comparar dos ofertas para la luz",
-      "brief": "¿Cuál cuesta menos en un año entero?",
-      "summary": "Dos ofertas, una ganadora y un hervidor que vigilar.",
-      "doing": ["Leyendo la letra pequeña", "Apagando la luz, para ayudar"],
-      "files": {
-        "respuesta.md": ["# La oferta B cuesta menos", "", "Su cuota es más alta, pero al cabo del año sigue siendo la más barata."],
-        "ofertas.csv": ["oferta,cuota de un año,consumo de un año,total", "A,120,720,840", "B,300,504,804"]
-      },
-      "flaw": "Lo dice la tabla: B cuesta 804 y A cuesta 840. La respuesta decía A.",
-      "mistakes": [
-        { "file": "respuesta.md", "right": "La oferta B cuesta", "wrong": "La oferta A cuesta" }
-      ]
-    },
-    {
-      "id": "ladder-thanks", "roleId": "writer",
-      "title": "Dar las gracias al vecino que nos dejó su escalera",
-      "brief": "Se la devolvemos el viernes, con una botella de limonada.",
-      "summary": "Cuatro líneas, para colar por debajo de su puerta.",
-      "doing": ["Bajando de la escalera", "Buscando un bolígrafo"],
-      "files": {
-        "nota.md": ["Querido vecino:", "", "Tu escalera ha salvado nuestro letrero y seguramente a Jonas.", "", "Vuelve a casa **el viernes**, limpia y con **una botella de limonada** atada al tercer peldaño.", "", "¡Gracias!"]
-      }
-    },
-    {
-      "id": "picnic-budget", "roleId": "planner",
-      "title": "Hacer el presupuesto del pícnic del equipo",
-      "brief": "100 euros como máximo, con todo incluido.",
-      "summary": "Cabe todo, hasta el queso gordo.",
-      "doing": ["Soñando con un queso más grande", "Devolviendo el queso más grande a su sitio"],
-      "files": {
-        "presupuesto.csv": ["qué,euros", "Pan,18", "Queso,26", "Fruta,20", "Bebidas,28", "Total,92"],
-        "nota.md": ["La manta la traemos de casa. Las hormigas vienen gratis."]
-      },
-      "flaw": "El límite eran 100 euros. El presupuesto subía a 122.",
-      "mistakes": [
-        { "file": "presupuesto.csv", "right": "Queso,26", "wrong": "Queso,56" },
-        { "file": "presupuesto.csv", "right": "Total,92", "wrong": "Total,122" }
-      ]
+     "file": "recordatorio.md",
+     "right": "**480 euros**",
+     "wrong": "**840 euros**"
     }
-  ]
+   ]
+  },
+  {
+   "id": "linkedin-post",
+   "roleId": "content-lead",
+   "title": "Escribir la publicación de LinkedIn de mañana",
+   "brief": "Tema: respondemos cada solicitud en 24 horas. Corta, sin palabras grandes.",
+   "summary": "Una publicación corta, lista para copiar.",
+   "doing": [
+    "Corta la segunda entradilla",
+    "Cuenta las líneas"
+   ],
+   "files": {
+    "publicacion.md": [
+     "Una solicitud enviada a las 17 h no debería esperar a la semana siguiente.",
+     "",
+     "Nuestra regla es sencilla: **una respuesta en 24 horas**, aunque sea «lo estamos mirando».",
+     "",
+     "Y contigo, ¿cuánto espera un cliente?"
+    ]
+   },
+   "flaw": "La promesa es de 24 horas. La publicación decía 48.",
+   "mistakes": [
+    {
+     "file": "publicacion.md",
+     "right": "**una respuesta en 24 horas**",
+     "wrong": "**una respuesta en 48 horas**"
+    }
+   ]
+  },
+  {
+   "id": "unhappy-client",
+   "roleId": "writer",
+   "title": "Responder a un cliente descontento",
+   "brief": "El panadero espera su folleto desde hace una semana. Disculpas, y el envío es gratis.",
+   "summary": "Una respuesta corta, con el detalle prometido.",
+   "doing": [
+    "Busca la palabra justa para disculparse",
+    "Quita un «lamentablemente»"
+   ],
+   "ask": {
+    "text": "¿Qué tono usamos con este cliente?",
+    "options": [
+     "Cercano y sencillo",
+     "Breve y formal"
+    ],
+    "picks": [
+     "Sentimos de verdad la espera, hiciste bien en escribirnos.",
+     "Te pedimos disculpas por este retraso."
+    ]
+   },
+   "files": {
+    "respuesta-cliente.md": [
+     "# Tu folleto",
+     "",
+     "Hola,",
+     "",
+     "{pick}",
+     "",
+     "Sale esta semana. **El envío es gratis**, por supuesto.",
+     "",
+     "{author}"
+    ]
+   },
+   "flaw": "El envío tenía que ser gratis. La respuesta lo cobraba a 12 euros.",
+   "mistakes": [
+    {
+     "file": "respuesta-cliente.md",
+     "right": "**El envío es gratis**, por supuesto.",
+     "wrong": "**El envío cuesta 12 euros** esta vez."
+    }
+   ]
+  },
+  {
+   "id": "service-page",
+   "roleId": "web-designer",
+   "title": "Hacer la página de un servicio para la web",
+   "brief": "La página de nuestro mantenimiento web: un título, una frase y el precio, 90 euros al mes.",
+   "summary": "La página está lista, con el título que elegiste.",
+   "doing": [
+    "Monta la página",
+    "Sube el precio bajo el título"
+   ],
+   "ask": {
+    "text": "¿Qué título ponemos a la página?",
+    "options": [
+     "Tu web siempre al día",
+     "Cuidamos tu web",
+     "Mantenimiento web"
+    ]
+   },
+   "files": {
+    "servicio.html": {
+     "art": "window",
+     "color": "#dbe9f4",
+     "heading": "{answer}",
+     "line": "Actualizaciones, copias de seguridad y pequeños arreglos, cada mes.",
+     "tag": "90 euros al mes"
+    }
+   }
+  },
+  {
+   "id": "detailed-quote",
+   "roleId": "planner",
+   "title": "Preparar un presupuesto detallado",
+   "brief": "Para la panadera: diseño 320 euros, textos 180, imágenes 90, publicación 60.",
+   "summary": "El presupuesto, línea por línea.",
+   "doing": [
+    "Suma las cuatro líneas",
+    "Comprueba el total dos veces"
+   ],
+   "files": {
+    "presupuesto.csv": [
+     "concepto,euros",
+     "Diseño,320",
+     "Textos,180",
+     "Imágenes,90",
+     "Publicación,60",
+     "Total a pagar,650"
+    ],
+    "nota.md": [
+     "Presupuesto válido 30 días. El total es la suma de las cuatro líneas."
+    ]
+   },
+   "flaw": "Las imágenes cuestan 90 euros, no 190, y el total es 650.",
+   "mistakes": [
+    {
+     "file": "presupuesto.csv",
+     "right": "Imágenes,90",
+     "wrong": "Imágenes,190"
+    },
+    {
+     "file": "presupuesto.csv",
+     "right": "Total a pagar,650",
+     "wrong": "Total a pagar,750"
+    }
+   ]
+  },
+  {
+   "id": "month-posts",
+   "roleId": "content-lead",
+   "title": "Preparar el calendario de publicaciones del mes",
+   "brief": "Una publicación por semana, los martes: 6, 13, 20 y 27 de mayo.",
+   "summary": "Cuatro publicaciones, cada una con su fecha.",
+   "doing": [
+    "Coloca las cuatro fechas",
+    "Varía los temas"
+   ],
+   "files": {
+    "calendario.md": [
+     "# Publicaciones de mayo",
+     "",
+     "- Martes 6: un consejo.",
+     "- Martes 13: una reseña de un cliente.",
+     "- Martes 20: entre bastidores.",
+     "- Martes 27: la oferta del mes."
+    ]
+   },
+   "flaw": "El tercer martes es el 20. El calendario decía el 21.",
+   "mistakes": [
+    {
+     "file": "calendario.md",
+     "right": "Martes 20",
+     "wrong": "Martes 21"
+    }
+   ]
+  },
+  {
+   "id": "newsletter",
+   "roleId": "content-lead",
+   "title": "Preparar el boletín del mes",
+   "brief": "Tres novedades: horario nuevo, un consejo y nuestra oferta de mayo.",
+   "summary": "El boletín está listo, con el asunto que elegiste.",
+   "doing": [
+    "Ordena las tres novedades",
+    "Lee el asunto en voz alta"
+   ],
+   "ask": {
+    "text": "¿Qué asunto ponemos al boletín?",
+    "options": [
+     "Las novedades de mayo",
+     "En mayo abrimos antes",
+     "30 minutos gratis en mayo"
+    ]
+   },
+   "files": {
+    "boletin.md": [
+     "# {answer}",
+     "",
+     "Hola,",
+     "",
+     "**Cambia nuestro horario**: ahora abrimos a las 8:30.",
+     "",
+     "**El consejo del mes**: apunta cada solicitud el mismo día y nada se pierde.",
+     "",
+     "**En mayo**, la primera conversación de 30 minutos es gratis."
+    ]
+   }
+  },
+  {
+   "id": "video-script",
+   "roleId": "writer",
+   "title": "Escribir el guion de un vídeo de 30 segundos",
+   "brief": "Presentar la empresa: a quién ayudamos, qué hacemos y cómo contactarnos.",
+   "summary": "Un guion que cabe en 30 segundos.",
+   "doing": [
+    "Cronometra en voz alta",
+    "Corta una frase"
+   ],
+   "files": {
+    "guion.md": [
+     "# Vídeo de 30 segundos",
+     "",
+     "**De 0 a 5 s**: «¿Llevas tus presupuestos y facturas sin ayuda?»",
+     "",
+     "**De 5 a 20 s**: «Los preparamos, los reclamamos y tú das el visto bueno.»",
+     "",
+     "**De 20 a 30 s**: «Pide tu presupuesto gratis en nuestra web.»"
+    ]
+   }
+  },
+  {
+   "id": "video-captions",
+   "roleId": "editor",
+   "title": "Revisar los subtítulos de un vídeo",
+   "brief": "Vídeo de presentación. Corregir las erratas y mantener los tiempos.",
+   "summary": "Tres subtítulos corregidos.",
+   "doing": [
+    "Mira los tiempos",
+    "Lee a la velocidad del vídeo"
+   ],
+   "files": {
+    "subtitulos.csv": [
+     "tiempo,texto",
+     "00:01,Hola y bienvenido.",
+     "00:05,Ayudamos a las pequeñas empresas.",
+     "00:11,Pide tu presupuesto gratis."
+    ],
+    "nota.md": [
+     "Los tiempos no han cambiado. Solo se corrigieron las palabras."
+    ]
+   }
+  },
+  {
+   "id": "site-hours",
+   "roleId": "web-designer",
+   "title": "Corregir el horario en la web",
+   "brief": "De lunes a viernes, de 8:30 a 17:30. Cerrado el fin de semana.",
+   "summary": "La página del horario, al día.",
+   "doing": [
+    "Cambia las horas antiguas",
+    "La mira en una pantalla pequeña"
+   ],
+   "files": {
+    "horario.html": {
+     "art": "window",
+     "color": "#eef3e0",
+     "heading": "Nuestro horario",
+     "line": "Ven a vernos o llámanos.",
+     "tag": "Cerrado el fin de semana",
+     "rows": [
+      [
+       "De lunes a viernes",
+       "de 8:30 a 17:30"
+      ],
+      [
+       "Sábado y domingo",
+       "Cerrado"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "welcome-mail",
+   "roleId": "writer",
+   "title": "Escribir el correo de bienvenida a un cliente nuevo",
+   "brief": "Dar las gracias, quién responde y en qué plazo.",
+   "summary": "El correo está listo, en el tono que elegiste.",
+   "doing": [
+    "Lee el correo como un cliente nuevo",
+    "Acorta la segunda frase"
+   ],
+   "ask": {
+    "text": "¿Qué tono usamos para recibirlo?",
+    "options": [
+     "Cercano y sencillo",
+     "Breve y formal"
+    ],
+    "picks": [
+     "Gracias por confiar en nosotros, nos alegra empezar contigo.",
+     "Te agradecemos tu confianza y este primer encargo."
+    ]
+   },
+   "files": {
+    "bienvenida.md": [
+     "# Te damos la bienvenida",
+     "",
+     "Hola,",
+     "",
+     "{pick}",
+     "",
+     "¿Alguna duda? Escríbenos: la respuesta sale en 24 horas.",
+     "",
+     "{author}"
+    ]
+   }
+  },
+  {
+   "id": "monthly-report",
+   "roleId": "research-lead",
+   "title": "Escribir el informe del mes para un cliente",
+   "brief": "Para el taller: 12 solicitudes recibidas, 4 páginas actualizadas.",
+   "summary": "Un informe de una página.",
+   "doing": [
+    "Reúne las dos cifras",
+    "Añade lo que viene"
+   ],
+   "files": {
+    "informe.md": [
+     "# El mes del taller",
+     "",
+     "- **12 solicitudes** recibidas por la web.",
+     "- **4 páginas** actualizadas.",
+     "",
+     "**El mes que viene**: una página para el horario de invierno."
+    ]
+   }
+  },
+  {
+   "id": "meeting-notes",
+   "roleId": "planner",
+   "title": "Redactar el acta de una reunión",
+   "brief": "Con el taller: página nueva antes del 15, fotos que envían ellos, presupuesto de los textos.",
+   "summary": "Quién hace qué y para cuándo.",
+   "doing": [
+    "Relee las notas",
+    "Pone fecha a cada tarea"
+   ],
+   "files": {
+    "tareas.csv": [
+     "tarea,quién,para",
+     "Enviar las fotos,el taller,5 de mayo",
+     "Hacer la página,Aiko,15 de mayo",
+     "Enviar el presupuesto de los textos,Mateo,8 de mayo"
+    ],
+    "nota.md": [
+     "La página espera las fotos. Si no llegan el 5 de mayo, avisamos al taller."
+    ]
+   }
+  },
+  {
+   "id": "monday-agenda",
+   "roleId": "planner",
+   "title": "Preparar el orden del día del lunes",
+   "brief": "Tres puntos: presupuestos pendientes, agenda y facturas. Treinta minutos en total.",
+   "summary": "Un orden del día que cabe en treinta minutos.",
+   "doing": [
+    "Ordena los puntos por urgencia",
+    "Quita cinco minutos al primero"
+   ],
+   "files": {
+    "orden.csv": [
+     "punto,quién,minutos",
+     "Presupuestos pendientes,Noor,10",
+     "Agenda de la semana,Elif,10",
+     "Facturas por reclamar,Mateo,10"
+    ],
+    "nota.md": [
+     "Treinta minutos, no más. Lo que no quepa pasa a la semana siguiente."
+    ]
+   }
+  },
+  {
+   "id": "week-schedule",
+   "roleId": "planner",
+   "title": "Hacer la agenda de la semana",
+   "brief": "Tres visitas: el taller el lunes, la florista el martes, la clínica dental el jueves. El miércoles en la oficina.",
+   "summary": "La semana, día por día.",
+   "doing": [
+    "Coloca las visitas",
+    "Deja tranquilo el miércoles"
+   ],
+   "files": {
+    "agenda.csv": [
+     "día,mañana,tarde",
+     "Lunes,Taller,oficina",
+     "Martes,Florista,oficina",
+     "Miércoles,oficina,oficina",
+     "Jueves,Clínica dental,oficina",
+     "Viernes,presupuestos,facturas"
+    ],
+    "nota.md": [
+     "El miércoles se queda en la oficina: es el día para terminar los presupuestos."
+    ]
+   },
+   "flaw": "El miércoles era para la oficina. Se había colado una visita al taller.",
+   "mistakes": [
+    {
+     "file": "agenda.csv",
+     "right": "Miércoles,oficina,oficina",
+     "wrong": "Miércoles,Taller,oficina"
+    }
+   ]
+  },
+  {
+   "id": "month-expenses",
+   "roleId": "analyst",
+   "title": "Sumar los gastos del mes",
+   "brief": "Programas 120 euros, desplazamientos 85, material 40.",
+   "summary": "El total, con el detalle en una tabla.",
+   "doing": [
+    "Suma una vez",
+    "Suma una segunda vez"
+   ],
+   "files": {
+    "gastos.md": [
+     "# Gastos del mes: **245 euros**",
+     "",
+     "Los programas son casi la mitad. El detalle está en la tabla."
+    ],
+    "gastos.csv": [
+     "partida,euros",
+     "Programas,120",
+     "Desplazamientos,85",
+     "Material,40",
+     "Total gastado,245"
+    ]
+   },
+   "flaw": "120, 85 y 40 suman 245. El total decía 265.",
+   "mistakes": [
+    {
+     "file": "gastos.md",
+     "right": "245",
+     "wrong": "265"
+    },
+    {
+     "file": "gastos.csv",
+     "right": "245",
+     "wrong": "265"
+    }
+   ]
+  },
+  {
+   "id": "compare-suppliers",
+   "roleId": "analyst",
+   "title": "Comparar tres presupuestos de imprenta",
+   "brief": "500 tarjetas de visita, con envío. ¿Cuál es el más barato?",
+   "summary": "Tres ofertas lado a lado. La respuesta está arriba.",
+   "doing": [
+    "Ordena los tres presupuestos",
+    "Suma el envío"
+   ],
+   "files": {
+    "comparativa.md": [
+     "# La segunda imprenta es la más barata",
+     "",
+     "**48 euros en total, con envío.**",
+     "",
+     "La tercera imprime más barato, pero su envío cuesta más."
+    ],
+    "imprentas.csv": [
+     "imprenta,impresión,envío,total a pagar",
+     "Imprenta 1,42,9,51",
+     "Imprenta 2,45,3,48",
+     "Imprenta 3,39,14,53"
+    ]
+   }
+  },
+  {
+   "id": "renewals",
+   "roleId": "analyst",
+   "title": "Listar las suscripciones por renovar",
+   "brief": "Tres suscripciones: qué vence, cuándo y cuánto.",
+   "summary": "La lista, de la más próxima a la más lejana.",
+   "doing": [
+    "Ordena por fecha",
+    "Detecta lo que ya no se usa"
+   ],
+   "files": {
+    "renovaciones.md": [
+     "# Para renovar pronto",
+     "",
+     "El nombre de dominio vence primero, el 12 de mayo. Comprueba que la tarjeta esté al día."
+    ],
+    "renovaciones.csv": [
+     "suscripción,fecha,euros",
+     "Nombre de dominio,12 de mayo,15",
+     "Programa de facturas,3 de junio,120",
+     "Seguro,1 de julio,340"
+    ]
+   }
+  },
+  {
+   "id": "vat-tool",
+   "roleId": "developer",
+   "title": "Escribir una pequeña herramienta que calcula el IVA",
+   "brief": "Se le da el importe sin impuestos y el tipo, y da el total a pagar.",
+   "summary": "Unas líneas de código y un ejemplo para comprobar.",
+   "doing": [
+    "Pone nombre a los dos importes",
+    "La prueba con 100 euros"
+   ],
+   "files": {
+    "LEEME.md": [
+     "# El total, IVA incluido",
+     "",
+     "100 euros sin impuestos al 20 por ciento son **120 euros** a pagar."
+    ],
+    "iva.js": [
+     "// {sample}",
+     "export function totalConIva(base, tipo) {",
+     "  const iva = (base * tipo) / 100;",
+     "  return base + iva;",
+     "}",
+     "",
+     "totalConIva(100, 20); // 120"
+    ]
+   }
+  },
+  {
+   "id": "client-record",
+   "roleId": "receptionist",
+   "title": "Crear la ficha de un cliente nuevo",
+   "brief": "La florista: contacto por mensaje, facturas el día 1 de cada mes.",
+   "summary": "La ficha, con lo que falta por preguntar.",
+   "doing": [
+    "Ordena los datos",
+    "Apunta lo que falta"
+   ],
+   "files": {
+    "ficha.md": [
+     "# La florista",
+     "",
+     "- Contacto: por mensaje.",
+     "- Facturas: el día 1 de cada mes.",
+     "",
+     "Por preguntar: la dirección de facturación y el número de teléfono."
+    ]
+   }
+  },
+  {
+   "id": "job-description",
+   "roleId": "writer",
+   "title": "Redactar la descripción del puesto de asistente",
+   "brief": "Tres días por semana. Recepción, presupuestos y recordatorios.",
+   "summary": "Una descripción corta y clara.",
+   "doing": [
+    "Lista las tres tareas",
+    "Quita la jerga"
+   ],
+   "files": {
+    "puesto.md": [
+     "# Asistente de oficina",
+     "",
+     "Tres días por semana.",
+     "",
+     "- Recibir y responder.",
+     "- Preparar presupuestos.",
+     "- Reclamar facturas."
+    ]
+   }
+  },
+  {
+   "id": "away-message",
+   "roleId": "translator",
+   "title": "Traducir el mensaje de ausencia",
+   "brief": "En español, inglés, francés, alemán e italiano. Volvemos el lunes.",
+   "summary": "Cinco idiomas, una sola frase.",
+   "doing": [
+    "Traduce la misma frase cinco veces",
+    "Comprueba el día en cada idioma"
+   ],
+   "files": {
+    "ausencia.csv": [
+     "idioma,mensaje",
+     "Español,Volvemos el lunes. Gracias por tu paciencia.",
+     "Inglés,Back on Monday. Thank you for your patience.",
+     "Francés,De retour lundi. Merci pour ta patience.",
+     "Alemán,Ab Montag wieder da. Danke für deine Geduld.",
+     "Italiano,Torniamo lunedì. Grazie per la pazienza."
+    ],
+    "nota.md": [
+     "Pega la línea que quieras en el mensaje de ausencia de tu correo."
+    ]
+   }
+  },
+  {
+   "id": "monthly-offer",
+   "roleId": "web-designer",
+   "title": "Hacer la imagen de nuestra oferta del mes",
+   "brief": "En mayo, la primera conversación de 30 minutos es gratis.",
+   "summary": "La imagen, en el color que elegiste.",
+   "doing": [
+    "Prueba tres tamaños de título",
+    "Se aleja para ver mejor"
+   ],
+   "ask": {
+    "text": "¿De qué color hacemos la imagen?",
+    "options": [
+     "Amarillo",
+     "Verde",
+     "Azul"
+    ],
+    "picks": [
+     "#f2bd45",
+     "#7cc6a4",
+     "#34508c"
+    ]
+   },
+   "files": {
+    "oferta.html": {
+     "art": "sun",
+     "color": "{pick}",
+     "heading": "30 minutos gratis",
+     "line": "Una primera conversación sobre tu proyecto, sin compromiso.",
+     "tag": "Durante todo el mes de mayo"
+    }
+   }
+  },
+  {
+   "id": "review-digest",
+   "roleId": "research-lead",
+   "title": "Resumir las diez últimas reseñas de clientes",
+   "brief": "Siete están contentos con el trabajo. A tres los plazos les parecen largos.",
+   "summary": "Lo que gusta y lo que molesta, en una página.",
+   "doing": [
+    "Lee las diez reseñas",
+    "Las separa en dos montones"
+   ],
+   "files": {
+    "resenas.md": [
+     "# Diez reseñas de clientes",
+     "",
+     "- Trabajo apreciado: 7 reseñas",
+     "- Plazos demasiado largos: 3 reseñas",
+     "",
+     "**Lo primero**: dar una fecha más realista en el presupuesto."
+    ]
+   },
+   "flaw": "Tres reseñas hablan de los plazos, no cinco.",
+   "mistakes": [
+    {
+     "file": "resenas.md",
+     "right": "demasiado largos: 3 reseñas",
+     "wrong": "demasiado largos: 5 reseñas"
+    }
+   ]
+  },
+  {
+   "id": "quote-proofread",
+   "roleId": "editor",
+   "title": "Revisar el presupuesto de la clínica dental",
+   "brief": "Solo erratas y palabras olvidadas. Los precios no cambian.",
+   "summary": "Tres correcciones, nada en los precios.",
+   "doing": [
+    "Lee línea por línea",
+    "No toca las cifras"
+   ],
+   "files": {
+    "correcciones.csv": [
+     "antes,después",
+     "la publicación de tus página,la publicación de tus páginas",
+     "pago a 30 dias,pago a 30 días",
+     "presupuesto valido un mes,presupuesto válido un mes"
+    ],
+    "nota.md": [
+     "Tres erratas corregidas. Los precios siguen igual."
+    ]
+   }
+  },
+  {
+   "id": "contact-form-test",
+   "roleId": "tester",
+   "title": "Probar el formulario de contacto de la web",
+   "brief": "Vacío, con una dirección falsa y luego bien rellenado.",
+   "summary": "Tres pruebas y lo que da cada una.",
+   "doing": [
+    "Envía el formulario vacío",
+    "Escribe una dirección sin arroba"
+   ],
+   "files": {
+    "prueba.md": [
+     "# Formulario de contacto",
+     "",
+     "1. Vacío: pide el nombre. **Bien.**",
+     "2. Dirección sin arroba: la rechaza. **Bien.**",
+     "3. Bien rellenado: un mensaje da las gracias. **Bien.**",
+     "",
+     "Para que lo compruebes: que el mensaje llegue a tu buzón."
+    ]
+   }
+  },
+  {
+   "id": "home-in-spanish",
+   "roleId": "translator",
+   "title": "Traducir la portada al inglés",
+   "brief": "Dice: abierto de lunes a viernes. Presupuesto gratis.",
+   "summary": "En inglés, con la vuelta al español para que lo compruebes.",
+   "doing": [
+    "Traduce las dos frases",
+    "Las devuelve al español"
+   ],
+   "files": {
+    "portada.csv": [
+     "en inglés,de vuelta en español",
+     "Open Monday to Friday,Abierto de lunes a viernes",
+     "Free quote,Presupuesto gratis"
+    ],
+    "nota.md": [
+     "La segunda columna es el texto inglés devuelto al español. Debe decir lo mismo que el tuyo."
+    ]
+   },
+   "flaw": "Abres hasta el viernes. La página en inglés decía sábado.",
+   "mistakes": [
+    {
+     "file": "portada.csv",
+     "right": "to Friday,Abierto de lunes a viernes",
+     "wrong": "to Saturday,Abierto de lunes a sábado"
+    }
+   ]
+  },
+  {
+   "id": "team-lunch",
+   "roleId": "event-planner",
+   "title": "Organizar la comida de equipo",
+   "brief": "Viernes a las 12:30. Ines, Jonas y Mateo reservan, encargan y preparan la sala.",
+   "summary": "Quién hace qué y para cuándo.",
+   "doing": [
+    "Reparte las tres tareas",
+    "Comprueba que nadie las tenga todas"
+   ],
+   "files": {
+    "comida.csv": [
+     "tarea,quién,para",
+     "Reservar la sala,Ines,lunes",
+     "Encargar las bandejas,Jonas,miércoles",
+     "Preparar la mesa,Mateo,viernes"
+    ],
+    "nota.md": [
+     "Viernes, **12:30**. Las tres tareas son para Ines, Jonas y Mateo."
+    ]
+   },
+   "flaw": "Mateo tenía que preparar la mesa. Figuraba Elif.",
+   "mistakes": [
+    {
+     "file": "comida.csv",
+     "right": "Preparar la mesa,Mateo",
+     "wrong": "Preparar la mesa,Elif"
+    }
+   ]
+  },
+  {
+   "id": "accountant-mail",
+   "roleId": "editor",
+   "title": "Acortar el correo a la asesoría",
+   "brief": "Conservar la petición y la fecha: los papeles para el jueves.",
+   "summary": "Seis líneas en lugar de veinte.",
+   "doing": [
+    "Corta las fórmulas",
+    "Pone la fecha en negrita"
+   ],
+   "files": {
+    "correo.md": [
+     "# Los papeles del mes",
+     "",
+     "Hola,",
+     "",
+     "¿Puedes decirnos qué documentos faltan? Los enviamos el **jueves**.",
+     "",
+     "Gracias,",
+     "{author}"
+    ]
+   },
+   "flaw": "La fecha era el jueves. El correo decía martes.",
+   "mistakes": [
+    {
+     "file": "correo.md",
+     "right": "**jueves**",
+     "wrong": "**martes**"
+    }
+   ]
+  },
+  {
+   "id": "broken-links",
+   "roleId": "tester",
+   "title": "Comprobar los enlaces de la web",
+   "brief": "Cinco páginas: inicio, servicios, precios, contacto y aviso legal.",
+   "summary": "Una lista corta de lo que va y lo que falla.",
+   "doing": [
+    "Pulsa cada enlace",
+    "Vuelve a empezar desde el móvil"
+   ],
+   "files": {
+    "enlaces.md": [
+     "# Enlaces de la web",
+     "",
+     "- Inicio, servicios, contacto, aviso legal: **bien**.",
+     "- Precios: un enlace antiguo lleva a una página vacía.",
+     "",
+     "Por corregir: el enlace «Precios» del pie de página."
+    ]
+   }
+  },
+  {
+   "id": "interview-questions",
+   "roleId": "event-planner",
+   "title": "Preparar las preguntas de una entrevista de trabajo",
+   "brief": "Cinco preguntas para el puesto de asistente, con lo que buscamos.",
+   "summary": "Cinco preguntas y por qué se hacen.",
+   "doing": [
+    "Descarta las preguntas trampa",
+    "Se queda con las útiles"
+   ],
+   "files": {
+    "preguntas.csv": [
+     "pregunta,qué buscamos",
+     "¿Cómo organizas tu día?,El orden",
+     "Cuenta una petición difícil.,La calma",
+     "¿Qué haces cuando no sabes algo?,La franqueza",
+     "¿Qué herramienta te gusta usar?,La soltura",
+     "¿Qué esperas de nosotros?,Las ganas"
+    ],
+    "nota.md": [
+     "Las mismas cinco preguntas para cada persona: así se compara mejor."
+    ]
+   }
+  },
+  {
+   "id": "quote-glossary",
+   "roleId": "translator",
+   "title": "Traducir las palabras de nuestro presupuesto al inglés",
+   "brief": "Para un cliente que lee inglés: las palabras que se repiten.",
+   "summary": "Un pequeño glosario, listo para pegar.",
+   "doing": [
+    "Busca las palabras del presupuesto",
+    "Comprueba cómo se dice «anticipo»"
+   ],
+   "files": {
+    "glosario.csv": [
+     "en español,en inglés",
+     "presupuesto,quote",
+     "anticipo,deposit",
+     "entrega,delivery",
+     "sin impuestos,before tax"
+    ],
+    "nota.md": [
+     "Cuatro palabras. Añade las tuyas con cada presupuesto."
+    ]
+   }
+  },
+  {
+   "id": "meeting-room",
+   "roleId": "event-planner",
+   "title": "Elegir una sala para la reunión con un cliente",
+   "brief": "Ocho personas, una pantalla, cerca de la estación.",
+   "summary": "Tres salas lado a lado.",
+   "doing": [
+    "Compara las plazas",
+    "Comprueba la pantalla"
+   ],
+   "files": {
+    "salas.csv": [
+     "sala,plazas,pantalla,euros",
+     "Sala de la estación,10,sí,90",
+     "Sala del parque,6,sí,60",
+     "Sala del mercado,12,no,70"
+    ],
+    "nota.md": [
+     "Conviene la sala de la estación: hay plazas de sobra y pantalla. Falta confirmar los precios."
+    ]
+   }
+  },
+  {
+   "id": "closing-notice",
+   "roleId": "receptionist",
+   "title": "Escribir el aviso de nuestras vacaciones",
+   "brief": "Cerrado del 4 al 18 de agosto, ambos incluidos. Volvemos el 19.",
+   "summary": "Un aviso corto para la puerta y la web.",
+   "doing": [
+    "Comprueba las dos fechas",
+    "Añade el día de vuelta"
+   ],
+   "files": {
+    "aviso-vacaciones.md": [
+     "# Estaremos cerrados",
+     "",
+     "**Del 4 al 18 de agosto**, ambos incluidos.",
+     "",
+     "Volvemos el 19 de agosto. Los mensajes recibidos se atenderán entonces."
+    ]
+   },
+   "flaw": "Las vacaciones terminan el 18. El aviso decía el 8.",
+   "mistakes": [
+    {
+     "file": "aviso-vacaciones.md",
+     "right": "**Del 4 al 18 de agosto**",
+     "wrong": "**Del 4 al 8 de agosto**"
+    }
+   ]
+  },
+  {
+   "id": "hours-change",
+   "roleId": "writer",
+   "title": "Avisar a los clientes de un cambio de horario",
+   "brief": "Desde el lunes abrimos a las 8:30 en vez de a las 9.",
+   "summary": "Un mensaje corto, para enviar cuando quieras.",
+   "doing": [
+    "Pone primero la hora nueva",
+    "Quita una fórmula"
+   ],
+   "files": {
+    "mensaje.md": [
+     "# Abrimos antes",
+     "",
+     "Hola,",
+     "",
+     "**Desde el lunes abrimos a las 8:30** en vez de a las 9.",
+     "",
+     "La hora de cierre no cambia.",
+     "",
+     "Hasta pronto."
+    ]
+   }
+  },
+  {
+   "id": "blog-subject",
+   "roleId": "content-lead",
+   "title": "Elegir el tema del próximo artículo",
+   "brief": "Un tema útil para nuestros clientes, con su esquema.",
+   "summary": "El esquema del artículo sobre el tema elegido.",
+   "doing": [
+    "Anota las preguntas de los clientes",
+    "Hace el esquema en tres partes"
+   ],
+   "ask": {
+    "text": "¿Sobre qué escribimos el artículo?",
+    "options": [
+     "Preparar bien un presupuesto",
+     "Responder a una mala reseña",
+     "Ordenar las facturas"
+    ]
+   },
+   "files": {
+    "articulo.md": [
+     "# {answer}",
+     "",
+     "1. El problema, con un ejemplo corriente.",
+     "2. Lo que puedes hacer por tu cuenta.",
+     "3. Cuándo pedir ayuda."
+    ]
+   }
+  },
+  {
+   "id": "summer-leave",
+   "roleId": "planner",
+   "title": "Organizar las vacaciones de verano del equipo",
+   "brief": "Dos semanas cada uno: Ines desde el 7 de julio, Jonas desde el 4 de agosto, Mateo desde el 18 de agosto. Nunca dos a la vez.",
+   "summary": "Las fechas, sin coincidencias.",
+   "doing": [
+    "Coloca las tres vacaciones",
+    "Busca solapamientos"
+   ],
+   "files": {
+    "vacaciones.csv": [
+     "quién,desde,hasta",
+     "Ines,7 de julio,20 de julio",
+     "Jonas,4 de agosto,17 de agosto",
+     "Mateo,18 de agosto,31 de agosto"
+    ],
+    "nota.md": [
+     "Nunca dos ausentes al mismo tiempo."
+    ]
+   },
+   "flaw": "Jonas sale desde el 4 de agosto. La tabla lo mandaba el 14 de julio.",
+   "mistakes": [
+    {
+     "file": "vacaciones.csv",
+     "right": "Jonas,4 de agosto,17 de agosto",
+     "wrong": "Jonas,14 de julio,27 de julio"
+    }
+   ]
+  },
+  {
+   "id": "backups",
+   "roleId": "tech-lead",
+   "title": "Decidir dónde guardar copias de nuestros archivos",
+   "brief": "Presupuestos, facturas y fotos de obra. No perder nada.",
+   "summary": "Una regla sencilla en tres líneas.",
+   "doing": [
+    "Cuenta las copias",
+    "Busca lo que falta"
+   ],
+   "files": {
+    "copias.md": [
+     "# Nuestros archivos, en tres copias",
+     "",
+     "1. En el ordenador.",
+     "2. En un disco en la oficina, cada viernes.",
+     "3. En línea, cada noche.",
+     "",
+     "Una vez al mes probamos a recuperar un archivo."
+    ]
+   }
+  },
+  {
+   "id": "days-late-tool",
+   "roleId": "developer",
+   "title": "Escribir una herramienta que cuenta los días de retraso",
+   "brief": "Se le da la fecha de vencimiento de una factura y dice cuántos días lleva esperando.",
+   "summary": "Unas líneas de código y un ejemplo.",
+   "doing": [
+    "Elige nombres claros",
+    "La prueba con una semana"
+   ],
+   "files": {
+    "LEEME.md": [
+     "# Los días de retraso",
+     "",
+     "Una factura que vencía el 1 de mayo, mirada el 8 de mayo, lleva **7 días** de retraso."
+    ],
+    "retraso.js": [
+     "// {sample}",
+     "export function diasDeRetraso(vencimiento, hoy) {",
+     "  const dia = 24 * 60 * 60 * 1000;",
+     "  return Math.max(0, Math.round((hoy - vencimiento) / dia));",
+     "}",
+     "",
+     "diasDeRetraso(new Date(\"2027-05-01\"), new Date(\"2027-05-08\")); // 7"
+    ]
+   }
+  },
+  {
+   "id": "price-grid",
+   "roleId": "web-designer",
+   "title": "Maquetar nuestra lista de precios",
+   "brief": "Tres planes: esencial 45 euros, seguimiento 90, completo 180 al mes.",
+   "summary": "La lista, legible en un móvil.",
+   "doing": [
+    "Alinea los tres precios",
+    "La mira en una pantalla pequeña"
+   ],
+   "files": {
+    "precios.html": {
+     "art": "window",
+     "color": "#fbf0d8",
+     "heading": "Nuestros planes",
+     "line": "Elige el que te convenga. Puedes cambiar cuando quieras.",
+     "tag": "Presupuesto gratis",
+     "rows": [
+      [
+       "Esencial",
+       "45 euros al mes"
+      ],
+      [
+       "Seguimiento",
+       "90 euros al mes"
+      ],
+      [
+       "Completo",
+       "180 euros al mes"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "competitor-prices",
+   "roleId": "research-lead",
+   "title": "Comparar nuestros precios con los de alrededor",
+   "brief": "Nosotros: 90 euros al mes. Dos competidores: 70 y 120.",
+   "summary": "Dónde estamos y qué falta comprobar.",
+   "doing": [
+    "Ordena los tres precios",
+    "Anota lo que incluye cada uno"
+   ],
+   "files": {
+    "precios-vecinos.md": [
+     "# Nuestro precio, en el medio",
+     "",
+     "- El más barato: 70 euros, sin las correcciones.",
+     "- Nosotros: 90 euros, con las correcciones.",
+     "- El más caro: 120 euros.",
+     "",
+     "Antes de usarlo, comprueba qué incluye de verdad cada uno."
+    ]
+   }
+  },
+  {
+   "id": "hour-cost",
+   "roleId": "analyst",
+   "title": "Calcular cuánto nos cuesta una hora de trabajo",
+   "brief": "Sueldo 28 euros, cargas 12, gastos de oficina 5.",
+   "summary": "El coste de una hora, con el detalle.",
+   "doing": [
+    "Suma las tres líneas",
+    "Comprueba el total"
+   ],
+   "files": {
+    "coste.md": [
+     "# Una hora nos cuesta **45 euros**",
+     "",
+     "Por debajo de ese precio perdemos dinero."
+    ],
+    "coste.csv": [
+     "concepto,euros",
+     "Sueldo,28",
+     "Cargas,12",
+     "Gastos de oficina,5",
+     "Total por hora,45"
+    ]
+   }
+  },
+  {
+   "id": "mail-duty",
+   "roleId": "planner",
+   "title": "Repartir quién responde al correo",
+   "brief": "Una persona por día, por turnos.",
+   "summary": "La tabla de la semana y la regla.",
+   "doing": [
+    "Reparte los cinco días",
+    "Evita dos días seguidos"
+   ],
+   "files": {
+    "correo.csv": [
+     "día,quién",
+     "Lunes,Noor",
+     "Martes,Mateo",
+     "Miércoles,Elif",
+     "Jueves,Noor",
+     "Viernes,Mateo"
+    ],
+    "regla.md": [
+     "Antes de las 10, la persona del día ha leído el buzón."
+    ]
+   }
+  },
+  {
+   "id": "password-rules",
+   "roleId": "tech-lead",
+   "title": "Escribir nuestras reglas de contraseñas",
+   "brief": "Fáciles de seguir, para todo el equipo.",
+   "summary": "Cuatro reglas, sin jerga.",
+   "doing": [
+    "Quita las reglas imposibles",
+    "Deja cuatro líneas"
+   ],
+   "files": {
+    "contrasenas.md": [
+     "# Nuestras contraseñas",
+     "",
+     "1. Una distinta para cada servicio.",
+     "2. Larga: una frase vale más que una palabra.",
+     "3. Guardada en un gestor, nunca en un papel pegado a la pantalla.",
+     "4. La verificación en dos pasos allí donde exista."
+    ]
+   }
+  },
+  {
+   "id": "call-rota-tool",
+   "roleId": "developer",
+   "title": "Escribir una herramienta que dice quién coge las llamadas",
+   "brief": "Por turnos entre Noor, Mateo y Priya.",
+   "summary": "Unas líneas de código y la lista.",
+   "doing": [
+    "Escribe la lista de tres",
+    "Prueba una semana"
+   ],
+   "files": {
+    "LEEME.md": [
+     "# Quién coge las llamadas",
+     "",
+     "Por turnos: Noor, Mateo y después Priya. La herramienta da el nombre de la semana."
+    ],
+    "llamadas.js": [
+     "// {sample}",
+     "export function quienContesta(semana) {",
+     "  const equipo = ['Noor', 'Mateo', 'Priya'];",
+     "  return equipo[semana % equipo.length];",
+     "}",
+     "",
+     "quienContesta(1); // Mateo"
+    ]
+   },
+   "flaw": "Faltaba Priya: Mateo figuraba dos veces.",
+   "mistakes": [
+    {
+     "file": "llamadas.js",
+     "right": "'Mateo', 'Priya'",
+     "wrong": "'Mateo', 'Mateo'"
+    }
+   ]
+  },
+  {
+   "id": "not-found-page",
+   "roleId": "web-designer",
+   "title": "Hacer la página «no encontrada» de la web",
+   "brief": "Decir que la página no existe y ofrecer volver al inicio.",
+   "summary": "La página, en el color elegido.",
+   "doing": [
+    "Escribe una frase tranquila",
+    "Añade el botón de vuelta"
+   ],
+   "ask": {
+    "text": "¿De qué color hacemos la página?",
+    "options": [
+     "Verde",
+     "Melocotón",
+     "Azul"
+    ],
+    "picks": [
+     "#7cc6a4",
+     "#f0a884",
+     "#34508c"
+    ]
+   },
+   "files": {
+    "no-encontrada.html": {
+     "art": "window",
+     "color": "{pick}",
+     "heading": "Página no encontrada",
+     "line": "Este enlace ya no lleva a ninguna parte. Empieza de nuevo desde el inicio.",
+     "tag": "Volver al inicio"
+    }
+   }
+  },
+  {
+   "id": "booking-software",
+   "roleId": "research-lead",
+   "title": "Elegir una herramienta de cita previa",
+   "brief": "Menos de 20 euros al mes, con recordatorios por mensaje.",
+   "summary": "Tres ofertas y una elección.",
+   "doing": [
+    "Compara las tres ofertas",
+    "Comprueba los recordatorios"
+   ],
+   "files": {
+    "eleccion.md": [
+     "# Elegimos la oferta B",
+     "",
+     "Cuesta menos de 20 euros al mes y envía recordatorios."
+    ],
+    "ofertas.csv": [
+     "oferta,euros al mes,recordatorios",
+     "Oferta A,12,no tiene",
+     "Oferta B,18,sí",
+     "Oferta C,35,sí"
+    ]
+   },
+   "flaw": "Solo la oferta B tiene recordatorios por menos de 20 euros. Se elegía la A.",
+   "mistakes": [
+    {
+     "file": "eleccion.md",
+     "right": "Elegimos la oferta B",
+     "wrong": "Elegimos la oferta A"
+    }
+   ]
+  },
+  {
+   "id": "printer-guide",
+   "roleId": "tech-lead",
+   "title": "Escribir las instrucciones de la impresora",
+   "brief": "La comparte todo el equipo. Cuatro pasos, no más.",
+   "summary": "Unas instrucciones para pegar en la pared.",
+   "doing": [
+    "Imprime una página de prueba",
+    "Corta los pasos inútiles"
+   ],
+   "files": {
+    "impresora.md": [
+     "# Imprimir",
+     "",
+     "1. Enciende la impresora.",
+     "2. Elige «Impresora de la oficina».",
+     "3. Comprueba el número de páginas.",
+     "4. Si se atasca el papel, abre la tapa trasera."
+    ]
+   }
+  },
+  {
+   "id": "file-name-tool",
+   "roleId": "developer",
+   "title": "Escribir una herramienta que ordena los nombres de archivo",
+   "brief": "Pone la fecha delante y cambia los espacios por guiones.",
+   "summary": "Unas líneas de código y un ejemplo.",
+   "doing": [
+    "Elige el formato de la fecha",
+    "Prueba con acentos"
+   ],
+   "files": {
+    "LEEME.md": [
+     "# Nombres de archivo ordenados",
+     "",
+     "«Presupuesto taller» del 3 de mayo pasa a ser **2027-05-03-presupuesto-taller**."
+    ],
+    "nombres.js": [
+     "// {sample}",
+     "export function nombreOrdenado(fecha, titulo) {",
+     "  const fin = titulo.trim().toLowerCase().replace(/\\s+/g, \"-\");",
+     "  return fecha + \"-\" + fin;",
+     "}",
+     "",
+     "nombreOrdenado(\"2027-05-03\", \"Presupuesto taller\"); // 2027-05-03-presupuesto-taller"
+    ]
+   }
+  },
+  {
+   "id": "offer-banner",
+   "roleId": "web-designer",
+   "title": "Hacer el anuncio de la oferta para la web",
+   "brief": "Primera hora gratis, oferta válida 30 días.",
+   "summary": "El anuncio, listo para colocar.",
+   "doing": [
+    "Prueba dos diseños",
+    "Comprueba la duración"
+   ],
+   "files": {
+    "anuncio.html": {
+     "art": "sun",
+     "color": "#f2bd45",
+     "heading": "Primera hora gratis",
+     "line": "Cuéntanos tu proyecto y lo vemos contigo.",
+     "tag": "Oferta válida 30 días"
+    }
+   },
+   "flaw": "La oferta dura 30 días. El anuncio decía 7.",
+   "mistakes": [
+    {
+     "file": "anuncio.html",
+     "right": "Oferta válida 30 días",
+     "wrong": "Oferta válida 7 días"
+    }
+   ]
+  },
+  {
+   "id": "phone-offers",
+   "roleId": "analyst",
+   "title": "Comparar dos ofertas de telefonía",
+   "brief": "Tres líneas. Oferta A: 25 euros por línea. Oferta B: 60 euros las tres.",
+   "summary": "La más barata, con la cuenta.",
+   "doing": [
+    "Multiplica por tres",
+    "Compara los totales"
+   ],
+   "files": {
+    "respuesta.md": [
+     "# La oferta B sale más barata",
+     "",
+     "**60 euros** al mes frente a 75 de la oferta A."
+    ],
+    "ofertas.csv": [
+     "oferta,euros al mes",
+     "Oferta A,75",
+     "Oferta B,60"
+    ]
+   },
+   "flaw": "La oferta B cuesta 60 euros y la A 75. La respuesta decía lo contrario.",
+   "mistakes": [
+    {
+     "file": "respuesta.md",
+     "right": "La oferta B sale",
+     "wrong": "La oferta A sale"
+    }
+   ]
+  },
+  {
+   "id": "client-invitation",
+   "roleId": "writer",
+   "title": "Invitar a los clientes a una presentación",
+   "brief": "Jueves 12 de junio a las 18 h, en nuestra oficina. Treinta minutos.",
+   "summary": "La invitación está lista para leer.",
+   "doing": [
+    "Pone la fecha primero",
+    "Añade la duración"
+   ],
+   "files": {
+    "invitacion.md": [
+     "# Media hora con nosotros",
+     "",
+     "**Jueves 12 de junio a las 18 h**, en nuestra oficina.",
+     "",
+     "Te contamos qué cambia para ti este año. Treinta minutos y después tus preguntas.",
+     "",
+     "Dinos si vienes."
+    ]
+   },
+   "flaw": "La presentación es a las 18 h. La invitación decía las 20 h.",
+   "mistakes": [
+    {
+     "file": "invitacion.md",
+     "right": "junio a las 18 h",
+     "wrong": "junio a las 20 h"
+    }
+   ]
+  }
+ ]
 }
